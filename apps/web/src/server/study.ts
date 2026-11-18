@@ -1,0 +1,389 @@
+import {
+  buildHeatmapWeeks,
+  summarizeStudy,
+  topSubjectsByTime,
+  type CreateStudySessionInput,
+  type GoalInput,
+  type HeatmapCell,
+  type StudySessionActionInput,
+  type StudySummary,
+} from "@respondeaki/core";
+import { prisma, type StudySession } from "@respondeaki/db";
+
+import {
+  listPublicDocuments,
+  type DocumentWithRelations,
+} from "@/server/documents";
+
+export class StudyError extends Error {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
+    super(message);
+    this.name = "StudyError";
+  }
+}
+
+/** 8h é o teto: sessões esquecidas abertas não podem virar horas fantasmas. */
+const STALE_SESSION_MS = 8 * 60 * 60 * 1000;
+
+export type StudyOverview = {
+  active: StudySession | null;
+  recent: Array<StudySession & { subject: { name: string } | null }>;
+  summary: StudySummary;
+};
+
+/** Fecha sessões que ficaram abertas por mais de 8h. */
+export async function closeStaleSessions(userId: string): Promise<number> {
+  const cutoff = new Date(Date.now() - STALE_SESSION_MS);
+
+  const stale = await prisma.studySession.findMany({
+    where: {
+      userId,
+      status: { in: ["RUNNING", "PAUSED"] },
+      startedAt: { lt: cutoff },
+    },
+    select: {
+      id: true,
+      startedAt: true,
+      pausedSeconds: true,
+    },
+  });
+
+  await finalizeStale(stale);
+
+  return stale.length;
+}
+
+/** Versão global — usada pelo endpoint de cron. */
+export async function closeAllStaleSessions(): Promise<number> {
+  const cutoff = new Date(Date.now() - STALE_SESSION_MS);
+
+  const stale = await prisma.studySession.findMany({
+    where: {
+      status: { in: ["RUNNING", "PAUSED"] },
+      startedAt: { lt: cutoff },
+    },
+    select: {
+      id: true,
+      startedAt: true,
+      pausedSeconds: true,
+    },
+  });
+
+  await finalizeStale(stale);
+
+  return stale.length;
+}
+
+async function finalizeStale(
+  sessions: Array<{ id: string; startedAt: Date; pausedSeconds: number }>,
+): Promise<void> {
+  for (const session of sessions) {
+    const end = new Date(session.startedAt.getTime() + STALE_SESSION_MS);
+    const duration = Math.max(
+      0,
+      Math.floor((end.getTime() - session.startedAt.getTime()) / 1000) -
+        session.pausedSeconds,
+    );
+
+    await prisma.studySession.update({
+      where: { id: session.id },
+      data: {
+        status: "ABANDONED",
+        endedAt: end,
+        pausedAt: null,
+        durationSeconds: duration,
+      },
+    });
+  }
+}
+
+export async function getActiveSession(
+  userId: string,
+): Promise<StudySession | null> {
+  return prisma.studySession.findFirst({
+    where: { userId, status: { in: ["RUNNING", "PAUSED"] } },
+    orderBy: { startedAt: "desc" },
+  });
+}
+
+export async function startStudySession(
+  userId: string,
+  input: CreateStudySessionInput,
+): Promise<StudySession> {
+  await closeStaleSessions(userId);
+
+  const active = await getActiveSession(userId);
+  if (active) {
+    throw new StudyError("Você já tem uma sessão em andamento.", 409);
+  }
+
+  if (input.subjectId) {
+    const subject = await prisma.subject.findUnique({
+      where: { id: input.subjectId },
+      select: { id: true },
+    });
+    if (!subject) throw new StudyError("Matéria inválida.", 404);
+  }
+
+  return prisma.studySession.create({
+    data: {
+      userId,
+      subjectId: input.subjectId ?? null,
+      mode: input.mode,
+      visibility: input.visibility,
+      note: input.note ?? null,
+      status: "RUNNING",
+      startedAt: new Date(),
+    },
+  });
+}
+
+export async function applyStudySessionAction(
+  userId: string,
+  sessionId: string,
+  input: StudySessionActionInput,
+): Promise<StudySession> {
+  const session = await prisma.studySession.findFirst({
+    where: { id: sessionId, userId },
+  });
+
+  if (!session) throw new StudyError("Sessão não encontrada.", 404);
+
+  const now = new Date();
+
+  if (input.action === "note") {
+    return prisma.studySession.update({
+      where: { id: session.id },
+      data: { note: input.note ?? null },
+    });
+  }
+
+  if (session.status === "DONE" || session.status === "ABANDONED") {
+    throw new StudyError("Esta sessão já foi encerrada.", 409);
+  }
+
+  if (input.action === "pause") {
+    if (session.status !== "RUNNING") {
+      throw new StudyError("A sessão não está em andamento.", 409);
+    }
+    return prisma.studySession.update({
+      where: { id: session.id },
+      data: { status: "PAUSED", pausedAt: now },
+    });
+  }
+
+  if (input.action === "resume") {
+    if (session.status !== "PAUSED") {
+      throw new StudyError("A sessão não está pausada.", 409);
+    }
+    const pausedExtra = session.pausedAt
+      ? Math.floor((now.getTime() - session.pausedAt.getTime()) / 1000)
+      : 0;
+
+    return prisma.studySession.update({
+      where: { id: session.id },
+      data: {
+        status: "RUNNING",
+        pausedSeconds: session.pausedSeconds + pausedExtra,
+        pausedAt: null,
+      },
+    });
+  }
+
+  // finish
+  const pausedExtra =
+    session.status === "PAUSED" && session.pausedAt
+      ? Math.floor((now.getTime() - session.pausedAt.getTime()) / 1000)
+      : 0;
+
+  const totalSeconds = Math.floor(
+    (now.getTime() - session.startedAt.getTime()) / 1000,
+  );
+  const durationSeconds = Math.max(
+    0,
+    totalSeconds - session.pausedSeconds - pausedExtra,
+  );
+
+  return prisma.studySession.update({
+    where: { id: session.id },
+    data: {
+      status: "DONE",
+      endedAt: now,
+      pausedAt: null,
+      pausedSeconds: session.pausedSeconds + pausedExtra,
+      durationSeconds,
+      ...(input.note !== undefined ? { note: input.note } : {}),
+    },
+  });
+}
+
+export async function getStudyOverview(
+  userId: string,
+  timeZone = "America/Sao_Paulo",
+): Promise<StudyOverview> {
+  await closeStaleSessions(userId);
+
+  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+
+  const [active, sessions, recent] = await Promise.all([
+    getActiveSession(userId),
+    prisma.studySession.findMany({
+      where: {
+        userId,
+        status: "DONE",
+        startedAt: { gte: since },
+      },
+      select: { startedAt: true, durationSeconds: true, subjectId: true },
+      orderBy: { startedAt: "desc" },
+    }),
+    prisma.studySession.findMany({
+      where: { userId, status: { in: ["DONE", "ABANDONED"] } },
+      orderBy: { startedAt: "desc" },
+      take: 6,
+      include: { subject: { select: { name: true } } },
+    }),
+  ]);
+
+  return {
+    active,
+    recent,
+    summary: summarizeStudy(sessions, { timeZone }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Metas semanais
+// ---------------------------------------------------------------------------
+
+export async function getGoals(userId: string) {
+  return prisma.studyGoal.findMany({
+    where: { userId },
+    include: { subject: { select: { name: true } } },
+    orderBy: { updatedAt: "desc" },
+  });
+}
+
+export async function upsertGoal(userId: string, input: GoalInput) {
+  if (input.subjectId) {
+    const subject = await prisma.subject.findUnique({
+      where: { id: input.subjectId },
+      select: { id: true },
+    });
+    if (!subject) throw new StudyError("Matéria inválida.", 404);
+  }
+
+  const subjectId = input.subjectId ?? null;
+  const existing = await prisma.studyGoal.findFirst({
+    where: { userId, subjectId },
+    select: { id: true },
+  });
+
+  if (existing) {
+    return prisma.studyGoal.update({
+      where: { id: existing.id },
+      data: { weeklyMinutes: input.weeklyMinutes },
+    });
+  }
+
+  return prisma.studyGoal.create({
+    data: { userId, subjectId, weeklyMinutes: input.weeklyMinutes },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Perfil público
+// ---------------------------------------------------------------------------
+
+export type PublicProfile = {
+  user: {
+    name: string;
+    handle: string;
+    bio: string | null;
+    image: string | null;
+    createdAt: Date;
+    reputation: number;
+    institution: string | null;
+    course: string | null;
+  };
+  summary: StudySummary;
+  heatmap: HeatmapCell[][];
+  topSubjects: Array<{ subjectId: string; name: string; seconds: number }>;
+  documents: DocumentWithRelations[];
+  publicSessionsCount: number;
+};
+
+/**
+ * Dados públicos do perfil. Só entram sessões `PUBLIC` e documentos aprovados —
+ * nada privado vaza para visitantes.
+ */
+export async function getPublicProfile(
+  handle: string,
+): Promise<PublicProfile | null> {
+  const user = await prisma.user.findUnique({
+    where: { handle },
+    select: {
+      id: true,
+      name: true,
+      handle: true,
+      bio: true,
+      image: true,
+      createdAt: true,
+      reputation: true,
+      timezone: true,
+      institution: { select: { name: true } },
+      course: { select: { name: true } },
+    },
+  });
+
+  if (!user) return null;
+
+  const [sessions, documents] = await Promise.all([
+    prisma.studySession.findMany({
+      where: { userId: user.id, status: "DONE", visibility: "PUBLIC" },
+      select: { startedAt: true, durationSeconds: true, subjectId: true },
+    }),
+    listPublicDocuments(user.id),
+  ]);
+
+  const timeZone = user.timezone ?? "America/Sao_Paulo";
+  const summary = summarizeStudy(sessions, { timeZone });
+  const heatmap = buildHeatmapWeeks(sessions, { timeZone, weeks: 17 });
+
+  const subjectIds = [
+    ...new Set(
+      sessions
+        .map((session) => session.subjectId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
+  const subjects = subjectIds.length
+    ? await prisma.subject.findMany({
+        where: { id: { in: subjectIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+
+  const names = Object.fromEntries(subjects.map((subject) => [subject.id, subject.name]));
+
+  return {
+    user: {
+      name: user.name,
+      handle: user.handle,
+      bio: user.bio,
+      image: user.image,
+      createdAt: user.createdAt,
+      reputation: user.reputation,
+      institution: user.institution?.name ?? null,
+      course: user.course?.name ?? null,
+    },
+    summary,
+    heatmap,
+    topSubjects: topSubjectsByTime(sessions, names),
+    documents,
+    publicSessionsCount: sessions.length,
+  };
+}

@@ -1,0 +1,32 @@
+# dependências
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# ambiente
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# logs e caches
+*.log
+npm-debug.log*
+pnpm-debug.log*
+coverage/
+.turbo/
+.eslintcache
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# dados locais
+/.data/

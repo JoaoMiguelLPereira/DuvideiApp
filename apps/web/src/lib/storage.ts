@@ -1,0 +1,147 @@
+import {
+  CopyObjectCommand,
+  CreateBucketCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutBucketCorsCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+const endpoint = process.env.S3_ENDPOINT ?? "http://localhost:9000";
+
+export const BUCKET = process.env.S3_BUCKET ?? "pdfs";
+
+const globalForS3 = globalThis as unknown as { s3?: S3Client };
+
+export const s3 =
+  globalForS3.s3 ??
+  new S3Client({
+    endpoint,
+    region: process.env.S3_REGION ?? "us-east-1",
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
+    credentials: {
+      accessKeyId: process.env.S3_ACCESS_KEY ?? "respondeaki",
+      secretAccessKey: process.env.S3_SECRET_KEY ?? "respondeaki123",
+    },
+  });
+
+if (process.env.NODE_ENV !== "production") {
+  globalForS3.s3 = s3;
+}
+
+/**
+ * Garante que o bucket exista e aceite PUT direto do browser (CORS).
+ * Idempotente e executado uma vez por processo — dispensa container "mc init"
+ * e funciona igual em MinIO, RustFS e Cloudflare R2.
+ */
+let bucketReady: Promise<void> | null = null;
+
+export function ensureBucket(): Promise<void> {
+  bucketReady ??= (async () => {
+    try {
+      await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
+    } catch {
+      // já existe / sem permissão de criação — segue para o CORS
+    }
+
+    const origins = Array.from(
+      new Set(
+        [
+          process.env.NEXT_PUBLIC_APP_URL,
+          "http://localhost:3000",
+          "http://127.0.0.1:3000",
+        ].filter((value): value is string => Boolean(value)),
+      ),
+    );
+
+    try {
+      await s3.send(
+        new PutBucketCorsCommand({
+          Bucket: BUCKET,
+          CORSConfiguration: {
+            CORSRules: [
+              {
+                AllowedOrigins: origins,
+                AllowedMethods: ["GET", "PUT", "HEAD"],
+                AllowedHeaders: ["*"],
+                ExposeHeaders: ["ETag"],
+                MaxAgeSeconds: 3000,
+              },
+            ],
+          },
+        }),
+      );
+    } catch (error) {
+      console.warn("[storage] não foi possível configurar CORS:", error);
+    }
+  })();
+
+  return bucketReady;
+}
+
+/** URL temporária para o browser enviar o PDF direto ao storage. */
+export async function createUploadUrl(
+  key: string,
+  contentType = "application/pdf",
+): Promise<string> {
+  await ensureBucket();
+
+  return getSignedUrl(
+    s3,
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      ContentType: contentType,
+    }),
+    { expiresIn: 600 },
+  );
+}
+
+export async function objectExists(
+  key: string,
+): Promise<{ size: number } | null> {
+  try {
+    const head = await s3.send(
+      new HeadObjectCommand({ Bucket: BUCKET, Key: key }),
+    );
+    return { size: head.ContentLength ?? 0 };
+  } catch {
+    return null;
+  }
+}
+
+export async function readObject(key: string): Promise<Buffer> {
+  const result = await s3.send(
+    new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+  );
+
+  const bytes = await result.Body?.transformToByteArray();
+  if (!bytes) throw new Error(`Objeto vazio: ${key}`);
+
+  return Buffer.from(bytes);
+}
+
+export async function copyObject(
+  sourceKey: string,
+  targetKey: string,
+  contentType = "application/pdf",
+): Promise<void> {
+  await s3.send(
+    new CopyObjectCommand({
+      Bucket: BUCKET,
+      CopySource: `${BUCKET}/${sourceKey}`,
+      Key: targetKey,
+      ContentType: contentType,
+      MetadataDirective: "REPLACE",
+    }),
+  );
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  await s3
+    .send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
+    .catch(() => undefined);
+}

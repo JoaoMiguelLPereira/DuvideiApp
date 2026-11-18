@@ -1,0 +1,29 @@
+{
+  "name": "respondeaki",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "dotenv -e .env -- pnpm --filter @respondeaki/web dev",
+    "build": "dotenv -e .env -- pnpm --filter @respondeaki/web build",
+    "start": "dotenv -e .env -- pnpm --filter @respondeaki/web start",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:generate": "dotenv -e .env -- pnpm --filter @respondeaki/db generate",
+    "db:migrate": "dotenv -e .env -- pnpm --filter @respondeaki/db migrate",
+    "db:deploy": "dotenv -e .env -- pnpm --filter @respondeaki/db deploy",
+    "db:seed": "dotenv -e .env -- pnpm --filter @respondeaki/db seed",
+    "db:search": "dotenv -e .env -- pnpm --filter @respondeaki/db search:setup",
+    "db:studio": "dotenv -e .env -- pnpm --filter @respondeaki/db studio",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down -v"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^11.1.0"
+  }
+}

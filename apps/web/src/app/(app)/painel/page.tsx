@@ -1,0 +1,220 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { formatDuration } from "@respondeaki/core";
+
+import { GoalEditor } from "@/components/goal-editor";
+import { heatmapIntensity } from "@/components/heatmap";
+import { StudyTimer } from "@/components/study-timer";
+import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getCurrentUser } from "@/lib/session";
+import { cn, formatDateTime } from "@/lib/utils";
+import { listSubjectsForSelect } from "@/server/documents";
+import { getGoals, getStudyOverview } from "@/server/study";
+
+export const metadata: Metadata = { title: "Painel" };
+
+export default async function PainelPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/entrar");
+
+  const [overview, subjects, goals] = await Promise.all([
+    getStudyOverview(user.id),
+    listSubjectsForSelect(),
+    getGoals(user.id),
+  ]);
+
+  const globalGoal = goals.find((goal) => goal.subjectId === null);
+
+  const subjectOptions = subjects.map((subject) => ({
+    id: subject.id,
+    name: subject.name,
+    course: subject.course.name,
+  }));
+
+  const active = overview.active
+    ? {
+        id: overview.active.id,
+        status:
+          overview.active.status === "PAUSED"
+            ? ("PAUSED" as const)
+            : ("RUNNING" as const),
+        mode: overview.active.mode,
+        startedAt: overview.active.startedAt.toISOString(),
+        pausedSeconds: overview.active.pausedSeconds,
+        pausedAt: overview.active.pausedAt?.toISOString() ?? null,
+        subjectId: overview.active.subjectId,
+      }
+    : null;
+
+  const cards = [
+    { label: "Hoje", value: formatDuration(overview.summary.todaySeconds), hint: "tempo estudado" },
+    {
+      label: "Últimos 7 dias",
+      value: formatDuration(overview.summary.weekSeconds),
+      hint: `${overview.summary.sessionsCount} sessões registradas`,
+    },
+    {
+      label: "Sequência",
+      value: `${overview.summary.streak} ${overview.summary.streak === 1 ? "dia" : "dias"}`,
+      hint: "dias seguidos estudando",
+    },
+    {
+      label: "Total (90 dias)",
+      value: formatDuration(overview.summary.totalSeconds),
+      hint: "desde o primeiro registro",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+            Olá, {user.name.split(" ")[0]} 👋
+          </h1>
+          <p className="mt-1 text-sm text-ink-500">
+            Bora somar mais uma sessão de estudo hoje?
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/biblioteca" className={buttonClass("secondary", "sm")}>
+            Ver biblioteca
+          </Link>
+          <Link href="/enviar" className={buttonClass("primary", "sm")}>
+            Enviar PDF
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => (
+          <Card key={card.label}>
+            <CardContent>
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
+                {card.label}
+              </p>
+              <p className="mt-2 text-2xl font-semibold text-ink-900">
+                {card.value}
+              </p>
+              <p className="mt-1 text-xs text-ink-400">{card.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <StudyTimer active={active} subjects={subjectOptions} />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Últimas sessões</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-2">
+            {overview.recent.length === 0 ? (
+              <p className="py-6 text-sm text-ink-500">
+                Nenhuma sessão ainda. Inicie o cronômetro ao lado — a primeira
+                é a mais difícil.
+              </p>
+            ) : (
+              <ul className="divide-y divide-ink-100">
+                {overview.recent.map((session) => (
+                  <li
+                    key={session.id}
+                    className="flex items-center justify-between gap-3 py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-ink-800">
+                        {session.subject?.name ?? "Estudo livre"}
+                      </p>
+                      <p className="text-xs text-ink-400">
+                        {formatDateTime(session.startedAt)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {session.visibility === "PUBLIC" ? (
+                        <Badge variant="brand">público</Badge>
+                      ) : null}
+                      {session.status === "ABANDONED" ? (
+                        <Badge variant="warning">auto</Badge>
+                      ) : null}
+                      <span className="text-sm font-medium text-ink-700">
+                        {formatDuration(session.durationSeconds ?? 0)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Seu ritmo</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-6 sm:grid-cols-[auto_1fr]">
+          <div className="sm:w-56">
+            <GoalEditor
+              weeklyMinutes={globalGoal?.weeklyMinutes ?? null}
+              weekSeconds={overview.summary.weekSeconds}
+            />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-ink-600">Últimos 7 dias</p>
+            <div className="mt-3 flex flex-wrap items-end gap-1.5">
+              {overview.summary.days.map((day) => (
+                <div
+                  key={day.date}
+                  title={`${day.date}: ${Math.round(day.seconds / 60)}min`}
+                  className={cn(
+                    "h-10 w-7 rounded-md sm:w-8",
+                    heatmapIntensity(day.seconds),
+                  )}
+                />
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-ink-400">
+              Quanto mais escuro, mais tempo você estudou naquele dia.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Seu perfil público</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-ink-600">
+              Compartilhe seu progresso:{" "}
+              <Link
+                href={`/u/${user.handle}`}
+                className="font-mono text-sm text-brand-700 hover:underline"
+              >
+                /u/{user.handle}
+              </Link>
+            </p>
+            <p className="mt-1 text-xs text-ink-400">
+              Mostra o heatmap, a sequência e as matérias mais estudadas — só o
+              que você marcar como público.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Link href="/perfil" className={buttonClass("secondary", "sm")}>
+              Editar perfil
+            </Link>
+            <Link href={`/u/${user.handle}`} className={buttonClass("primary", "sm")}>
+              Ver perfil
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

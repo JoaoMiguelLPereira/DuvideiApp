@@ -1,0 +1,375 @@
+// Schema do RespondeAki — Fase 0
+// Domínios: catálogo acadêmico, biblioteca de PDFs, sessões de estudo e dúvidas.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum DocumentType {
+  PROVA
+  RESUMO
+  LISTA
+  GABARITO
+  APOSTILA
+  TRABALHO
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REMOVED
+}
+
+enum SessionMode {
+  FREE
+  POMODORO
+}
+
+enum SessionStatus {
+  RUNNING
+  PAUSED
+  DONE
+  ABANDONED
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum PostStatus {
+  OPEN
+  RESOLVED
+  CLOSED
+}
+
+enum ReportTarget {
+  DOCUMENT
+  POST
+  ANSWER
+  COMMENT
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+enum VoteTarget {
+  POST
+  ANSWER
+}
+
+enum CommentParent {
+  POST
+  ANSWER
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo acadêmico
+// ---------------------------------------------------------------------------
+
+model Institution {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  state     String?
+  createdAt DateTime @default(now())
+
+  courses Course[]
+  users   User[]
+}
+
+model Course {
+  id            String   @id @default(cuid())
+  institutionId String
+  name          String
+  slug          String
+  createdAt     DateTime @default(now())
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  subjects    Subject[]
+  users       User[]
+
+  @@unique([institutionId, slug])
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  courseId  String
+  name      String
+  slug      String
+  code      String?
+  period    Int?
+  createdAt DateTime @default(now())
+
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  documents     Document[]
+  studySessions StudySession[]
+  studyGoals    StudyGoal[]
+  posts         Post[]
+
+  @@unique([courseId, slug])
+  @@index([courseId])
+}
+
+// ---------------------------------------------------------------------------
+// Usuários
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  handle        String    @unique
+  name          String
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  image         String?
+  bio           String?
+  timezone      String    @default("America/Sao_Paulo")
+  role          Role      @default(USER)
+  reputation    Int       @default(0)
+  institutionId String?
+  courseId      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  course      Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  documents     Document[]
+  documentLikes DocumentLike[]
+  documentSaves DocumentSave[]
+  studySessions StudySession[]
+  studyGoals    StudyGoal[]
+  posts         Post[]
+  answers       Answer[]
+  votes         Vote[]
+  comments      Comment[]
+  reports       Report[]       @relation("ReportReporter")
+  notifications Notification[]
+
+  @@index([institutionId, courseId])
+}
+
+// ---------------------------------------------------------------------------
+// Biblioteca de PDFs
+// ---------------------------------------------------------------------------
+
+model Document {
+  id           String         @id @default(cuid())
+  title        String
+  description  String?
+  type         DocumentType
+  subjectId    String
+  authorId     String
+  fileKey      String
+  thumbnailKey String?
+  fileSize     Int
+  sha256       String
+  pageCount    Int?
+  status       DocumentStatus @default(APPROVED)
+  downloads    Int            @default(0)
+  likesCount   Int            @default(0)
+  views        Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  deletedAt    DateTime?
+
+  subject Subject        @relation(fields: [subjectId], references: [id])
+  author  User           @relation(fields: [authorId], references: [id])
+  likes   DocumentLike[]
+  saves   DocumentSave[]
+  reports Report[]       @relation("DocumentReports")
+
+  // impede o mesmo arquivo duas vezes na mesma matéria (dedupe por conteúdo)
+  @@unique([sha256, subjectId])
+  @@index([subjectId, status, createdAt])
+  @@index([authorId, createdAt])
+  @@index([status, createdAt])
+}
+
+model DocumentLike {
+  userId     String
+  documentId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, documentId])
+  @@index([documentId])
+}
+
+model DocumentSave {
+  userId     String
+  documentId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, documentId])
+  @@index([documentId])
+}
+
+// ---------------------------------------------------------------------------
+// Sessões de estudo
+// ---------------------------------------------------------------------------
+
+model StudySession {
+  id     String        @id @default(cuid())
+  userId String
+  // startedAt é sempre gravado pelo SERVIDOR: a duração nunca depende do relógio do cliente
+  status          SessionStatus @default(RUNNING)
+  mode            SessionMode   @default(FREE)
+  subjectId       String?
+  startedAt       DateTime      @default(now())
+  endedAt         DateTime?
+  pausedAt        DateTime?
+  pausedSeconds   Int           @default(0)
+  durationSeconds Int?
+  note            String?
+  visibility      Visibility    @default(PRIVATE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+  @@index([userId, status])
+  @@index([status, startedAt])
+}
+
+model StudyGoal {
+  id            String   @id @default(cuid())
+  userId        String
+  subjectId     String?
+  weeklyMinutes Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, subjectId])
+}
+
+// ---------------------------------------------------------------------------
+// Dúvidas (rede social)
+// ---------------------------------------------------------------------------
+
+model Post {
+  id         String     @id @default(cuid())
+  authorId   String
+  subjectId  String?
+  title      String
+  body       String
+  status     PostStatus @default(OPEN)
+  views      Int        @default(0)
+  votesCount Int        @default(0)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  author  User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  answers Answer[]
+
+  @@index([subjectId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  postId     String
+  authorId   String
+  body       String
+  isAccepted Boolean  @default(false)
+  votesCount Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, isAccepted])
+}
+
+model Comment {
+  id         String        @id @default(cuid())
+  parentType CommentParent
+  parentId   String
+  authorId   String
+  body       String
+  createdAt  DateTime      @default(now())
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([parentType, parentId])
+}
+
+model Vote {
+  userId     String
+  targetType VoteTarget
+  targetId   String
+  value      Int
+  createdAt  DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+}
+
+// ---------------------------------------------------------------------------
+// Moderação e notificações
+// ---------------------------------------------------------------------------
+
+model Report {
+  id         String       @id @default(cuid())
+  targetType ReportTarget
+  targetId   String
+  reporterId String
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  reporter User @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  documentId String?
+  document   Document? @relation("DocumentReports", fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
