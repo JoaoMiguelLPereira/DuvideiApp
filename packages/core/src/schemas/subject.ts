@@ -18,6 +18,24 @@ export function slugifySubject(value: string): string {
   );
 }
 
+/**
+ * Uma entrada por nome, em ordem alfabética. A mesma matéria existe em vários
+ * cursos; fica a que está em `keepId` ou, sem ela, a primeira da lista.
+ */
+export function uniqueSubjects<T extends { id: string; name: string }>(
+  subjects: readonly T[],
+  keepId = "",
+): T[] {
+  const byName = new Map<string, T>();
+  for (const subject of subjects) {
+    const key = slugifySubject(subject.name);
+    if (!byName.has(key) || subject.id === keepId) byName.set(key, subject);
+  }
+  return [...byName.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, "pt-BR", { numeric: true }),
+  );
+}
+
 export const createSubjectSchema = z.object({
   name: z
     .string()

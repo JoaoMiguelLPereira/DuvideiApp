@@ -23,17 +23,11 @@ export default async function PainelPage() {
 
   const [overview, subjects, goals] = await Promise.all([
     getStudyOverview(user.id),
-    listSubjectsForSelect(),
+    listSubjectsForSelect(user.id),
     getGoals(user.id),
   ]);
 
   const globalGoal = goals.find((goal) => goal.subjectId === null);
-
-  const subjectOptions = subjects.map((subject) => ({
-    id: subject.id,
-    name: subject.name,
-    course: subject.course.name,
-  }));
 
   const active = overview.active
     ? {
@@ -107,7 +101,7 @@ export default async function PainelPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <StudyTimer active={active} subjects={subjectOptions} />
+        <StudyTimer active={active} subjects={subjects} />
 
         <Card>
           <CardHeader>

@@ -2,18 +2,13 @@
 
 import { useState, type KeyboardEvent } from "react";
 
-import { MAX_SUBJECT_NAME } from "@respondeaki/core";
+import { MAX_SUBJECT_NAME, uniqueSubjects } from "@respondeaki/core";
 
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 
-export type SubjectChoice = {
-  id: string;
-  name: string;
-  course: string;
-  code?: string | null;
-};
+export type SubjectChoice = { id: string; name: string };
 
 const NEW = "__new__";
 
@@ -47,11 +42,7 @@ export function SubjectSelect({
     ? "border-white/15 bg-white/10 text-white"
     : undefined;
 
-  const known = new Set(subjects.map((subject) => subject.id));
-  const options = [
-    ...subjects,
-    ...added.filter((subject) => !known.has(subject.id)),
-  ];
+  const options = uniqueSubjects([...subjects, ...added], value);
 
   function toggleAdding(next: boolean) {
     setAdding(next);
@@ -75,16 +66,11 @@ export function SubjectSelect({
         | (Partial<SubjectChoice> & { error?: string })
         | null;
 
-      if (!response.ok || !data?.id || !data.name || !data.course) {
+      if (!response.ok || !data?.id || !data.name) {
         throw new Error(data?.error ?? "Não foi possível adicionar a matéria.");
       }
 
-      const subject: SubjectChoice = {
-        id: data.id,
-        name: data.name,
-        course: data.course,
-        code: data.code,
-      };
+      const subject: SubjectChoice = { id: data.id, name: data.name };
       setAdded((current) => [
         ...current.filter((item) => item.id !== subject.id),
         subject,
@@ -138,7 +124,6 @@ export function SubjectSelect({
         {options.map((subject) => (
           <option key={subject.id} value={subject.id} className="text-ink-900">
             {subject.name}
-            {subject.code ? ` (${subject.code})` : ""} — {subject.course}
           </option>
         ))}
       </Select>

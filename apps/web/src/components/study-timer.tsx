@@ -20,7 +20,7 @@ export type ActiveSession = {
   subjectId: string | null;
 };
 
-export type SubjectOption = { id: string; name: string; course: string };
+export type SubjectOption = { id: string; name: string };
 
 type Phase = "focus" | "shortBreak" | "longBreak";
 

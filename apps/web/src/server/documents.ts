@@ -494,20 +494,32 @@ export const CATALOG_TAG = "catalog";
 // o catálogo muda pouco; 5 min cobre alterações feitas direto no banco (seed)
 const CATALOG_CACHE = { tags: [CATALOG_TAG], revalidate: 300 };
 
-export const listSubjectsForSelect = unstable_cache(
+const listAllSubjects = unstable_cache(
   async () =>
     prisma.subject.findMany({
-      orderBy: [{ course: { name: "asc" } }, { name: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        code: true,
-        course: { select: { name: true } },
-      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, name: true, courseId: true },
     }),
-  ["subjects-for-select"],
+  ["all-subjects"],
   CATALOG_CACHE,
 );
+
+/** Matérias para os seletores, com as do curso do usuário primeiro. */
+export async function listSubjectsForSelect(
+  userId: string,
+): Promise<{ id: string; name: string }[]> {
+  const [subjects, user] = await Promise.all([
+    listAllSubjects(),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { courseId: true },
+    }),
+  ]);
+
+  const own = subjects.filter((item) => item.courseId === user?.courseId);
+  const others = subjects.filter((item) => item.courseId !== user?.courseId);
+  return [...own, ...others].map(({ id, name }) => ({ id, name }));
+}
 
 /** Documentos aprovados de um autor — usado no perfil público. */
 export async function listPublicDocuments(

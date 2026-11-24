@@ -39,7 +39,7 @@ export type StartSessionInput = {
   visibility: "PRIVATE" | "PUBLIC";
 };
 
-export type SubjectOption = { id: string; name: string; course: string };
+export type SubjectOption = { id: string; name: string };
 
 /**
  * Estado e ações do cronômetro de estudo, compartilhados entre o card do

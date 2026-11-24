@@ -21,7 +21,7 @@ export default async function EnviarPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const subjects = await listSubjectsForSelect();
+  const subjects = await listSubjectsForSelect(user.id);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -45,15 +45,7 @@ export default async function EnviarPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <UploadForm
-            subjects={subjects.map((subject) => ({
-              id: subject.id,
-              name: subject.name,
-              code: subject.code,
-              course: subject.course.name,
-            }))}
-            maxSizeMb={MAX_PDF_SIZE_MB}
-          />
+          <UploadForm subjects={subjects} maxSizeMb={MAX_PDF_SIZE_MB} />
         </CardContent>
       </Card>
     </div>

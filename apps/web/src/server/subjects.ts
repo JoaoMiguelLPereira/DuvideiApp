@@ -44,22 +44,10 @@ export async function createSubject(userId: string, input: CreateSubjectInput) {
   const courseId = user?.courseId ?? (await getFallbackCourseId());
   const slug = slugifySubject(input.name);
 
-  const subject = await prisma.subject.upsert({
+  return prisma.subject.upsert({
     where: { courseId_slug: { courseId, slug } },
     update: {},
     create: { courseId, slug, name: input.name },
-    select: {
-      id: true,
-      name: true,
-      code: true,
-      course: { select: { name: true } },
-    },
+    select: { id: true, name: true },
   });
-
-  return {
-    id: subject.id,
-    name: subject.name,
-    code: subject.code,
-    course: subject.course.name,
-  };
 }

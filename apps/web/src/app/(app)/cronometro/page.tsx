@@ -16,7 +16,7 @@ export default async function CronometroPage() {
 
   const [overview, subjects] = await Promise.all([
     getStudyOverview(user.id),
-    listSubjectsForSelect(),
+    listSubjectsForSelect(user.id),
   ]);
 
   const active: ActiveSession | null = overview.active
@@ -32,12 +32,6 @@ export default async function CronometroPage() {
       }
     : null;
 
-  const subjectOptions = subjects.map((subject) => ({
-    id: subject.id,
-    name: subject.name,
-    course: subject.course.name,
-  }));
-
   return (
     <div className="flex flex-col items-center py-4">
       <div className="mb-6 text-center">
@@ -49,7 +43,7 @@ export default async function CronometroPage() {
         </p>
       </div>
 
-      <CronometroClient active={active} subjects={subjectOptions} />
+      <CronometroClient active={active} subjects={subjects} />
     </div>
   );
 }
