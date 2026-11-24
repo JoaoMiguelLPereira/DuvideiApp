@@ -19,6 +19,7 @@ export function middleware(request: NextRequest) {
     pathname === "/biblioteca" ||
     pathname.startsWith("/biblioteca/") ||
     pathname === "/feed" ||
+    pathname === "/pessoas" ||
     pathname === "/materias" ||
     pathname === "/enviar" ||
     pathname === "/perfil" ||
@@ -29,6 +30,12 @@ export function middleware(request: NextRequest) {
   if (hasSessionCookie(request)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
+  // atrás de proxy ou túnel, nextUrl traz o endereço interno do servidor
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (host) url.host = host;
+  if (host && !host.includes(":")) url.port = "";
+  if (proto === "http" || proto === "https") url.protocol = proto;
   url.pathname = "/entrar";
   url.search = "";
   url.searchParams.set("de", pathname);
@@ -41,6 +48,7 @@ export const config = {
     "/painel/:path*",
     "/biblioteca/:path*",
     "/feed",
+    "/pessoas",
     "/materias",
     "/enviar",
     "/perfil",

@@ -36,6 +36,7 @@ export default async function AppLayout({
     { href: "/painel", label: "Painel" },
     { href: "/materias", label: "Matérias" },
     { href: "/feed", label: "Feed" },
+    { href: "/pessoas", label: "Pessoas" },
     { href: "/biblioteca", label: "Biblioteca" },
     { href: "/biblioteca/salvos", label: "Salvos" },
     { href: "/enviar", label: "Enviar PDF" },
