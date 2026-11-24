@@ -3,34 +3,35 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 
 export function DeletePostButton({ postId }: { postId: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function remove() {
-    if (!window.confirm("Apagar esta publicação? Não dá para desfazer.")) return;
-
     setPending(true);
+    setFailed(false);
     try {
       const response = await fetch(`/api/feed/${postId}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
       router.refresh();
     } catch {
-      window.alert("Não foi possível apagar. Tente de novo.");
+      setFailed(true);
       setPending(false);
     }
   }
 
   return (
-    <Button
+    <ConfirmButton
       size="sm"
       variant="ghost"
       disabled={pending}
-      onClick={() => void remove()}
+      confirmLabel="Apagar mesmo?"
+      onConfirm={() => void remove()}
     >
-      {pending ? "Apagando..." : "Apagar"}
-    </Button>
+      {pending ? "Apagando..." : failed ? "Não apagou, tentar de novo" : "Apagar"}
+    </ConfirmButton>
   );
 }

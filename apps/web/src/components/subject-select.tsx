@@ -8,9 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 
-export type SubjectChoice = { id: string; name: string };
+export type SubjectChoice = {
+  id: string;
+  name: string;
+  /** Puxada pelo usuário no período atual. */
+  mine?: boolean;
+};
 
 const NEW = "__new__";
+
+function renderOption(subject: SubjectChoice) {
+  return (
+    <option key={subject.id} value={subject.id} className="text-ink-900">
+      {subject.name}
+    </option>
+  );
+}
 
 /** Seletor de matéria que também deixa o usuário cadastrar uma que falta. */
 export function SubjectSelect({
@@ -43,6 +56,8 @@ export function SubjectSelect({
     : undefined;
 
   const options = uniqueSubjects([...subjects, ...added], value);
+  const mine = options.filter((subject) => subject.mine);
+  const others = options.filter((subject) => !subject.mine);
 
   function toggleAdding(next: boolean) {
     setAdding(next);
@@ -121,11 +136,18 @@ export function SubjectSelect({
         <option value={NEW} className="text-ink-900">
           + Adicionar outra matéria
         </option>
-        {options.map((subject) => (
-          <option key={subject.id} value={subject.id} className="text-ink-900">
-            {subject.name}
-          </option>
-        ))}
+        {mine.length > 0 ? (
+          <>
+            <optgroup label="Deste período" className="text-ink-500">
+              {mine.map(renderOption)}
+            </optgroup>
+            <optgroup label="Outras matérias" className="text-ink-500">
+              {others.map(renderOption)}
+            </optgroup>
+          </>
+        ) : (
+          others.map(renderOption)
+        )}
       </Select>
 
       {adding ? (

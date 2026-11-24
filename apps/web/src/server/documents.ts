@@ -3,7 +3,14 @@ import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { PDFDocument } from "pdf-lib";
 
-import { MAX_PDF_BYTES, MAX_THUMBNAIL_BYTES, type CreateDocumentInput, type CreateReportInput } from "@respondeaki/core";
+import {
+  dayKey,
+  MAX_PDF_BYTES,
+  MAX_THUMBNAIL_BYTES,
+  termOf,
+  type CreateDocumentInput,
+  type CreateReportInput,
+} from "@respondeaki/core";
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import {
@@ -504,21 +511,37 @@ const listAllSubjects = unstable_cache(
   CATALOG_CACHE,
 );
 
-/** Matérias para os seletores, com as do curso do usuário primeiro. */
+/**
+ * Matérias para os seletores: primeiro as que o usuário puxou no período atual
+ * (`mine`), depois as do curso dele e as demais.
+ */
 export async function listSubjectsForSelect(
   userId: string,
-): Promise<{ id: string; name: string }[]> {
-  const [subjects, user] = await Promise.all([
+): Promise<{ id: string; name: string; mine: boolean }[]> {
+  const [subjects, user, enrollments] = await Promise.all([
     listAllSubjects(),
     prisma.user.findUnique({
       where: { id: userId },
       select: { courseId: true },
     }),
+    prisma.enrollment.findMany({
+      where: { userId, term: termOf(dayKey(new Date())) },
+      select: { subjectId: true },
+    }),
   ]);
 
-  const own = subjects.filter((item) => item.courseId === user?.courseId);
-  const others = subjects.filter((item) => item.courseId !== user?.courseId);
-  return [...own, ...others].map(({ id, name }) => ({ id, name }));
+  const enrolled = new Set(enrollments.map((item) => item.subjectId));
+  const rank = (item: { id: string; courseId: string }) =>
+    enrolled.has(item.id) ? 0 : item.courseId === user?.courseId ? 1 : 2;
+
+  return subjects
+    .map((item) => ({ item, rank: rank(item) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ item }) => ({
+      id: item.id,
+      name: item.name,
+      mine: enrolled.has(item.id),
+    }));
 }
 
 /** Documentos aprovados de um autor — usado no perfil público. */

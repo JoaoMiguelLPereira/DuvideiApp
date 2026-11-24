@@ -34,6 +34,7 @@ export default async function AppLayout({
 
   const navItems = [
     { href: "/painel", label: "Painel" },
+    { href: "/materias", label: "Matérias" },
     { href: "/feed", label: "Feed" },
     { href: "/biblioteca", label: "Biblioteca" },
     { href: "/biblioteca/salvos", label: "Salvos" },

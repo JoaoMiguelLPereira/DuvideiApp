@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { formatDuration, MIN_FEED_SESSION_SECONDS } from "@respondeaki/core";
+import {
+  dayKey,
+  formatDuration,
+  MIN_FEED_SESSION_SECONDS,
+} from "@respondeaki/core";
 
+import { AgendaCard } from "@/components/agenda-card";
 import { GoalEditor } from "@/components/goal-editor";
 import { heatmapIntensity } from "@/components/heatmap";
 import { StudyTimer } from "@/components/study-timer";
+import { SubjectDaysChart } from "@/components/subject-days-chart";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
 import { cn, formatDateTime } from "@/lib/utils";
+import { listAgenda } from "@/server/agenda";
 import { listSubjectsForSelect } from "@/server/documents";
 import { getGoals, getStudyOverview } from "@/server/study";
 
@@ -21,10 +28,12 @@ export default async function PainelPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [overview, subjects, goals] = await Promise.all([
+  const today = dayKey(new Date());
+  const [overview, subjects, goals, agenda] = await Promise.all([
     getStudyOverview(user.id),
     listSubjectsForSelect(user.id),
     getGoals(user.id),
+    listAgenda(user.id, today),
   ]);
 
   const globalGoal = goals.find((goal) => goal.subjectId === null);
@@ -158,6 +167,27 @@ export default async function PainelPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card id="agenda" className="scroll-mt-20">
+        <CardHeader>
+          <CardTitle>Agenda</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AgendaCard items={agenda} subjects={subjects} today={today} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Estudo por matéria nos últimos 7 dias</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SubjectDaysChart
+            series={overview.bySubject.series}
+            days={overview.bySubject.days}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

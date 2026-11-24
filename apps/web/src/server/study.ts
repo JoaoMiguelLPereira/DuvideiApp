@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import {
   buildHeatmapWeeks,
+  studyBySubject,
   summarizeStudy,
   topSubjectsByTime,
   type CreateStudySessionInput,
@@ -40,6 +41,7 @@ export type StudyOverview = {
     }
   >;
   summary: StudySummary;
+  bySubject: ReturnType<typeof studyBySubject>;
 };
 
 /** Fecha sessões que ficaram abertas por mais de 8h. */
@@ -260,7 +262,12 @@ export async function getStudyOverview(
         status: "DONE",
         startedAt: { gte: since },
       },
-      select: { startedAt: true, durationSeconds: true, subjectId: true },
+      select: {
+        startedAt: true,
+        durationSeconds: true,
+        subjectId: true,
+        subject: { select: { name: true } },
+      },
       orderBy: { startedAt: "desc" },
     }),
     prisma.studySession.findMany({
@@ -278,6 +285,14 @@ export async function getStudyOverview(
     active,
     recent,
     summary: summarizeStudy(sessions, { timeZone }),
+    bySubject: studyBySubject(
+      sessions.map((session) => ({
+        startedAt: session.startedAt,
+        durationSeconds: session.durationSeconds,
+        subjectName: session.subject?.name,
+      })),
+      { timeZone },
+    ),
   };
 }
 

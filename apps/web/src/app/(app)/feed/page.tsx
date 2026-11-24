@@ -14,11 +14,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getCurrentUser, isModerator } from "@/lib/session";
-import { formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime } from "@/lib/utils";
 import { listFeed, listShareableSessions, type FeedItem } from "@/server/feed";
 
 import { DeletePostButton } from "./delete-post-button";
 import { FeedComposer } from "./feed-composer";
+import { ShareButton } from "./share-button";
 
 export const metadata: Metadata = { title: "Feed" };
 
@@ -97,6 +98,7 @@ export default async function FeedPage({
           <FeedCard
             key={item.id}
             item={item}
+            isOwn={item.author.id === user.id}
             canDelete={item.author.id === user.id || isModerator(user)}
           />
         ))
@@ -116,9 +118,11 @@ export default async function FeedPage({
 
 function FeedCard({
   item,
+  isOwn,
   canDelete,
 }: {
   item: FeedItem;
+  isOwn: boolean;
   canDelete: boolean;
 }) {
   return (
@@ -155,6 +159,19 @@ function FeedCard({
               {item.session.subject ?? "Estudo livre"}
             </span>
           </div>
+        ) : null}
+
+        {isOwn && item.session ? (
+          <ShareButton
+            postId={item.id}
+            data={{
+              duration: formatDuration(item.session.durationSeconds),
+              subject: item.session.subject ?? "Estudo livre",
+              date: formatDate(item.createdAt),
+              handle: item.author.handle,
+              photoUrl: item.photo?.url ?? null,
+            }}
+          />
         ) : null}
 
         {item.text ? (

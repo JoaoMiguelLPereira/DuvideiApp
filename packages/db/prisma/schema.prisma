@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   // Neon: DATABASE_URL é a conexão com pooler (app em runtime);
   // DATABASE_URL_UNPOOLED é a conexão direta, usada pelo Prisma Migrate.
   url       = env("DATABASE_URL")
@@ -85,6 +85,13 @@ enum CommentParent {
   ANSWER
 }
 
+enum AgendaKind {
+  PROVA
+  TRABALHO
+  LISTA
+  OUTRO
+}
+
 // ---------------------------------------------------------------------------
 // Catálogo acadêmico
 // ---------------------------------------------------------------------------
@@ -128,6 +135,8 @@ model Subject {
   studySessions StudySession[]
   studyGoals    StudyGoal[]
   posts         Post[]
+  agendaItems   AgendaItem[]
+  enrollments   Enrollment[]
 
   @@unique([courseId, slug])
   @@index([courseId])
@@ -164,6 +173,8 @@ model User {
   studyGoals    StudyGoal[]
   posts         Post[]
   feedPosts     FeedPost[]
+  enrollments   Enrollment[]
+  agendaItems   AgendaItem[]
   answers       Answer[]
   votes         Vote[]
   comments      Comment[]
@@ -239,8 +250,8 @@ model DocumentSave {
 // ---------------------------------------------------------------------------
 
 model StudySession {
-  id     String        @id @default(cuid())
-  userId String
+  id              String        @id @default(cuid())
+  userId          String
   // startedAt é sempre gravado pelo SERVIDOR: a duração nunca depende do relógio do cliente
   status          SessionStatus @default(RUNNING)
   mode            SessionMode   @default(FREE)
@@ -276,6 +287,66 @@ model StudyGoal {
   subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
 
   @@unique([userId, subjectId])
+}
+
+// ---------------------------------------------------------------------------
+// Matérias do período
+// ---------------------------------------------------------------------------
+
+/// Matéria que o usuário puxou em um período letivo ("2026.2").
+model Enrollment {
+  userId    String
+  term      String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  slots   ClassSlot[]
+
+  @@id([userId, term, subjectId])
+}
+
+/// Aula na grade da semana. Some junto com a matéria do período.
+model ClassSlot {
+  id        String   @id @default(cuid())
+  userId    String
+  term      String
+  subjectId String
+  weekday   Int // 0 = domingo
+  startTime String // "HH:mm"
+  endTime   String
+  room      String?
+  createdAt DateTime @default(now())
+
+  enrollment Enrollment @relation(fields: [userId, term, subjectId], references: [userId, term, subjectId], onDelete: Cascade)
+
+  @@index([userId, term])
+}
+
+// ---------------------------------------------------------------------------
+// Agenda
+// ---------------------------------------------------------------------------
+
+/// Compromisso particular do usuário (prova, trabalho, lista...).
+model AgendaItem {
+  id        String     @id @default(cuid())
+  userId    String
+  subjectId String?
+  kind      AgendaKind
+  title     String
+  // só o dia, sem fuso: "prova dia 10" é dia 10 em qualquer lugar
+  date      DateTime   @db.Date
+  time      String? // "HH:mm"
+  notes     String?
+  doneAt    DateTime?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
 }
 
 // ---------------------------------------------------------------------------
