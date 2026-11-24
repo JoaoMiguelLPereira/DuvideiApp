@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
@@ -8,13 +8,28 @@ import { buttonClass } from "@/components/ui/button";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 
+async function HeaderAvatar({
+  userId,
+  name,
+}: {
+  userId: string;
+  name: string;
+}) {
+  return (
+    <Avatar
+      src={await getAvatarUrl(userId)}
+      name={name}
+      className="size-9 rounded-xl text-sm"
+    />
+  );
+}
+
 export default async function AppLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const avatarUrl = await getAvatarUrl(user.id);
   const firstName = user.name.split(" ")[0] || user.name;
 
   const navItems = [
@@ -66,11 +81,13 @@ export default async function AppLayout({
               </p>
             </div>
             <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
-              <Avatar
-                src={avatarUrl}
-                name={user.name}
-                className="size-9 rounded-xl text-sm"
-              />
+              <Suspense
+                fallback={
+                  <div className="size-9 rounded-xl bg-ink-100" aria-hidden />
+                }
+              >
+                <HeaderAvatar userId={user.id} name={user.name} />
+              </Suspense>
             </Link>
             <form action={logoutAction}>
               <button type="submit" className={buttonClass("ghost", "sm")}>

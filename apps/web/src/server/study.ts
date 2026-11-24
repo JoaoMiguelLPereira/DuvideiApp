@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import {
   buildHeatmapWeeks,
   summarizeStudy,
@@ -115,23 +117,41 @@ export async function getActiveSession(
   });
 }
 
+/**
+ * Sessão ativa, fechando antes as que passaram de 8h. Só gasta as consultas de
+ * fechamento quando a ativa está mesmo vencida — o caso raro.
+ */
+async function getFreshActiveSession(
+  userId: string,
+): Promise<StudySession | null> {
+  const active = await getActiveSession(userId);
+  if (!active || active.startedAt.getTime() >= Date.now() - STALE_SESSION_MS) {
+    return active;
+  }
+
+  await closeStaleSessions(userId);
+  return getActiveSession(userId);
+}
+
 export async function startStudySession(
   userId: string,
   input: CreateStudySessionInput,
 ): Promise<StudySession> {
-  await closeStaleSessions(userId);
+  const [active, subject] = await Promise.all([
+    getFreshActiveSession(userId),
+    input.subjectId
+      ? prisma.subject.findUnique({
+          where: { id: input.subjectId },
+          select: { id: true },
+        })
+      : null,
+  ]);
 
-  const active = await getActiveSession(userId);
   if (active) {
     throw new StudyError("Você já tem uma sessão em andamento.", 409);
   }
-
-  if (input.subjectId) {
-    const subject = await prisma.subject.findUnique({
-      where: { id: input.subjectId },
-      select: { id: true },
-    });
-    if (!subject) throw new StudyError("Matéria inválida.", 404);
+  if (input.subjectId && !subject) {
+    throw new StudyError("Matéria inválida.", 404);
   }
 
   return prisma.studySession.create({
@@ -230,12 +250,10 @@ export async function getStudyOverview(
   userId: string,
   timeZone = "America/Sao_Paulo",
 ): Promise<StudyOverview> {
-  await closeStaleSessions(userId);
-
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
 
   const [active, sessions, recent] = await Promise.all([
-    getActiveSession(userId),
+    getFreshActiveSession(userId),
     prisma.studySession.findMany({
       where: {
         userId,
@@ -328,7 +346,7 @@ export type PublicProfile = {
  * Dados públicos do perfil. Só entram sessões `PUBLIC` e documentos aprovados —
  * nada privado vaza para visitantes.
  */
-export async function getPublicProfile(
+export const getPublicProfile = cache(async function getPublicProfile(
   handle: string,
 ): Promise<PublicProfile | null> {
   const user = await prisma.user.findUnique({
@@ -351,7 +369,12 @@ export async function getPublicProfile(
   const [sessions, documents, avatarUrl] = await Promise.all([
     prisma.studySession.findMany({
       where: { userId: user.id, status: "DONE", visibility: "PUBLIC" },
-      select: { startedAt: true, durationSeconds: true, subjectId: true },
+      select: {
+        startedAt: true,
+        durationSeconds: true,
+        subjectId: true,
+        subject: { select: { name: true } },
+      },
     }),
     listPublicDocuments(user.id),
     getAvatarUrl(user.id),
@@ -361,22 +384,12 @@ export async function getPublicProfile(
   const summary = summarizeStudy(sessions, { timeZone });
   const heatmap = buildHeatmapWeeks(sessions, { timeZone, weeks: 17 });
 
-  const subjectIds = [
-    ...new Set(
-      sessions
-        .map((session) => session.subjectId)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
-
-  const subjects = subjectIds.length
-    ? await prisma.subject.findMany({
-        where: { id: { in: subjectIds } },
-        select: { id: true, name: true },
-      })
-    : [];
-
-  const names = Object.fromEntries(subjects.map((subject) => [subject.id, subject.name]));
+  const names: Record<string, string> = {};
+  for (const session of sessions) {
+    if (session.subjectId && session.subject) {
+      names[session.subjectId] = session.subject.name;
+    }
+  }
 
   return {
     user: {
@@ -395,4 +408,4 @@ export async function getPublicProfile(
     documents,
     publicSessionsCount: sessions.length,
   };
-}
+});

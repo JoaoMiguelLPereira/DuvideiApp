@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { unstable_cache } from "next/cache";
 import { PDFDocument } from "pdf-lib";
 
 import { MAX_PDF_BYTES, MAX_THUMBNAIL_BYTES, type CreateDocumentInput, type CreateReportInput } from "@respondeaki/core";
@@ -487,19 +488,26 @@ export async function getDocumentThumbnail(
   return { document, buffer };
 }
 
-export async function listSubjectsForSelect() {
-  return prisma.subject.findMany({
-    orderBy: [{ course: { name: "asc" } }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      code: true,
-      course: {
-        select: { name: true, institution: { select: { name: true } } },
+/** Tag do catálogo: quem cria matéria deve invalidá-la. */
+export const CATALOG_TAG = "catalog";
+
+// o catálogo muda pouco; 5 min cobre alterações feitas direto no banco (seed)
+const CATALOG_CACHE = { tags: [CATALOG_TAG], revalidate: 300 };
+
+export const listSubjectsForSelect = unstable_cache(
+  async () =>
+    prisma.subject.findMany({
+      orderBy: [{ course: { name: "asc" } }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        code: true,
+        course: { select: { name: true } },
       },
-    },
-  });
-}
+    }),
+  ["subjects-for-select"],
+  CATALOG_CACHE,
+);
 
 /** Documentos aprovados de um autor — usado no perfil público. */
 export async function listPublicDocuments(
@@ -517,16 +525,21 @@ export async function listPublicDocuments(
 export const FALLBACK_INSTITUTION_SLUG = "geral";
 
 /** Instituições com seus cursos — para o formulário de perfil. */
-export async function listInstitutionsWithCourses() {
-  return prisma.institution.findMany({
-    where: { slug: { not: FALLBACK_INSTITUTION_SLUG } },
-    orderBy: { name: "asc" },
-    include: {
-      courses: {
-        orderBy: { name: "asc" },
-        select: { id: true, name: true },
+export const listInstitutionsWithCourses = unstable_cache(
+  async () =>
+    prisma.institution.findMany({
+      where: { slug: { not: FALLBACK_INSTITUTION_SLUG } },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        courses: {
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        },
       },
-    },
-  });
-}
+    }),
+  ["institutions-with-courses"],
+  CATALOG_CACHE,
+);
 

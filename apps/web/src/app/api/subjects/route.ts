@@ -1,8 +1,10 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { createSubjectSchema } from "@respondeaki/core";
 
 import { getCurrentUser } from "@/lib/session";
+import { CATALOG_TAG } from "@/server/documents";
 import { createSubject } from "@/server/subjects";
 
 export async function POST(request: Request) {
@@ -23,6 +25,7 @@ export async function POST(request: Request) {
 
   try {
     const subject = await createSubject(user.id, parsed.data);
+    revalidateTag(CATALOG_TAG);
     return NextResponse.json(subject, { status: 201 });
   } catch (error) {
     console.error("[api/subjects]", error);

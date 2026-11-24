@@ -2,7 +2,9 @@
 // Domínios: catálogo acadêmico, biblioteca de PDFs, sessões de estudo e dúvidas.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // carrega as relações com JOIN: cada consulta a mais custa uma ida ao banco
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

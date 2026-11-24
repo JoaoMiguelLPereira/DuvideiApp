@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { MAX_AVATAR_BYTES } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
@@ -52,9 +54,11 @@ export async function getAvatarUrls(
   );
 }
 
-export async function getAvatarUrl(userId: string): Promise<string | null> {
-  return (await getAvatarUrls([userId])).get(userId) ?? null;
-}
+/** Uma consulta por requisição, mesmo com layout e página pedindo a foto. */
+export const getAvatarUrl = cache(
+  async (userId: string): Promise<string | null> =>
+    (await getAvatarUrls([userId])).get(userId) ?? null,
+);
 
 export async function readAvatar(
   handle: string,
