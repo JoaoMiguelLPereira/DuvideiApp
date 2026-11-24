@@ -7,8 +7,8 @@ describe("updateProfileSchema", () => {
     expect(
       updateProfileSchema.safeParse({
         bio: null,
-        institutionId: null,
-        courseId: null,
+        institution: null,
+        course: null,
       }).success,
     ).toBe(true);
   });

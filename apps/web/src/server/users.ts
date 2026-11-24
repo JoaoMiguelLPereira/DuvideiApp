@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { hash } from "bcryptjs";
 
 import type { RegisterInput, UpdateProfileInput } from "@respondeaki/core";
+import { findCourse, findInstitution } from "@respondeaki/core/engineering";
 import { prisma, type Prisma } from "@respondeaki/db";
 
 export class EmailAlreadyInUseError extends Error {
@@ -98,36 +99,78 @@ export async function createUser(input: RegisterInput) {
   }
 }
 
+/**
+ * Garante no banco a faculdade escolhida no catálogo. As linhas só são criadas
+ * quando alguém escolhe, então o banco não carrega o catálogo inteiro.
+ */
+async function ensureInstitution(slug: string): Promise<string> {
+  const item = findInstitution(slug);
+  if (!item) throw new ProfileError("Faculdade inválida.", 404);
+
+  const institution = await prisma.institution.upsert({
+    where: { slug: item.slug },
+    update: {},
+    create: { slug: item.slug, name: item.name, state: item.state },
+    select: { id: true },
+  });
+  return institution.id;
+}
+
+async function ensureCourse(
+  institutionId: string,
+  slug: string,
+): Promise<string> {
+  const item = findCourse(slug);
+  if (!item) throw new ProfileError("Curso inválido.", 404);
+
+  const course = await prisma.course.upsert({
+    where: { institutionId_slug: { institutionId, slug: item.slug } },
+    update: {},
+    create: { institutionId, slug: item.slug, name: item.name },
+    select: { id: true },
+  });
+  return course.id;
+}
+
 export async function updateProfile(userId: string, input: UpdateProfileInput) {
-  const data: Prisma.UserUpdateInput = {};
+  const data: Prisma.UserUncheckedUpdateInput = {};
 
   if (input.bio !== undefined) {
     data.bio = input.bio?.trim() || null;
   }
 
-  if (input.institutionId !== undefined) {
-    if (input.institutionId) {
-      const institution = await prisma.institution.findUnique({
-        where: { id: input.institutionId },
-        select: { id: true },
-      });
-      if (!institution) throw new ProfileError("Instituição inválida.", 404);
-      data.institution = { connect: { id: input.institutionId } };
-    } else {
-      data.institution = { disconnect: true };
-    }
+  // valida o curso antes de criar a faculdade, para não deixar linha solta
+  if (input.course && !findCourse(input.course)) {
+    throw new ProfileError("Curso inválido.", 404);
   }
 
-  if (input.courseId !== undefined) {
-    if (input.courseId) {
-      const course = await prisma.course.findUnique({
-        where: { id: input.courseId },
-        select: { id: true },
-      });
-      if (!course) throw new ProfileError("Curso inválido.", 404);
-      data.course = { connect: { id: input.courseId } };
+  if (input.institution !== undefined) {
+    data.institutionId = input.institution
+      ? await ensureInstitution(input.institution)
+      : null;
+    // o curso pertence à faculdade: trocar uma desfaz a outra
+    data.courseId = null;
+  }
+
+  if (input.course !== undefined) {
+    if (input.course) {
+      const institutionId =
+        data.institutionId ??
+        (input.institution === undefined
+          ? (
+              await prisma.user.findUnique({
+                where: { id: userId },
+                select: { institutionId: true },
+              })
+            )?.institutionId
+          : null);
+
+      if (typeof institutionId !== "string") {
+        throw new ProfileError("Escolha a faculdade antes do curso.", 422);
+      }
+      data.courseId = await ensureCourse(institutionId, input.course);
     } else {
-      data.course = { disconnect: true };
+      data.courseId = null;
     }
   }
 
@@ -141,6 +184,10 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
 export async function getUserProfileData(userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
-    select: { bio: true, institutionId: true, courseId: true },
+    select: {
+      bio: true,
+      institution: { select: { slug: true, name: true } },
+      course: { select: { slug: true, name: true } },
+    },
   });
 }

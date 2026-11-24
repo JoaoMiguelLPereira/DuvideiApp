@@ -3,30 +3,47 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import {
+  engineeringCourses,
+  engineeringInstitutions,
+  institutionLabel,
+} from "@respondeaki/core/engineering";
+
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label, Select, Textarea } from "@/components/ui/form";
+import { Combobox } from "@/components/ui/combobox";
+import { Label, Textarea } from "@/components/ui/form";
 
-type Institution = { id: string; name: string; courses: { id: string; name: string }[] };
+type Choice = { slug: string; name: string };
+
+const institutionOptions = engineeringInstitutions.map((item) => ({
+  value: item.slug,
+  label: institutionLabel(item),
+}));
+
+const courseOptions = engineeringCourses.map((item) => ({
+  value: item.slug,
+  label: item.name,
+}));
 
 export function ProfileForm({
   initial,
-  institutions,
 }: {
-  initial: { bio: string | null; institutionId: string | null; courseId: string | null };
-  institutions: Institution[];
+  initial: {
+    bio: string | null;
+    institution: Choice | null;
+    course: Choice | null;
+  };
 }) {
   const router = useRouter();
   const [bio, setBio] = useState(initial.bio ?? "");
-  const [institutionId, setInstitutionId] = useState(initial.institutionId ?? "");
-  const [courseId, setCourseId] = useState(initial.courseId ?? "");
+  const initialInstitution = initial.institution?.slug ?? "";
+  const initialCourse = initial.course?.slug ?? "";
+  const [institution, setInstitution] = useState(initialInstitution);
+  const [course, setCourse] = useState(initialCourse);
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const courses =
-    institutions.find((institution) => institution.id === institutionId)
-      ?.courses ?? [];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,8 +57,12 @@ export function ProfileForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bio: bio.trim() || null,
-          institutionId: institutionId || null,
-          courseId: courseId || null,
+          // só o que mudou: um valor antigo, fora do catálogo, fica como está
+          ...(institution !== initialInstitution
+            ? { institution: institution || null, course: course || null }
+            : course !== initialCourse
+              ? { course: course || null }
+              : {}),
         }),
       });
 
@@ -81,39 +102,33 @@ export function ProfileForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="institutionId">Faculdade</Label>
-          <Select
-            id="institutionId"
-            value={institutionId}
-            onChange={(event) => {
-              setInstitutionId(event.target.value);
-              setCourseId("");
+          <Label htmlFor="institution">Faculdade</Label>
+          <Combobox
+            id="institution"
+            options={institutionOptions}
+            value={institution}
+            fallbackLabel={initial.institution?.name}
+            placeholder="Busque por nome ou sigla"
+            onChange={(next) => {
+              if (next !== institution && !next) setCourse("");
+              setInstitution(next);
             }}
-          >
-            <option value="">Não informar</option>
-            {institutions.map((institution) => (
-              <option key={institution.id} value={institution.id}>
-                {institution.name}
-              </option>
-            ))}
-          </Select>
+          />
         </div>
 
         <div>
-          <Label htmlFor="courseId">Curso</Label>
-          <Select
-            id="courseId"
-            value={courseId}
-            disabled={!institutionId}
-            onChange={(event) => setCourseId(event.target.value)}
-          >
-            <option value="">{institutionId ? "Selecione o curso" : "Escolha a faculdade antes"}</option>
-            {courses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.name}
-              </option>
-            ))}
-          </Select>
+          <Label htmlFor="course">Curso</Label>
+          <Combobox
+            id="course"
+            options={courseOptions}
+            value={course}
+            fallbackLabel={initial.course?.name}
+            disabled={!institution}
+            placeholder={
+              institution ? "Busque o curso" : "Escolha a faculdade antes"
+            }
+            onChange={setCourse}
+          />
         </div>
       </div>
 

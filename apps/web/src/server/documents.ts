@@ -524,22 +524,3 @@ export async function listPublicDocuments(
 /** Instituição interna que guarda matérias de quem não informou o curso. */
 export const FALLBACK_INSTITUTION_SLUG = "geral";
 
-/** Instituições com seus cursos — para o formulário de perfil. */
-export const listInstitutionsWithCourses = unstable_cache(
-  async () =>
-    prisma.institution.findMany({
-      where: { slug: { not: FALLBACK_INSTITUTION_SLUG } },
-      orderBy: { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        courses: {
-          orderBy: { name: "asc" },
-          select: { id: true, name: true },
-        },
-      },
-    }),
-  ["institutions-with-courses"],
-  CATALOG_CACHE,
-);
-

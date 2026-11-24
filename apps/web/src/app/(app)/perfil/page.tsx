@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
-import { listInstitutionsWithCourses } from "@/server/documents";
 import { getUserProfileData } from "@/server/users";
 
 import { AvatarEditor } from "./avatar-editor";
@@ -23,9 +22,8 @@ export default async function PerfilPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [profileData, institutions, avatarUrl] = await Promise.all([
+  const [profileData, avatarUrl] = await Promise.all([
     getUserProfileData(user.id),
-    listInstitutionsWithCourses(),
     getAvatarUrl(user.id),
   ]);
 
@@ -75,10 +73,9 @@ export default async function PerfilPage() {
           <ProfileForm
             initial={{
               bio: profileData?.bio ?? null,
-              institutionId: profileData?.institutionId ?? null,
-              courseId: profileData?.courseId ?? null,
+              institution: profileData?.institution ?? null,
+              course: profileData?.course ?? null,
             }}
-            institutions={institutions}
           />
         </CardContent>
       </Card>
