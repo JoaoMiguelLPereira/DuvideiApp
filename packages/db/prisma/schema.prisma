@@ -161,6 +161,7 @@ model User {
   studySessions StudySession[]
   studyGoals    StudyGoal[]
   posts         Post[]
+  feedPosts     FeedPost[]
   answers       Answer[]
   votes         Vote[]
   comments      Comment[]
@@ -252,8 +253,9 @@ model StudySession {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject?  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  feedPost FeedPost?
 
   @@index([userId, startedAt])
   @@index([userId, status])
@@ -272,6 +274,38 @@ model StudyGoal {
   subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
 
   @@unique([userId, subjectId])
+}
+
+// ---------------------------------------------------------------------------
+// Feed de estudos
+// ---------------------------------------------------------------------------
+
+/// Publicação do feed: uma sessão concluída, uma foto, ou as duas coisas.
+model FeedPost {
+  id        String   @id @default(cuid())
+  authorId  String
+  // cada sessão só pode ser publicada uma vez
+  sessionId String?  @unique
+  text      String?
+  createdAt DateTime @default(now())
+
+  author  User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  session StudySession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  photo   FeedPhoto?
+
+  @@index([createdAt])
+  @@index([authorId, createdAt])
+}
+
+/// Em tabela própria para o feed ser lido sem carregar as imagens.
+model FeedPhoto {
+  postId      String @id
+  contentType String
+  bytes       Bytes
+  width       Int
+  height      Int
+
+  post FeedPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------

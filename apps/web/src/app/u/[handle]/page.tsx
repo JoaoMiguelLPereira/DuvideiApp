@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { formatHours } from "@respondeaki/core";
 
+import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { Heatmap } from "@/components/heatmap";
 import { SiteHeader } from "@/components/site-header";
@@ -56,13 +57,6 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
     { label: "Sessões públicas", value: String(publicSessionsCount) },
   ];
 
-  const initials = user.name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
     <div className="min-h-dvh bg-ink-50">
       <SiteHeader />
@@ -70,9 +64,11 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
       <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
         <Card>
           <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-brand-600 text-2xl font-bold text-white">
-              {initials}
-            </div>
+            <Avatar
+              src={user.image}
+              name={user.name}
+              className="size-20 rounded-2xl text-2xl"
+            />
 
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3">

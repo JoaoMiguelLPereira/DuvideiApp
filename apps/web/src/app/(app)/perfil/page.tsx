@@ -10,9 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
+import { getAvatarUrl } from "@/server/avatars";
 import { listInstitutionsWithCourses } from "@/server/documents";
 import { getUserProfileData } from "@/server/users";
 
+import { AvatarEditor } from "./avatar-editor";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Meu perfil" };
@@ -21,9 +23,10 @@ export default async function PerfilPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [profileData, institutions] = await Promise.all([
+  const [profileData, institutions, avatarUrl] = await Promise.all([
     getUserProfileData(user.id),
     listInstitutionsWithCourses(),
+    getAvatarUrl(user.id),
   ]);
 
   return (
@@ -48,6 +51,18 @@ export default async function PerfilPage() {
           Ver página pública →
         </Link>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Foto de perfil</CardTitle>
+          <CardDescription>
+            Aparece no topo do site e na sua página pública.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AvatarEditor name={user.name} avatarUrl={avatarUrl} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

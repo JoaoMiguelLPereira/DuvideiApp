@@ -1,0 +1,66 @@
+import { NextResponse } from "next/server";
+
+import { createFeedPostSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
+
+import { getCurrentUser } from "@/lib/session";
+import { createFeedPost, FeedError } from "@/server/feed";
+
+/** multipart/form-data: sessionId?, text?, photo?, photoWidth?, photoHeight? */
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  // recusa antes de ler o corpo (folga para o texto e os campos)
+  const length = Number(request.headers.get("content-length") ?? 0);
+  if (length > MAX_FEED_PHOTO_BYTES + 16 * 1024) {
+    return NextResponse.json(
+      { error: "A foto é grande demais." },
+      { status: 413 },
+    );
+  }
+
+  const form = await request.formData().catch(() => null);
+  if (!form) {
+    return NextResponse.json({ error: "Dados inválidos." }, { status: 422 });
+  }
+
+  const parsed = createFeedPostSchema.safeParse({
+    sessionId: form.get("sessionId") || undefined,
+    text: form.get("text") || undefined,
+    photoWidth: form.get("photoWidth") || undefined,
+    photoHeight: form.get("photoHeight") || undefined,
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Dados inválidos." },
+      { status: 422 },
+    );
+  }
+
+  const file = form.get("photo");
+  const photo =
+    file instanceof File && file.size > 0
+      ? Buffer.from(await file.arrayBuffer())
+      : null;
+
+  try {
+    const post = await createFeedPost(user.id, parsed.data, photo);
+    return NextResponse.json(post, { status: 201 });
+  } catch (error) {
+    if (error instanceof FeedError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
+    }
+
+    console.error("[api/feed]", error);
+    return NextResponse.json(
+      { error: "Erro interno ao publicar." },
+      { status: 500 },
+    );
+  }
+}

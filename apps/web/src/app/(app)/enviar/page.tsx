@@ -45,20 +45,15 @@ export default async function EnviarPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {subjects.length === 0 ? (
-            <p className="text-sm text-ink-500">
-              O catálogo de matérias está vazio. Rode{" "}
-              <code className="rounded bg-ink-100 px-1.5 py-0.5 text-xs">
-                pnpm db:seed
-              </code>{" "}
-              para carregar as instituições e cursos de exemplo.
-            </p>
-          ) : (
-            <UploadForm
-              subjects={subjects}
-              maxSizeMb={MAX_PDF_SIZE_MB}
-            />
-          )}
+          <UploadForm
+            subjects={subjects.map((subject) => ({
+              id: subject.id,
+              name: subject.name,
+              code: subject.code,
+              course: subject.course.name,
+            }))}
+            maxSizeMb={MAX_PDF_SIZE_MB}
+          />
         </CardContent>
       </Card>
     </div>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { POMODORO } from "@respondeaki/core";
 
 import { CircularTimer } from "@/components/circular-timer";
+import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
   phaseDurationMs,
@@ -37,6 +38,7 @@ export function CronometroClient({
 }) {
   const timer = useStudySession(active);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
+  const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
   const [targetMin, setTargetMin] = useState(60);
@@ -134,17 +136,13 @@ export function CronometroClient({
           </div>
         ) : (
           <>
-            <Select
+            <SubjectSelect
+              subjects={subjects}
               value={subjectId}
-              onChange={(event) => setSubjectId(event.target.value)}
-            >
-              <option value="">Sem matéria específica</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name} — {subject.course}
-                </option>
-              ))}
-            </Select>
+              onChange={setSubjectId}
+              onAddingChange={setAddingSubject}
+              placeholder="Sem matéria específica"
+            />
 
             <div className="grid grid-cols-2 gap-3">
               <Select
@@ -188,7 +186,7 @@ export function CronometroClient({
             <Button
               className="w-full"
               size="lg"
-              disabled={timer.pending}
+              disabled={timer.pending || addingSubject}
               onClick={() => void handleStart()}
             >
               {timer.pending ? "Iniciando..." : "Iniciar"}

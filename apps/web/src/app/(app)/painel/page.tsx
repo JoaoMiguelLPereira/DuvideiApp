@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { formatDuration } from "@respondeaki/core";
+import { formatDuration, MIN_FEED_SESSION_SECONDS } from "@respondeaki/core";
 
 import { GoalEditor } from "@/components/goal-editor";
 import { heatmapIntensity } from "@/components/heatmap";
@@ -135,6 +135,18 @@ export default async function PainelPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
+                      {session.feedPost ? (
+                        <Badge variant="success">no feed</Badge>
+                      ) : session.status === "DONE" &&
+                        (session.durationSeconds ?? 0) >=
+                          MIN_FEED_SESSION_SECONDS ? (
+                        <Link
+                          href={`/feed?sessao=${session.id}`}
+                          className="text-xs font-medium text-brand-700 hover:underline"
+                        >
+                          Publicar
+                        </Link>
+                      ) : null}
                       {session.visibility === "PUBLIC" ? (
                         <Badge variant="brand">público</Badge>
                       ) : null}

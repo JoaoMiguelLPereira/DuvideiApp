@@ -102,7 +102,7 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
   const data: Prisma.UserUpdateInput = {};
 
   if (input.bio !== undefined) {
-    data.bio = input.bio.trim() ? input.bio.trim() : null;
+    data.bio = input.bio?.trim() || null;
   }
 
   if (input.institutionId !== undefined) {

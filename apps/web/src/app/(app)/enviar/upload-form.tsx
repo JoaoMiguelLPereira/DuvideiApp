@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { DOCUMENT_TYPES, documentTypeLabels } from "@respondeaki/core";
 
+import { SubjectSelect, type SubjectChoice } from "@/components/subject-select";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
@@ -42,26 +43,20 @@ async function generateThumbnail(file: File): Promise<Blob | null> {
   }
 }
 
-type Subject = {
-  id: string;
-  name: string;
-  code: string | null;
-  course: { name: string; institution: { name: string } };
-};
-
 type Status = "idle" | "uploading" | "saving";
 
 export function UploadForm({
   subjects,
   maxSizeMb,
 }: {
-  subjects: Subject[];
+  subjects: SubjectChoice[];
   maxSizeMb: number;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [label, setLabel] = useState("");
+  const [subjectId, setSubjectId] = useState("");
 
   const busy = status !== "idle";
 
@@ -73,6 +68,10 @@ export function UploadForm({
     const data = new FormData(form);
     const file = data.get("file");
 
+    if (!subjectId) {
+      setError("Escolha a matéria ou adicione uma nova.");
+      return;
+    }
     if (!(file instanceof File) || file.size === 0) {
       setError("Escolha um arquivo PDF.");
       return;
@@ -146,7 +145,7 @@ export function UploadForm({
         body: JSON.stringify({
           fileKey: upload.fileKey,
           thumbnailKey,
-          subjectId: data.get("subjectId"),
+          subjectId,
           type: data.get("type"),
           title: data.get("title"),
           description: data.get("description") || undefined,
@@ -190,17 +189,13 @@ export function UploadForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="subjectId">Matéria</Label>
-          <Select id="subjectId" name="subjectId" required defaultValue="">
-            <option value="" disabled>
-              Selecione a matéria
-            </option>
-            {subjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>
-                {subject.course.name} · {subject.name}
-                {subject.code ? ` (${subject.code})` : ""}
-              </option>
-            ))}
-          </Select>
+          <SubjectSelect
+            id="subjectId"
+            subjects={subjects}
+            value={subjectId}
+            onChange={setSubjectId}
+            placeholder="Selecione a matéria"
+          />
         </div>
 
         <div>

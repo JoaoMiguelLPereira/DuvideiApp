@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { POMODORO, elapsedSeconds, formatClock } from "@respondeaki/core";
 
+import { SubjectSelect } from "@/components/subject-select";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
@@ -51,6 +52,7 @@ export function StudyTimer({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
+  const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
 
@@ -351,19 +353,14 @@ export function StudyTimer({
           </div>
         ) : (
           <>
-            <Select
+            <SubjectSelect
+              subjects={subjects}
               value={subjectId}
-              onChange={(event) => setSubjectId(event.target.value)}
-              className="border-white/15 bg-white/10 text-white"
-              aria-label="Matéria da sessão"
-            >
-              <option value="">Sem matéria específica</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id} className="text-ink-900">
-                  {subject.name} — {subject.course}
-                </option>
-              ))}
-            </Select>
+              onChange={setSubjectId}
+              onAddingChange={setAddingSubject}
+              placeholder="Sem matéria específica"
+              dark
+            />
 
             <Select
               value={mode}
@@ -392,8 +389,9 @@ export function StudyTimer({
             </label>
 
             <Button
-              className="w-full bg-white text-ink-900 hover:bg-white/90"
-              disabled={pending}
+              variant="secondary"
+              className="w-full"
+              disabled={pending || addingSubject}
               onClick={() => void startSession()}
             >
               {pending ? "Iniciando..." : "Iniciar sessão"}

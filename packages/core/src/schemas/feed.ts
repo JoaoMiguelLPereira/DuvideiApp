@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+/** Maior lado da foto do feed, em pixels (o browser reduz antes de enviar). */
+export const FEED_PHOTO_MAX_SIDE = 1280;
+export const MAX_FEED_PHOTO_BYTES = 600 * 1024;
+export const MAX_FEED_TEXT = 500;
+
+/** Sessões menores que isto não aparecem para publicar. */
+export const MIN_FEED_SESSION_SECONDS = 60;
+
+const photoSide = z.coerce.number().int().min(1).max(FEED_PHOTO_MAX_SIDE);
+
+export const createFeedPostSchema = z.object({
+  sessionId: z.string().min(1).max(64).nullish(),
+  text: z
+    .string()
+    .trim()
+    .max(MAX_FEED_TEXT, `Use no máximo ${MAX_FEED_TEXT} caracteres`)
+    .nullish(),
+  photoWidth: photoSide.optional(),
+  photoHeight: photoSide.optional(),
+});
+
+export type CreateFeedPostInput = z.infer<typeof createFeedPostSchema>;
+
+/** Reduz mantendo a proporção para caber em `max`; nunca amplia. */
+export function fitWithin(
+  width: number,
+  height: number,
+  max: number,
+): { width: number; height: number } {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}

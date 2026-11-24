@@ -6,7 +6,6 @@ export type SessionUser = {
   email: string;
   handle: string;
   role: "USER" | "MODERATOR" | "ADMIN";
-  image?: string | null;
 };
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
@@ -19,7 +18,6 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     email: session.user.email ?? "",
     handle: session.user.handle,
     role: session.user.role,
-    image: session.user.image,
   };
 }
 

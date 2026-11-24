@@ -36,7 +36,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             id: true,
             name: true,
             email: true,
-            image: true,
             handle: true,
             role: true,
             passwordHash: true,
@@ -48,11 +47,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const valid = await compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
 
+        // sem `image`: a foto é um data URL e estouraria o cookie da sessão
         return {
           id: user.id,
           name: user.name,
           email: user.email,
-          image: user.image,
           handle: user.handle,
           role: user.role,
         };

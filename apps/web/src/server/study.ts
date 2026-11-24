@@ -10,6 +10,7 @@ import {
 } from "@respondeaki/core";
 import { prisma, type StudySession } from "@respondeaki/db";
 
+import { getAvatarUrl } from "@/server/avatars";
 import {
   listPublicDocuments,
   type DocumentWithRelations,
@@ -30,7 +31,12 @@ const STALE_SESSION_MS = 8 * 60 * 60 * 1000;
 
 export type StudyOverview = {
   active: StudySession | null;
-  recent: Array<StudySession & { subject: { name: string } | null }>;
+  recent: Array<
+    StudySession & {
+      subject: { name: string } | null;
+      feedPost: { id: string } | null;
+    }
+  >;
   summary: StudySummary;
 };
 
@@ -243,7 +249,10 @@ export async function getStudyOverview(
       where: { userId, status: { in: ["DONE", "ABANDONED"] } },
       orderBy: { startedAt: "desc" },
       take: 6,
-      include: { subject: { select: { name: true } } },
+      include: {
+        subject: { select: { name: true } },
+        feedPost: { select: { id: true } },
+      },
     }),
   ]);
 
@@ -329,7 +338,6 @@ export async function getPublicProfile(
       name: true,
       handle: true,
       bio: true,
-      image: true,
       createdAt: true,
       reputation: true,
       timezone: true,
@@ -340,12 +348,13 @@ export async function getPublicProfile(
 
   if (!user) return null;
 
-  const [sessions, documents] = await Promise.all([
+  const [sessions, documents, avatarUrl] = await Promise.all([
     prisma.studySession.findMany({
       where: { userId: user.id, status: "DONE", visibility: "PUBLIC" },
       select: { startedAt: true, durationSeconds: true, subjectId: true },
     }),
     listPublicDocuments(user.id),
+    getAvatarUrl(user.id),
   ]);
 
   const timeZone = user.timezone ?? "America/Sao_Paulo";
@@ -374,7 +383,7 @@ export async function getPublicProfile(
       name: user.name,
       handle: user.handle,
       bio: user.bio,
-      image: user.image,
+      image: avatarUrl,
       createdAt: user.createdAt,
       reputation: user.reputation,
       institution: user.institution?.name ?? null,
