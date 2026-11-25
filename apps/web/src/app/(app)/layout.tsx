@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
+import { NotificationBell } from "@/components/notification-bell";
 import { buttonClass } from "@/components/ui/button";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
@@ -82,6 +83,7 @@ export default async function AppLayout({
                 @{user.handle}
               </p>
             </div>
+            <NotificationBell />
             <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
               <Suspense
                 fallback={

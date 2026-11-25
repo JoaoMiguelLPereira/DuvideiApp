@@ -3,15 +3,37 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Avatar } from "@/components/avatar";
+import { FollowButton } from "@/components/follow-button";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/form";
 import { getCurrentUser } from "@/lib/session";
-import { MIN_PEOPLE_QUERY, searchPeople } from "@/server/people";
+import {
+  listFollows,
+  MIN_PEOPLE_QUERY,
+  searchPeople,
+  type FollowList,
+} from "@/server/people";
 
 export const metadata: Metadata = { title: "Pessoas" };
 
-type SearchParams = Promise<{ q?: string | string[] }>;
+type SearchParams = Promise<{
+  q?: string | string[];
+  lista?: string | string[];
+}>;
+
+const LISTS: { key: FollowList; label: string; empty: string }[] = [
+  {
+    key: "seguindo",
+    label: "Seguindo",
+    empty: "Você ainda não segue ninguém. Busque alguém acima.",
+  },
+  {
+    key: "seguidores",
+    label: "Seguidores",
+    empty: "Ninguém segue você ainda.",
+  },
+];
 
 export default async function PessoasPage({
   searchParams,
@@ -21,9 +43,13 @@ export default async function PessoasPage({
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const raw = (await searchParams).q;
-  const query = typeof raw === "string" ? raw.trim().slice(0, 60) : "";
-  const people = query ? await searchPeople(query) : [];
+  const params = await searchParams;
+  const query = typeof params.q === "string" ? params.q.trim().slice(0, 60) : "";
+  const list = LISTS.find((item) => item.key === params.lista) ?? LISTS[0];
+
+  const people = query
+    ? await searchPeople(query, user.id)
+    : await listFollows(user.id, list.key);
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -36,8 +62,9 @@ export default async function PessoasPage({
         </p>
       </div>
 
-      <form method="get" className="flex gap-2">
+      <form method="get" action="/pessoas" className="flex gap-2">
         <Input
+          key={query}
           type="search"
           name="q"
           defaultValue={query}
@@ -52,46 +79,69 @@ export default async function PessoasPage({
         </button>
       </form>
 
-      {query ? (
-        people.length === 0 ? (
-          <p className="py-6 text-center text-sm text-ink-500">
-            Ninguém encontrado para “{query}”.
-          </p>
-        ) : (
-          <Card>
-            <CardContent className="py-2">
-              <ul className="divide-y divide-ink-100">
-                {people.map((person) => (
-                  <li key={person.handle}>
-                    <Link
-                      href={`/u/${person.handle}`}
-                      className="flex items-center gap-3 py-3"
-                    >
-                      <Avatar
-                        src={person.avatarUrl}
-                        name={person.name}
-                        className="size-10 rounded-xl text-sm"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-ink-900">
-                          {person.name}
-                        </p>
-                        <p className="truncate text-xs text-ink-400">
-                          @{person.handle}
-                          {[person.course, person.institution]
-                            .filter(Boolean)
-                            .map((text) => ` · ${text}`)
-                            .join("")}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )
-      ) : null}
+      <nav className="flex gap-2" aria-label="Listas de pessoas">
+        {LISTS.map((item) => {
+          const active = !query && item.key === list.key;
+          return (
+            <Link
+              key={item.key}
+              href={`/pessoas?lista=${item.key}`}
+              aria-current={active ? "page" : undefined}
+              className={buttonClass(active ? "primary" : "secondary", "sm")}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {people.length === 0 ? (
+        <p className="py-6 text-center text-sm text-ink-500">
+          {query ? `Ninguém encontrado para “${query}”.` : list.empty}
+        </p>
+      ) : (
+        <Card>
+          <CardContent className="py-2">
+            <ul className="divide-y divide-ink-100">
+              {people.map((person) => (
+                <li key={person.handle} className="flex items-center gap-3">
+                  <Link
+                    href={`/u/${person.handle}`}
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3"
+                  >
+                    <Avatar
+                      src={person.avatarUrl}
+                      name={person.name}
+                      className="size-10 rounded-xl text-sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink-900">
+                        {person.name}
+                      </p>
+                      <p className="truncate text-xs text-ink-400">
+                        @{person.handle}
+                        {[person.course, person.institution]
+                          .filter(Boolean)
+                          .map((text) => ` · ${text}`)
+                          .join("")}
+                      </p>
+                    </div>
+                  </Link>
+                  {person.handle === user.handle ? (
+                    <span className="shrink-0 text-xs text-ink-400">Você</span>
+                  ) : (
+                    <FollowButton
+                      handle={person.handle}
+                      name={person.name}
+                      isFollowing={person.isFollowing}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

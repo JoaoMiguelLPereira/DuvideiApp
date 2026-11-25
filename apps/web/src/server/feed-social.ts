@@ -1,0 +1,117 @@
+import { prisma } from "@respondeaki/db";
+
+import type { FeedCommentItem } from "@/lib/social";
+import { getAvatarUrls } from "@/server/avatars";
+import { FeedError } from "@/server/feed";
+import {
+  notifyComment,
+  notifyLike,
+  withdrawLike,
+} from "@/server/notifications";
+
+const MAX_COMMENTS = 200;
+
+async function postAuthor(postId: string): Promise<string> {
+  const post = await prisma.feedPost.findUnique({
+    where: { id: postId },
+    select: { authorId: true },
+  });
+  if (!post) throw new FeedError("Publicação não encontrada.", 404);
+  return post.authorId;
+}
+
+// a publicação pode ser apagada entre a consulta e a gravação
+function rethrow(error: unknown): never {
+  if ((error as { code?: string }).code === "P2003") {
+    throw new FeedError("Publicação não encontrada.", 404);
+  }
+  throw error;
+}
+
+export async function likePost(postId: string, userId: string): Promise<void> {
+  const authorId = await postAuthor(postId);
+  const { count } = await prisma.feedLike
+    .createMany({ data: [{ postId, userId }], skipDuplicates: true })
+    .catch(rethrow);
+  if (count > 0) await notifyLike(authorId, userId, postId);
+}
+
+export async function unlikePost(
+  postId: string,
+  userId: string,
+): Promise<void> {
+  await prisma.feedLike.deleteMany({ where: { postId, userId } });
+  await withdrawLike(userId, postId);
+}
+
+type Viewer = { id: string; moderator: boolean };
+
+/** Os comentários mais recentes, do mais antigo para o mais novo. */
+export async function listComments(
+  postId: string,
+  viewer: Viewer,
+): Promise<FeedCommentItem[]> {
+  const [authorId, rows] = await Promise.all([
+    postAuthor(postId),
+    prisma.feedComment.findMany({
+      where: { postId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: MAX_COMMENTS,
+      select: {
+        id: true,
+        text: true,
+        createdAt: true,
+        author: { select: { id: true, name: true, handle: true } },
+      },
+    }),
+  ]);
+
+  const avatars = await getAvatarUrls(rows.map((row) => row.author.id));
+
+  return rows.reverse().map((row) => ({
+    id: row.id,
+    text: row.text,
+    createdAt: row.createdAt.toISOString(),
+    author: {
+      name: row.author.name,
+      handle: row.author.handle,
+      avatarUrl: avatars.get(row.author.id) ?? null,
+    },
+    canDelete:
+      viewer.moderator ||
+      viewer.id === authorId ||
+      viewer.id === row.author.id,
+  }));
+}
+
+export async function createComment(
+  postId: string,
+  userId: string,
+  text: string,
+): Promise<void> {
+  const authorId = await postAuthor(postId);
+  const comment = await prisma.feedComment
+    .create({ data: { postId, authorId: userId, text }, select: { id: true } })
+    .catch(rethrow);
+  await notifyComment(authorId, userId, postId, comment.id);
+}
+
+/** Apaga quem escreveu, quem publicou ou um moderador. */
+export async function deleteComment(
+  postId: string,
+  commentId: string,
+  viewer: Viewer,
+): Promise<void> {
+  const { count } = await prisma.feedComment.deleteMany({
+    where: {
+      id: commentId,
+      postId,
+      ...(viewer.moderator
+        ? {}
+        : {
+            OR: [{ authorId: viewer.id }, { post: { authorId: viewer.id } }],
+          }),
+    },
+  });
+  if (count === 0) throw new FeedError("Comentário não encontrado.", 404);
+}

@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { formatHours } from "@respondeaki/core";
 
 import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
+import { FollowButton } from "@/components/follow-button";
 import { Heatmap } from "@/components/heatmap";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getCurrentUser } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
+import { getFollowState } from "@/server/follows";
 import { getPublicProfile } from "@/server/study";
 
 type Params = Promise<{ handle: string }>;
@@ -40,12 +45,27 @@ export async function generateMetadata({
 }
 
 export default async function PublicProfilePage({ params }: { params: Params }) {
-  const { handle } = await params;
-  const profile = await getPublicProfile(handle.toLowerCase());
+  const handle = (await params).handle.toLowerCase();
+  const viewer = await getCurrentUser();
+  const [profile, follow] = await Promise.all([
+    getPublicProfile(handle),
+    getFollowState(handle, viewer?.id ?? null),
+  ]);
   if (!profile) notFound();
 
   const { user, summary, heatmap, topSubjects, documents, publicSessionsCount } =
     profile;
+
+  const isOwn = viewer?.handle === user.handle;
+
+  const counts = [
+    {
+      list: "seguidores",
+      value: follow.followers,
+      label: follow.followers === 1 ? "seguidor" : "seguidores",
+    },
+    { list: "seguindo", value: follow.following, label: "seguindo" },
+  ];
 
   const stats = [
     { label: "Total estudado", value: formatHours(summary.totalSeconds) },
@@ -93,10 +113,50 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 </p>
               ) : null}
 
+              <div className="mt-3 flex gap-4 text-sm text-ink-500">
+                {counts.map((count) => {
+                  const text = (
+                    <>
+                      <span className="font-semibold text-ink-900">
+                        {count.value}
+                      </span>{" "}
+                      {count.label}
+                    </>
+                  );
+                  // só o próprio usuário abre a lista de nomes
+                  return isOwn ? (
+                    <Link
+                      key={count.list}
+                      href={`/pessoas?lista=${count.list}`}
+                      className="hover:underline"
+                    >
+                      {text}
+                    </Link>
+                  ) : (
+                    <span key={count.list}>{text}</span>
+                  );
+                })}
+              </div>
+
               <p className="mt-3 text-xs text-ink-400">
                 Estudando no RespondeAki desde {formatDate(user.createdAt)}
               </p>
             </div>
+
+            {isOwn ? null : viewer ? (
+              <FollowButton
+                handle={user.handle}
+                name={user.name}
+                isFollowing={follow.isFollowing}
+              />
+            ) : (
+              <Link
+                href={`/entrar?de=${encodeURIComponent(`/u/${user.handle}`)}`}
+                className={buttonClass("primary", "sm", "shrink-0")}
+              >
+                Seguir
+              </Link>
+            )}
           </CardContent>
         </Card>
 

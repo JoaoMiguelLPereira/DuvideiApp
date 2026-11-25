@@ -19,6 +19,7 @@ export function middleware(request: NextRequest) {
     pathname === "/biblioteca" ||
     pathname.startsWith("/biblioteca/") ||
     pathname === "/feed" ||
+    pathname.startsWith("/feed/") ||
     pathname === "/pessoas" ||
     pathname === "/materias" ||
     pathname === "/enviar" ||
@@ -47,7 +48,7 @@ export const config = {
   matcher: [
     "/painel/:path*",
     "/biblioteca/:path*",
-    "/feed",
+    "/feed/:path*",
     "/pessoas",
     "/materias",
     "/enviar",

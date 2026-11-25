@@ -5,7 +5,13 @@ import { useState } from "react";
 
 import { ConfirmButton } from "@/components/ui/confirm-button";
 
-export function DeletePostButton({ postId }: { postId: string }) {
+export function DeletePostButton({
+  postId,
+  redirectTo,
+}: {
+  postId: string;
+  redirectTo?: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -16,6 +22,7 @@ export function DeletePostButton({ postId }: { postId: string }) {
     try {
       const response = await fetch(`/api/feed/${postId}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
+      if (redirectTo) router.push(redirectTo);
       router.refresh();
     } catch {
       setFailed(true);

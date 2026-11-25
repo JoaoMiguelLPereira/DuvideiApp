@@ -4,6 +4,7 @@ import { z } from "zod";
 export const FEED_PHOTO_MAX_SIDE = 1280;
 export const MAX_FEED_PHOTO_BYTES = 600 * 1024;
 export const MAX_FEED_TEXT = 500;
+export const MAX_FEED_COMMENT = 500;
 
 /** Sessões menores que isto não aparecem para publicar. */
 export const MIN_FEED_SESSION_SECONDS = 60;
@@ -22,6 +23,14 @@ export const createFeedPostSchema = z.object({
 });
 
 export type CreateFeedPostInput = z.infer<typeof createFeedPostSchema>;
+
+export const createFeedCommentSchema = z.object({
+  text: z
+    .string("Escreva um comentário")
+    .trim()
+    .min(1, "Escreva um comentário")
+    .max(MAX_FEED_COMMENT, `Use no máximo ${MAX_FEED_COMMENT} caracteres`),
+});
 
 /** Reduz mantendo a proporção para caber em `max`; nunca amplia. */
 export function fitWithin(

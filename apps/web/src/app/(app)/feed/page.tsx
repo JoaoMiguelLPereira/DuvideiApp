@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { formatDuration } from "@respondeaki/core";
 
-import { Avatar } from "@/components/avatar";
 import { buttonClass } from "@/components/ui/button";
 import {
   Card,
@@ -14,16 +13,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getCurrentUser, isModerator } from "@/lib/session";
-import { formatDate, formatDateTime } from "@/lib/utils";
-import { listFeed, listShareableSessions, type FeedItem } from "@/server/feed";
+import { formatDateTime } from "@/lib/utils";
+import { listFeed, listShareableSessions } from "@/server/feed";
 
-import { DeletePostButton } from "./delete-post-button";
+import { FeedCard } from "./feed-card";
 import { FeedComposer } from "./feed-composer";
-import { ShareButton } from "./share-button";
 
 export const metadata: Metadata = { title: "Feed" };
 
-type SearchParams = Promise<{ antes?: string | string[]; sessao?: string | string[] }>;
+type SearchParams = Promise<{
+  antes?: string | string[];
+  sessao?: string | string[];
+  ver?: string | string[];
+}>;
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -40,9 +42,11 @@ export default async function FeedPage({
   const params = await searchParams;
   const cursor = first(params.antes);
   const requestedSession = first(params.sessao);
+  const onlyFollowing = first(params.ver) === "seguindo";
+  const base = onlyFollowing ? "/feed?ver=seguindo" : "/feed";
 
   const [{ items, nextCursor }, sessions] = await Promise.all([
-    listFeed(cursor),
+    listFeed({ viewerId: user.id, cursor, onlyFollowing }),
     listShareableSessions(user.id),
   ]);
 
@@ -64,8 +68,28 @@ export default async function FeedPage({
         </p>
       </div>
 
+      <nav className="flex gap-2" aria-label="Publicações mostradas">
+        {[
+          { href: "/feed", label: "Todos", active: !onlyFollowing },
+          {
+            href: "/feed?ver=seguindo",
+            label: "Seguindo",
+            active: onlyFollowing,
+          },
+        ].map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={tab.active ? "page" : undefined}
+            className={buttonClass(tab.active ? "primary" : "secondary", "sm")}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+
       {cursor ? (
-        <Link href="/feed" className={buttonClass("secondary", "sm")}>
+        <Link href={base} className={buttonClass("secondary", "sm")}>
           ← Voltar ao começo
         </Link>
       ) : (
@@ -91,6 +115,8 @@ export default async function FeedPage({
         <p className="py-10 text-center text-sm text-ink-500">
           {cursor
             ? "Não há publicações mais antigas."
+            : onlyFollowing
+            ? "Nada por aqui ainda. Siga alguém em Pessoas."
             : "Ninguém publicou ainda. Que tal ser a primeira pessoa?"}
         </p>
       ) : (
@@ -106,92 +132,12 @@ export default async function FeedPage({
 
       {nextCursor ? (
         <Link
-          href={`/feed?antes=${nextCursor}`}
+          href={`${base}${onlyFollowing ? "&" : "?"}antes=${nextCursor}`}
           className={buttonClass("secondary", "md", "w-full")}
         >
           Ver mais antigas
         </Link>
       ) : null}
     </div>
-  );
-}
-
-function FeedCard({
-  item,
-  isOwn,
-  canDelete,
-}: {
-  item: FeedItem;
-  isOwn: boolean;
-  canDelete: boolean;
-}) {
-  return (
-    <Card className="overflow-hidden">
-      <CardContent className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Link href={`/u/${item.author.handle}`} className="shrink-0">
-            <Avatar
-              src={item.author.avatarUrl}
-              name={item.author.name}
-              className="size-10 rounded-xl text-sm"
-            />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <Link
-              href={`/u/${item.author.handle}`}
-              className="block truncate text-sm font-medium text-ink-900 hover:text-brand-700"
-            >
-              {item.author.name}
-            </Link>
-            <p className="truncate text-xs text-ink-400">
-              @{item.author.handle} · {formatDateTime(item.createdAt)}
-            </p>
-          </div>
-          {canDelete ? <DeletePostButton postId={item.id} /> : null}
-        </div>
-
-        {item.session ? (
-          <div className="flex items-baseline gap-2 rounded-xl bg-brand-50 px-4 py-3">
-            <span className="text-xl font-semibold text-brand-700">
-              ⏱ {formatDuration(item.session.durationSeconds)}
-            </span>
-            <span className="min-w-0 truncate text-sm text-brand-700">
-              {item.session.subject ?? "Estudo livre"}
-            </span>
-          </div>
-        ) : null}
-
-        {isOwn && item.session ? (
-          <ShareButton
-            postId={item.id}
-            data={{
-              duration: formatDuration(item.session.durationSeconds),
-              subject: item.session.subject ?? "Estudo livre",
-              date: formatDate(item.createdAt),
-              handle: item.author.handle,
-              photoUrl: item.photo?.url ?? null,
-            }}
-          />
-        ) : null}
-
-        {item.text ? (
-          <p className="whitespace-pre-line break-words text-sm leading-relaxed text-ink-700">
-            {item.text}
-          </p>
-        ) : null}
-      </CardContent>
-
-      {item.photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={item.photo.url}
-          width={item.photo.width}
-          height={item.photo.height}
-          alt={`Foto publicada por ${item.author.name}`}
-          loading="lazy"
-          className="h-auto max-h-[36rem] w-full bg-ink-100 object-contain"
-        />
-      ) : null}
-    </Card>
   );
 }

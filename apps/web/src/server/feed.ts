@@ -3,7 +3,7 @@ import {
   MIN_FEED_SESSION_SECONDS,
   type CreateFeedPostInput,
 } from "@respondeaki/core";
-import { prisma } from "@respondeaki/db";
+import { prisma, type Prisma } from "@respondeaki/db";
 
 import { detectImageType } from "@/lib/images";
 import { getAvatarUrls } from "@/server/avatars";
@@ -27,53 +27,101 @@ export type FeedItem = {
   author: { id: string; name: string; handle: string; avatarUrl: string | null };
   session: { durationSeconds: number; subject: string | null } | null;
   photo: { url: string; width: number; height: number } | null;
+  likes: number;
+  comments: number;
+  liked: boolean;
 };
 
-/** Publicações mais recentes, de todos os usuários. */
-export async function listFeed(
-  cursor?: string,
-): Promise<{ items: FeedItem[]; nextCursor: string | null }> {
+const itemSelect = (viewerId: string) =>
+  ({
+    id: true,
+    text: true,
+    createdAt: true,
+    author: { select: { id: true, name: true, handle: true } },
+    session: {
+      select: { durationSeconds: true, subject: { select: { name: true } } },
+    },
+    photo: { select: { width: true, height: true } },
+    likes: { where: { userId: viewerId }, select: { userId: true } },
+    _count: { select: { likes: true, comments: true } },
+  }) satisfies Prisma.FeedPostSelect;
+
+type FeedRow = Prisma.FeedPostGetPayload<{
+  select: ReturnType<typeof itemSelect>;
+}>;
+
+async function toItems(rows: FeedRow[]): Promise<FeedItem[]> {
+  const avatars = await getAvatarUrls(rows.map((post) => post.author.id));
+
+  return rows.map((post) => ({
+    id: post.id,
+    text: post.text,
+    createdAt: post.createdAt,
+    author: {
+      ...post.author,
+      avatarUrl: avatars.get(post.author.id) ?? null,
+    },
+    session: post.session
+      ? {
+          durationSeconds: post.session.durationSeconds ?? 0,
+          subject: post.session.subject?.name ?? null,
+        }
+      : null,
+    photo: post.photo
+      ? { ...post.photo, url: `/api/feed/${post.id}/photo` }
+      : null,
+    likes: post._count.likes,
+    comments: post._count.comments,
+    liked: post.likes.length > 0,
+  }));
+}
+
+/**
+ * Publicações mais recentes, de todos os usuários. Com `onlyFollowing`, só as
+ * de quem `viewerId` segue e as dele mesmo.
+ */
+export async function listFeed({
+  viewerId,
+  cursor,
+  onlyFollowing = false,
+}: {
+  viewerId: string;
+  cursor?: string;
+  onlyFollowing?: boolean;
+}): Promise<{ items: FeedItem[]; nextCursor: string | null }> {
   const posts = await prisma.feedPost.findMany({
+    where: onlyFollowing
+      ? {
+          OR: [
+            { authorId: viewerId },
+            { author: { followers: { some: { followerId: viewerId } } } },
+          ],
+        }
+      : undefined,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    select: {
-      id: true,
-      text: true,
-      createdAt: true,
-      author: { select: { id: true, name: true, handle: true } },
-      session: {
-        select: { durationSeconds: true, subject: { select: { name: true } } },
-      },
-      photo: { select: { width: true, height: true } },
-    },
+    select: itemSelect(viewerId),
   });
 
   const page = posts.slice(0, PAGE_SIZE);
-  const avatars = await getAvatarUrls(page.map((post) => post.author.id));
 
   return {
-    items: page.map((post) => ({
-      id: post.id,
-      text: post.text,
-      createdAt: post.createdAt,
-      author: {
-        ...post.author,
-        avatarUrl: avatars.get(post.author.id) ?? null,
-      },
-      session: post.session
-        ? {
-            durationSeconds: post.session.durationSeconds ?? 0,
-            subject: post.session.subject?.name ?? null,
-          }
-        : null,
-      photo: post.photo
-        ? { ...post.photo, url: `/api/feed/${post.id}/photo` }
-        : null,
-    })),
+    items: await toItems(page),
     nextCursor:
       posts.length > PAGE_SIZE ? (page[page.length - 1]?.id ?? null) : null,
   };
+}
+
+export async function getFeedItem(
+  postId: string,
+  viewerId: string,
+): Promise<FeedItem | null> {
+  const post = await prisma.feedPost.findUnique({
+    where: { id: postId },
+    select: itemSelect(viewerId),
+  });
+  return post ? (await toItems([post]))[0] : null;
 }
 
 /** Sessões concluídas que o usuário ainda não publicou. */

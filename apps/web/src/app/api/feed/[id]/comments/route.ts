@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+
+import { createFeedCommentSchema } from "@respondeaki/core";
+
+import { getCurrentUser, isModerator } from "@/lib/session";
+import { FeedError } from "@/server/feed";
+import { createComment, listComments } from "@/server/feed-social";
+
+type Params = { params: Promise<{ id: string }> };
+
+function failure(error: unknown) {
+  if (error instanceof FeedError) {
+    return NextResponse.json({ error: error.message }, { status: error.status });
+  }
+
+  console.error("[api/feed/:id/comments]", error);
+  return NextResponse.json(
+    { error: "Erro interno nos comentários." },
+    { status: 500 },
+  );
+}
+
+export async function GET(_request: Request, { params }: Params) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  const { id } = await params;
+
+  try {
+    const comments = await listComments(id, {
+      id: user.id,
+      moderator: isModerator(user),
+    });
+    return NextResponse.json(
+      { comments },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+/** Devolve a lista já atualizada, para a tela não precisar de outra ida. */
+export async function POST(request: Request, { params }: Params) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  const { id } = await params;
+  const body = await request.json().catch(() => null);
+  const parsed = createFeedCommentSchema.safeParse(body ?? {});
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Dados inválidos." },
+      { status: 422 },
+    );
+  }
+
+  try {
+    await createComment(id, user.id, parsed.data.text);
+    const comments = await listComments(id, {
+      id: user.id,
+      moderator: isModerator(user),
+    });
+    return NextResponse.json({ comments }, { status: 201 });
+  } catch (error) {
+    return failure(error);
+  }
+}

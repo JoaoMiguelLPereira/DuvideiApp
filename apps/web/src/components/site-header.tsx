@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NotificationBell } from "@/components/notification-bell";
 import { buttonClass } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/session";
 
@@ -21,9 +22,10 @@ export async function SiteHeader() {
         <nav className="flex items-center gap-1 sm:gap-2">
           {user ? (
             <>
+              <NotificationBell />
               <Link
                 href="/biblioteca"
-                className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}
+                className={buttonClass("ghost", "sm", "max-sm:hidden")}
               >
                 Biblioteca
               </Link>

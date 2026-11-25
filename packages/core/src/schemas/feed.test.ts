@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createFeedPostSchema, fitWithin } from "./feed";
+import {
+  createFeedCommentSchema,
+  createFeedPostSchema,
+  fitWithin,
+  MAX_FEED_COMMENT,
+} from "./feed";
 
 describe("fitWithin", () => {
   it("reduz mantendo a proporção", () => {
@@ -38,5 +43,19 @@ describe("createFeedPostSchema", () => {
     expect(createFeedPostSchema.safeParse({ photoWidth: "9999" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("createFeedCommentSchema", () => {
+  it("tira os espaços das pontas", () => {
+    expect(createFeedCommentSchema.parse({ text: "  boa!  " }).text).toBe(
+      "boa!",
+    );
+  });
+
+  it("recusa vazio, longo demais e o que não é texto", () => {
+    for (const text of ["", "   ", "a".repeat(MAX_FEED_COMMENT + 1), 3, null]) {
+      expect(createFeedCommentSchema.safeParse({ text }).success).toBe(false);
+    }
   });
 });
