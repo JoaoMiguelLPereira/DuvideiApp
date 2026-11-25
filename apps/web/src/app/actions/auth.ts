@@ -6,6 +6,7 @@ import { z } from "zod";
 import { loginSchema, registerSchema } from "@respondeaki/core";
 
 import { signIn, signOut } from "@/lib/auth";
+import { HOME_PATH } from "@/lib/routes";
 import { createUser, EmailAlreadyInUseError } from "@/server/users";
 
 export type AuthFormState = {
@@ -15,8 +16,8 @@ export type AuthFormState = {
 
 /** Evita open redirect: só aceita caminhos internos. */
 function safeRedirect(value: FormDataEntryValue | null): string {
-  if (typeof value !== "string") return "/painel";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/painel";
+  if (typeof value !== "string") return HOME_PATH;
+  if (!value.startsWith("/") || value.startsWith("//")) return HOME_PATH;
   return value;
 }
 

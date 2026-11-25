@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { APP_NAME } from "@/lib/brand";
+import { HOME_PATH } from "@/lib/routes";
 
 import { LoginForm } from "./login-form";
 
@@ -17,7 +18,7 @@ export default async function EntrarPage({
   const redirectTo =
     typeof params.de === "string" && params.de.startsWith("/")
       ? params.de
-      : "/painel";
+      : HOME_PATH;
 
   return (
     <Card>

@@ -5,13 +5,7 @@ import { redirect } from "next/navigation";
 import { formatDuration } from "@respondeaki/core";
 
 import { buttonClass } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { formatDateTime } from "@/lib/utils";
@@ -95,20 +89,40 @@ export default async function FeedPage({
         </Link>
       ) : (
         <Card>
-          <CardHeader>
-            <CardTitle>Publicar</CardTitle>
-            <CardDescription>
-              Todos os usuários logados vão ver. Escolha um tempo, uma foto ou
-              os dois.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FeedComposer
-              key={initialSessionId}
-              sessions={options}
-              initialSessionId={initialSessionId}
-            />
-          </CardContent>
+          {/* recolhido, para as publicações aparecerem logo; quem vem do
+              "Publicar" de uma sessão já encontra aberto */}
+          <details
+            key={initialSessionId}
+            open={initialSessionId !== ""}
+            className="group"
+            suppressHydrationWarning
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block text-base font-semibold text-ink-900">
+                  Publicar
+                </span>
+                <span className="block text-sm text-ink-500">
+                  Um tempo de estudo, uma foto ou os dois.
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xl leading-none text-white transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <div className="px-5 pb-5">
+              <p className="mb-4 text-sm text-ink-500">
+                Todos os usuários logados vão ver.
+              </p>
+              <FeedComposer
+                sessions={options}
+                initialSessionId={initialSessionId}
+              />
+            </div>
+          </details>
         </Card>
       )}
 

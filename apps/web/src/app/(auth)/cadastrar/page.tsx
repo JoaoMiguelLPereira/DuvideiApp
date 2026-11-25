@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { HOME_PATH } from "@/lib/routes";
 
 import { RegisterForm } from "./register-form";
 
@@ -21,7 +22,7 @@ export default async function CadastrarPage({
   const redirectTo =
     typeof params.de === "string" && params.de.startsWith("/")
       ? params.de
-      : "/painel";
+      : HOME_PATH;
 
   return (
     <Card>

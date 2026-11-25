@@ -334,6 +334,36 @@ export async function getStudyOverview(
 // Metas semanais
 // ---------------------------------------------------------------------------
 
+/**
+ * Apaga uma sessão encerrada. A publicação do feed depende da sessão e some
+ * junto, com curtidas e comentários: só com `withPost`.
+ */
+export async function deleteStudySession(
+  userId: string,
+  sessionId: string,
+  { withPost }: { withPost: boolean },
+): Promise<void> {
+  const { count } = await prisma.studySession.deleteMany({
+    where: {
+      id: sessionId,
+      userId,
+      status: { in: ["DONE", "ABANDONED"] },
+      ...(withPost ? {} : { feedPost: { is: null } }),
+    },
+  });
+  if (count > 0) return;
+
+  const session = await prisma.studySession.findFirst({
+    where: { id: sessionId, userId },
+    select: { status: true },
+  });
+  if (!session) throw new StudyError("Sessão não encontrada.", 404);
+  if (session.status === "RUNNING" || session.status === "PAUSED") {
+    throw new StudyError("Finalize a sessão antes de apagar.", 409);
+  }
+  throw new StudyError("Esta sessão está publicada no feed.", 409);
+}
+
 export async function getGoals(userId: string) {
   return prisma.studyGoal.findMany({
     where: { userId },

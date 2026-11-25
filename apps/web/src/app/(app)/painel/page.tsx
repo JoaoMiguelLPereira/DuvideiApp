@@ -22,6 +22,8 @@ import { listAgenda } from "@/server/agenda";
 import { listSubjectsForSelect } from "@/server/documents";
 import { getGoals, getStudyOverview } from "@/server/study";
 
+import { DeleteSessionButton } from "./delete-session-button";
+
 export const metadata: Metadata = { title: "Painel" };
 
 export default async function PainelPage() {
@@ -129,7 +131,7 @@ export default async function PainelPage() {
                     key={session.id}
                     className="flex items-center justify-between gap-3 py-3"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium text-ink-800">
                         {session.subject?.name ?? "Estudo livre"}
                       </p>
@@ -137,7 +139,7 @@ export default async function PainelPage() {
                         {formatDateTime(session.startedAt)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       {session.feedPost ? (
                         <Badge variant="success">no feed</Badge>
                       ) : session.status === "DONE" &&
@@ -159,6 +161,11 @@ export default async function PainelPage() {
                       <span className="text-sm font-medium text-ink-700">
                         {formatDuration(session.durationSeconds ?? 0)}
                       </span>
+                      <DeleteSessionButton
+                        sessionId={session.id}
+                        label={`${session.subject?.name ?? "Estudo livre"}, ${formatDateTime(session.startedAt)}`}
+                        published={session.feedPost !== null}
+                      />
                     </div>
                   </li>
                 ))}

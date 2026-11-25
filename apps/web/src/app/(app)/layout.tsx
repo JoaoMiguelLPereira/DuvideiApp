@@ -10,6 +10,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
+import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 
@@ -38,10 +39,10 @@ export default async function AppLayout({
   const firstName = user.name.split(" ")[0] || user.name;
 
   const navItems = [
+    { href: "/feed", label: "Feed" },
     { href: "/painel", label: "Painel" },
     { href: "/materias", label: "Matérias" },
     { href: "/aulas", label: "Aulas" },
-    { href: "/feed", label: "Feed" },
     { href: "/pessoas", label: "Pessoas" },
     { href: "/biblioteca", label: "Biblioteca" },
     { href: "/biblioteca/salvos", label: "Salvos" },
@@ -57,7 +58,7 @@ export default async function AppLayout({
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Link
-              href="/painel"
+              href={HOME_PATH}
               aria-label={APP_NAME}
               className="flex shrink-0 items-center gap-2"
             >

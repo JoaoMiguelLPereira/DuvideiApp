@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { SiteHeader } from "@/components/site-header";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
+import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -35,7 +37,8 @@ const pillars = [
 ];
 
 export default async function HomePage() {
-  const user = await getCurrentUser();
+  // a apresentação é só para quem ainda não entrou
+  if (await getCurrentUser()) redirect(HOME_PATH);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -59,16 +62,16 @@ export default async function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href={user ? "/painel" : "/cadastrar"}
+                href="/cadastrar"
                 className={buttonClass("primary", "lg")}
               >
-                {user ? "Ir para o meu painel" : "Começar gratuitamente"}
+                Começar gratuitamente
               </Link>
               <Link
-                href={user ? "/biblioteca" : "/entrar"}
+                href="/entrar"
                 className={buttonClass("secondary", "lg")}
               >
-                {user ? "Ver biblioteca" : "Já tenho conta"}
+                Já tenho conta
               </Link>
             </div>
 
