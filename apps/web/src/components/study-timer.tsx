@@ -1,44 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 
-import { POMODORO, elapsedSeconds, formatClock } from "@respondeaki/core";
+import { POMODORO, formatClock } from "@respondeaki/core";
 
 import { SubjectSelect } from "@/components/subject-select";
+import {
+  PHASE_LABEL,
+  useStudySession,
+  type ActiveSession,
+  type SubjectOption,
+} from "@/components/use-study-session";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
-
-export type ActiveSession = {
-  id: string;
-  status: "RUNNING" | "PAUSED";
-  mode: "FREE" | "POMODORO";
-  startedAt: string;
-  pausedSeconds: number;
-  pausedAt: string | null;
-  subjectId: string | null;
-};
-
-export type SubjectOption = { id: string; name: string };
-
-type Phase = "focus" | "shortBreak" | "longBreak";
-
-const PHASE_LABEL: Record<Phase, string> = {
-  focus: "Foco",
-  shortBreak: "Pausa curta",
-  longBreak: "Pausa longa",
-};
-
-function phaseDurationMs(phase: Phase): number {
-  const seconds =
-    phase === "focus"
-      ? POMODORO.focus
-      : phase === "shortBreak"
-        ? POMODORO.shortBreak
-        : POMODORO.longBreak;
-  return seconds * 1000;
-}
 
 export function StudyTimer({
   active,
@@ -47,203 +22,27 @@ export function StudyTimer({
   active: ActiveSession | null;
   subjects: SubjectOption[];
 }) {
-  const router = useRouter();
-  const [now, setNow] = useState(() => Date.now());
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    pending,
+    error,
+    isPomodoro,
+    phase,
+    completedFocus,
+    seconds,
+    remainingSeconds,
+    startSession,
+    pause,
+    resume,
+    finish,
+    advance,
+  } = useStudySession(active);
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
 
-  const [phase, setPhase] = useState<Phase>("focus");
-  const [phaseEndsAt, setPhaseEndsAt] = useState(0);
-  const [completedFocus, setCompletedFocus] = useState(0);
-  const transitioningRef = useRef(false);
-
-  const isPomodoro = active?.mode === "POMODORO";
-
-  useEffect(() => {
-    if (!active || active.mode !== "POMODORO") return;
-
-    try {
-      const raw = localStorage.getItem(`pomodoro:${active.id}`);
-      if (raw) {
-        const saved = JSON.parse(raw) as {
-          phase: Phase;
-          phaseEndsAt: number;
-          completedFocus: number;
-        };
-        if (saved.phase && saved.phaseEndsAt) {
-          setPhase(saved.phase);
-          setPhaseEndsAt(saved.phaseEndsAt);
-          setCompletedFocus(saved.completedFocus ?? 0);
-          return;
-        }
-      }
-    } catch {
-      // localStorage indisponível
-    }
-
-    const initial: Phase = active.status === "RUNNING" ? "focus" : "shortBreak";
-    setPhase(initial);
-    setPhaseEndsAt(Date.now() + phaseDurationMs(initial));
-    setCompletedFocus(0);
-  }, [active]);
-
-  useEffect(() => {
-    if (!active || active.mode !== "POMODORO") return;
-    try {
-      localStorage.setItem(
-        `pomodoro:${active.id}`,
-        JSON.stringify({ phase, phaseEndsAt, completedFocus }),
-      );
-    } catch {
-      // ignora
-    }
-  }, [active, phase, phaseEndsAt, completedFocus]);
-
-  useEffect(() => {
-    if (!active) return;
-
-    const interval = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-
-      if (
-        isPomodoro &&
-        phaseEndsAt > 0 &&
-        current >= phaseEndsAt &&
-        !transitioningRef.current
-      ) {
-        void advance();
-      }
-    }, 500);
-
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, isPomodoro, phaseEndsAt, phase, completedFocus]);
-
-  const seconds = useMemo(() => {
-    if (!active) return 0;
-    return elapsedSeconds(
-      {
-        startedAt: new Date(active.startedAt),
-        pausedSeconds: active.pausedSeconds,
-        pausedAt: active.pausedAt ? new Date(active.pausedAt) : null,
-        status: active.status,
-      },
-      new Date(now),
-    );
-  }, [active, now]);
-
-  const remainingSeconds = Math.max(0, Math.floor((phaseEndsAt - now) / 1000));
-
   const subjectName =
     subjects.find((subject) => subject.id === active?.subjectId)?.name ?? null;
-
-  async function serverAction(action: "pause" | "resume" | "finish") {
-    if (!active) return false;
-
-    setPending(true);
-    setError(null);
-
-    try {
-      const response = await fetch(`/api/study-sessions/${active.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-
-      if (!response.ok) {
-        throw new Error(payload?.error ?? "Não foi possível atualizar a sessão.");
-      }
-
-      router.refresh();
-      return true;
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Erro inesperado.",
-      );
-      return false;
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function advance() {
-    if (!active || transitioningRef.current) return;
-    transitioningRef.current = true;
-
-    try {
-      if (phase === "focus") {
-        const nextCompleted = completedFocus + 1;
-        const next: Phase =
-          nextCompleted % POMODORO.cyclesBeforeLongBreak === 0
-            ? "longBreak"
-            : "shortBreak";
-        setCompletedFocus(nextCompleted);
-        setPhase(next);
-        setPhaseEndsAt(Date.now() + phaseDurationMs(next));
-        await serverAction("pause");
-      } else {
-        setPhase("focus");
-        setPhaseEndsAt(Date.now() + phaseDurationMs("focus"));
-        await serverAction("resume");
-      }
-    } finally {
-      transitioningRef.current = false;
-    }
-  }
-
-  async function startSession() {
-    setPending(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/study-sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subjectId: subjectId || null,
-          mode,
-          visibility: isPublic ? "PUBLIC" : "PRIVATE",
-        }),
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-
-      if (!response.ok) {
-        throw new Error(payload?.error ?? "Não foi possível iniciar a sessão.");
-      }
-
-      router.refresh();
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Erro inesperado.",
-      );
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function finishSession() {
-    if (!active) return;
-    try {
-      localStorage.removeItem(`pomodoro:${active.id}`);
-    } catch {
-      // ignora
-    }
-    await serverAction("finish");
-  }
 
   return (
     <div className="flex h-full flex-col justify-between rounded-2xl bg-panel p-5 text-white shadow-sm">
@@ -328,7 +127,7 @@ export function StudyTimer({
                 variant="secondary"
                 size="sm"
                 disabled={pending}
-                onClick={() => void serverAction("pause")}
+                onClick={() => void pause()}
               >
                 Pausar
               </Button>
@@ -337,7 +136,7 @@ export function StudyTimer({
                 variant="secondary"
                 size="sm"
                 disabled={pending}
-                onClick={() => void serverAction("resume")}
+                onClick={() => void resume()}
               >
                 Retomar
               </Button>
@@ -346,7 +145,7 @@ export function StudyTimer({
               variant="danger"
               size="sm"
               disabled={pending}
-              onClick={() => void finishSession()}
+              onClick={() => void finish()}
             >
               {pending ? "Salvando..." : "Finalizar"}
             </Button>
@@ -392,7 +191,13 @@ export function StudyTimer({
               variant="secondary"
               className="w-full dark:bg-brand-600 dark:text-white dark:ring-0 dark:hover:bg-brand-700"
               disabled={pending || addingSubject}
-              onClick={() => void startSession()}
+              onClick={() =>
+                void startSession({
+                  subjectId: subjectId || null,
+                  mode,
+                  visibility: isPublic ? "PUBLIC" : "PRIVATE",
+                })
+              }
             >
               {pending ? "Iniciando..." : "Iniciar sessão"}
             </Button>

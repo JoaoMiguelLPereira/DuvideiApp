@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
+import { ActiveTimer } from "@/components/active-timer";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
@@ -108,6 +109,8 @@ export default async function AppLayout({
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         {children}
       </main>
+
+      <ActiveTimer userId={user.id} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
         <p className="mx-auto w-full max-w-6xl px-4 text-xs text-ink-400 sm:px-6">

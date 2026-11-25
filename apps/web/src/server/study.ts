@@ -119,6 +119,40 @@ export async function getActiveSession(
   });
 }
 
+/** O que o cronômetro flutuante precisa; sessão vencida não aparece. */
+export async function getActiveTimer(userId: string) {
+  const active = await prisma.studySession.findFirst({
+    where: {
+      userId,
+      status: { in: ["RUNNING", "PAUSED"] },
+      startedAt: { gte: new Date(Date.now() - STALE_SESSION_MS) },
+    },
+    orderBy: { startedAt: "desc" },
+    select: {
+      id: true,
+      status: true,
+      mode: true,
+      startedAt: true,
+      pausedSeconds: true,
+      pausedAt: true,
+      subjectId: true,
+      subject: { select: { name: true } },
+    },
+  });
+  if (!active) return null;
+
+  const { subject, ...session } = active;
+  return {
+    subjectName: subject?.name ?? null,
+    session: {
+      ...session,
+      status: session.status === "PAUSED" ? ("PAUSED" as const) : ("RUNNING" as const),
+      startedAt: session.startedAt.toISOString(),
+      pausedAt: session.pausedAt?.toISOString() ?? null,
+    },
+  };
+}
+
 /**
  * Sessão ativa, fechando antes as que passaram de 8h. Só gasta as consultas de
  * fechamento quando a ativa está mesmo vencida — o caso raro.

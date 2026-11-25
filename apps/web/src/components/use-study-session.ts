@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { POMODORO, elapsedSeconds } from "@respondeaki/core";
 
+import { announceTimerChange } from "@/lib/timer-channel";
+
 export type ActiveSession = {
   id: string;
   status: "RUNNING" | "PAUSED";
@@ -88,7 +90,8 @@ export function useStudySession(active: ActiveSession | null) {
   }, [active]);
 
   useEffect(() => {
-    if (!active || active.mode !== "POMODORO") return;
+    // antes de ler a fase salva, não há o que gravar
+    if (!active || active.mode !== "POMODORO" || phaseEndsAt === 0) return;
     try {
       localStorage.setItem(
         `pomodoro:${active.id}`,
@@ -137,6 +140,7 @@ export function useStudySession(active: ActiveSession | null) {
       }
 
       router.refresh();
+      announceTimerChange();
       return true;
     } catch (requestError) {
       setError(
@@ -198,6 +202,7 @@ export function useStudySession(active: ActiveSession | null) {
       }
 
       router.refresh();
+      announceTimerChange();
       return true;
     } catch (requestError) {
       setError(
