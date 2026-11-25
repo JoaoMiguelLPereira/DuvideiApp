@@ -1,0 +1,82 @@
+/**
+ * Aulas escritas para o site. Conteúdo original: não copie explicações,
+ * enunciados nem resoluções de livros ou de outros sites. Fórmulas em LaTeX
+ * entre $...$ (na linha) ou $$...$$ (bloco).
+ */
+
+export type PlotCurve = {
+  f: (x: number) => number;
+  label: string;
+  /** cor fixa da paleta de séries */
+  color: 1 | 2 | 3;
+  dashed?: boolean;
+};
+
+export type Plot = {
+  /** descrição para quem não vê o desenho */
+  alt: string;
+  caption: string;
+  x: [number, number];
+  y: [number, number];
+  curves: PlotCurve[];
+  points?: { x: number; y: number; label?: string; open?: boolean }[];
+  /** região pintada entre duas funções */
+  area?: {
+    top: (x: number) => number;
+    bottom: (x: number) => number;
+    from: number;
+    to: number;
+  };
+  /** retângulos de Riemann, com a altura no ponto do meio */
+  rectangles?: { f: (x: number) => number; from: number; to: number; count: number };
+  /** assíntotas */
+  guides?: { x?: number; y?: number }[];
+};
+
+export type Block =
+  | { type: "text"; text: string }
+  | { type: "list"; items: string[] }
+  | { type: "formula"; title: string; text: string }
+  | { type: "warning"; text: string }
+  | {
+      type: "example";
+      statement: string;
+      steps: string[];
+      answer: string;
+    }
+  | { type: "plot"; plot: Plot };
+
+export type LessonSection = { id: string; title: string; blocks: Block[] };
+
+export type LessonExercise = {
+  statement: string;
+  hint: string;
+  steps: string[];
+  answer: string;
+};
+
+/** Do mais simples ao mais difícil. */
+export const LEVELS = [
+  { title: "Aquecimento", summary: "Uma ideia por vez, direto da aula." },
+  { title: "Fixação", summary: "Combina as regras, como em uma lista." },
+  { title: "Nível de prova", summary: "É preciso escolher o caminho." },
+  { title: "Desafio", summary: "Os mais difíceis: pedem mais de uma ideia." },
+] as const;
+
+export type Lesson = {
+  slug: string;
+  title: string;
+  summary: string;
+  /** o que a pessoa sabe fazer no fim */
+  goals: string[];
+  sections: LessonSection[];
+  /** um grupo para cada item de LEVELS, na mesma ordem */
+  exercises: [
+    LessonExercise[],
+    LessonExercise[],
+    LessonExercise[],
+    LessonExercise[],
+  ];
+  /** temas com mais questões na biblioteca */
+  moreTopics: string[];
+};

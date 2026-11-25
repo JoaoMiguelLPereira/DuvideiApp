@@ -141,7 +141,7 @@ export function PostActions({
           disabled={liking}
           aria-pressed={liked}
           aria-label={`${liked ? "Descurtir" : "Curtir"}, ${likes} ${likes === 1 ? "curtida" : "curtidas"}`}
-          className={liked ? "text-red-600" : undefined}
+          className={liked ? "text-danger-600" : undefined}
           onClick={() => void toggleLike()}
         >
           <HeartIcon filled={liked} />
@@ -167,7 +167,7 @@ export function PostActions({
               Não foi possível carregar os comentários.{" "}
               <button
                 type="button"
-                className="font-medium text-brand-700 hover:underline"
+                className="font-medium text-link-700 hover:underline"
                 onClick={() => void load()}
               >
                 Tentar de novo
@@ -190,7 +190,7 @@ export function PostActions({
                     <p className="text-xs text-ink-400">
                       <Link
                         href={`/u/${comment.author.handle}`}
-                        className="font-medium text-ink-900 hover:text-brand-700"
+                        className="font-medium text-ink-900 hover:text-link-700"
                       >
                         {comment.author.name}
                       </Link>{" "}

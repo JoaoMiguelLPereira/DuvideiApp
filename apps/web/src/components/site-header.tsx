@@ -1,25 +1,29 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/session";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/85 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-ink-100 bg-surface/85 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">
-            RA
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-ink-900">
-            RespondeAki
-          </span>
+        <Link
+          href="/"
+          aria-label={APP_NAME}
+          className="flex shrink-0 items-center gap-2"
+        >
+          {/* no celular, sem login, o espaço vai para "Criar conta" */}
+          <Logo wordmarkClassName={user ? undefined : "max-sm:hidden"} />
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
           {user ? (
             <>
               <NotificationBell />

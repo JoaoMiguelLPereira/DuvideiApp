@@ -134,7 +134,7 @@ export function Combobox({
       ) : null}
 
       {open ? (
-        <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-ink-200 bg-white shadow-lg">
+        <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-ink-200 bg-surface shadow-lg">
           <ul
             ref={listRef}
             id={listId}
@@ -155,7 +155,7 @@ export function Combobox({
                 onMouseEnter={() => setHighlighted(index)}
                 className={cn(
                   "cursor-pointer px-3 py-2 text-sm text-ink-800",
-                  index === highlighted && "bg-brand-50 text-brand-800",
+                  index === highlighted && "bg-brand-50 text-link-800",
                   option.value === value && "font-medium",
                 )}
               >

@@ -4,8 +4,11 @@ import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
+import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 
@@ -36,12 +39,12 @@ export default async function AppLayout({
   const navItems = [
     { href: "/painel", label: "Painel" },
     { href: "/materias", label: "Matérias" },
+    { href: "/aulas", label: "Aulas" },
     { href: "/feed", label: "Feed" },
     { href: "/pessoas", label: "Pessoas" },
     { href: "/biblioteca", label: "Biblioteca" },
     { href: "/biblioteca/salvos", label: "Salvos" },
     { href: "/enviar", label: "Enviar PDF" },
-    { href: "/perfil", label: "Perfil" },
     ...(isModerator(user)
       ? [{ href: "/moderacao", label: "Moderação" }]
       : []),
@@ -49,24 +52,23 @@ export default async function AppLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-ink-50">
-      <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
-            <Link href="/painel" className="flex shrink-0 items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-sm font-bold text-white">
-                RA
-              </span>
-              <span className="hidden text-lg font-semibold tracking-tight text-ink-900 sm:block">
-                RespondeAki
-              </span>
+            <Link
+              href="/painel"
+              aria-label={APP_NAME}
+              className="flex shrink-0 items-center gap-2"
+            >
+              <Logo wordmarkClassName="max-sm:hidden" />
             </Link>
 
-            <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
+            <nav className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
+                  className="shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-sm xl:px-3 font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
                 >
                   {item.label}
                 </Link>
@@ -74,8 +76,8 @@ export default async function AppLayout({
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden text-right sm:block">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="hidden text-right xl:block">
               <p className="text-sm font-medium leading-tight text-ink-900">
                 {firstName}
               </p>
@@ -83,6 +85,7 @@ export default async function AppLayout({
                 @{user.handle}
               </p>
             </div>
+            <ThemeToggle />
             <NotificationBell />
             <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
               <Suspense
@@ -106,9 +109,9 @@ export default async function AppLayout({
         {children}
       </main>
 
-      <footer className="border-t border-ink-100 bg-white py-5">
+      <footer className="border-t border-ink-100 bg-surface py-5">
         <p className="mx-auto w-full max-w-6xl px-4 text-xs text-ink-400 sm:px-6">
-          RespondeAki · cronômetro, biblioteca e dúvidas no mesmo lugar.
+          {APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.
         </p>
       </footer>
     </div>

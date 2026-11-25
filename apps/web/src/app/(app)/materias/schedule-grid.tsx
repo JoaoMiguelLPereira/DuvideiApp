@@ -20,14 +20,14 @@ import type { EnrolledSubject } from "@/server/enrollments";
 
 /** Cor da borda de cada matéria; o nome aparece sempre, a cor só ajuda. */
 const COLORS = [
-  "#2a78d6",
-  "#eb6834",
-  "#1baf7a",
-  "#eda100",
-  "#e87ba4",
-  "#008300",
-  "#6250d6",
-  "#e34948",
+  "var(--series-1)",
+  "var(--series-2)",
+  "var(--series-3)",
+  "var(--series-4)",
+  "var(--series-5)",
+  "var(--series-6)",
+  "var(--series-7)",
+  "var(--series-8)",
 ];
 
 const HOUR_HEIGHT = 44; // px
@@ -373,8 +373,8 @@ function SlotForm({
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 weekdays.includes(day)
-                  ? "bg-ink-900 text-white"
-                  : "bg-white text-ink-600 ring-1 ring-ink-200 hover:bg-ink-100",
+                  ? "bg-ink-900 text-surface"
+                  : "bg-surface text-ink-600 ring-1 ring-ink-200 hover:bg-ink-100",
               )}
             >
               {WEEKDAY_NAMES[day]}

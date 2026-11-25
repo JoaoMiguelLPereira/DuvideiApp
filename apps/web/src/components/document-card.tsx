@@ -38,7 +38,7 @@ export function DocumentCard({
         <h2 className="mt-3 text-base font-semibold leading-snug text-ink-900">
           <Link
             href={`/biblioteca/${document.id}`}
-            className="hover:text-brand-700"
+            className="hover:text-link-700"
           >
             {document.title}
           </Link>

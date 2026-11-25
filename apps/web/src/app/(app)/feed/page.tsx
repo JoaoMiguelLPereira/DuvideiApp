@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { formatDateTime } from "@/lib/utils";
 import { listFeed, listShareableSessions } from "@/server/feed";
@@ -64,7 +65,7 @@ export default async function FeedPage({
           Feed
         </h1>
         <p className="mt-1 text-sm text-ink-500">
-          Os tempos de estudo e as mesas de quem usa o RespondeAki.
+          Os tempos de estudo e as mesas de quem usa o {APP_NAME}.
         </p>
       </div>
 

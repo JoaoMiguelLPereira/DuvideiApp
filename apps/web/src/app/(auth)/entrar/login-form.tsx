@@ -55,7 +55,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         Ainda não tem conta?{" "}
         <Link
           href="/cadastrar"
-          className="font-medium text-brand-700 hover:underline"
+          className="font-medium text-link-700 hover:underline"
         >
           Criar conta grátis
         </Link>

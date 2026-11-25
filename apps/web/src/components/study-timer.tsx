@@ -246,7 +246,7 @@ export function StudyTimer({
   }
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-ink-900 p-5 text-white shadow-sm">
+    <div className="flex h-full flex-col justify-between rounded-2xl bg-panel p-5 text-white shadow-sm">
       <div>
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-white/70">Cronômetro</p>
@@ -390,7 +390,7 @@ export function StudyTimer({
 
             <Button
               variant="secondary"
-              className="w-full"
+              className="w-full dark:bg-brand-600 dark:text-white dark:ring-0 dark:hover:bg-brand-700"
               disabled={pending || addingSubject}
               onClick={() => void startSession()}
             >
@@ -399,7 +399,7 @@ export function StudyTimer({
           </>
         )}
 
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-white/60">
           A duração é calculada no servidor — pode fechar a aba sem perder a
           sessão (máximo de 8h). No Pomodoro, as pausas não contam.
         </p>

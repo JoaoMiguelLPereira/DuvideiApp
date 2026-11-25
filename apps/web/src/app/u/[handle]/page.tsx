@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
 import { getFollowState } from "@/server/follows";
@@ -35,7 +36,7 @@ export async function generateMetadata({
     title,
     description:
       profile.user.bio ??
-      `Perfil de estudo de ${profile.user.name} no RespondeAki`,
+      `Perfil de estudo de ${profile.user.name} no ${APP_NAME}`,
     openGraph: {
       title,
       description: profile.user.bio ?? undefined,
@@ -139,7 +140,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
               </div>
 
               <p className="mt-3 text-xs text-ink-400">
-                Estudando no RespondeAki desde {formatDate(user.createdAt)}
+                Estudando no {APP_NAME} desde {formatDate(user.createdAt)}
               </p>
             </div>
 

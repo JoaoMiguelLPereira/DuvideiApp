@@ -1,23 +1,30 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { APP_NAME } from "@/lib/brand";
+import { THEME_SCRIPT } from "@/lib/theme";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "RespondeAki — material de estudo da sua faculdade",
-    template: "%s · RespondeAki",
+    default: `${APP_NAME} — material de estudo da sua faculdade`,
+    template: `%s · ${APP_NAME}`,
   },
   description:
     "Biblioteca colaborativa de provas e resumos, cronômetro de estudo e um espaço para tirar dúvidas com a sua turma.",
-  applicationName: "RespondeAki",
+  applicationName: APP_NAME,
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    // o script abaixo põe data-theme antes de o React assumir a página
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-ink-50 text-ink-900 antialiased">
         {children}
       </body>

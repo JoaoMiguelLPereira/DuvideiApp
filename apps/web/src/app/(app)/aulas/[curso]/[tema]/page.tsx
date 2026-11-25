@@ -1,0 +1,243 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+
+import { LessonBlock } from "@/components/lesson-block";
+import { MathText } from "@/components/math-text";
+import { Reveal, Solution } from "@/components/solution";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { findCourse } from "@/content/aulas";
+import { LEVELS } from "@/content/aulas/types";
+import { findTopic } from "@/content/calculo-1";
+import { getCurrentUser } from "@/lib/session";
+
+type Params = Promise<{ curso: string; tema: string }>;
+
+const levelVariant: BadgeVariant[] = ["success", "brand", "warning", "danger"];
+
+async function load(params: Params) {
+  const { curso, tema } = await params;
+  const course = findCourse(curso);
+  const lesson = course?.lessons.find((item) => item.slug === tema);
+  return course && lesson ? { course, lesson } : null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
+  const found = await load(params);
+  return {
+    title: found
+      ? `${found.lesson.title} · ${found.course.title}`
+      : "Aula não encontrada",
+  };
+}
+
+export default async function AulaPage({ params }: { params: Params }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/entrar");
+
+  const found = await load(params);
+  if (!found) notFound();
+  const { course, lesson } = found;
+
+  const index = course.lessons.indexOf(lesson);
+  const previous = course.lessons[index - 1];
+  const next = course.lessons[index + 1];
+  const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
+
+  return (
+    <>
+      <div>
+        <Link
+          href={`/aulas/${course.slug}`}
+          className="text-sm font-medium text-link-700 hover:underline"
+        >
+          ← {course.title}
+        </Link>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">
+          {lesson.title}
+        </h1>
+        <p className="mt-1 text-sm text-ink-500">{lesson.summary}</p>
+      </div>
+
+      <Card>
+        <CardContent className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <h2 className="text-sm font-semibold text-ink-900">
+              No fim desta aula você vai
+            </h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-600 marker:text-ink-400">
+              {lesson.goals.map((goal) => (
+                <li key={goal}>
+                  {goal.charAt(0).toLowerCase() + goal.slice(1)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav aria-label="Partes da aula">
+            <h2 className="text-sm font-semibold text-ink-900">Partes</h2>
+            <ol className="mt-2 space-y-1 text-sm">
+              {lesson.sections.map((section, position) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="text-link-700 hover:underline"
+                  >
+                    {position + 1}. {section.title}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="#exercicios"
+                  className="font-medium text-link-700 hover:underline"
+                >
+                  Ir para os exercícios
+                </a>
+              </li>
+            </ol>
+          </nav>
+        </CardContent>
+      </Card>
+
+      {lesson.sections.map((section, position) => (
+        <section key={section.id} id={section.id} className="scroll-mt-20">
+          <Card>
+            <CardContent className="space-y-4">
+              <h2 className="text-lg font-semibold text-ink-900">
+                {position + 1}. {section.title}
+              </h2>
+              {section.blocks.map((block, blockIndex) => (
+                <LessonBlock
+                  key={blockIndex}
+                  block={block}
+                  id={`${section.id}-${blockIndex}`}
+                />
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+      ))}
+
+      <section id="exercicios" className="scroll-mt-20 space-y-6">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-ink-900">
+            Exercícios
+          </h2>
+          <p className="mt-1 text-sm text-ink-500">
+            Tente antes de abrir a dica. Os níveis sobem aos poucos.
+          </p>
+          <nav className="mt-3 flex flex-wrap gap-2" aria-label="Níveis">
+            {LEVELS.map((level, position) => (
+              <a
+                key={level.title}
+                href={`#nivel-${position + 1}`}
+                className={buttonClass("secondary", "sm")}
+              >
+                {position + 1}. {level.title}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        {LEVELS.map((level, position) => {
+          const before = lesson.exercises
+            .slice(0, position)
+            .reduce((total, group) => total + group.length, 0);
+
+          return (
+            <div
+              key={level.title}
+              id={`nivel-${position + 1}`}
+              className="scroll-mt-20 space-y-4"
+            >
+              <div>
+                <h3 className="text-base font-semibold text-ink-900">
+                  Nível {position + 1}: {level.title}
+                </h3>
+                <p className="text-sm text-ink-500">{level.summary}</p>
+              </div>
+
+              {lesson.exercises[position].map((exercise, exerciseIndex) => (
+                <Card key={exerciseIndex}>
+                  <CardContent>
+                    <div className="flex items-center justify-between gap-3">
+                      <h4 className="text-sm font-semibold text-ink-900">
+                        Exercício {before + exerciseIndex + 1}
+                      </h4>
+                      <Badge variant={levelVariant[position]}>
+                        {level.title}
+                      </Badge>
+                    </div>
+                    <div className="mt-3 overflow-x-auto overflow-y-hidden py-1 text-base leading-relaxed text-ink-800">
+                      <MathText>{exercise.statement}</MathText>
+                    </div>
+                    <Reveal show="Ver uma dica" hide="Esconder a dica">
+                      <div className="mt-2 overflow-x-auto overflow-y-hidden rounded-xl bg-brand-50 px-4 py-3 text-sm text-ink-800">
+                        <MathText>{exercise.hint}</MathText>
+                      </div>
+                    </Reveal>
+                    <Reveal show="Ver a resolução" hide="Esconder a resolução">
+                      <Solution
+                        steps={exercise.steps}
+                        answer={exercise.answer}
+                      />
+                    </Reveal>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          );
+        })}
+      </section>
+
+      {more.length > 0 ? (
+        <Card>
+          <CardContent>
+            <h2 className="text-sm font-semibold text-ink-900">
+              Quer praticar mais?
+            </h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {more.map((topic) => (
+                <li key={topic.slug}>
+                  <Link
+                    href={`/biblioteca/exercicios/${topic.slug}`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    {topic.title}: {topic.exercises.length} questões
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <nav className="flex flex-wrap justify-between gap-2" aria-label="Aulas">
+        {previous ? (
+          <Link
+            href={`/aulas/${course.slug}/${previous.slug}`}
+            className={buttonClass("secondary", "sm")}
+          >
+            ← {previous.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link
+            href={`/aulas/${course.slug}/${next.slug}`}
+            className={buttonClass("primary", "sm")}
+          >
+            Próxima aula: {next.title} →
+          </Link>
+        ) : null}
+      </nav>
+    </>
+  );
+}

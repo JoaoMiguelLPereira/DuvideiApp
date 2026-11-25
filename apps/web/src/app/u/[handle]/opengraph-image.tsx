@@ -2,11 +2,12 @@ import { ImageResponse } from "next/og";
 
 import { formatHours } from "@respondeaki/core";
 
+import { APP_NAME, LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
 import { getPublicProfile } from "@/server/study";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Perfil no RespondeAki";
+export const alt = `Perfil no ${APP_NAME}`;
 
 type Params = { params: Promise<{ handle: string }> };
 
@@ -56,24 +57,18 @@ export default async function Image({ params }: Params) {
       }}
     >
       <div style={{ display: "flex", alignItems: "center" }}>
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: "#2340ed",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 20,
-            fontWeight: 700,
-            marginRight: 12,
-          }}
+        <svg
+          width="52"
+          height="52"
+          viewBox="0 0 100 100"
+          fill="#5d88fc"
+          style={{ marginRight: 12 }}
         >
-          RA
-        </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#91b2ff", fontWeight: 600 }}>
-          RespondeAki
+          <path d={LOGO_PATH} />
+          <circle {...LOGO_DOT} />
+        </svg>
+        <div style={{ display: "flex", fontSize: 36, color: "#ffffff", fontWeight: 600 }}>
+          {WORDMARK}
         </div>
       </div>
 

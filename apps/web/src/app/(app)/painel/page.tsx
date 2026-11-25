@@ -145,7 +145,7 @@ export default async function PainelPage() {
                           MIN_FEED_SESSION_SECONDS ? (
                         <Link
                           href={`/feed?sessao=${session.id}`}
-                          className="text-xs font-medium text-brand-700 hover:underline"
+                          className="text-xs font-medium text-link-700 hover:underline"
                         >
                           Publicar
                         </Link>
@@ -231,7 +231,7 @@ export default async function PainelPage() {
               Compartilhe seu progresso:{" "}
               <Link
                 href={`/u/${user.handle}`}
-                className="font-mono text-sm text-brand-700 hover:underline"
+                className="font-mono text-sm text-link-700 hover:underline"
               >
                 /u/{user.handle}
               </Link>

@@ -1,4 +1,4 @@
-// Schema do RespondeAki — Fase 0
+// Schema do Fokar — Fase 0
 // Domínios: catálogo acadêmico, biblioteca de PDFs, sessões de estudo e dúvidas.
 
 generator client {

@@ -80,7 +80,7 @@ export function GoalEditor({
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="text-xs font-medium text-brand-700 hover:underline"
+          className="text-xs font-medium text-link-700 hover:underline"
         >
           Editar
         </button>

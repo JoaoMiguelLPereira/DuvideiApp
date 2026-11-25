@@ -6,17 +6,17 @@ import {
 } from "@respondeaki/core";
 
 /**
- * Cores das matérias, em ordem fixa (validadas para daltonismo, lado a lado,
- * sobre branco). `text` é a cor do nome escrito dentro da faixa.
+ * Cores das matérias, em ordem fixa (validadas para daltonismo, lado a lado, no
+ * claro e no escuro). `text` é a cor do nome escrito dentro da faixa.
  */
 const PALETTE = [
-  { fill: "#2a78d6", text: "#ffffff" },
-  { fill: "#eb6834", text: "#0b0b0b" },
-  { fill: "#1baf7a", text: "#0b0b0b" },
-  { fill: "#eda100", text: "#0b0b0b" },
-  { fill: "#e87ba4", text: "#0b0b0b" },
+  { fill: "var(--series-1)", text: "var(--series-1-text)" },
+  { fill: "var(--series-2)", text: "#0b0b0b" },
+  { fill: "var(--series-3)", text: "#0b0b0b" },
+  { fill: "var(--series-4)", text: "#0b0b0b" },
+  { fill: "var(--series-5)", text: "#0b0b0b" },
 ];
-const OTHER_COLOR = { fill: "#c3c9d6", text: "#0b0b0b" };
+const OTHER_COLOR = { fill: "var(--series-other)", text: "var(--series-other-text)" };
 
 function weekday(isoDate: string): string {
   return new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" })
@@ -134,7 +134,7 @@ export function SubjectDaysChart({
             {day.total > 0 ? (
               <div
                 role="tooltip"
-                className="pointer-events-none invisible absolute left-16 top-full z-10 w-max max-w-[calc(100%-4rem)] rounded-xl bg-white px-3 py-2 text-xs opacity-0 shadow-lg ring-1 ring-ink-200 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute left-16 top-full z-10 w-max max-w-[calc(100%-4rem)] rounded-xl bg-surface px-3 py-2 text-xs opacity-0 shadow-lg ring-1 ring-ink-200 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
               >
                 <ul className="space-y-1">
                   {day.parts.map((part) => (
@@ -160,7 +160,7 @@ export function SubjectDaysChart({
       </ul>
 
       <details className="mt-4 text-sm">
-        <summary className="w-fit cursor-pointer text-xs font-medium text-brand-700 hover:underline">
+        <summary className="w-fit cursor-pointer text-xs font-medium text-link-700 hover:underline">
           Ver em tabela
         </summary>
         <div className="mt-3 overflow-x-auto">

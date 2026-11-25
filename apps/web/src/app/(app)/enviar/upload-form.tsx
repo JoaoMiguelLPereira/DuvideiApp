@@ -228,7 +228,7 @@ export function UploadForm({
           type="file"
           accept="application/pdf,.pdf"
           required
-          className="block w-full rounded-xl border border-dashed border-ink-300 bg-white px-3 py-6 text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:border-brand-400"
+          className="block w-full rounded-xl border border-dashed border-ink-300 bg-surface px-3 py-6 text-sm text-ink-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-link-700 hover:border-brand-400"
         />
         <p className="mt-1.5 text-xs text-ink-400">
           Até {maxSizeMb} MB. Envie apenas material que você tem direito de

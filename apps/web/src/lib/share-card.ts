@@ -1,3 +1,6 @@
+import { LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { wordmarkFont } from "@/lib/fonts";
+
 /** Desenha no browser a imagem de um tempo de estudo para redes sociais. */
 export type ShareStyle = "photo" | "color" | "sticker";
 
@@ -16,6 +19,8 @@ const STORY_HEIGHT = 1920; // formato de story (9:16)
 const STICKER_HEIGHT = 860;
 const MARGIN = 96;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+
+const WORDMARK_FONT = `600 60px ${wordmarkFont.style.fontFamily}`;
 
 function font(size: number, weight = 600): string {
   return `${weight} ${size}px ${FONT}`;
@@ -110,6 +115,23 @@ function drawPhoto(
   context.fillRect(0, 0, WIDTH, height);
 }
 
+function drawMark(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+) {
+  const mark = new Path2D(LOGO_PATH);
+  mark.moveTo(LOGO_DOT.cx + LOGO_DOT.r, LOGO_DOT.cy);
+  mark.arc(LOGO_DOT.cx, LOGO_DOT.cy, LOGO_DOT.r, 0, Math.PI * 2);
+
+  context.save();
+  context.translate(x - size * 0.12, y);
+  context.scale(size / 100, size / 100);
+  context.fill(mark);
+  context.restore();
+}
+
 function drawContent(
   context: CanvasRenderingContext2D,
   data: ShareData,
@@ -122,17 +144,9 @@ function drawContent(
   // de baixo para cima: marca, data, matéria, tempo e rótulo
   let y = bottom;
 
-  context.fillStyle = "#3860f8";
-  context.beginPath();
-  context.roundRect(MARGIN, y - 72, 72, 72, 20);
-  context.fill();
-  context.fillStyle = "#ffffff";
-  context.font = font(30, 700);
-  context.textAlign = "center";
-  context.fillText("RA", MARGIN + 36, y - 25);
-  context.textAlign = "left";
-  context.font = font(38, 600);
-  context.fillText("RespondeAki", MARGIN + 96, y - 23);
+  drawMark(context, MARGIN, y - 72, 72);
+  context.font = WORDMARK_FONT;
+  context.fillText(WORDMARK, MARGIN + 86, y - 17);
   y -= 136;
 
   context.font = font(36, 500);
@@ -177,6 +191,8 @@ export async function drawShareCard(
   // carrega antes de mexer no canvas, para a prévia anterior não piscar
   const image =
     style === "photo" && data.photoUrl ? await loadImage(data.photoUrl) : null;
+  // o canvas não espera a fonte; se ela falhar, sai na fonte do aparelho
+  await document.fonts.load(WORDMARK_FONT, WORDMARK).catch(() => null);
   // outro modelo foi escolhido enquanto a foto carregava
   if (isCancelled()) return;
 

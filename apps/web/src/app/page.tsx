@@ -3,10 +3,11 @@ import Link from "next/link";
 
 import { SiteHeader } from "@/components/site-header";
 import { buttonClass } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "RespondeAki — estude com quem já passou por isso",
+  title: `${APP_NAME} — estude com quem já passou por isso`,
 };
 
 const pillars = [
@@ -15,7 +16,7 @@ const pillars = [
     description:
       "Provas, resumos, listas e gabaritos organizados por faculdade, curso e matéria. Envie o seu e acesse o de quem já cursou.",
     icon: "📚",
-    accent: "bg-brand-50 text-brand-700",
+    accent: "bg-brand-50 text-link-700",
   },
   {
     title: "Cronômetro de estudo",
@@ -43,15 +44,15 @@ export default async function HomePage() {
       <main className="flex-1">
         <section className="mx-auto w-full max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
+            <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-link-700 ring-1 ring-inset ring-brand-100">
               Feito para a vida universitária
             </span>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl">
               Estude com o material de quem{" "}
-              <span className="text-brand-600">já passou por isso</span>.
+              <span className="text-link-600">já passou por isso</span>.
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-500">
-              O RespondeAki junta a biblioteca de provas e resumos da sua
+              O {APP_NAME} junta a biblioteca de provas e resumos da sua
               faculdade, um cronômetro que registra suas horas de estudo e um
               espaço para tirar dúvidas com a turma — tudo em um só lugar.
             </p>
@@ -81,7 +82,7 @@ export default async function HomePage() {
             {pillars.map((pillar) => (
               <article
                 key={pillar.title}
-                className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-ink-200/70"
+                className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-ink-200/70"
               >
                 <span
                   className={`grid size-11 place-items-center rounded-xl text-xl ${pillar.accent}`}
@@ -100,10 +101,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="border-y border-ink-100 bg-white">
+        <section className="border-y border-ink-100 bg-surface">
           <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:grid-cols-3 sm:px-6">
             <div>
-              <p className="text-3xl font-semibold text-brand-600">1</p>
+              <p className="text-3xl font-semibold text-link-600">1</p>
               <h3 className="mt-2 font-medium text-ink-900">Crie sua conta</h3>
               <p className="mt-1 text-sm text-ink-500">
                 Diga em qual faculdade e curso você estuda para receber o
@@ -111,7 +112,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-3xl font-semibold text-brand-600">2</p>
+              <p className="text-3xl font-semibold text-link-600">2</p>
               <h3 className="mt-2 font-medium text-ink-900">
                 Envie o que você tem
               </h3>
@@ -121,7 +122,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-3xl font-semibold text-brand-600">3</p>
+              <p className="text-3xl font-semibold text-link-600">3</p>
               <h3 className="mt-2 font-medium text-ink-900">
                 Estude e acompanhe
               </h3>
@@ -134,9 +135,9 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-ink-100 bg-white">
+      <footer className="border-t border-ink-100 bg-surface">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} RespondeAki</p>
+          <p>© {new Date().getFullYear()} {APP_NAME}</p>
           <p>
             Ao enviar material você declara ter o direito de compartilhá-lo.
           </p>

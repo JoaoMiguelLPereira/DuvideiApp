@@ -37,7 +37,7 @@ export function FeedCard({
           <div className="min-w-0 flex-1">
             <Link
               href={`/u/${item.author.handle}`}
-              className="block truncate text-sm font-medium text-ink-900 hover:text-brand-700"
+              className="block truncate text-sm font-medium text-ink-900 hover:text-link-700"
             >
               {item.author.name}
             </Link>
@@ -55,10 +55,10 @@ export function FeedCard({
 
         {item.session ? (
           <div className="flex items-baseline gap-2 rounded-xl bg-brand-50 px-4 py-3">
-            <span className="text-xl font-semibold text-brand-700">
+            <span className="text-xl font-semibold text-link-700">
               ⏱ {formatDuration(item.session.durationSeconds)}
             </span>
-            <span className="min-w-0 truncate text-sm text-brand-700">
+            <span className="min-w-0 truncate text-sm text-link-700">
               {item.session.subject ?? "Estudo livre"}
             </span>
           </div>

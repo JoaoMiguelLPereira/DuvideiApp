@@ -129,7 +129,7 @@ export function NotificationBell() {
       {open ? (
         <section
           aria-label="Notificações"
-          className="absolute inset-x-4 top-full z-30 mt-2 overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-ink-200 sm:inset-x-auto sm:right-0 sm:w-80"
+          className="absolute inset-x-4 top-full z-30 mt-2 overflow-hidden rounded-2xl bg-surface shadow-lg ring-1 ring-ink-200 sm:inset-x-auto sm:right-0 sm:w-80"
         >
           <h2 className="border-b border-ink-100 px-4 py-3 text-sm font-semibold text-ink-900">
             Notificações
@@ -140,7 +140,7 @@ export function NotificationBell() {
                 Não foi possível carregar.{" "}
                 <button
                   type="button"
-                  className="font-medium text-brand-700 hover:underline"
+                  className="font-medium text-link-700 hover:underline"
                   onClick={() => void load()}
                 >
                   Tentar de novo

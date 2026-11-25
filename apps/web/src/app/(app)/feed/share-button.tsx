@@ -60,7 +60,7 @@ export function ShareButton({
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-0 shadow-xl backdrop:bg-ink-900/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-surface p-0 shadow-xl text-ink-900 backdrop:bg-black/60"
       >
         {open ? (
           <ShareContent
@@ -134,7 +134,7 @@ function ShareContent({
   }, [style, data, questions]);
 
   const file = blob
-    ? new File([blob], "respondeaki-estudo.png", { type: "image/png" })
+    ? new File([blob], "fokar-estudo.png", { type: "image/png" })
     : null;
   const canShare =
     file !== null &&
@@ -159,7 +159,7 @@ function ShareContent({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "respondeaki-estudo.png";
+    link.download = "fokar-estudo.png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMessage("Imagem baixada. Abra o Instagram e escolha-a no story.");
@@ -206,7 +206,7 @@ function ShareContent({
             className={cn(
               "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
               option === style
-                ? "bg-ink-900 text-white"
+                ? "bg-ink-900 text-surface"
                 : "bg-ink-100 text-ink-600 hover:bg-ink-200",
             )}
           >
@@ -229,7 +229,7 @@ function ShareContent({
         />
       </div>
 
-      <div className="flex h-72 items-center justify-center rounded-xl bg-ink-500 p-3">
+      <div className="flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
         <canvas
           ref={canvasRef}
           role="img"

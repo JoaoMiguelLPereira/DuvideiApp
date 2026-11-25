@@ -237,9 +237,9 @@ function Calendar({
                 className={cn(
                   "flex h-9 flex-col items-center justify-center rounded-lg text-xs transition-colors",
                   day === selected
-                    ? "bg-ink-900 text-white"
+                    ? "bg-ink-900 text-surface"
                     : day === today
-                      ? "bg-brand-50 font-semibold text-brand-700 hover:bg-brand-100"
+                      ? "bg-brand-50 font-semibold text-link-700 hover:bg-brand-100"
                       : day.startsWith(month)
                         ? "text-ink-700 hover:bg-ink-100"
                         : "text-ink-300 hover:bg-ink-100",
@@ -347,7 +347,7 @@ function AgendaRow({
                 className={cn(
                   "font-medium",
                   days < 0
-                    ? "text-red-600"
+                    ? "text-danger-600"
                     : days <= 2
                       ? "text-amber-700"
                       : "text-ink-500",
@@ -363,7 +363,7 @@ function AgendaRow({
             </p>
           ) : null}
           {error ? (
-            <p role="alert" className="mt-1 text-xs text-red-600">
+            <p role="alert" className="mt-1 text-xs text-danger-600">
               {error}
             </p>
           ) : null}

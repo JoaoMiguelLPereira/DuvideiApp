@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -25,6 +27,95 @@
   --color-ink-700: #333b4d;
   --color-ink-800: #212838;
   --color-ink-900: #141a26;
+
+  /* cartões, campos e cabeçalho */
+  --color-surface: #ffffff;
+  /* painel escuro do cronômetro, com letras brancas nos dois temas */
+  --color-panel: #141a26;
+
+  /*
+   * Cores de texto. Separadas de brand e red porque, no escuro, o texto clareia
+   * e o fundo dos botões (com letra branca) não.
+   */
+  --color-link-600: #2340ed;
+  --color-link-700: #1c2fd9;
+  --color-link-800: #1d2baf;
+  --color-danger-600: var(--color-red-600);
+  --color-danger-700: var(--color-red-700);
+}
+
+:root {
+  color-scheme: light;
+
+  /* cores das matérias (gráfico e grade de horários) */
+  --series-1: #2a78d6;
+  --series-1-text: #ffffff;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #6250d6;
+  --series-8: #e34948;
+  --series-other: #c3c9d6;
+  --series-other-text: #0b0b0b;
+}
+
+/* Modo noturno: a mesma escala, invertida. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-surface: #171e2b;
+  --color-panel: #202a3c;
+
+  --color-ink-50: #0e131d;
+  --color-ink-100: #232b3b;
+  --color-ink-200: #323c50;
+  --color-ink-300: #5f6b83;
+  --color-ink-400: #8d98ad;
+  --color-ink-500: #9fa9bc;
+  --color-ink-600: #b5bdcc;
+  --color-ink-700: #cad1de;
+  --color-ink-800: #dde2eb;
+  --color-ink-900: #f0f3f8;
+
+  --color-brand-50: #1a2547;
+  --color-brand-100: #223263;
+  --color-brand-200: #283c7d;
+  --color-brand-300: #2c459c;
+  --color-brand-400: #2f4dbb;
+  --color-brand-500: #5d88fc;
+  --color-brand-600: #3860f8;
+  --color-brand-700: #2f52e0;
+  --color-brand-800: #9db8ff;
+  --color-brand-900: #dbe6ff;
+
+  --color-link-600: #7d9eff;
+  --color-link-700: #9db8ff;
+  --color-link-800: #bcd0ff;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1a1e;
+  --color-red-100: #5a252b;
+  --color-emerald-50: #10302a;
+  --color-emerald-100: #1b4a3f;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352810;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #3987e5;
+  --series-1-text: #0b0b0b;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #0ca30c;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+  --series-other: #5a6579;
+  --series-other-text: #ffffff;
 }
 
 @layer base {

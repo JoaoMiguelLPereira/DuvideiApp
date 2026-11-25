@@ -95,7 +95,7 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
         Já tem conta?{" "}
         <Link
           href="/entrar"
-          className="font-medium text-brand-700 hover:underline"
+          className="font-medium text-link-700 hover:underline"
         >
           Entrar
         </Link>

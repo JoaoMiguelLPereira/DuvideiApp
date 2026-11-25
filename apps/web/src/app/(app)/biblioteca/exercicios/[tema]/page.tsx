@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { MathText } from "@/components/math-text";
+import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -44,7 +45,7 @@ export default async function TemaPage({ params }: { params: Params }) {
       <div>
         <Link
           href="/biblioteca/exercicios"
-          className="text-sm font-medium text-brand-700 hover:underline"
+          className="text-sm font-medium text-link-700 hover:underline"
         >
           ← Cálculo 1 resolvido
         </Link>
@@ -70,33 +71,9 @@ export default async function TemaPage({ params }: { params: Params }) {
               <MathText>{exercise.statement}</MathText>
             </div>
 
-            {/* dá para abrir antes de o React carregar; não é divergência */}
-            <details className="group mt-4" suppressHydrationWarning>
-              <summary className="w-fit cursor-pointer list-none rounded-lg text-sm font-medium text-brand-700 hover:underline [&::-webkit-details-marker]:hidden">
-                <span className="group-open:hidden">Ver resolução</span>
-                <span className="hidden group-open:inline">
-                  Esconder resolução
-                </span>
-              </summary>
-
-              <ol className="mt-4 space-y-4">
-                {exercise.steps.map((step, stepIndex) => (
-                  <li key={stepIndex} className="flex gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-100 text-xs font-medium text-ink-600">
-                      {stepIndex + 1}
-                    </span>
-                    <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5 text-sm leading-relaxed text-ink-700">
-                      <MathText>{step}</MathText>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-4 overflow-x-auto overflow-y-hidden rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                <span className="font-semibold">Resposta: </span>
-                <MathText>{exercise.answer}</MathText>
-              </div>
-            </details>
+            <Reveal show="Ver resolução" hide="Esconder resolução">
+              <Solution steps={exercise.steps} answer={exercise.answer} />
+            </Reveal>
           </CardContent>
         </Card>
       ))}

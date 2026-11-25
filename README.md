@@ -1,4 +1,7 @@
-# RespondeAki
+# Fokar
+
+> Antes chamado RespondeAki. Os nomes internos (pacotes `@respondeaki/*`, banco,
+> Docker) continuam os mesmos.
 
 Plataforma acadêmica com três pilares: **biblioteca colaborativa de PDFs** (provas, resumos,
 listas, gabaritos), **cronômetro de estudo** com estatísticas e **dúvidas da turma**.

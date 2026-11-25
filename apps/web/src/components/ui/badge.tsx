@@ -6,10 +6,10 @@ export type BadgeVariant = "neutral" | "brand" | "success" | "warning" | "danger
 
 const variants: Record<BadgeVariant, string> = {
   neutral: "bg-ink-100 text-ink-600",
-  brand: "bg-brand-50 text-brand-700",
+  brand: "bg-brand-50 text-link-700",
   success: "bg-emerald-50 text-emerald-700",
   warning: "bg-amber-50 text-amber-700",
-  danger: "bg-red-50 text-red-700",
+  danger: "bg-red-50 text-danger-700",
 };
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
@@ -43,8 +43,8 @@ export function Alert({
   children: ReactNode;
 }) {
   const tones = {
-    info: "bg-brand-50 text-brand-800 ring-brand-100",
-    error: "bg-red-50 text-red-700 ring-red-100",
+    info: "bg-brand-50 text-link-800 ring-brand-100",
+    error: "bg-red-50 text-danger-700 ring-red-100",
     success: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   } as const;
 

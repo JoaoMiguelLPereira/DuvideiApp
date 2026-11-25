@@ -62,7 +62,7 @@ export function ReportButton({ documentId }: { documentId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs font-medium text-ink-400 underline-offset-2 hover:text-red-600 hover:underline"
+        className="text-xs font-medium text-ink-400 underline-offset-2 hover:text-danger-600 hover:underline"
       >
         Denunciar material
       </button>

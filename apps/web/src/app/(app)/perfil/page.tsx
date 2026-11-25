@@ -38,14 +38,14 @@ export default async function PerfilPage() {
             Estas informações aparecem na sua página pública{" "}
             <Link
               href={`/u/${user.handle}`}
-              className="font-mono text-brand-700 hover:underline"
+              className="font-mono text-link-700 hover:underline"
             >
               /u/{user.handle}
             </Link>
             .
           </p>
         </div>
-        <Link href={`/u/${user.handle}`} className="text-sm font-medium text-brand-700 hover:underline">
+        <Link href={`/u/${user.handle}`} className="text-sm font-medium text-link-700 hover:underline">
           Ver página pública →
         </Link>
       </div>

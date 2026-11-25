@@ -180,7 +180,7 @@ export function SubjectSelect({
               role="alert"
               className={cn(
                 "mt-1.5 text-sm",
-                dark ? "text-red-300" : "text-red-600",
+                dark ? "text-red-300" : "text-danger-600",
               )}
             >
               {error}

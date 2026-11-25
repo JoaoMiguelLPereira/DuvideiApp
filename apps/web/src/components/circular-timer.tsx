@@ -22,7 +22,6 @@ export function CircularTimer({
 }) {
   const clamped = Math.min(1, Math.max(0, progress));
   const offset = CIRCUMFERENCE * (1 - clamped);
-  const color = tone === "break" ? "#d97706" : "#2340ed";
 
   return (
     <div
@@ -40,7 +39,7 @@ export function CircularTimer({
           cy={SIZE / 2}
           r={RADIUS}
           fill="none"
-          stroke="#e6e8ef"
+          className="stroke-ink-200"
           strokeWidth={STROKE}
         />
         <circle
@@ -48,7 +47,7 @@ export function CircularTimer({
           cy={SIZE / 2}
           r={RADIUS}
           fill="none"
-          stroke={color}
+          className={tone === "break" ? "stroke-amber-600" : "stroke-brand-600"}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
