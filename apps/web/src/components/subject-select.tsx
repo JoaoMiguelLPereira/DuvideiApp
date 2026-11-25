@@ -19,7 +19,7 @@ const NEW = "__new__";
 
 function renderOption(subject: SubjectChoice) {
   return (
-    <option key={subject.id} value={subject.id} className="text-ink-900">
+    <option key={subject.id} value={subject.id}>
       {subject.name}
     </option>
   );
@@ -130,10 +130,10 @@ export function SubjectSelect({
         }}
         className={fieldClassName}
       >
-        <option value="" className="text-ink-900">
+        <option value="">
           {placeholder}
         </option>
-        <option value={NEW} className="text-ink-900">
+        <option value={NEW}>
           + Adicionar outra matéria
         </option>
         {mine.length > 0 ? (

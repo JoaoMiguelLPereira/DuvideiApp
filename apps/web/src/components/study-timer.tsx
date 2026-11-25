@@ -169,10 +169,10 @@ export function StudyTimer({
               className="border-white/15 bg-white/10 text-white"
               aria-label="Modo de estudo"
             >
-              <option value="FREE" className="text-ink-900">
+              <option value="FREE">
                 Livre (cronômetro aberto)
               </option>
-              <option value="POMODORO" className="text-ink-900">
+              <option value="POMODORO">
                 Pomodoro (25/5/15 min)
               </option>
             </Select>

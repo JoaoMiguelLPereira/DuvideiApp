@@ -128,6 +128,20 @@
     font-family: var(--font-sans);
   }
 
+  /*
+   * A lista aberta usa o fundo do campo; se ele é transparente (cronômetro), o
+   * navegador põe branco. Por isso a cor vai em cada item.
+   */
+  select option,
+  select optgroup {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+  }
+
+  select optgroup {
+    color: var(--color-ink-500);
+  }
+
   ::selection {
     background-color: var(--color-brand-100);
     color: var(--color-brand-900);
