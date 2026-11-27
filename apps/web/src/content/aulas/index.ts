@@ -87,7 +87,23 @@ function withExtra(lesson: Lesson, extra: Lesson["exercises"]): Lesson {
 }
 
 /** Novas áreas entram aqui quando tiverem matérias. */
-export const areas: Area[] = [{ slug: "calculo", title: "Cálculo", symbol: "π" }];
+// as que ainda não têm cursos aparecem como "em breve"
+export const areas: Area[] = [
+  { slug: "calculo", title: "Cálculo", symbol: "π" },
+  { slug: "fisica", title: "Física", symbol: "ħ" },
+  { slug: "algebra-linear", title: "Álgebra Linear e Geometria Analítica", symbol: "λ" },
+  { slug: "probabilidade", title: "Probabilidade e Estatística", symbol: "σ" },
+  { slug: "quimica", title: "Química", symbol: "pH" },
+  { slug: "calculo-numerico", title: "Cálculo Numérico", symbol: "≈" },
+  { slug: "mecanica", title: "Mecânica e Resistência dos Materiais", symbol: "τ" },
+  { slug: "fenomenos", title: "FenTrans, MecFlu, TransCal e TransMassa", symbol: "∇" },
+  { slug: "eletrica", title: "Elétrica", symbol: "Ω" },
+  { slug: "operacoes-unitarias", title: "Operações Unitárias", symbol: "⇄" },
+  { slug: "termodinamica", title: "Termodinâmica", symbol: "Δ" },
+  { slug: "materiais", title: "Ciência dos Materiais", symbol: "ε" },
+  { slug: "controle", title: "Sistemas de Controle", symbol: "ζ" },
+  { slug: "programacao", title: "Programação", symbol: "{}" },
+];
 
 export const institutions: Institution[] = [{ slug: "emec-586", short: "UFRJ" }];
 

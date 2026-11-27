@@ -68,7 +68,7 @@ export default async function AulasPage({
                   >
                     {item.symbol}
                   </span>
-                  {item.title}
+                  <span className="min-w-0">{item.title}</span>
                 </Link>
               </li>
             );
@@ -113,11 +113,23 @@ export default async function AulasPage({
           ) : null}
         </div>
 
-        {!hasMine && profile?.institution ? (
+        {!hasMine && profile?.institution && courses.length > 0 ? (
           <p className="mt-3 rounded-xl bg-ink-100 px-4 py-2 text-xs text-ink-600">
             Ainda não temos aulas no formato da {profile.institution.name}. Estas
             valem para todas as faculdades.
           </p>
+        ) : null}
+
+        {courses.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-ink-200 px-6 py-12 text-center">
+            <span aria-hidden className="font-serif text-5xl leading-none text-ink-300">
+              {area.symbol}
+            </span>
+            <p className="mt-3 text-sm font-medium text-ink-700">Em breve</p>
+            <p className="mt-1 text-sm text-ink-500">
+              As aulas de {area.title} ainda estão sendo preparadas.
+            </p>
+          </div>
         ) : null}
 
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
