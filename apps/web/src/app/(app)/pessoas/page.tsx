@@ -54,7 +54,13 @@ export default async function PessoasPage({
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+        <Link
+          href="/feed"
+          className="text-sm font-medium text-link-700 hover:underline"
+        >
+          ← Feed
+        </Link>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">
           Pessoas
         </h1>
         <p className="mt-1 text-sm text-ink-500">

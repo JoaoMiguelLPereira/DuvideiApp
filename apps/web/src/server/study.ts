@@ -417,13 +417,15 @@ export type PublicProfile = {
   summary: StudySummary;
   heatmap: HeatmapCell[][];
   topSubjects: Array<{ subjectId: string; name: string; seconds: number }>;
+  /** tempo por dia e por matéria nos últimos 7 dias (só sessões públicas) */
+  recentDays: ReturnType<typeof studyBySubject>;
   documents: DocumentWithRelations[];
   publicSessionsCount: number;
 };
 
 /**
- * Dados públicos do perfil. Só entram sessões `PUBLIC` e documentos aprovados —
- * nada privado vaza para visitantes.
+ * Dados públicos do perfil. Só entram sessões `PUBLIC` ou postadas no feed e
+ * documentos aprovados — nada privado vaza para visitantes.
  */
 export const getPublicProfile = cache(async function getPublicProfile(
   handle: string,
@@ -447,7 +449,12 @@ export const getPublicProfile = cache(async function getPublicProfile(
 
   const [sessions, documents, avatarUrl] = await Promise.all([
     prisma.studySession.findMany({
-      where: { userId: user.id, status: "DONE", visibility: "PUBLIC" },
+      // pública, ou postada no feed (que já mostra a duração e a matéria)
+      where: {
+        userId: user.id,
+        status: "DONE",
+        OR: [{ visibility: "PUBLIC" }, { feedPost: { isNot: null } }],
+      },
       select: {
         startedAt: true,
         durationSeconds: true,
@@ -484,6 +491,14 @@ export const getPublicProfile = cache(async function getPublicProfile(
     summary,
     heatmap,
     topSubjects: topSubjectsByTime(sessions, names),
+    recentDays: studyBySubject(
+      sessions.map((session) => ({
+        startedAt: session.startedAt,
+        durationSeconds: session.durationSeconds,
+        subjectName: session.subject?.name,
+      })),
+      { timeZone },
+    ),
     documents,
     publicSessionsCount: sessions.length,
   };

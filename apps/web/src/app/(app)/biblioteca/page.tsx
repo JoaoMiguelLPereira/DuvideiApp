@@ -8,6 +8,7 @@ import {
   type DocumentTypeValue,
 } from "@respondeaki/core";
 
+import { LibraryTabs } from "@/components/library-tabs";
 import { DocumentCard } from "@/components/document-card";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,27 +72,15 @@ export default async function BibliotecaPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-            Biblioteca
-          </h1>
-          <p className="mt-1 text-sm text-ink-500">
-            Provas, resumos e listas enviados pela comunidade.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            href="/biblioteca/salvos"
-            className={buttonClass("secondary", "sm")}
-          >
-            Meus salvos
-          </Link>
-          <Link href="/enviar" className={buttonClass("primary", "sm")}>
-            Enviar PDF
-          </Link>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+          Biblioteca
+        </h1>
+        <p className="mt-1 text-sm text-ink-500">
+          Provas, resumos e listas enviados pela comunidade.
+        </p>
       </div>
+      <LibraryTabs active="materiais" />
 
       <Link href="/biblioteca/exercicios" className="block">
         <Card className="transition-shadow hover:shadow-md">

@@ -282,6 +282,15 @@ export const integrais: Lesson = {
         ],
         answer: r`$\dfrac43$`,
       },
+      {
+        statement: r`Calcule $\displaystyle\int_0^{\pi/4}\tg x\,\sec^2x\,dx$.`,
+        hint: r`Tome $u=\tg x$.`,
+        steps: [
+          r`$du=\sec^2x\,dx$. Os limites viram $u=0$ e $u=1$.`,
+          r`$\displaystyle\int_0^1u\,du=\frac12$.`,
+        ],
+        answer: r`$\dfrac12$`,
+      },
     ],
     [
       {

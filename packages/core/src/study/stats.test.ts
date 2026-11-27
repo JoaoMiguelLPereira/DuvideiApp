@@ -105,6 +105,21 @@ describe("elapsedSeconds", () => {
     };
     expect(elapsedSeconds(session, now)).toBe(2400);
   });
+
+  it("não oscila enquanto está pausada, com milissegundos quebrados", () => {
+    const session = {
+      startedAt: new Date("2026-05-12T11:00:00.632Z"),
+      pausedSeconds: 0,
+      pausedAt: new Date("2026-05-12T11:01:30.169Z"),
+      status: "PAUSED",
+    };
+    const shown = new Set(
+      Array.from({ length: 20 }, (_, index) =>
+        elapsedSeconds(session, new Date(now.getTime() + index * 50)),
+      ),
+    );
+    expect([...shown]).toEqual([89]);
+  });
 });
 
 describe("summarizeStudy", () => {

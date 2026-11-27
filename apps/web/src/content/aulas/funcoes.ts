@@ -251,6 +251,15 @@ export const funcoes: Lesson = {
         ],
         answer: r`$x=3$`,
       },
+      {
+        statement: r`Resolva $e^{2x}-5e^{x}+6=0$.`,
+        hint: r`Com $u=e^x$, vira uma equação do 2º grau.`,
+        steps: [
+          r`$u^2-5u+6=0$ dá $u=2$ ou $u=3$.`,
+          r`$e^x=2$ e $e^x=3$: aplique o logaritmo natural.`,
+        ],
+        answer: r`$x=\ln 2$ ou $x=\ln 3$`,
+      },
     ],
     [
       {

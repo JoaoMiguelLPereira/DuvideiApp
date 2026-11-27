@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LibraryTabs } from "@/components/library-tabs";
 import { getCurrentUser } from "@/lib/session";
 import { listSubjectsForSelect } from "@/server/documents";
 
@@ -24,18 +25,19 @@ export default async function EnviarPage() {
   const subjects = await listSubjectsForSelect(user.id);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-          Enviar material
+          Biblioteca
         </h1>
         <p className="mt-1 text-sm text-ink-500">
           Compartilhe uma prova, resumo ou lista. Quanto melhor a descrição,
           mais gente encontra.
         </p>
       </div>
+      <LibraryTabs active="enviar" />
 
-      <Card>
+      <Card className="max-w-3xl">
         <CardHeader>
           <CardTitle>Dados do documento</CardTitle>
           <CardDescription>

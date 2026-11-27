@@ -51,7 +51,7 @@ export default async function AulaPage({ params }: { params: Params }) {
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
 
   return (
-    <>
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Link
           href={`/aulas/${course.slug}`}
@@ -238,6 +238,6 @@ export default async function AulaPage({ params }: { params: Params }) {
           </Link>
         ) : null}
       </nav>
-    </>
+    </div>
   );
 }

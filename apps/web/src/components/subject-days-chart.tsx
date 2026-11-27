@@ -33,15 +33,17 @@ function shortDate(isoDate: string): string {
 export function SubjectDaysChart({
   series,
   days,
+  emptyText,
 }: {
   series: SubjectSeries[];
   days: SubjectDay[];
+  emptyText?: string;
 }) {
   if (series.length === 0) {
     return (
       <p className="py-4 text-sm text-ink-500">
-        Nenhuma sessão nos últimos {days.length} dias. Finalize uma no
-        cronômetro e ela aparece aqui.
+        {emptyText ??
+          `Nenhuma sessão nos últimos ${days.length} dias. Finalize uma no cronômetro e ela aparece aqui.`}
       </p>
     );
   }

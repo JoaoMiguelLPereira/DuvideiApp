@@ -266,6 +266,15 @@ export const limites: Lesson = {
         ],
         answer: r`$\dfrac47$`,
       },
+      {
+        statement: r`Calcule $\displaystyle\lim_{x\to+\infty}\frac{2x+1}{\sqrt{4x^2+x}}$.`,
+        hint: r`Divida em cima e embaixo por $x$; para $x>0$, $\sqrt{x^2}=x$.`,
+        steps: [
+          r`$\dfrac{2+\frac1x}{\sqrt{4+\frac1x}}$, porque $\dfrac{\sqrt{4x^2+x}}{x}=\sqrt{4+\frac1x}$ quando $x>0$.`,
+          r`Com $x\to+\infty$: $\dfrac{2}{\sqrt4}$.`,
+        ],
+        answer: r`$1$`,
+      },
     ],
     [
       {

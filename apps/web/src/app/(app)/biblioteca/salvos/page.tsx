@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { LibraryTabs } from "@/components/library-tabs";
 import { DocumentCard } from "@/components/document-card";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,19 +19,15 @@ export default async function SalvosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-            Meus salvos
-          </h1>
-          <p className="mt-1 text-sm text-ink-500">
-            Materiais que você salvou para estudar depois.
-          </p>
-        </div>
-        <Link href="/biblioteca" className={buttonClass("secondary", "sm")}>
-          Ver biblioteca completa
-        </Link>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+          Biblioteca
+        </h1>
+        <p className="mt-1 text-sm text-ink-500">
+          Materiais que você salvou para estudar depois.
+        </p>
       </div>
+      <LibraryTabs active="salvos" />
 
       {documents.length === 0 ? (
         <Card>

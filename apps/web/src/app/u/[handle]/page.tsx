@@ -9,6 +9,7 @@ import { DocumentCard } from "@/components/document-card";
 import { FollowButton } from "@/components/follow-button";
 import { Heatmap } from "@/components/heatmap";
 import { SiteHeader } from "@/components/site-header";
+import { SubjectDaysChart } from "@/components/subject-days-chart";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,8 +55,15 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   ]);
   if (!profile) notFound();
 
-  const { user, summary, heatmap, topSubjects, documents, publicSessionsCount } =
-    profile;
+  const {
+    user,
+    summary,
+    heatmap,
+    topSubjects,
+    recentDays,
+    documents,
+    publicSessionsCount,
+  } = profile;
 
   const isOwn = viewer?.handle === user.handle;
 
@@ -176,6 +184,26 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           ))}
         </div>
 
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Estudo nos últimos 7 dias</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SubjectDaysChart
+              series={recentDays.series}
+              days={recentDays.days}
+              emptyText={
+                isOwn
+                  ? "Nenhuma sessão pública nos últimos 7 dias. Sessões privadas não aparecem para os outros."
+                  : `${user.name.split(" ")[0]} não tem sessões públicas nos últimos 7 dias.`
+              }
+            />
+            <p className="mt-3 text-xs text-ink-400">
+              Só sessões públicas ou postadas no feed.
+            </p>
+          </CardContent>
+        </Card>
+
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
@@ -184,7 +212,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
             <CardContent>
               <Heatmap weeks={heatmap} />
               <p className="mt-3 text-xs text-ink-400">
-                Últimas 17 semanas · só sessões públicas.
+                Últimas 17 semanas · só sessões públicas ou do feed.
               </p>
             </CardContent>
           </Card>

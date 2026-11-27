@@ -1,6 +1,9 @@
 import { prisma, type Prisma } from "@respondeaki/db";
 
+import { MIN_PEOPLE_QUERY } from "@/lib/people-search";
 import { getAvatarUrls } from "@/server/avatars";
+
+export { MIN_PEOPLE_QUERY };
 
 export type Person = {
   name: string;
@@ -11,7 +14,6 @@ export type Person = {
   isFollowing: boolean;
 };
 
-export const MIN_PEOPLE_QUERY = 2;
 const MAX_RESULTS = 20;
 const MAX_LIST = 200;
 

@@ -1,30 +1,251 @@
+import { edo } from "./calculo-2/edo";
+import { improprias } from "./calculo-2/improprias";
+import { series } from "./calculo-2/series";
+import { tecnicas } from "./calculo-2/tecnicas";
+import { duplas } from "./calculo-3/duplas";
+import { gradiente } from "./calculo-3/gradiente";
+import { parciais } from "./calculo-3/parciais";
+import { triplas } from "./calculo-3/triplas";
 import { derivadas } from "./derivadas";
 import { funcoes } from "./funcoes";
 import { integrais } from "./integrais";
 import { limites } from "./limites";
+import { algebra } from "./pre-calculo/algebra";
+import { equacoes } from "./pre-calculo/equacoes";
+import { expLogTrig } from "./pre-calculo/exp-log-trig";
+import { funcoesBasicas } from "./pre-calculo/funcoes";
 import type { Lesson } from "./types";
+import { numeros, porcentagem, vetoresMatrizes } from "./ufrj/basica";
+import {
+  derivadasDeFuncoes,
+  esboco,
+  lhopital,
+  taxas,
+  tecnicasDeDerivacao,
+} from "./ufrj/calculo-1-derivadas";
+import { arco, improprias1, metodos1, tfc, volumes } from "./ufrj/calculo-1-integrais";
+import {
+  extraDerivadasDeFuncoes,
+  extraEsboco,
+  extraLhopital,
+  extraTaxas,
+  extraTecnicasDeDerivacao,
+} from "./ufrj/extras-derivadas";
+import {
+  extraArco,
+  extraImproprias,
+  extraMetodos1,
+  extraMetodos2,
+  extraTfc,
+  extraVolumes,
+} from "./ufrj/extras-integrais";
+import { equacoesP3, funcoesP3 } from "./ufrj/equacoes-e-funcoes-p3";
+import { funcoesUfrj, inequacoes, polinomios } from "./ufrj/pre-calculo-p2";
+import { triangulos } from "./ufrj/triangulos";
+import { trigonometria } from "./ufrj/trigonometria";
+
+export type Area = {
+  slug: string;
+  title: string;
+  /** símbolo grande dos cards */
+  symbol: string;
+};
+
+/** Faculdade com aulas próprias; o slug é o do cadastro (e-MEC). */
+export type Institution = { slug: string; short: string };
+
+export type Module = { title: string; lessons: Lesson[] };
 
 export type Course = {
   slug: string;
+  area: string;
   title: string;
   summary: string;
+  /** sem faculdade, a matéria vale para todos */
+  institution?: string;
+  /** blocos com título, como "Matemática básica"; sem eles, um bloco só */
+  modules: Module[];
+  /** todas as aulas, na ordem dos blocos */
   lessons: Lesson[];
 };
 
-/** Os temas na ordem em que um depende do outro. */
+function course(input: Omit<Course, "lessons" | "modules"> & ({ lessons: Lesson[] } | { modules: Module[] })): Course {
+  const modules =
+    "modules" in input ? input.modules : [{ title: "", lessons: input.lessons }];
+  return { ...input, modules, lessons: modules.flatMap((item) => item.lessons) };
+}
+
+/** A mesma aula com mais questões no fim de cada nível. */
+function withExtra(lesson: Lesson, extra: Lesson["exercises"]): Lesson {
+  return {
+    ...lesson,
+    exercises: lesson.exercises.map((group, level) => [
+      ...group,
+      ...extra[level],
+    ]) as Lesson["exercises"],
+  };
+}
+
+/** Novas áreas entram aqui quando tiverem matérias. */
+export const areas: Area[] = [{ slug: "calculo", title: "Cálculo", symbol: "π" }];
+
+export const institutions: Institution[] = [{ slug: "emec-586", short: "UFRJ" }];
+
+const UFRJ = "emec-586";
+
+/** Em cada área, na ordem em que uma matéria depende da outra. */
 export const courses: Course[] = [
-  {
+  course({
+    slug: "pre-calculo",
+    area: "calculo",
+    title: "Pré-Cálculo",
+    summary: "Álgebra, equações, funções, exponencial, logaritmo e trigonometria.",
+    lessons: [algebra, equacoes, funcoesBasicas, expLogTrig],
+  }),
+  course({
     slug: "calculo-1",
+    area: "calculo",
     title: "Cálculo 1",
     summary: "Funções, limites, derivadas e integrais, do zero ao nível de prova.",
     lessons: [funcoes, limites, derivadas, integrais],
-  },
+  }),
+  course({
+    slug: "calculo-2",
+    area: "calculo",
+    title: "Cálculo 2",
+    summary:
+      "Técnicas de integração, integrais impróprias, séries e equações diferenciais.",
+    lessons: [tecnicas, improprias, series, edo],
+  }),
+  course({
+    slug: "calculo-3",
+    area: "calculo",
+    title: "Cálculo 3",
+    summary:
+      "Várias variáveis: derivadas parciais, otimização, integrais duplas e triplas.",
+    lessons: [parciais, gradiente, duplas, triplas],
+  }),
+
+  // UFRJ: o conteúdo das três provas, na ordem do curso
+  course({
+    slug: "ufrj-pre-calculo",
+    area: "calculo",
+    institution: UFRJ,
+    title: "Pré-Cálculo",
+    summary: "Matemática básica e Pré-Cálculo da UFRJ, da P1 à P3.",
+    modules: [
+      {
+        title: "Matemática básica",
+        lessons: [
+          numeros,
+          {
+            ...algebra,
+            title: "Potenciação e radiciação",
+            summary: "Potências, raízes, fatoração, frações algébricas e racionalização.",
+          },
+          porcentagem,
+          vetoresMatrizes,
+          { ...funcoesBasicas, title: "Introdução às funções" },
+          triangulos,
+        ],
+      },
+      {
+        title: "Pré-Cálculo",
+        lessons: [
+          polinomios,
+          { ...funcoesUfrj, title: "Funções modular, exponencial e logarítmica" },
+          inequacoes,
+          trigonometria,
+          equacoesP3,
+          { ...funcoesP3, title: "Funções trigonométricas" },
+        ],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-calculo-1",
+    area: "calculo",
+    institution: UFRJ,
+    title: "Cálculo 1",
+    summary: "Derivadas, integrais e suas aplicações, na ordem da UFRJ.",
+    modules: [
+      {
+        title: "Derivadas",
+        lessons: [
+          withExtra(derivadasDeFuncoes, extraDerivadasDeFuncoes),
+          withExtra(tecnicasDeDerivacao, extraTecnicasDeDerivacao),
+        ],
+      },
+      {
+        title: "Aplicação de derivadas",
+        lessons: [
+          withExtra(lhopital, extraLhopital),
+          withExtra(taxas, extraTaxas),
+          withExtra(esboco, extraEsboco),
+        ],
+      },
+      {
+        title: "Integrais",
+        lessons: [
+          withExtra(tfc, extraTfc),
+          withExtra(metodos1, extraMetodos1),
+          withExtra(
+            { ...tecnicas, title: "Métodos de Integração – Parte II" },
+            extraMetodos2,
+          ),
+          withExtra(improprias1, extraImproprias),
+        ],
+      },
+      {
+        title: "Aplicação de integrais",
+        lessons: [withExtra(volumes, extraVolumes), withExtra(arco, extraArco)],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-calculo-2",
+    area: "calculo",
+    institution: UFRJ,
+    title: "Cálculo 2",
+    summary: "Técnicas de integração, impróprias, séries e equações diferenciais.",
+    lessons: [tecnicas, improprias, series, edo],
+  }),
+  course({
+    slug: "ufrj-calculo-3",
+    area: "calculo",
+    institution: UFRJ,
+    title: "Cálculo 3",
+    summary: "Derivadas parciais, otimização, integrais duplas e triplas.",
+    lessons: [parciais, gradiente, duplas, triplas],
+  }),
 ];
 
+export function findArea(slug: string): Area | undefined {
+  return areas.find((area) => area.slug === slug);
+}
+
+export function findInstitution(slug: string | null | undefined) {
+  return institutions.find((item) => item.slug === slug);
+}
+
+/** Matérias da área para uma faculdade; `null` são as que valem para todos. */
+export function coursesOf(area: string, institution: string | null): Course[] {
+  return courses.filter(
+    (item) => item.area === area && (item.institution ?? null) === institution,
+  );
+}
+
 export function findCourse(slug: string): Course | undefined {
-  return courses.find((course) => course.slug === slug);
+  return courses.find((item) => item.slug === slug);
 }
 
 export function countExercises(lesson: Lesson): number {
   return lesson.exercises.reduce((total, group) => total + group.length, 0);
+}
+
+export function countCourseExercises(item: Course): number {
+  return item.lessons.reduce(
+    (total, lesson) => total + countExercises(lesson),
+    0,
+  );
 }

@@ -128,12 +128,14 @@ export function elapsedSeconds(
   session: { startedAt: Date; pausedSeconds: number; pausedAt?: Date | null; status: string },
   now: Date = new Date(),
 ): number {
-  const pausedExtra =
+  // pausada, o relógio para no instante da pausa. Arredonda uma vez só: duas
+  // partes arredondadas à parte faziam o tempo pausado oscilar 1 segundo.
+  const end =
     session.status === "PAUSED" && session.pausedAt
-      ? Math.floor((now.getTime() - session.pausedAt.getTime()) / 1000)
-      : 0;
-  const total = Math.floor((now.getTime() - session.startedAt.getTime()) / 1000);
-  return Math.max(0, total - session.pausedSeconds - pausedExtra);
+      ? Math.min(now.getTime(), session.pausedAt.getTime())
+      : now.getTime();
+  const ms = end - session.startedAt.getTime() - session.pausedSeconds * 1000;
+  return Math.max(0, Math.floor(ms / 1000));
 }
 
 // ---------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import { logoutAction } from "@/app/actions/auth";
 import { ActiveTimer } from "@/components/active-timer";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
+import { MainNav, type NavItem } from "@/components/main-nav";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
@@ -38,15 +39,13 @@ export default async function AppLayout({
 
   const firstName = user.name.split(" ")[0] || user.name;
 
-  const navItems = [
-    { href: "/feed", label: "Feed" },
-    { href: "/painel", label: "Painel" },
+  const navItems: NavItem[] = [
+    // a busca de pessoas sai da lupa do feed
+    { href: "/feed", label: "Feed", also: ["/pessoas"] },
+    { href: "/painel", label: "Painel", also: ["/cronometro"] },
     { href: "/materias", label: "Matérias" },
     { href: "/aulas", label: "Aulas" },
-    { href: "/pessoas", label: "Pessoas" },
-    { href: "/biblioteca", label: "Biblioteca" },
-    { href: "/biblioteca/salvos", label: "Salvos" },
-    { href: "/enviar", label: "Enviar PDF" },
+    { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
     ...(isModerator(user)
       ? [{ href: "/moderacao", label: "Moderação" }]
       : []),
@@ -65,17 +64,7 @@ export default async function AppLayout({
               <Logo wordmarkClassName="max-sm:hidden" />
             </Link>
 
-            <nav className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-sm xl:px-3 font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <MainNav items={navItems} />
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">

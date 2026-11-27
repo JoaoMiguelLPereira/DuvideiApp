@@ -13,6 +13,7 @@ import { listFeed, listShareableSessions } from "@/server/feed";
 
 import { FeedCard } from "./feed-card";
 import { FeedComposer } from "./feed-composer";
+import { PeopleSearch } from "./people-search";
 
 export const metadata: Metadata = { title: "Feed" };
 
@@ -55,9 +56,12 @@ export default async function FeedPage({
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-          Feed
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+            Feed
+          </h1>
+          <PeopleSearch />
+        </div>
         <p className="mt-1 text-sm text-ink-500">
           Os tempos de estudo e as mesas de quem usa o {APP_NAME}.
         </p>

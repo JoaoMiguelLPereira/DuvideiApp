@@ -289,6 +289,16 @@ export const derivadas: Lesson = {
         ],
         answer: r`Mínimo em $(3,-27)$; $x=0$ não é extremo; inflexões em $(0,0)$ e $(2,-16)$`,
       },
+      {
+        statement: r`Derive $f(x)=\dfrac{x}{\sqrt{x^2+1}}$ e simplifique.`,
+        hint: r`Quociente, com a cadeia na raiz; depois junte tudo sobre $(x^2+1)^{3/2}$.`,
+        steps: [
+          r`$\left(\sqrt{x^2+1}\right)'=\dfrac{x}{\sqrt{x^2+1}}$.`,
+          r`$f'(x)=\dfrac{\sqrt{x^2+1}-x\cdot\frac{x}{\sqrt{x^2+1}}}{x^2+1}$.`,
+          r`Multiplique em cima e embaixo por $\sqrt{x^2+1}$: o numerador vira $x^2+1-x^2=1$.`,
+        ],
+        answer: r`$f'(x)=\dfrac{1}{(x^2+1)^{3/2}}$`,
+      },
     ],
     [
       {
