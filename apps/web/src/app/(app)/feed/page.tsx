@@ -63,7 +63,7 @@ export default async function FeedPage({
           <PeopleSearch />
         </div>
         <p className="mt-1 text-sm text-ink-500">
-          Os tempos de estudo e as mesas de quem usa o {APP_NAME}.
+          Estudos, projetos, pesquisas e dúvidas de quem usa o {APP_NAME}.
         </p>
       </div>
 
@@ -107,7 +107,7 @@ export default async function FeedPage({
                   Publicar
                 </span>
                 <span className="block text-sm text-ink-500">
-                  Um tempo de estudo, uma foto ou os dois.
+                  Um estudo, um projeto, uma pesquisa ou uma dúvida.
                 </span>
               </span>
               <span

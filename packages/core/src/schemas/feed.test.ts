@@ -33,6 +33,12 @@ describe("createFeedPostSchema", () => {
     });
   });
 
+  it("o tipo do post é estudo quando não vem, e só aceita os conhecidos", () => {
+    expect(createFeedPostSchema.parse({}).kind).toBe("STUDY");
+    expect(createFeedPostSchema.parse({ kind: "PROJECT" }).kind).toBe("PROJECT");
+    expect(createFeedPostSchema.safeParse({ kind: "MEME" }).success).toBe(false);
+  });
+
   it("rejeita texto longo e medidas inválidas", () => {
     expect(
       createFeedPostSchema.safeParse({ text: "x".repeat(501) }).success,

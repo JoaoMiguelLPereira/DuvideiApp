@@ -27,6 +27,7 @@ export async function POST(request: Request) {
   }
 
   const parsed = createFeedPostSchema.safeParse({
+    kind: form.get("kind") || undefined,
     sessionId: form.get("sessionId") || undefined,
     text: form.get("text") || undefined,
     photoWidth: form.get("photoWidth") || undefined,

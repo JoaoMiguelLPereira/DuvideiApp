@@ -413,6 +413,8 @@ export type PublicProfile = {
     reputation: number;
     institution: string | null;
     course: string | null;
+    /** para comparar com quem está vendo */
+    affiliation: { institutionId: string | null; courseSlug: string | null };
   };
   summary: StudySummary;
   heatmap: HeatmapCell[][];
@@ -440,8 +442,9 @@ export const getPublicProfile = cache(async function getPublicProfile(
       createdAt: true,
       reputation: true,
       timezone: true,
+      institutionId: true,
       institution: { select: { name: true } },
-      course: { select: { name: true } },
+      course: { select: { name: true, slug: true } },
     },
   });
 
@@ -487,6 +490,10 @@ export const getPublicProfile = cache(async function getPublicProfile(
       reputation: user.reputation,
       institution: user.institution?.name ?? null,
       course: user.course?.name ?? null,
+      affiliation: {
+        institutionId: user.institutionId,
+        courseSlug: user.course?.slug ?? null,
+      },
     },
     summary,
     heatmap,

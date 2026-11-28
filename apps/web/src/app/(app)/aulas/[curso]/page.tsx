@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { CourseTabs } from "@/components/course-tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   countExercises,
@@ -9,6 +10,7 @@ import {
   findCourse,
   findInstitution,
 } from "@/content/aulas";
+import { examsOf } from "@/content/provas";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string }>;
@@ -31,6 +33,7 @@ export default async function CursoPage({ params }: { params: Params }) {
 
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
+  const exams = examsOf(course.slug);
   let number = 0;
 
   return (
@@ -53,6 +56,10 @@ export default async function CursoPage({ params }: { params: Params }) {
         </h1>
         <p className="mt-1 text-sm text-ink-500">{course.summary}</p>
       </div>
+
+      {exams.length > 0 ? (
+        <CourseTabs courseSlug={course.slug} active="aulas" examCount={exams.length} />
+      ) : null}
 
       {course.modules.map((module) => (
         <section key={module.title || "aulas"} className="space-y-3">

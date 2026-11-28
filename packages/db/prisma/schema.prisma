@@ -185,8 +185,20 @@ model User {
   feedComments  FeedComment[]
   following     Follow[]       @relation("FollowFollower")
   followers     Follow[]       @relation("FollowFollowing")
+  emailCode     EmailCode?
 
   @@index([institutionId, courseId])
+}
+
+/// Código de 6 dígitos que confirma o e-mail. Um por usuário; só o hash fica salvo.
+model EmailCode {
+  userId    String   @id
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  sentAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// followerId segue followingId.
@@ -372,13 +384,23 @@ model AgendaItem {
 // ---------------------------------------------------------------------------
 
 /// Publicação do feed: uma sessão concluída, uma foto, ou as duas coisas.
+enum FeedPostKind {
+  STUDY
+  PROJECT
+  RESEARCH
+  EXTENSION
+  QUESTION
+}
+
 model FeedPost {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
   authorId  String
   // cada sessão só pode ser publicada uma vez
-  sessionId String?  @unique
+  sessionId String?      @unique
+  /// do que é o post: estudo, projeto, pesquisa, extensão ou dúvida
+  kind      FeedPostKind @default(STUDY)
   text      String?
-  createdAt DateTime @default(now())
+  createdAt DateTime     @default(now())
 
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   session       StudySession?  @relation(fields: [sessionId], references: [id], onDelete: Cascade)

@@ -1,6 +1,7 @@
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import { MIN_PEOPLE_QUERY } from "@/lib/people-search";
+import { affinityOf, getAffiliation, type Affinity } from "@/server/affinity";
 import { getAvatarUrls } from "@/server/avatars";
 
 export { MIN_PEOPLE_QUERY };
@@ -12,6 +13,10 @@ export type Person = {
   course: string | null;
   avatarUrl: string | null;
   isFollowing: boolean;
+  /** já segue quem está vendo */
+  followsYou: boolean;
+  /** em comum com quem está vendo */
+  affinity: Affinity | null;
 };
 
 const MAX_RESULTS = 20;
@@ -23,11 +28,15 @@ const personSelect = (viewerId: string) =>
     id: true,
     name: true,
     handle: true,
-    institution: { select: { name: true } },
-    course: { select: { name: true } },
+    institution: { select: { id: true, name: true } },
+    course: { select: { name: true, slug: true } },
     followers: {
       where: { followerId: viewerId },
       select: { followerId: true },
+    },
+    following: {
+      where: { followingId: viewerId },
+      select: { followingId: true },
     },
   }) satisfies Prisma.UserSelect;
 
@@ -35,9 +44,15 @@ type PersonRow = Prisma.UserGetPayload<{
   select: ReturnType<typeof personSelect>;
 }>;
 
-async function toPeople(users: PersonRow[]): Promise<Person[]> {
+async function toPeople(
+  users: PersonRow[],
+  viewerId: string,
+): Promise<Person[]> {
   if (users.length === 0) return [];
-  const avatars = await getAvatarUrls(users.map((user) => user.id));
+  const [avatars, viewer] = await Promise.all([
+    getAvatarUrls(users.map((user) => user.id)),
+    getAffiliation(viewerId),
+  ]);
 
   return users.map((user) => ({
     name: user.name,
@@ -46,6 +61,15 @@ async function toPeople(users: PersonRow[]): Promise<Person[]> {
     course: user.course?.name ?? null,
     avatarUrl: avatars.get(user.id) ?? null,
     isFollowing: user.followers.length > 0,
+    followsYou: user.following.length > 0,
+    affinity: affinityOf(
+      viewer,
+      {
+        institutionId: user.institution?.id ?? null,
+        courseSlug: user.course?.slug ?? null,
+      },
+      user.id === viewerId,
+    ),
   }));
 }
 
@@ -79,7 +103,7 @@ export async function searchPeople(
     select: personSelect(viewerId),
   });
 
-  return toPeople(users);
+  return toPeople(users, viewerId);
 }
 
 export type FollowList = "seguindo" | "seguidores";
@@ -99,5 +123,5 @@ export async function listFollows(
     select: personSelect(userId),
   });
 
-  return toPeople(users);
+  return toPeople(users, userId);
 }

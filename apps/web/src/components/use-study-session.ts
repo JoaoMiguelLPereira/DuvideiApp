@@ -19,6 +19,9 @@ export type ActiveSession = {
 
 export type Phase = "focus" | "shortBreak" | "longBreak";
 
+/** Id da sessão enquanto o servidor ainda não respondeu ao "Iniciar". */
+const PENDING_ID = "iniciando";
+
 export const PHASE_LABEL: Record<Phase, string> = {
   focus: "Foco",
   shortBreak: "Pausa curta",
@@ -52,20 +55,35 @@ export type SubjectOption = { id: string; name: string };
 export function useStudySession(active: ActiveSession | null) {
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
-  const [pending, setPending] = useState(false);
+  // as ações já mudam a tela no clique: nada fica esperando o servidor
+  const pending = false;
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("focus");
   const [phaseEndsAt, setPhaseEndsAt] = useState(0);
   const [completedFocus, setCompletedFocus] = useState(0);
   const transitioningRef = useRef(false);
+  // iniciar, pausar, retomar e finalizar mudam o relógio na hora; o servidor
+  // confirma depois. `session: null` é "acabou de finalizar".
+  const [optimistic, setOptimistic] = useState<{
+    from: ActiveSession | null;
+    session: ActiveSession | null;
+  } | null>(null);
+  const inFlightRef = useRef(false);
+  // vale só enquanto a página não traz a sessão atualizada do servidor
+  const session =
+    optimistic && optimistic.from === active ? optimistic.session : active;
 
-  const isPomodoro = active?.mode === "POMODORO";
+  const isPomodoro = session?.mode === "POMODORO";
+  const sessionId = session?.id ?? null;
 
   useEffect(() => {
-    if (!active || active.mode !== "POMODORO") return;
+    // o id provisório do início vira o de verdade logo depois: espera por ele
+    if (!session || session.mode !== "POMODORO" || session.id === PENDING_ID) {
+      return;
+    }
 
     try {
-      const raw = localStorage.getItem(`pomodoro:${active.id}`);
+      const raw = localStorage.getItem(`pomodoro:${session.id}`);
       if (raw) {
         const saved = JSON.parse(raw) as {
           phase: Phase;
@@ -83,50 +101,81 @@ export function useStudySession(active: ActiveSession | null) {
       // localStorage indisponível
     }
 
-    const initial: Phase = active.status === "RUNNING" ? "focus" : "shortBreak";
+    const initial: Phase = session.status === "RUNNING" ? "focus" : "shortBreak";
     setPhase(initial);
     setPhaseEndsAt(Date.now() + phaseDurationMs(initial));
     setCompletedFocus(0);
-  }, [active]);
+    // só quando muda a sessão, não a cada pausa
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, isPomodoro]);
 
   useEffect(() => {
     // antes de ler a fase salva, não há o que gravar
-    if (!active || active.mode !== "POMODORO" || phaseEndsAt === 0) return;
+    if (!isPomodoro || !sessionId || sessionId === PENDING_ID || phaseEndsAt === 0) {
+      return;
+    }
     try {
       localStorage.setItem(
-        `pomodoro:${active.id}`,
+        `pomodoro:${sessionId}`,
         JSON.stringify({ phase, phaseEndsAt, completedFocus }),
       );
     } catch {
       // ignora
     }
-  }, [active, phase, phaseEndsAt, completedFocus]);
+  }, [sessionId, isPomodoro, phase, phaseEndsAt, completedFocus]);
 
   const seconds = useMemo(() => {
-    if (!active) return 0;
+    if (!session) return 0;
     return elapsedSeconds(
       {
-        startedAt: new Date(active.startedAt),
-        pausedSeconds: active.pausedSeconds,
-        pausedAt: active.pausedAt ? new Date(active.pausedAt) : null,
-        status: active.status,
+        startedAt: new Date(session.startedAt),
+        pausedSeconds: session.pausedSeconds,
+        pausedAt: session.pausedAt ? new Date(session.pausedAt) : null,
+        status: session.status,
       },
       new Date(now),
     );
-  }, [active, now]);
+  }, [session, now]);
+
+  /** O relógio como fica depois da ação, sem esperar o servidor. */
+  function predict(
+    current: ActiveSession,
+    action: "pause" | "resume" | "finish",
+  ): ActiveSession | null {
+    if (action === "finish") return null;
+    const at = Date.now();
+    if (action === "resume") {
+      if (current.status !== "PAUSED" || !current.pausedAt) return current;
+      const paused = Math.floor((at - new Date(current.pausedAt).getTime()) / 1000);
+      return {
+        ...current,
+        status: "RUNNING",
+        pausedAt: null,
+        pausedSeconds: current.pausedSeconds + Math.max(0, paused),
+      };
+    }
+    // pausar para o relógio no instante do clique
+    if (current.status === "PAUSED") return current;
+    return { ...current, status: "PAUSED", pausedAt: new Date(at).toISOString() };
+  }
 
   const remainingSeconds = Math.max(0, Math.floor((phaseEndsAt - now) / 1000));
 
   async function requestAction(
     action: "pause" | "resume" | "finish",
   ): Promise<boolean> {
-    if (!active) return false;
+    if (!session || session.id === PENDING_ID || inFlightRef.current) {
+      return false;
+    }
+    inFlightRef.current = true;
 
-    setPending(true);
+    const before = optimistic;
+    setOptimistic({ from: active, session: predict(session, action) });
+    setNow(Date.now());
     setError(null);
 
     try {
-      const response = await fetch(`/api/study-sessions/${active.id}`, {
+      const response = await fetch(`/api/study-sessions/${session.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
@@ -143,6 +192,8 @@ export function useStudySession(active: ActiveSession | null) {
       announceTimerChange();
       return true;
     } catch (requestError) {
+      // volta ao que era antes do clique
+      setOptimistic(before);
       setError(
         requestError instanceof Error
           ? requestError.message
@@ -150,12 +201,12 @@ export function useStudySession(active: ActiveSession | null) {
       );
       return false;
     } finally {
-      setPending(false);
+      inFlightRef.current = false;
     }
   }
 
   async function advance() {
-    if (!active || transitioningRef.current) return;
+    if (!session || transitioningRef.current) return;
     transitioningRef.current = true;
 
     try {
@@ -180,7 +231,22 @@ export function useStudySession(active: ActiveSession | null) {
   }
 
   async function startSession(input: StartSessionInput): Promise<boolean> {
-    setPending(true);
+    if (inFlightRef.current) return false;
+    inFlightRef.current = true;
+    // o relógio já começa a contar; o servidor grava o início oficial
+    setOptimistic({
+      from: active,
+      session: {
+        id: PENDING_ID,
+        status: "RUNNING",
+        mode: input.mode,
+        startedAt: new Date().toISOString(),
+        pausedSeconds: 0,
+        pausedAt: null,
+        subjectId: input.subjectId,
+      },
+    });
+    setNow(Date.now());
     setError(null);
 
     try {
@@ -193,18 +259,27 @@ export function useStudySession(active: ActiveSession | null) {
           visibility: input.visibility,
         }),
       });
-      const payload = (await response.json().catch(() => null)) as {
-        error?: string;
-      } | null;
+      const payload = (await response.json().catch(() => null)) as
+        | { id?: string; error?: string }
+        | null;
 
-      if (!response.ok) {
+      if (!response.ok || !payload?.id) {
         throw new Error(payload?.error ?? "Não foi possível iniciar a sessão.");
       }
 
+      // troca o id provisório pelo de verdade; o início oficial chega com a
+      // página atualizada
+      const id = payload.id;
+      setOptimistic((current) =>
+        current?.session
+          ? { ...current, session: { ...current.session, id } }
+          : current,
+      );
       router.refresh();
       announceTimerChange();
       return true;
     } catch (requestError) {
+      setOptimistic(null);
       setError(
         requestError instanceof Error
           ? requestError.message
@@ -212,14 +287,14 @@ export function useStudySession(active: ActiveSession | null) {
       );
       return false;
     } finally {
-      setPending(false);
+      inFlightRef.current = false;
     }
   }
 
   async function finish(): Promise<boolean> {
-    if (!active) return false;
+    if (!session) return false;
     try {
-      localStorage.removeItem(`pomodoro:${active.id}`);
+      localStorage.removeItem(`pomodoro:${session.id}`);
     } catch {
       // ignora
     }
@@ -227,7 +302,7 @@ export function useStudySession(active: ActiveSession | null) {
   }
 
   useEffect(() => {
-    if (!active) return;
+    if (!session) return;
 
     const interval = setInterval(() => {
       const current = Date.now();
@@ -245,9 +320,11 @@ export function useStudySession(active: ActiveSession | null) {
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, isPomodoro, phaseEndsAt, phase, completedFocus]);
+  }, [session, isPomodoro, phaseEndsAt, phase, completedFocus]);
 
   return {
+    /** a sessão como aparece agora, já com a pausa ou a retomada */
+    session,
     now,
     pending,
     error,

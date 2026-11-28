@@ -52,13 +52,15 @@ export type FollowState = {
   following: number;
   /** quem está vendo já segue esta pessoa */
   isFollowing: boolean;
+  /** esta pessoa já segue quem está vendo */
+  followsYou: boolean;
 };
 
 export async function getFollowState(
   handle: string,
   viewerId: string | null,
 ): Promise<FollowState> {
-  const [followers, following, own] = await Promise.all([
+  const [followers, following, own, back] = await Promise.all([
     prisma.follow.count({ where: { following: { handle } } }),
     prisma.follow.count({ where: { follower: { handle } } }),
     viewerId
@@ -66,7 +68,12 @@ export async function getFollowState(
           where: { followerId: viewerId, following: { handle } },
         })
       : 0,
+    viewerId
+      ? prisma.follow.count({
+          where: { followingId: viewerId, follower: { handle } },
+        })
+      : 0,
   ]);
 
-  return { followers, following, isFollowing: own > 0 };
+  return { followers, following, isFollowing: own > 0, followsYou: back > 0 };
 }

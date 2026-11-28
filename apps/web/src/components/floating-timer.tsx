@@ -29,6 +29,8 @@ const STORAGE_KEY = "cronometro-flutuante";
 const SIZES = ["mini", "medio", "grande"] as const;
 /** Distância mínima das bordas da janela. */
 const GAP = 16;
+/** Altura da barra de abas que fica embaixo no celular. */
+const BOTTOM_BAR = 64;
 /** Menos que isto é clique, não arraste. */
 const DRAG_THRESHOLD = 4;
 
@@ -117,10 +119,13 @@ function FloatingPanel({
     // sem a barra de rolagem, como o `right` do CSS
     const { clientWidth, clientHeight } = document.documentElement;
     const maxRight = Math.max(GAP, clientWidth - width - GAP);
-    const maxBottom = Math.max(GAP, clientHeight - height - GAP);
+    // no celular, não cobre a barra de abas
+    const minBottom =
+      GAP + (window.matchMedia("(max-width: 767px)").matches ? BOTTOM_BAR : 0);
+    const maxBottom = Math.max(minBottom, clientHeight - height - GAP);
     return {
       right: Math.min(maxRight, Math.max(GAP, position.right)),
-      bottom: Math.min(maxBottom, Math.max(GAP, position.bottom)),
+      bottom: Math.min(maxBottom, Math.max(minBottom, position.bottom)),
     };
   }, []);
 
@@ -158,7 +163,8 @@ function FloatingPanel({
     return () => window.removeEventListener("resize", fit);
   }, [size, clamp]);
 
-  if (!saved) return null;
+  // finalizado: some na hora, sem esperar a página atualizar
+  if (!saved || !timer.session) return null;
 
   function resize(step: 1 | -1) {
     beforeResize.current = panel.current?.getBoundingClientRect() ?? null;
@@ -196,7 +202,7 @@ function FloatingPanel({
   }
 
   const resting = timer.isPomodoro && timer.phase !== "focus";
-  const paused = active.status === "PAUSED";
+  const paused = timer.session?.status === "PAUSED";
   const status = timer.isPomodoro
     ? PHASE_LABEL[timer.phase]
     : paused

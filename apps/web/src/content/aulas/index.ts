@@ -49,6 +49,8 @@ export type Area = {
   title: string;
   /** símbolo grande dos cards */
   symbol: string;
+  /** nome curto, para a lista de áreas no celular */
+  short?: string;
 };
 
 /** Faculdade com aulas próprias; o slug é o do cadastro (e-MEC). */
@@ -91,17 +93,17 @@ function withExtra(lesson: Lesson, extra: Lesson["exercises"]): Lesson {
 export const areas: Area[] = [
   { slug: "calculo", title: "Cálculo", symbol: "π" },
   { slug: "fisica", title: "Física", symbol: "ħ" },
-  { slug: "algebra-linear", title: "Álgebra Linear e Geometria Analítica", symbol: "λ" },
-  { slug: "probabilidade", title: "Probabilidade e Estatística", symbol: "σ" },
+  { slug: "algebra-linear", title: "Álgebra Linear e Geometria Analítica", symbol: "λ", short: "Álgebra Linear" },
+  { slug: "probabilidade", title: "Probabilidade e Estatística", symbol: "σ", short: "Probabilidade" },
   { slug: "quimica", title: "Química", symbol: "pH" },
   { slug: "calculo-numerico", title: "Cálculo Numérico", symbol: "≈" },
-  { slug: "mecanica", title: "Mecânica e Resistência dos Materiais", symbol: "τ" },
-  { slug: "fenomenos", title: "FenTrans, MecFlu, TransCal e TransMassa", symbol: "∇" },
+  { slug: "mecanica", title: "Mecânica e Resistência dos Materiais", symbol: "τ", short: "Mecânica" },
+  { slug: "fenomenos", title: "FenTrans, MecFlu, TransCal e TransMassa", symbol: "∇", short: "Fenômenos" },
   { slug: "eletrica", title: "Elétrica", symbol: "Ω" },
-  { slug: "operacoes-unitarias", title: "Operações Unitárias", symbol: "⇄" },
+  { slug: "operacoes-unitarias", title: "Operações Unitárias", symbol: "⇄", short: "Op. Unitárias" },
   { slug: "termodinamica", title: "Termodinâmica", symbol: "Δ" },
-  { slug: "materiais", title: "Ciência dos Materiais", symbol: "ε" },
-  { slug: "controle", title: "Sistemas de Controle", symbol: "ζ" },
+  { slug: "materiais", title: "Ciência dos Materiais", symbol: "ε", short: "Materiais" },
+  { slug: "controle", title: "Sistemas de Controle", symbol: "ζ", short: "Controle" },
   { slug: "programacao", title: "Programação", symbol: "{}" },
 ];
 

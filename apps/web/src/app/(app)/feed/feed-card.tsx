@@ -1,8 +1,10 @@
 import Link from "next/link";
 
-import { formatDuration } from "@respondeaki/core";
+import { FEED_POST_KIND_LABEL, formatDuration } from "@respondeaki/core";
 
+import { AffinityBadge } from "@/components/affinity-badge";
 import { Avatar } from "@/components/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import type { FeedItem } from "@/server/feed";
@@ -42,7 +44,9 @@ export function FeedCard({
               {item.author.name}
             </Link>
             <p className="truncate text-xs text-ink-400">
-              @{item.author.handle} · {formatDateTime(item.createdAt)}
+              @{item.author.handle}
+              {item.author.institution ? ` · ${item.author.institution}` : ""} ·{" "}
+              {formatDateTime(item.createdAt)}
             </p>
           </div>
           {canDelete ? (
@@ -51,6 +55,11 @@ export function FeedCard({
               redirectTo={single ? "/feed" : undefined}
             />
           ) : null}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="brand">{FEED_POST_KIND_LABEL[item.kind]}</Badge>
+          <AffinityBadge affinity={item.author.affinity} />
         </div>
 
         {item.session ? (

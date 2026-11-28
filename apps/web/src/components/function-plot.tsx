@@ -1,4 +1,5 @@
 import type { Plot } from "@/content/aulas/types";
+import { cn } from "@/lib/utils";
 
 const WIDTH = 480;
 const HEIGHT = 320;
@@ -129,6 +130,20 @@ export function FunctionPlot({ plot, id }: { plot: Plot; id: string }) {
               strokeDasharray="4 4"
             />
           ))}
+          {plot.paths?.map((item, index) => (
+            <path
+              key={`caminho-${index}`}
+              d={Array.from({ length: SAMPLES + 1 }, (_, i) => {
+                const t = item.t[0] + ((item.t[1] - item.t[0]) * i) / SAMPLES;
+                const [x, y] = item.at(t);
+                return `${i === 0 ? "M" : "L"}${at(x, y)}`;
+              }).join("")}
+              fill="none"
+              stroke={COLORS[item.color]}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+          ))}
           {plot.curves.map((curve) => (
             <path
               key={curve.label}
@@ -175,7 +190,12 @@ export function FunctionPlot({ plot, id }: { plot: Plot; id: string }) {
       </svg>
 
       <figcaption className="mt-3 space-y-2 text-center text-xs text-ink-500">
-        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-ink-600">
+        <ul
+          className={cn(
+            "flex flex-wrap justify-center gap-x-4 gap-y-1 text-ink-600",
+            plot.hideLegend && "hidden",
+          )}
+        >
           {plot.curves.map((curve) => (
             <li key={curve.label} className="flex items-center gap-2">
               <svg width="20" height="4" aria-hidden>

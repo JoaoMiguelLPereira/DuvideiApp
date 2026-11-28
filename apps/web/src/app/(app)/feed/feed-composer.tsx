@@ -11,14 +11,26 @@ import {
 
 import {
   FEED_PHOTO_MAX_SIDE,
+  FEED_POST_KIND_LABEL,
+  FEED_POST_KINDS,
   fitWithin,
   MAX_FEED_PHOTO_BYTES,
   MAX_FEED_TEXT,
+  type FeedPostKind,
 } from "@respondeaki/core";
 
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label, Select, Textarea } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
+
+const PLACEHOLDER: Record<FeedPostKind, string> = {
+  STUDY: "O que você estudou hoje?",
+  PROJECT: "Conte sobre o projeto: o que é, em que pé está, se precisa de gente...",
+  RESEARCH: "Sobre o que é a pesquisa? Achou algo legal?",
+  EXTENSION: "Qual o projeto de extensão e o que vocês estão fazendo?",
+  QUESTION: "Qual a sua dúvida? Quanto mais contexto, melhor.",
+};
 
 export type ShareableSession = { id: string; label: string };
 
@@ -67,7 +79,10 @@ export function FeedComposer({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<FeedPostKind>("STUDY");
   const [sessionId, setSessionId] = useState(initialSessionId);
+  // tempo de estudo só faz sentido em post de estudo
+  const shownSessionId = kind === "STUDY" ? sessionId : "";
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [pending, setPending] = useState(false);
@@ -105,7 +120,8 @@ export function FeedComposer({
 
     try {
       const form = new FormData();
-      if (sessionId) form.set("sessionId", sessionId);
+      form.set("kind", kind);
+      if (shownSessionId) form.set("sessionId", shownSessionId);
       if (text.trim()) form.set("text", text.trim());
       if (photo) {
         form.set("photo", photo.blob, "foto.jpg");
@@ -122,6 +138,7 @@ export function FeedComposer({
       }
 
       setSessionId("");
+      setKind("STUDY");
       setText("");
       setPhoto(null);
       router.replace("/feed");
@@ -139,6 +156,36 @@ export function FeedComposer({
     <form onSubmit={submit} className="space-y-4">
       {error ? <Alert tone="error">{error}</Alert> : null}
 
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium text-ink-700">
+          Sobre o quê?
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {FEED_POST_KINDS.map((option) => (
+            <label
+              key={option}
+              className={cn(
+                "cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500",
+                kind === option
+                  ? "bg-brand-50 text-link-700 ring-brand-200"
+                  : "text-ink-600 ring-ink-200 hover:bg-ink-100",
+              )}
+            >
+              <input
+                type="radio"
+                name="kind"
+                value={option}
+                checked={kind === option}
+                onChange={() => setKind(option)}
+                className="sr-only"
+              />
+              {FEED_POST_KIND_LABEL[option]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {kind === "STUDY" ? (
       <div>
         <Label htmlFor="feed-session">Tempo de estudo</Label>
         <Select
@@ -148,7 +195,7 @@ export function FeedComposer({
         >
           <option value="">
             {sessions.length > 0
-              ? "Sem tempo de estudo (só foto)"
+              ? "Sem tempo de estudo (só texto ou foto)"
               : "Nenhuma sessão concluída para publicar"}
           </option>
           {sessions.map((session) => (
@@ -158,15 +205,18 @@ export function FeedComposer({
           ))}
         </Select>
       </div>
+      ) : null}
 
       <div>
-        <Label htmlFor="feed-text">Legenda (opcional)</Label>
+        <Label htmlFor="feed-text">
+          {kind === "STUDY" ? "Legenda (opcional)" : "Texto"}
+        </Label>
         <Textarea
           id="feed-text"
           value={text}
           maxLength={MAX_FEED_TEXT}
           onChange={(event) => setText(event.target.value)}
-          placeholder="O que você estudou hoje?"
+          placeholder={PLACEHOLDER[kind]}
         />
       </div>
 
@@ -207,7 +257,10 @@ export function FeedComposer({
         >
           📷 {photo ? "Trocar foto" : "Adicionar foto"}
         </Button>
-        <Button type="submit" disabled={pending || (!sessionId && !photo)}>
+        <Button
+          type="submit"
+          disabled={pending || (!shownSessionId && !photo && !text.trim())}
+        >
           {pending ? "Aguarde..." : "Publicar"}
         </Button>
       </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AffinityBadge } from "@/components/affinity-badge";
 import { Avatar } from "@/components/avatar";
 import { FollowButton } from "@/components/follow-button";
 import { buttonClass } from "@/components/ui/button";
@@ -121,8 +122,9 @@ export default async function PessoasPage({
                       className="size-10 rounded-xl text-sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink-900">
-                        {person.name}
+                      <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink-900">
+                        <span className="truncate">{person.name}</span>
+                        <AffinityBadge affinity={person.affinity} />
                       </p>
                       <p className="truncate text-xs text-ink-400">
                         @{person.handle}
@@ -140,6 +142,7 @@ export default async function PessoasPage({
                       handle={person.handle}
                       name={person.name}
                       isFollowing={person.isFollowing}
+                      followsYou={person.followsYou}
                     />
                   )}
                 </li>

@@ -11,7 +11,27 @@ export const MIN_FEED_SESSION_SECONDS = 60;
 
 const photoSide = z.coerce.number().int().min(1).max(FEED_PHOTO_MAX_SIDE);
 
+/** Do que é o post, na ordem em que aparecem para escolher. */
+export const FEED_POST_KINDS = [
+  "STUDY",
+  "PROJECT",
+  "RESEARCH",
+  "EXTENSION",
+  "QUESTION",
+] as const;
+
+export type FeedPostKind = (typeof FEED_POST_KINDS)[number];
+
+export const FEED_POST_KIND_LABEL: Record<FeedPostKind, string> = {
+  STUDY: "Estudo",
+  PROJECT: "Projeto",
+  RESEARCH: "Pesquisa",
+  EXTENSION: "Extensão",
+  QUESTION: "Dúvida",
+};
+
 export const createFeedPostSchema = z.object({
+  kind: z.enum(FEED_POST_KINDS).default("STUDY"),
   sessionId: z.string().min(1).max(64).nullish(),
   text: z
     .string()

@@ -2,10 +2,17 @@ import {
   MAX_FEED_PHOTO_BYTES,
   MIN_FEED_SESSION_SECONDS,
   type CreateFeedPostInput,
+  type FeedPostKind,
 } from "@respondeaki/core";
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import { detectImageType } from "@/lib/images";
+import {
+  affinityOf,
+  getAffiliation,
+  shortInstitution,
+  type Affinity,
+} from "@/server/affinity";
 import { getAvatarUrls } from "@/server/avatars";
 
 export class FeedError extends Error {
@@ -22,9 +29,19 @@ const PAGE_SIZE = 20;
 
 export type FeedItem = {
   id: string;
+  kind: FeedPostKind;
   text: string | null;
   createdAt: Date;
-  author: { id: string; name: string; handle: string; avatarUrl: string | null };
+  author: {
+    id: string;
+    name: string;
+    handle: string;
+    avatarUrl: string | null;
+    /** sigla da faculdade, quando o perfil tem */
+    institution: string | null;
+    /** em comum com quem está vendo */
+    affinity: Affinity | null;
+  };
   session: { durationSeconds: number; subject: string | null } | null;
   photo: { url: string; width: number; height: number } | null;
   likes: number;
@@ -35,9 +52,18 @@ export type FeedItem = {
 const itemSelect = (viewerId: string) =>
   ({
     id: true,
+    kind: true,
     text: true,
     createdAt: true,
-    author: { select: { id: true, name: true, handle: true } },
+    author: {
+      select: {
+        id: true,
+        name: true,
+        handle: true,
+        institution: { select: { id: true, slug: true, name: true } },
+        course: { select: { slug: true } },
+      },
+    },
     session: {
       select: { durationSeconds: true, subject: { select: { name: true } } },
     },
@@ -50,16 +76,36 @@ type FeedRow = Prisma.FeedPostGetPayload<{
   select: ReturnType<typeof itemSelect>;
 }>;
 
-async function toItems(rows: FeedRow[]): Promise<FeedItem[]> {
-  const avatars = await getAvatarUrls(rows.map((post) => post.author.id));
+async function toItems(
+  rows: FeedRow[],
+  viewerId: string,
+): Promise<FeedItem[]> {
+  const [avatars, viewer] = await Promise.all([
+    getAvatarUrls(rows.map((post) => post.author.id)),
+    getAffiliation(viewerId),
+  ]);
 
   return rows.map((post) => ({
     id: post.id,
+    kind: post.kind,
     text: post.text,
     createdAt: post.createdAt,
     author: {
-      ...post.author,
+      id: post.author.id,
+      name: post.author.name,
+      handle: post.author.handle,
       avatarUrl: avatars.get(post.author.id) ?? null,
+      institution: post.author.institution
+        ? shortInstitution(post.author.institution.slug, post.author.institution.name)
+        : null,
+      affinity: affinityOf(
+        viewer,
+        {
+          institutionId: post.author.institution?.id ?? null,
+          courseSlug: post.author.course?.slug ?? null,
+        },
+        post.author.id === viewerId,
+      ),
     },
     session: post.session
       ? {
@@ -107,7 +153,7 @@ export async function listFeed({
   const page = posts.slice(0, PAGE_SIZE);
 
   return {
-    items: await toItems(page),
+    items: await toItems(page, viewerId),
     nextCursor:
       posts.length > PAGE_SIZE ? (page[page.length - 1]?.id ?? null) : null,
   };
@@ -121,7 +167,7 @@ export async function getFeedItem(
     where: { id: postId },
     select: itemSelect(viewerId),
   });
-  return post ? (await toItems([post]))[0] : null;
+  return post ? (await toItems([post], viewerId))[0] : null;
 }
 
 /** Sessões concluídas que o usuário ainda não publicou. */
@@ -149,8 +195,9 @@ export async function createFeedPost(
   input: CreateFeedPostInput,
   photoBytes: Buffer | null,
 ): Promise<{ id: string }> {
-  if (!input.sessionId && !photoBytes) {
-    throw new FeedError("Escolha uma sessão de estudo ou uma foto.", 422);
+  // projeto, pesquisa etc. podem ser só texto
+  if (!input.sessionId && !photoBytes && !input.text) {
+    throw new FeedError("Escreva algo, ou escolha uma sessão de estudo ou uma foto.", 422);
   }
 
   if (input.sessionId) {
@@ -196,6 +243,7 @@ export async function createFeedPost(
     return await prisma.feedPost.create({
       data: {
         authorId,
+        kind: input.kind,
         sessionId: input.sessionId ?? null,
         text: input.text || null,
         ...(photo ? { photo: { create: photo } } : {}),

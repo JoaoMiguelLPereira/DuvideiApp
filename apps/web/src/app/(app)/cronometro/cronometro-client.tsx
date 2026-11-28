@@ -30,13 +30,15 @@ function formatTimer(totalSeconds: number): string {
 const TARGETS = [30, 45, 60, 90, 120];
 
 export function CronometroClient({
-  active,
+  active: serverActive,
   subjects,
 }: {
   active: ActiveSession | null;
   subjects: SubjectOption[];
 }) {
-  const timer = useStudySession(active);
+  const timer = useStudySession(serverActive);
+  // já com o que foi clicado, antes de o servidor confirmar
+  const active = timer.session;
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");

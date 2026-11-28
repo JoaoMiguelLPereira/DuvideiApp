@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
 
 export function StudyTimer({
-  active,
+  active: serverActive,
   subjects,
 }: {
   active: ActiveSession | null;
@@ -24,6 +24,7 @@ export function StudyTimer({
 }) {
   const {
     pending,
+    session,
     error,
     isPomodoro,
     phase,
@@ -35,7 +36,9 @@ export function StudyTimer({
     resume,
     finish,
     advance,
-  } = useStudySession(active);
+  } = useStudySession(serverActive);
+  // já com o que foi clicado, antes de o servidor confirmar
+  const active = session;
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");

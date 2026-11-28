@@ -6,7 +6,7 @@ import { logoutAction } from "@/app/actions/auth";
 import { ActiveTimer } from "@/components/active-timer";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
-import { MainNav, type NavItem } from "@/components/main-nav";
+import { BottomNav, MainNav, type NavItem } from "@/components/main-nav";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { APP_NAME } from "@/lib/brand";
 import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
+import { isEmailVerified } from "@/server/email-verification";
 
 async function HeaderAvatar({
   userId,
@@ -36,6 +37,8 @@ export default async function AppLayout({
 }: Readonly<{ children: ReactNode }>) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+  // só entra no site quem confirmou o e-mail com o código
+  if (!(await isEmailVerified(user.id))) redirect("/verificar-email");
 
   const firstName = user.name.split(" ")[0] || user.name;
 
@@ -52,7 +55,8 @@ export default async function AppLayout({
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink-50">
+    // no celular, espaço para a barra de abas fixa embaixo
+    <div className="flex min-h-dvh flex-col bg-ink-50 max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -101,6 +105,7 @@ export default async function AppLayout({
       </main>
 
       <ActiveTimer userId={user.id} />
+      <BottomNav items={navItems} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
         <p className="mx-auto w-full max-w-6xl px-4 text-xs text-ink-400 sm:px-6">

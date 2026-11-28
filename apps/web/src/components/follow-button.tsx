@@ -9,9 +9,16 @@ type Props = {
   handle: string;
   name: string;
   isFollowing: boolean;
+  /** a pessoa já segue quem está vendo: o botão vira "Seguir de volta" */
+  followsYou?: boolean;
 };
 
-export function FollowButton({ handle, name, isFollowing }: Props) {
+export function FollowButton({
+  handle,
+  name,
+  isFollowing,
+  followsYou = false,
+}: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [refreshing, startRefresh] = useTransition();
@@ -42,7 +49,13 @@ export function FollowButton({ handle, name, isFollowing }: Props) {
       className="shrink-0"
       disabled={pending}
       aria-pressed={isFollowing}
-      aria-label={isFollowing ? `Deixar de seguir ${name}` : `Seguir ${name}`}
+      aria-label={
+        isFollowing
+          ? `Deixar de seguir ${name}`
+          : followsYou
+            ? `Seguir ${name} de volta`
+            : `Seguir ${name}`
+      }
       title={isFollowing ? "Clique para deixar de seguir" : undefined}
       onClick={() => void toggle()}
     >
@@ -52,7 +65,9 @@ export function FollowButton({ handle, name, isFollowing }: Props) {
           ? "Tentar de novo"
           : isFollowing
             ? "Seguindo"
-            : "Seguir"}
+            : followsYou
+              ? "Seguir de volta"
+              : "Seguir"}
     </Button>
   );
 }

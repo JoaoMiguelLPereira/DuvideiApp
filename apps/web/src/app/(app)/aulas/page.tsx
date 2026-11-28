@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { ScrollActiveIntoView } from "@/components/scroll-active-into-view";
 import { buttonClass } from "@/components/ui/button";
 import {
   areas,
@@ -46,8 +47,9 @@ export default async function AulasPage({
 
   return (
     <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
-      <nav aria-label="Áreas" className="md:pt-12">
-        <ul className="flex gap-2 overflow-x-auto md:flex-col">
+      <nav aria-label="Áreas" className="min-w-0 md:pt-12">
+        {/* no celular, uma faixa que rola de lado; da tela média para cima, coluna */}
+        <ScrollActiveIntoView className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0 md:pb-0">
           {areas.map((item) => {
             const active = item.slug === area.slug;
             return (
@@ -56,7 +58,7 @@ export default async function AulasPage({
                   href={`/aulas?area=${item.slug}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl py-2 pl-2 pr-4 text-sm font-medium transition-colors",
+                    "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium ring-1 ring-inset ring-ink-200 transition-colors md:gap-3 md:whitespace-normal md:rounded-xl md:py-2 md:pl-2 md:ring-0",
                     active
                       ? "bg-brand-50 text-link-700"
                       : "text-ink-600 hover:bg-ink-100",
@@ -64,19 +66,20 @@ export default async function AulasPage({
                 >
                   <span
                     aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 font-serif text-xl text-white"
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-600 font-serif text-base text-white md:size-9 md:text-xl"
                   >
                     {item.symbol}
                   </span>
-                  <span className="min-w-0">{item.title}</span>
+                  <span className="min-w-0 md:hidden">{item.short ?? item.title}</span>
+                  <span className="hidden min-w-0 md:inline">{item.title}</span>
                 </Link>
               </li>
             );
           })}
-        </ul>
+        </ScrollActiveIntoView>
       </nav>
 
-      <section aria-labelledby="titulo-area">
+      <section aria-labelledby="titulo-area" className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1

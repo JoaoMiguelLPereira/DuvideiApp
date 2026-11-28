@@ -31,6 +31,10 @@ export type Plot = {
   rectangles?: { f: (x: number) => number; from: number; to: number; count: number };
   /** assíntotas */
   guides?: { x?: number; y?: number }[];
+  /** curvas que não são y = f(x): o ponto (x, y) para cada t do intervalo */
+  paths?: { at: (t: number) => [number, number]; t: [number, number]; color: 1 | 2 | 3 }[];
+  /** sem a legenda das curvas (gráficos pequenos, como alternativas de prova) */
+  hideLegend?: boolean;
 };
 
 export type Block =

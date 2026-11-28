@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { formatHours } from "@respondeaki/core";
 
+import { AffinityBadge } from "@/components/affinity-badge";
 import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { FollowButton } from "@/components/follow-button";
@@ -16,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
+import { affinityOf, getAffiliation } from "@/server/affinity";
 import { getFollowState } from "@/server/follows";
 import { getPublicProfile } from "@/server/study";
 
@@ -66,6 +68,9 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   } = profile;
 
   const isOwn = viewer?.handle === user.handle;
+  const affinity = viewer
+    ? affinityOf(await getAffiliation(viewer.id), user.affiliation, isOwn)
+    : null;
 
   const counts = [
     {
@@ -105,6 +110,10 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                   {user.name}
                 </h1>
                 <span className="text-sm text-ink-400">@{user.handle}</span>
+                {follow.followsYou && !isOwn ? (
+                  <Badge>Segue você</Badge>
+                ) : null}
+                <AffinityBadge affinity={affinity} />
                 {user.reputation > 0 ? (
                   <Badge variant="brand">★ {user.reputation}</Badge>
                 ) : null}
@@ -157,6 +166,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 handle={user.handle}
                 name={user.name}
                 isFollowing={follow.isFollowing}
+                followsYou={follow.followsYou}
               />
             ) : (
               <Link
