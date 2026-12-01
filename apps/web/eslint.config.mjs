@@ -15,6 +15,13 @@ const eslintConfig = [
   {
     ignores: [".next/**", "node_modules/**", "next-env.d.ts"],
   },
+  {
+    rules: {
+      // permite omitir uma propriedade via destructuring (`const { x, ...rest }`)
+      // sem precisar "usar" o `x`
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
+    },
+  },
 ];
 
 export default eslintConfig;
