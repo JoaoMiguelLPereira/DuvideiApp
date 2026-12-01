@@ -32,6 +32,50 @@ import {
   transformacoesLineares,
 } from "./algebra-linear/transformacoes";
 import { vetoresPlanoEspaco, vetoresRn } from "./algebra-linear/vetores";
+import {
+  autovaloresNumericos,
+  edoNumerica,
+  erros,
+  integracaoNumerica,
+  interpolacao,
+  sistemasNumericos,
+  zeros,
+} from "./calculo-numerico/aulas";
+import {
+  calculoProbabilidades,
+  estatisticaDescritiva,
+  estimadores,
+  testesHipoteses,
+  variaveisAleatorias,
+} from "./probabilidade/aulas";
+import {
+  analises,
+  equilibrioQuimico,
+  estatisticaAnalitica,
+  introducaoOrganica,
+  reatividadeOrganica,
+} from "./quimica/analitica-organica";
+import {
+  cineticaAvancada,
+  eletroquimica,
+  fenomenosSuperficie,
+  funcoesInorganicas,
+  quimicaNuclear,
+  termodinamica,
+} from "./quimica/fisico-outros";
+import {
+  estequiometria,
+  estruturaAtomica,
+  interacoesIntermoleculares,
+  ligacoes,
+  tabelaPeriodica,
+} from "./quimica/geral-1";
+import {
+  cineticaQuimica,
+  equilibriosFisicos,
+  solucoes,
+  termoquimica,
+} from "./quimica/geral-2";
 import { edo } from "./calculo-2/edo";
 import { improprias } from "./calculo-2/improprias";
 import { series } from "./calculo-2/series";
@@ -327,6 +371,83 @@ export const courses: Course[] = [
           minimosQuadrados,
         ],
       },
+    ],
+  }),
+  course({
+    slug: "ufrj-quimica",
+    area: "quimica",
+    institution: UFRJ,
+    title: "Química",
+    summary:
+      "Química geral, analítica, orgânica, físico-química, funções inorgânicas e química nuclear.",
+    modules: [
+      {
+        title: "Química Geral",
+        symbol: "H₂O",
+        lessons: [
+          estruturaAtomica,
+          tabelaPeriodica,
+          ligacoes,
+          interacoesIntermoleculares,
+          estequiometria,
+          solucoes,
+          termoquimica,
+          equilibriosFisicos,
+          cineticaQuimica,
+        ],
+      },
+      {
+        title: "Química Analítica",
+        symbol: "pH",
+        lessons: [equilibrioQuimico, analises, estatisticaAnalitica],
+      },
+      {
+        title: "Química Orgânica",
+        symbol: "C",
+        lessons: [introducaoOrganica, reatividadeOrganica],
+      },
+      {
+        title: "Físico-Química",
+        symbol: "ΔG",
+        lessons: [termodinamica, fenomenosSuperficie, eletroquimica, cineticaAvancada],
+      },
+      {
+        title: "Outros assuntos de Química",
+        symbol: "α",
+        lessons: [funcoesInorganicas, quimicaNuclear],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-probabilidade",
+    area: "probabilidade",
+    institution: UFRJ,
+    title: "Probabilidade e Estatística",
+    summary:
+      "Probabilidades, variáveis aleatórias, estatística, intervalos de confiança e testes de hipóteses.",
+    lessons: [
+      calculoProbabilidades,
+      variaveisAleatorias,
+      estatisticaDescritiva,
+      estimadores,
+      testesHipoteses,
+    ],
+  }),
+  course({
+    slug: "ufrj-calculo-numerico",
+    area: "calculo-numerico",
+    institution: UFRJ,
+    title: "Cálculo Numérico",
+    summary:
+      "Erros, zeros de funções, sistemas, interpolação, integração, EDOs e autovalores numéricos.",
+    lessons: [
+      erros,
+      zeros,
+      sistemasNumericos,
+      interpolacao,
+      integracaoNumerica,
+      edoNumerica,
+      autovaloresNumericos,
     ],
   }),
 ];
