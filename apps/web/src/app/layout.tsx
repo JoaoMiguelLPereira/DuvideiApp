@@ -7,6 +7,8 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // endereço público do site: as prévias de link (WhatsApp, redes) usam ele
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
     default: `${APP_NAME} — material de estudo da sua faculdade`,
     template: `%s · ${APP_NAME}`,

@@ -1,3 +1,37 @@
+import {
+  determinantes,
+  determinantesAplicacoes,
+} from "./algebra-linear/determinantes";
+import {
+  matrizesOperacoes,
+  nucleoImagem,
+  parametrizacao,
+  sistemas as sistemasLineares,
+} from "./algebra-linear/matrizes";
+import {
+  autovalores,
+  diagonalizacao,
+  diagonalizacaoAplicacoes,
+} from "./algebra-linear/autovalores";
+import {
+  basesDimensao,
+  espacosVetoriais,
+  operacoesSubespacos,
+} from "./algebra-linear/espacos";
+import {
+  basesOrtogonais,
+  complementoOrtogonal,
+  minimosQuadrados,
+  produtoInterno,
+  projecaoReflexao,
+} from "./algebra-linear/produto-interno";
+import {
+  compostaInversa,
+  representacoesTL,
+  transformacoesGeometricas,
+  transformacoesLineares,
+} from "./algebra-linear/transformacoes";
+import { vetoresPlanoEspaco, vetoresRn } from "./algebra-linear/vetores";
 import { edo } from "./calculo-2/edo";
 import { improprias } from "./calculo-2/improprias";
 import { series } from "./calculo-2/series";
@@ -248,6 +282,52 @@ export const courses: Course[] = [
     title: "Cálculo 3",
     summary: "Derivadas parciais, otimização, integrais duplas e triplas.",
     lessons: [parciais, gradiente, duplas, triplas],
+  }),
+  course({
+    slug: "ufrj-algebra-linear",
+    area: "algebra-linear",
+    institution: UFRJ,
+    title: "Álgebra Linear",
+    summary:
+      "Matrizes, sistemas, determinantes, espaços vetoriais, transformações, autovalores e produto interno.",
+    modules: [
+      {
+        title: "Matrizes e sistemas lineares",
+        symbol: "A",
+        lessons: [matrizesOperacoes, parametrizacao, sistemasLineares, nucleoImagem],
+      },
+      { title: "Determinantes", symbol: "det", lessons: [determinantes, determinantesAplicacoes] },
+      { title: "Vetores", symbol: "v", lessons: [vetoresPlanoEspaco, vetoresRn] },
+      {
+        title: "Espaços vetoriais e transformações lineares",
+        symbol: "T",
+        lessons: [
+          espacosVetoriais,
+          basesDimensao,
+          operacoesSubespacos,
+          transformacoesLineares,
+          representacoesTL,
+          compostaInversa,
+          transformacoesGeometricas,
+        ],
+      },
+      {
+        title: "Autovalores, autovetores e diagonalização",
+        symbol: "λ",
+        lessons: [autovalores, diagonalizacao, diagonalizacaoAplicacoes],
+      },
+      {
+        title: "Produto interno",
+        symbol: "⟨,⟩",
+        lessons: [
+          produtoInterno,
+          basesOrtogonais,
+          complementoOrtogonal,
+          projecaoReflexao,
+          minimosQuadrados,
+        ],
+      },
+    ],
   }),
 ];
 
