@@ -20,6 +20,7 @@ import { p2_2024_2 } from "./ufrj-calculo-1-p2-2024-2";
 import { p2_2025_1 } from "./ufrj-calculo-1-p2-2025-1";
 import { p2_2025_2 } from "./ufrj-calculo-1-p2-2025-2";
 import { p3_2024_1 } from "./ufrj-calculo-1-p3-2024-1";
+import { pf_2022_2 } from "./ufrj-calculo-1-pf-2022-2";
 import { p3_2024_2 } from "./ufrj-calculo-1-p3-2024-2";
 import { p3_2025_1 } from "./ufrj-calculo-1-p3-2025-1";
 import { p3_2025_2 } from "./ufrj-calculo-1-p3-2025-2";
@@ -302,7 +303,7 @@ const p3_2023_2: Exam = {
       r`$V=\pi\left(\dfrac{41}{2}-4e^{-4}-\dfrac{e^{-8}}{2}\right)\approx64{,}2$`,
       {
         points: "1,5 ponto",
-        plot: {
+        solutionPlot: {
           alt: "Região sob a curva y = e^(−x) + 2, de x = 0 a x = 4, acima do eixo x.",
           caption: "A região $R$, que gira em torno do eixo $x$.",
           x: [-0.5, 4.5],
@@ -644,7 +645,7 @@ const p3_2023_1: Exam = {
       r`Área $=1-\ln2\approx0{,}31$`,
       {
         points: "1,5 ponto",
-        plot: {
+        solutionPlot: {
           alt: "As curvas y = 2 sen x e y = tan x entre −π/2 e π/2; elas se cruzam em 0 e em ±π/3, e a região entre 0 e π/3 está pintada.",
           caption: "No primeiro quadrante, a região fica entre $x=0$ e $x=\\frac\\pi3$.",
           x: [-1.5, 1.5],
@@ -668,7 +669,7 @@ const p3_2023_1: Exam = {
       r`$V=\pi\displaystyle\int_0^4\left(4x-x^2\right)dx=\dfrac{32\pi}{3}$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "A reta y = x e a curva y = 2√x, que se cruzam em (0, 0) e (4, 4); a região entre elas está pintada.",
           caption: "A região $R$, entre $x=0$ e $x=4$.",
           x: [-0.5, 5],
@@ -707,6 +708,7 @@ export const ufrjCalculo1Exams: Exam[] = [
   p1_2023_1,
   p2_2022_2,
   p2_2022_1,
+  pf_2022_2,
   p1_2022_2,
   pf_2019_1,
   p2_2019_1,

@@ -99,7 +99,7 @@ export const pf_2019_1: Exam = {
       r`Área $=131$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "Uma cúbica e uma parábola que se cruzam em x = −1, 0 e 4; a região entre elas está pintada.",
           caption: "Entre $-1$ e $0$ a cúbica fica por cima; entre $0$ e $4$, a parábola.",
           x: [-2, 5],
@@ -143,7 +143,7 @@ Qual é a maior área possível que este trapézio pode ter?`,
       r`$\dfrac{32}{27}$, com a base menor em $x=\pm\frac13$`,
       {
         points: "1,5 ponto",
-        plot: {
+        solutionPlot: {
           alt: "A parábola y = 1 − x² sobre o eixo x, com o trapézio de maior área: base maior de −1 a 1 e base menor de −1/3 a 1/3.",
           caption: "O trapézio de área máxima.",
           x: [-1.4, 1.4],
@@ -195,7 +195,7 @@ Qual é a maior área possível que este trapézio pode ter?`,
       r`$V=\dfrac{13\pi}{42}$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "As curvas y = x e y = x³ entre 0 e 1, com a região entre elas pintada, e a reta y = 1 tracejada.",
           caption: "A região gira em torno da reta $y=1$.",
           x: [-0.3, 1.5],
@@ -289,7 +289,7 @@ export const p1_2019_1: Exam = {
       ],
       r`Assíntota $y=0$ (à direita); mín. local $0$ em $x=0$; máx. local $4e^{-2}$ em $x=2$; inflexões em $x=2\pm\sqrt2$`,
       {
-        plot: {
+        solutionPlot: {
           alt: "Curva y = x² e^(−x): desce até zero na origem, sobe até um máximo em x = 2 e depois se aproxima do eixo x.",
           caption: "Esboço de $f(x)=x^2e^{-x}$.",
           x: [-1, 8],
@@ -402,7 +402,7 @@ export const p2_2018_2: Exam = {
       r`Área $=\displaystyle\int_{\sqrt3}^{2}\left(\tfrac43x^2-4\right)dx+\int_2^3\left(\tfrac{x^2}{3}-3x+6\right)dx$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "Duas parábolas e uma reta; a região limitada pelas três, com vértices em (√3, 0), (2, −1) e (3, 2), está pintada.",
           caption: "A região fica entre $x=\\sqrt3$ e $x=3$.",
           x: [-3, 5],
@@ -551,7 +551,7 @@ Classifique-as como verdadeira ou falsa.`,
       {
         label: "Questão 4",
         points: "2,5 pontos",
-        plot: {
+        solutionPlot: {
           alt: "Curva y = x e^(−x): vem de menos infinito, passa pela origem, atinge o máximo em x = 1 e depois cai devagar em direção ao eixo x.",
           caption: "Esboço de $f(x)=xe^{-x}$.",
           x: [-1, 7],
