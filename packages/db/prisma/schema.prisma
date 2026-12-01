@@ -188,8 +188,22 @@ model User {
   following     Follow[]       @relation("FollowFollower")
   followers     Follow[]       @relation("FollowFollowing")
   emailCode     EmailCode?
+  lessonProgress LessonProgress[]
 
   @@index([institutionId, courseId])
+}
+
+/// Aula que a pessoa marcou como feita. O conteúdo das aulas fica no código,
+/// então a aula é guardada pelos slugs do curso e da aula.
+model LessonProgress {
+  userId      String
+  courseSlug  String
+  lessonSlug  String
+  completedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseSlug, lessonSlug])
 }
 
 /// Código de 6 dígitos que confirma o e-mail. Um por usuário; só o hash fica salvo.

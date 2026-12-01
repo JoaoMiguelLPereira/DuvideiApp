@@ -19,6 +19,10 @@ import { p2_2024_1 } from "./ufrj-calculo-1-p2-2024-1";
 import { p2_2024_2 } from "./ufrj-calculo-1-p2-2024-2";
 import { p2_2025_1 } from "./ufrj-calculo-1-p2-2025-1";
 import { p2_2025_2 } from "./ufrj-calculo-1-p2-2025-2";
+import { p3_2024_1 } from "./ufrj-calculo-1-p3-2024-1";
+import { p3_2024_2 } from "./ufrj-calculo-1-p3-2024-2";
+import { p3_2025_1 } from "./ufrj-calculo-1-p3-2025-1";
+import { p3_2025_2 } from "./ufrj-calculo-1-p3-2025-2";
 
 /**
  * Provas de Cálculo I (MAC118) publicadas pelo Instituto de Matemática da
@@ -683,6 +687,10 @@ const p3_2023_1: Exam = {
 
 /** Da mais recente para a mais antiga. */
 export const ufrjCalculo1Exams: Exam[] = [
+  p3_2025_2,
+  p3_2025_1,
+  p3_2024_2,
+  p3_2024_1,
   p2_2025_2,
   p2_2025_1,
   p2_2024_2,

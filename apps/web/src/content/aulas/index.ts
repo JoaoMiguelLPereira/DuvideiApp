@@ -56,7 +56,8 @@ export type Area = {
 /** Faculdade com aulas próprias; o slug é o do cadastro (e-MEC). */
 export type Institution = { slug: string; short: string };
 
-export type Module = { title: string; lessons: Lesson[] };
+/** Bloco de aulas; `symbol` aparece no cabeçalho (sem ele, o da área). */
+export type Module = { title: string; symbol?: string; lessons: Lesson[] };
 
 export type Course = {
   slug: string;
@@ -154,6 +155,7 @@ export const courses: Course[] = [
     modules: [
       {
         title: "Matemática básica",
+        symbol: "½",
         lessons: [
           numeros,
           {
@@ -169,6 +171,7 @@ export const courses: Course[] = [
       },
       {
         title: "Pré-Cálculo",
+        symbol: "f(x)",
         lessons: [
           polinomios,
           { ...funcoesUfrj, title: "Funções modular, exponencial e logarítmica" },
@@ -185,10 +188,17 @@ export const courses: Course[] = [
     area: "calculo",
     institution: UFRJ,
     title: "Cálculo 1",
-    summary: "Derivadas, integrais e suas aplicações, na ordem da UFRJ.",
+    summary: "Limites, derivadas, integrais e suas aplicações, na ordem da UFRJ.",
     modules: [
       {
+        // a P1 da UFRJ cobra limites, continuidade e assíntotas
+        title: "Limites",
+        symbol: "∞",
+        lessons: [limites],
+      },
+      {
         title: "Derivadas",
+        symbol: "x′",
         lessons: [
           withExtra(derivadasDeFuncoes, extraDerivadasDeFuncoes),
           withExtra(tecnicasDeDerivacao, extraTecnicasDeDerivacao),
@@ -196,6 +206,7 @@ export const courses: Course[] = [
       },
       {
         title: "Aplicação de derivadas",
+        symbol: "dx",
         lessons: [
           withExtra(lhopital, extraLhopital),
           withExtra(taxas, extraTaxas),
@@ -204,6 +215,7 @@ export const courses: Course[] = [
       },
       {
         title: "Integrais",
+        symbol: "∫",
         lessons: [
           withExtra(tfc, extraTfc),
           withExtra(metodos1, extraMetodos1),
@@ -216,6 +228,7 @@ export const courses: Course[] = [
       },
       {
         title: "Aplicação de integrais",
+        symbol: "∬",
         lessons: [withExtra(volumes, extraVolumes), withExtra(arco, extraArco)],
       },
     ],

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { LessonBlock } from "@/components/lesson-block";
+import { LessonDoneButton } from "@/components/lesson-done-button";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { MathText } from "@/components/math-text";
 import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
@@ -12,6 +14,7 @@ import { findCourse } from "@/content/aulas";
 import { LEVELS } from "@/content/aulas/types";
 import { findTopic } from "@/content/calculo-1";
 import { getCurrentUser } from "@/lib/session";
+import { isLessonDone } from "@/server/lesson-progress";
 
 type Params = Promise<{ curso: string; tema: string }>;
 
@@ -49,9 +52,11 @@ export default async function AulaPage({ params }: { params: Params }) {
   const previous = course.lessons[index - 1];
   const next = course.lessons[index + 1];
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
+  const done = await isLessonDone(user.id, course.slug, lesson.slug);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <ScrollToHash />
       <div>
         <Link
           href={`/aulas/${course.slug}`}
@@ -217,6 +222,16 @@ export default async function AulaPage({ params }: { params: Params }) {
           </CardContent>
         </Card>
       ) : null}
+
+      <Card>
+        <CardContent>
+          <LessonDoneButton
+            courseSlug={course.slug}
+            lessonSlug={lesson.slug}
+            initialDone={done}
+          />
+        </CardContent>
+      </Card>
 
       <nav className="flex flex-wrap justify-between gap-2" aria-label="Aulas">
         {previous ? (

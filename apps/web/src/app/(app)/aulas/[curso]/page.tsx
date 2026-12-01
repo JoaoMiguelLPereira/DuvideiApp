@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
-import { Card, CardContent } from "@/components/ui/card";
+import { CheckIcon } from "@/components/lesson-done-button";
 import {
   countExercises,
   findArea,
@@ -12,8 +12,28 @@ import {
 } from "@/content/aulas";
 import { examsOf } from "@/content/provas";
 import { getCurrentUser } from "@/lib/session";
+import { cn } from "@/lib/utils";
+import { getCompletedLessons } from "@/server/lesson-progress";
 
 type Params = Promise<{ curso: string }>;
+
+/** seta que gira quando a aula abre */
+function ChevronIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4 shrink-0 text-ink-400 transition-transform group-open/aula:rotate-180"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
 
 export async function generateMetadata({
   params,
@@ -34,6 +54,13 @@ export default async function CursoPage({ params }: { params: Params }) {
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
   const exams = examsOf(course.slug);
+  const completed = await getCompletedLessons(user.id, course.slug);
+
+  // só conta aulas que ainda existem no curso
+  const doneCount = course.lessons.filter((lesson) => completed.has(lesson.slug)).length;
+  const percent = course.lessons.length
+    ? Math.round((doneCount / course.lessons.length) * 100)
+    : 0;
   let number = 0;
 
   return (
@@ -61,51 +88,117 @@ export default async function CursoPage({ params }: { params: Params }) {
         <CourseTabs courseSlug={course.slug} active="aulas" examCount={exams.length} />
       ) : null}
 
-      {course.modules.map((module) => (
-        <section key={module.title || "aulas"} className="space-y-3">
-          {module.title ? (
-            <h2 className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
-              {module.title}
-            </h2>
-          ) : null}
-          <ol className="space-y-3">
-            {module.lessons.map((lesson) => {
-              number += 1;
-              return (
-                <li key={lesson.slug}>
-                  <Link
-                    href={`/aulas/${course.slug}/${lesson.slug}`}
-                    className="block"
-                  >
-                    <Card className="transition-shadow hover:shadow-md">
-                      <CardContent className="flex gap-4">
+      <div>
+        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide">
+          <span className="text-ink-500">Progresso</span>
+          <span className="flex items-center gap-1 text-emerald-700">
+            <CheckIcon className="size-3.5" />
+            {percent}% feito
+          </span>
+        </div>
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-100"
+          role="progressbar"
+          aria-label="Aulas feitas"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-[width]"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <p className="mt-1.5 text-xs text-ink-400">
+          {doneCount} de {course.lessons.length}{" "}
+          {course.lessons.length === 1 ? "aula feita" : "aulas feitas"}. Marque cada
+          aula no fim dela.
+        </p>
+      </div>
+
+      <div className="space-y-5">
+        {course.modules.map((module) => (
+          <section key={module.title || "aulas"}>
+            {module.title ? (
+              <h2 className="mb-1 flex items-center gap-3 overflow-hidden rounded-lg bg-brand-600 pr-4 text-sm font-bold uppercase tracking-wide text-white">
+                <span
+                  aria-hidden
+                  className="grid h-10 min-w-12 place-items-center bg-brand-700 px-2 font-serif text-lg normal-case italic"
+                >
+                  {module.symbol ?? area?.symbol ?? "•"}
+                </span>
+                {module.title}
+              </h2>
+            ) : null}
+
+            <ol>
+              {module.lessons.map((lesson) => {
+                number += 1;
+                const done = completed.has(lesson.slug);
+                const href = `/aulas/${course.slug}/${lesson.slug}`;
+                return (
+                  <li key={lesson.slug}>
+                    {/* abre os tópicos para escolher por onde começar; funciona sem JavaScript */}
+                    <details className="group/aula rounded-lg open:bg-ink-50" suppressHydrationWarning>
+                      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
+                        <CheckIcon
+                          className={cn(
+                            "size-4 shrink-0",
+                            done ? "text-emerald-500" : "text-ink-300",
+                          )}
+                        />
                         <span
-                          aria-hidden
-                          className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-link-700"
+                          className={cn(
+                            "flex-1",
+                            done ? "text-ink-800" : "text-ink-600",
+                          )}
                         >
-                          {number}
+                          {number}. {lesson.title}
+                          <span className="sr-only">{done ? " (feita)" : ""}</span>
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-base font-semibold text-ink-900">
-                            {lesson.title}
-                          </h3>
-                          <p className="mt-0.5 text-sm text-ink-500">
-                            {lesson.summary}
-                          </p>
-                          <p className="mt-1 text-xs text-ink-400">
-                            {lesson.sections.length} partes ·{" "}
-                            {countExercises(lesson)} exercícios
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
+                        <ChevronIcon />
+                      </summary>
+
+                      <div className="pb-3 pl-10 pr-3">
+                        <p className="text-xs text-ink-400">{lesson.summary}</p>
+                        <ol className="mt-2 space-y-0.5 text-sm">
+                          {lesson.sections.map((section, position) => (
+                            <li key={section.id}>
+                              <Link
+                                href={`${href}#${section.id}`}
+                                className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
+                              >
+                                {number}.{position + 1} {section.title}
+                              </Link>
+                            </li>
+                          ))}
+                          <li>
+                            <Link
+                              href={`${href}#exercicios`}
+                              className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
+                            >
+                              Exercícios{" "}
+                              <span className="text-xs text-ink-400">
+                                ({countExercises(lesson)}, do aquecimento ao desafio)
+                              </span>
+                            </Link>
+                          </li>
+                        </ol>
+                        <Link
+                          href={href}
+                          className="mt-2 inline-block px-2 text-xs font-semibold text-link-700 hover:underline"
+                        >
+                          {done ? "Rever a aula do início →" : "Começar do início →"}
+                        </Link>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

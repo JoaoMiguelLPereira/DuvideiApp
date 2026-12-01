@@ -3,9 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
-import { Card, CardContent } from "@/components/ui/card";
 import { findArea, findCourse, findInstitution } from "@/content/aulas";
-import { EXAM_SOURCES, examsOf } from "@/content/provas";
+import { EXAM_SOURCES, examsOf, type Exam } from "@/content/provas";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string }>;
@@ -17,6 +16,52 @@ const TITLE_NAMES: Record<string, string> = { PF: "PF · Prova final" };
 function titleOrder(title: string): number {
   const number = /^P(\d+)$/i.exec(title)?.[1];
   return number ? Number(number) : 1000;
+}
+
+/**
+ * Nome da prova na lista: o semestre. Se o mesmo grupo tiver duas provas do
+ * mesmo semestre (turmas diferentes), a descrição diferencia.
+ */
+function examLabel(exam: Exam, group: Exam[]): string {
+  const twins = group.filter((other) => other.semester === exam.semester);
+  return twins.length > 1 ? `${exam.semester} · ${exam.details}` : exam.semester;
+}
+
+function DocumentIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4 shrink-0 text-ink-500"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h6M9 17h6" />
+    </svg>
+  );
+}
+
+/** seta que aponta para cima com o grupo aberto e para baixo fechado */
+function ChevronIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4 shrink-0 text-ink-400 transition-transform group-open:rotate-180"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
 }
 
 export async function generateMetadata({
@@ -80,37 +125,40 @@ export default async function ProvasPage({ params }: { params: Params }) {
 
       <CourseTabs courseSlug={course.slug} active="provas" examCount={exams.length} />
 
-      {groups.map((group) => (
-        <section key={group.title} className="space-y-3">
-          <h2 className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
-            {TITLE_NAMES[group.title] ?? group.title}
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {group.exams.map((exam) => (
-              <li key={exam.slug}>
-                <Link href={`/aulas/${course.slug}/provas/${exam.slug}`} className="block h-full">
-                  <Card className="h-full transition-shadow hover:shadow-md">
-                    <CardContent className="flex items-center gap-4">
-                      <span
-                        aria-hidden
-                        className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-link-700"
-                      >
-                        {exam.title}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-ink-900">{exam.semester}</h3>
-                        <p className="text-xs text-ink-400">
-                          {exam.questions.length} questões · {exam.details}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className="space-y-3">
+        {groups.map((group) => (
+          // abre e fecha sem JavaScript; dá para mexer antes de o React carregar
+          <details
+            key={group.title}
+            open
+            suppressHydrationWarning
+            className="group overflow-hidden rounded-xl border border-ink-200 bg-surface"
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-ink-800 hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
+              <DocumentIcon />
+              <h2 className="flex-1">{TITLE_NAMES[group.title] ?? group.title}</h2>
+              <span className="text-xs font-normal text-ink-400">
+                {group.exams.length}
+              </span>
+              <ChevronIcon />
+            </summary>
+
+            <ul className="border-t border-ink-100 py-1">
+              {group.exams.map((exam) => (
+                <li key={exam.slug}>
+                  <Link
+                    href={`/aulas/${course.slug}/provas/${exam.slug}`}
+                    title={`${exam.questions.length} questões · ${exam.details}`}
+                    className="block px-4 py-2.5 pl-10 text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900"
+                  >
+                    {examLabel(exam, group.exams)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
 
       {source ? (
         <p className="text-xs text-ink-400">
