@@ -66,13 +66,14 @@ export default async function PerfilPage() {
         <CardHeader>
           <CardTitle>Dados públicos</CardTitle>
           <CardDescription>
-            Bio, faculdade e curso. Deixe em branco para não exibir.
+            Bio, Instagram, faculdade e curso. Deixe em branco para não exibir.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ProfileForm
             initial={{
               bio: profileData?.bio ?? null,
+              instagram: profileData?.instagram ?? null,
               institution: profileData?.institution ?? null,
               course: profileData?.course ?? null,
             }}

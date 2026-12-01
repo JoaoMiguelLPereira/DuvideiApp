@@ -10,6 +10,15 @@ import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string }>;
 
+/** Nome por extenso no cabeçalho do grupo, quando a sigla não diz tudo. */
+const TITLE_NAMES: Record<string, string> = { PF: "PF · Prova final" };
+
+/** P1, P2, P3... em ordem numérica; o resto (PF etc.) vem depois. */
+function titleOrder(title: string): number {
+  const number = /^P(\d+)$/i.exec(title)?.[1];
+  return number ? Number(number) : 1000;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -33,8 +42,17 @@ export default async function ProvasPage({ params }: { params: Params }) {
   const area = findArea(course.area);
   const source = EXAM_SOURCES[course.slug];
 
-  // agrupadas por semestre, na ordem em que estão no conteúdo
-  const semesters = [...new Set(exams.map((exam) => exam.semester))];
+  // agrupadas por prova (P1, P2, P3, depois PF e outras), e dentro de cada
+  // uma, do semestre mais novo para o mais antigo
+  const titles = [...new Set(exams.map((exam) => exam.title))].sort(
+    (a, b) => titleOrder(a) - titleOrder(b) || a.localeCompare(b),
+  );
+  const groups = titles.map((title) => ({
+    title,
+    exams: exams
+      .filter((exam) => exam.title === title)
+      .sort((a, b) => b.semester.localeCompare(a.semester, "pt-BR", { numeric: true })),
+  }));
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -62,38 +80,34 @@ export default async function ProvasPage({ params }: { params: Params }) {
 
       <CourseTabs courseSlug={course.slug} active="provas" examCount={exams.length} />
 
-      {semesters.map((semester) => (
-        <section key={semester} className="space-y-3">
+      {groups.map((group) => (
+        <section key={group.title} className="space-y-3">
           <h2 className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white">
-            {semester}
+            {TITLE_NAMES[group.title] ?? group.title}
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {exams
-              .filter((exam) => exam.semester === semester)
-              .map((exam) => (
-                <li key={exam.slug}>
-                  <Link href={`/aulas/${course.slug}/provas/${exam.slug}`} className="block h-full">
-                    <Card className="h-full transition-shadow hover:shadow-md">
-                      <CardContent className="flex items-center gap-4">
-                        <span
-                          aria-hidden
-                          className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-link-700"
-                        >
-                          {exam.title}
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="font-semibold text-ink-900">
-                            {exam.title} {exam.semester}
-                          </h3>
-                          <p className="text-xs text-ink-400">
-                            {exam.questions.length} questões · {exam.details}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </li>
-              ))}
+            {group.exams.map((exam) => (
+              <li key={exam.slug}>
+                <Link href={`/aulas/${course.slug}/provas/${exam.slug}`} className="block h-full">
+                  <Card className="h-full transition-shadow hover:shadow-md">
+                    <CardContent className="flex items-center gap-4">
+                      <span
+                        aria-hidden
+                        className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-sm font-bold text-link-700"
+                      >
+                        {exam.title}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-ink-900">{exam.semester}</h3>
+                        <p className="text-xs text-ink-400">
+                          {exam.questions.length} questões · {exam.details}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       ))}

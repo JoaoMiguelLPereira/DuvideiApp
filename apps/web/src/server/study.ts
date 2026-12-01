@@ -408,6 +408,8 @@ export type PublicProfile = {
     name: string;
     handle: string;
     bio: string | null;
+    /** usuário do Instagram, sem @ */
+    instagram: string | null;
     image: string | null;
     createdAt: Date;
     reputation: number;
@@ -439,6 +441,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       name: true,
       handle: true,
       bio: true,
+      instagram: true,
       createdAt: true,
       reputation: true,
       timezone: true,
@@ -485,6 +488,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       name: user.name,
       handle: user.handle,
       bio: user.bio,
+      instagram: user.instagram,
       image: avatarUrl,
       createdAt: user.createdAt,
       reputation: user.reputation,

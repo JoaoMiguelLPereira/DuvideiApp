@@ -1,4 +1,4 @@
-import type { Exam } from "./types";
+import type { Exam, ExamQuestion } from "./types";
 import { ufrjCalculo1Exams } from "./ufrj-calculo-1";
 
 export type { Exam, ExamQuestion } from "./types";
@@ -18,6 +18,19 @@ export const EXAM_SOURCES: Record<string, { label: string; url: string }> = {
 
 export function examsOf(courseSlug: string): Exam[] {
   return EXAMS[courseSlug] ?? [];
+}
+
+/**
+ * Posição da alternativa certa (0 = A), tirada da letra no começo da resposta:
+ * "(A) III" ou "(d) ...". null quando a questão não tem alternativas ou a
+ * resposta não começa com uma letra válida.
+ */
+export function correctOption(question: ExamQuestion): number | null {
+  if (!question.options) return null;
+  const letter = /^\s*\(([a-n])\)/i.exec(question.answer)?.[1];
+  if (!letter) return null;
+  const position = letter.toUpperCase().charCodeAt(0) - "A".charCodeAt(0);
+  return position < question.options.length ? position : null;
 }
 
 export function findExam(courseSlug: string, examSlug: string): Exam | undefined {

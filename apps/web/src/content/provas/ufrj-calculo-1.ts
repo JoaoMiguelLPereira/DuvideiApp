@@ -6,7 +6,19 @@ import {
   p2_2019_1,
   pf_2019_1,
 } from "./ufrj-calculo-1-2018-2019";
+import { p1_2022_2 } from "./ufrj-calculo-1-p1-2022-2";
+import { p1_2023_1 } from "./ufrj-calculo-1-p1-2023-1";
 import { p1_2023_2 } from "./ufrj-calculo-1-p1-2023-2";
+import { p1_2024_1 } from "./ufrj-calculo-1-p1-2024-1";
+import { p1_2024_2 } from "./ufrj-calculo-1-p1-2024-2";
+import { p1_2025_1 } from "./ufrj-calculo-1-p1-2025-1";
+import { p1_2025_2 } from "./ufrj-calculo-1-p1-2025-2";
+import { p2_2022_1 } from "./ufrj-calculo-1-p2-2022-1";
+import { p2_2022_2 } from "./ufrj-calculo-1-p2-2022-2";
+import { p2_2024_1 } from "./ufrj-calculo-1-p2-2024-1";
+import { p2_2024_2 } from "./ufrj-calculo-1-p2-2024-2";
+import { p2_2025_1 } from "./ufrj-calculo-1-p2-2025-1";
+import { p2_2025_2 } from "./ufrj-calculo-1-p2-2025-2";
 
 /**
  * Provas de Cálculo I (MAC118) publicadas pelo Instituto de Matemática da
@@ -15,6 +27,27 @@ import { p1_2023_2 } from "./ufrj-calculo-1-p1-2023-2";
  */
 const r = String.raw;
 const PAPERS = "https://arquimedes.nce.ufrj.br/calculo1/papers/";
+
+/**
+ * Contorno do retângulo inscrito entre y = x² e y = 4, com vértices de baixo
+ * em (±s, s²): para t de 0 a 4, percorre os quatro lados.
+ */
+function insideRectangle(s: number) {
+  const corners: [number, number][] = [
+    [-s, s * s],
+    [s, s * s],
+    [s, 4],
+    [-s, 4],
+    [-s, s * s],
+  ];
+  return (t: number): [number, number] => {
+    const side = Math.min(3, Math.floor(t));
+    const k = t - side;
+    const [x0, y0] = corners[side];
+    const [x1, y1] = corners[side + 1];
+    return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+  };
+}
 
 const q = (
   statement: string,
@@ -148,7 +181,7 @@ IV. Se $f$ é função derivável em $\mathbb R$ e $f'(20)=0$, então $x=20$ é 
       r`Domínio $\mathbb R$; decresce em $(-\infty,0)$ e cresce em $(0,\infty)$; sem assíntotas; mínimo $0$ em $x=0$; inflexões em $(\pm1,\ln2)$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "Gráfico de y = ln(1 + x²): uma curva em forma de vale com mínimo na origem, côncava para cima entre −1 e 1 e para baixo fora disso.",
           caption: "Esboço de $y=\\ln(1+x^2)$, com as inflexões em $x=\\pm1$.",
           x: [-4, 4],
@@ -434,7 +467,24 @@ const p2_2023_1: Exam = {
       r`$P(s)=-2s^2+4s+8$; máximo em $s=1$, com perímetro $10$`,
       {
         points: "2 pontos",
-        plot: {
+        statementPlot: {
+          alt: "Parábola y = x² e a reta y = 4, com a região entre elas pintada e um retângulo inscrito, com os vértices de baixo na parábola e o lado de cima na reta y = 4.",
+          caption: "A região $R$ e um retângulo inscrito, com vértice inferior direito $(s,\\,s^2)$.",
+          x: [-3, 3],
+          y: [-0.5, 5],
+          curves: [
+            { f: (x) => x * x, label: "y = x²", color: 1 },
+            { f: () => 4, label: "y = 4", color: 2 },
+          ],
+          area: { top: () => 4, bottom: (x) => x * x, from: -2, to: 2 },
+          paths: [{ at: insideRectangle(1.5), t: [0, 4], color: 3 }],
+          points: [
+            { x: -1.5, y: 2.25, label: "(−s, s²)" },
+            { x: 1.5, y: 2.25, label: "(s, s²)" },
+          ],
+          hideLegend: true,
+        },
+        solutionPlot: {
           alt: "Parábola y = x² e a reta y = 4, com a região entre elas pintada.",
           caption: "A região $R$; o melhor retângulo vai de $x=-1$ a $x=1$.",
           x: [-3, 3],
@@ -473,7 +523,7 @@ const p2_2023_1: Exam = {
       r`Assíntota $y=1$; cresce em $(-\infty,0)$ e decresce em $(0,\infty)$; máximo local $2$ em $x=0$; inflexões em $\left(\pm\frac13,\frac74\right)$`,
       {
         points: "2 pontos",
-        plot: {
+        solutionPlot: {
           alt: "Curva em forma de sino com pico em (0, 2), aproximando-se da reta y = 1 dos dois lados.",
           caption: "Esboço de $f$, com a assíntota $y=1$.",
           x: [-3, 3],
@@ -633,11 +683,23 @@ const p3_2023_1: Exam = {
 
 /** Da mais recente para a mais antiga. */
 export const ufrjCalculo1Exams: Exam[] = [
+  p2_2025_2,
+  p2_2025_1,
+  p2_2024_2,
+  p2_2024_1,
+  p1_2025_2,
+  p1_2025_1,
+  p1_2024_2,
+  p1_2024_1,
   p3_2023_2,
   p2_2023_2,
   p1_2023_2,
   p3_2023_1,
   p2_2023_1,
+  p1_2023_1,
+  p2_2022_2,
+  p2_2022_1,
+  p1_2022_2,
   pf_2019_1,
   p2_2019_1,
   p1_2019_1,

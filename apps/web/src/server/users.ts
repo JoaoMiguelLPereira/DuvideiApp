@@ -139,6 +139,10 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
     data.bio = input.bio?.trim() || null;
   }
 
+  if (input.instagram !== undefined) {
+    data.instagram = input.instagram;
+  }
+
   // valida o curso antes de criar a faculdade, para não deixar linha solta
   if (input.course && !findCourse(input.course)) {
     throw new ProfileError("Curso inválido.", 404);
@@ -177,7 +181,13 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
   return prisma.user.update({
     where: { id: userId },
     data,
-    select: { id: true, bio: true, institutionId: true, courseId: true },
+    select: {
+      id: true,
+      bio: true,
+      instagram: true,
+      institutionId: true,
+      courseId: true,
+    },
   });
 }
 
@@ -186,6 +196,7 @@ export async function getUserProfileData(userId: string) {
     where: { id: userId },
     select: {
       bio: true,
+      instagram: true,
       institution: { select: { slug: true, name: true } },
       course: { select: { slug: true, name: true } },
     },

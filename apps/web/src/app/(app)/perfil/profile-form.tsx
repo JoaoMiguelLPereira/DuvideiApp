@@ -12,7 +12,7 @@ import {
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
-import { Label, Textarea } from "@/components/ui/form";
+import { FieldHint, Input, Label, Textarea } from "@/components/ui/form";
 
 type Choice = { slug: string; name: string };
 
@@ -31,12 +31,14 @@ export function ProfileForm({
 }: {
   initial: {
     bio: string | null;
+    instagram: string | null;
     institution: Choice | null;
     course: Choice | null;
   };
 }) {
   const router = useRouter();
   const [bio, setBio] = useState(initial.bio ?? "");
+  const [instagram, setInstagram] = useState(initial.instagram ?? "");
   const initialInstitution = initial.institution?.slug ?? "";
   const initialCourse = initial.course?.slug ?? "";
   const [institution, setInstitution] = useState(initialInstitution);
@@ -57,6 +59,7 @@ export function ProfileForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bio: bio.trim() || null,
+          instagram: instagram.trim() || null,
           // só o que mudou: um valor antigo, fora do catálogo, fica como está
           ...(institution !== initialInstitution
             ? { institution: institution || null, course: course || null }
@@ -98,6 +101,29 @@ export function ProfileForm({
           onChange={(event) => setBio(event.target.value)}
           placeholder="Um pouco sobre você, seu curso, o que está estudando..."
         />
+      </div>
+
+      <div>
+        <Label htmlFor="instagram">Instagram</Label>
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-400">
+            @
+          </span>
+          <Input
+            id="instagram"
+            value={instagram}
+            maxLength={100}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setInstagram(event.target.value)}
+            placeholder="seu.usuario"
+            className="pl-7"
+          />
+        </div>
+        <FieldHint>
+          Pode colar o link do perfil também. Aparece como link na sua página
+          pública.
+        </FieldHint>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

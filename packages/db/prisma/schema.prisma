@@ -155,7 +155,9 @@ model User {
   passwordHash  String?
   image         String?
   bio           String?
-  timezone      String    @default("America/Sao_Paulo")
+  /// usuário do Instagram, sem @
+  instagram     String?
+  timezone     String    @default("America/Sao_Paulo")
   role          Role      @default(USER)
   reputation    Int       @default(0)
   institutionId String?

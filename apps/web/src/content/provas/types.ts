@@ -12,10 +12,14 @@ export type ExamQuestion = {
   /** pontuação como na prova, ex.: "1,2 ponto" */
   points?: string;
   statement: string;
+  /** figura que faz parte do enunciado: aparece logo abaixo do texto */
+  statementPlot?: Plot;
   /** alternativas, na ordem da prova: viram (A), (B)... */
   options?: string[];
   /** quando a prova traz um gráfico ou o enunciado pede um esboço */
   plot?: Plot;
+  /** gráfico que faz parte da resposta: só aparece dentro da resolução */
+  solutionPlot?: Plot;
   /** gráficos numerados (I, II, III...) que as alternativas citam */
   figures?: { label: string; plot: Plot }[];
   steps: string[];
@@ -30,7 +34,7 @@ export type Exam = {
   semester: string;
   /** "Prova A, 15/06/2023" */
   details: string;
-  /** PDF oficial publicado pela faculdade */
-  source: string;
+  /** PDF oficial publicado pela faculdade, quando houver */
+  source?: string;
   questions: ExamQuestion[];
 };

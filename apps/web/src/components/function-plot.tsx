@@ -1,3 +1,4 @@
+import { MathText } from "@/components/math-text";
 import type { Plot } from "@/content/aulas/types";
 import { cn } from "@/lib/utils";
 
@@ -213,7 +214,11 @@ export function FunctionPlot({ plot, id }: { plot: Plot; id: string }) {
             </li>
           ))}
         </ul>
-        <p>{plot.caption}</p>
+        {plot.caption ? (
+          <p>
+            <MathText>{plot.caption}</MathText>
+          </p>
+        ) : null}
       </figcaption>
     </figure>
   );

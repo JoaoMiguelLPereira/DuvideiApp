@@ -18,4 +18,31 @@ describe("updateProfileSchema", () => {
       false,
     );
   });
+
+  it("guarda só o usuário do Instagram, venha como vier", () => {
+    for (const input of [
+      "fulano.silva",
+      "@Fulano.Silva",
+      "https://www.instagram.com/fulano.silva/",
+      "instagram.com/fulano.silva?igsh=abc",
+    ]) {
+      expect(updateProfileSchema.parse({ instagram: input }).instagram).toBe(
+        "fulano.silva",
+      );
+    }
+  });
+
+  it("limpa o Instagram quando vem vazio", () => {
+    expect(updateProfileSchema.parse({ instagram: "  " }).instagram).toBeNull();
+    expect(updateProfileSchema.parse({ instagram: null }).instagram).toBeNull();
+  });
+
+  it("recusa usuário do Instagram inválido", () => {
+    expect(updateProfileSchema.safeParse({ instagram: "fu lano" }).success).toBe(
+      false,
+    );
+    expect(
+      updateProfileSchema.safeParse({ instagram: "x".repeat(31) }).success,
+    ).toBe(false);
+  });
 });
