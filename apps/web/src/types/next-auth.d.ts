@@ -14,6 +14,8 @@ declare module "next-auth" {
   interface User {
     handle: string;
     role: AppRole;
+    /// muda a cada troca de senha: tokens antigos deixam de valer
+    sessionEpoch?: number;
   }
 }
 
@@ -22,6 +24,7 @@ declare module "next-auth/jwt" {
     id?: string;
     handle?: string;
     role?: AppRole;
+    epoch?: number;
   }
 }
 
@@ -30,5 +33,6 @@ declare module "@auth/core/jwt" {
     id?: string;
     handle?: string;
     role?: AppRole;
+    epoch?: number;
   }
 }
