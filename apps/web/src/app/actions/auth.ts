@@ -1,13 +1,23 @@
 "use server";
 
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { loginSchema, registerSchema } from "@respondeaki/core";
+import { handleSchema, loginSchema, registerSchema } from "@respondeaki/core";
 
-import { signIn, signOut } from "@/lib/auth";
+import { signIn, signOut, updateSession } from "@/lib/auth";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { HOME_PATH } from "@/lib/routes";
-import { createUser, EmailAlreadyInUseError } from "@/server/users";
+import { getCurrentUser } from "@/lib/session";
+import {
+  createUser,
+  EmailAlreadyInUseError,
+  HandleTakenError,
+  isHandleAvailable,
+  setHandle,
+} from "@/server/users";
 
 export type AuthFormState = {
   error?: string;
@@ -25,6 +35,17 @@ export async function registerAction(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  // teto por IP: o cadastro é um vetor clássico de spam/força bruta de e-mail
+  const limiter = rateLimit(`register:${clientIp(await headers())}`, {
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return {
+      error: `Muitas tentativas de cadastro. Tente de novo em ${limiter.retryAfterSeconds}s.`,
+    };
+  }
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -106,4 +127,68 @@ export async function loginAction(
 
 export async function logoutAction(): Promise<void> {
   await signOut({ redirectTo: "/" });
+}
+
+/**
+ * "Continuar com Google": o Auth.js monta a URL do consentimento e devolve um
+ * redirect, então esta action nunca retorna de verdade.
+ */
+export async function googleSignInAction(formData: FormData): Promise<void> {
+  await signIn("google", {
+    redirectTo: safeRedirect(formData.get("redirectTo")),
+  });
+}
+
+/**
+ * Onboarding de quem entrou pelo Google: grava o @ escolhido, atualiza o cookie
+ * da sessão (o cabeçalho lê o @ do token) e segue para o feed.
+ */
+export async function chooseHandleAction(
+  _state: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/entrar");
+
+  // o formulário pode mandar maiúsculas: normaliza antes de validar
+  const raw = String(formData.get("handle") ?? "")
+    .trim()
+    .toLowerCase();
+  const parsed = handleSchema.safeParse(raw);
+
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Informe um @ válido.";
+    return {
+      error: "Confira o @ escolhido.",
+      fieldErrors: { handle: [message] },
+    };
+  }
+
+  try {
+    await setHandle(user.id, parsed.data);
+  } catch (error) {
+    if (error instanceof HandleTakenError) {
+      return {
+        error: "Esse @ já está em uso.",
+        fieldErrors: { handle: ["Esse @ já está em uso. Tente outro."] },
+      };
+    }
+    console.error("[escolher-usuario]", error);
+    return { error: "Não foi possível salvar seu @ agora. Tente novamente." };
+  }
+
+  await updateSession({ user: { handle: parsed.data } });
+
+  // fora do try: o redirect do Next usa exceção por dentro
+  redirect(HOME_PATH);
+}
+
+/** Checagem ao vivo do onboarding ("@livre" enquanto a pessoa digita). */
+export async function checkHandleAction(handle: string): Promise<boolean> {
+  const value = String(handle ?? "")
+    .trim()
+    .toLowerCase();
+  const parsed = handleSchema.safeParse(value);
+  if (!parsed.success) return false;
+  return isHandleAvailable(parsed.data);
 }

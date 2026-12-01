@@ -14,6 +14,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtected =
+    pathname === "/boas-vindas" ||
     pathname === "/painel" ||
     pathname.startsWith("/painel/") ||
     pathname === "/biblioteca" ||
@@ -50,6 +51,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/boas-vindas",
     "/painel/:path*",
     "/biblioteca/:path*",
     "/aulas/:path*",

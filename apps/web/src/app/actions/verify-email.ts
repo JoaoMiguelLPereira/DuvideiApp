@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 import { MailNotConfiguredError } from "@/lib/mailer";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 import {
@@ -43,6 +45,17 @@ export async function verifyEmailAction(
 export async function resendCodeAction(): Promise<VerifyFormState> {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  // além do cooldown de 60s por usuário, teto por IP evita varredura em massa
+  const limiter = rateLimit(`verify:${clientIp(await headers())}`, {
+    limit: 5,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return {
+      error: `Muitos reenvios. Tente de novo em ${limiter.retryAfterSeconds}s.`,
+    };
+  }
 
   try {
     await sendVerificationCode(user.id);

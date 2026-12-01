@@ -1,5 +1,7 @@
 import { auth } from "./auth";
 
+import { isEmailVerified } from "@/server/email-verification";
+
 export type SessionUser = {
   id: string;
   name: string;
@@ -25,4 +27,20 @@ export function isModerator(
   user: Pick<SessionUser, "role"> | null,
 ): boolean {
   return user?.role === "MODERATOR" || user?.role === "ADMIN";
+}
+
+export type VerifiedUserResult =
+  | { ok: true; user: SessionUser }
+  | { ok: false; reason: "unauthenticated" | "unverified" };
+
+/**
+ * Como `getCurrentUser`, mas também exige e-mail confirmado. A checagem de
+ * e-mail vive só na UI (`(app)/layout.tsx`); sem isto, uma conta não verificada
+ * consegue chamar as rotas de API de publicação direto com o cookie.
+ */
+export async function requireVerifiedUser(): Promise<VerifiedUserResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, reason: "unauthenticated" };
+  if (!(await isEmailVerified(user.id))) return { ok: false, reason: "unverified" };
+  return { ok: true, user };
 }

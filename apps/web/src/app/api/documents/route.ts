@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { DOCUMENT_TYPES, type DocumentTypeValue, createDocumentSchema } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, requireVerifiedUser } from "@/lib/session";
 import {
   DocumentError,
   listDocuments,
@@ -41,10 +41,19 @@ export async function GET(request: Request) {
  * cria o registro do documento.
  */
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de publicar.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   const body = await request.json().catch(() => null);
   const parsed = createDocumentSchema.safeParse(body);

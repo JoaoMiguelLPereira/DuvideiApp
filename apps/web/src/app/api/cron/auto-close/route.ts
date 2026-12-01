@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 import { NextResponse } from "next/server";
 
 import { closeAllStaleSessions } from "@/server/study";
@@ -22,7 +24,14 @@ async function handle(request: Request) {
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
 
-  if (!secret || token !== secret) {
+  if (!secret) {
+    return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+
+  // comparação em tempo constante, como nos códigos de e-mail
+  const a = Buffer.from(token);
+  const b = Buffer.from(secret);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 

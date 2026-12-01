@@ -1,0 +1,75 @@
+/**
+ * Limitador de taxa em memória (janela fixa), sem dependências externas.
+ *
+ * Serve para um único processo Node. Se a aplicação passar a rodar em mais de
+ * uma instância (ou serverless), troque o `Map` por Redis/Upstash mantendo a
+ * mesma chave (`ip:escopo:alvo`) — os pontos de chamada não mudam.
+ */
+
+type Bucket = { count: number; resetAt: number };
+
+const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
+
+function now(): number {
+  return Date.now();
+}
+
+/** Descarta janelas vencidas para o mapa não crescer sem limite. */
+function prune(): void {
+  if (buckets.size <= MAX_BUCKETS) return;
+
+  const t = now();
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt <= t) buckets.delete(key);
+  }
+
+  // Ainda acima do teto (todas ativas): descarta a metade mais antiga.
+  if (buckets.size > MAX_BUCKETS) {
+    const keys = [...buckets.keys()].slice(0, Math.floor(MAX_BUCKETS / 2));
+    for (const key of keys) buckets.delete(key);
+  }
+}
+
+export type RateLimitResult = {
+  allowed: boolean;
+  retryAfterSeconds: number;
+};
+
+export function rateLimit(
+  key: string,
+  { limit, windowMs }: { limit: number; windowMs: number },
+): RateLimitResult {
+  const t = now();
+  const bucket = buckets.get(key);
+
+  if (!bucket || bucket.resetAt <= t) {
+    buckets.set(key, { count: 1, resetAt: t + windowMs });
+    prune();
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+
+  bucket.count += 1;
+  if (bucket.count > limit) {
+    const retryAfterSeconds = Math.max(1, Math.ceil((bucket.resetAt - t) / 1000));
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  prune();
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+/**
+ * IP do cliente atrás de túnel/proxy. O primeiro valor de `x-forwarded-for` é o
+ * único confiável (os demais podem ser forjados); na ausência, `x-real-ip`.
+ */
+export function clientIp(
+  headers: { get(name: string): string | null },
+): string {
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return headers.get("x-real-ip") ?? "local";
+}

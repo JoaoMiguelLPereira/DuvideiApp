@@ -2,15 +2,24 @@ import { NextResponse } from "next/server";
 
 import { createFeedPostSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { requireVerifiedUser } from "@/lib/session";
 import { createFeedPost, FeedError } from "@/server/feed";
 
 /** multipart/form-data: sessionId?, text?, photo?, photoWidth?, photoHeight? */
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de publicar.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   // recusa antes de ler o corpo (folga para o texto e os campos)
   const length = Number(request.headers.get("content-length") ?? 0);

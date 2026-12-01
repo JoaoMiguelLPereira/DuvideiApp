@@ -85,12 +85,6 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
         {pending ? "Criando conta..." : "Criar conta"}
       </Button>
 
-      <p className="text-xs leading-relaxed text-ink-400">
-        Ao criar a conta você concorda em compartilhar apenas material que tem
-        direito de divulgar. Conteúdo protegido por direitos autorais pode ser
-        removido após denúncia.
-      </p>
-
       <p className="text-center text-sm text-ink-500">
         Já tem conta?{" "}
         <Link

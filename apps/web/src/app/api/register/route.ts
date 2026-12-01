@@ -3,10 +3,22 @@ import { z } from "zod";
 
 import { registerSchema } from "@respondeaki/core";
 
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { createUser, EmailAlreadyInUseError } from "@/server/users";
 
 /** Endpoint REST de cadastro — o app mobile vai usar este mesmo contrato. */
 export async function POST(request: Request) {
+  const limiter = rateLimit(`register:${clientIp(request.headers)}`, {
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: "Muitas tentativas de cadastro. Tente de novo mais tarde." },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
 

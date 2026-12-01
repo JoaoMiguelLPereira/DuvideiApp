@@ -20,6 +20,8 @@ import {
   readObject,
 } from "@/lib/storage";
 
+import { detectImageType } from "@/lib/images";
+
 export class DocumentError extends Error {
   constructor(
     message: string,
@@ -92,8 +94,15 @@ export async function registerDocument(
     select: { id: true, deletedAt: true },
   });
 
-  if (existing && !existing.deletedAt) {
+  if (existing) {
     await deleteObject(input.fileKey);
+    if (existing.deletedAt) {
+      // conteúdo já removido (direitos autorais etc.) não pode voltar via reenvio
+      throw new DocumentError(
+        "Este documento foi removido e não pode ser republicado.",
+        403,
+      );
+    }
     throw new DocumentError(
       "Este PDF já está na biblioteca desta matéria.",
       409,
@@ -114,9 +123,14 @@ export async function registerDocument(
       if (input.thumbnailKey.startsWith(`uploads/${userId}/`)) {
         const thumbHead = await objectExists(input.thumbnailKey);
         if (thumbHead && thumbHead.size > 0 && thumbHead.size <= MAX_THUMBNAIL_BYTES) {
-          thumbnailKey = `documents/${input.subjectId}/${sha256}.webp`;
-          if (input.thumbnailKey !== thumbnailKey) {
-            await copyObject(input.thumbnailKey, thumbnailKey, "image/webp");
+          // não confia no Content-Type: só aceita se a assinatura for imagem
+          const thumbBytes = await readObject(input.thumbnailKey);
+          const thumbType = detectImageType(thumbBytes);
+          if (thumbType) {
+            thumbnailKey = `documents/${input.subjectId}/${sha256}.webp`;
+            if (input.thumbnailKey !== thumbnailKey) {
+              await copyObject(input.thumbnailKey, thumbnailKey, thumbType);
+            }
           }
         }
       }
@@ -143,12 +157,7 @@ export async function registerDocument(
     status: "APPROVED" as const,
   };
 
-  const document = existing
-    ? await prisma.document.update({
-        where: { sha256_subjectId: { sha256, subjectId: input.subjectId } },
-        data: { ...data, deletedAt: null },
-      })
-    : await prisma.document.create({ data });
+  const document = await prisma.document.create({ data });
 
   await prisma.user
     .update({

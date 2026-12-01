@@ -15,6 +15,7 @@ import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
+import { hasChosenHandle } from "@/server/users";
 
 async function HeaderAvatar({
   userId,
@@ -39,6 +40,8 @@ export default async function AppLayout({
   if (!user) redirect("/entrar");
   // só entra no site quem confirmou o e-mail com o código
   if (!(await isEmailVerified(user.id))) redirect("/verificar-email");
+  // quem veio do Google escolhe o @ antes de entrar no site
+  if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
 
   const firstName = user.name.split(" ")[0] || user.name;
 

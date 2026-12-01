@@ -83,17 +83,24 @@ export async function sendVerificationCode(userId: string): Promise<void> {
   });
 
   const firstName = user.name.split(" ")[0] || user.name;
-  await sendMail({
-    to: user.email,
-    subject: `${code} é o seu código do ${APP_NAME}`,
-    text: `Oi, ${firstName}!\n\nSeu código para confirmar o e-mail no ${APP_NAME} é: ${code}\n\nEle vale por 15 minutos. Se não foi você que criou a conta, é só ignorar este e-mail.`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2937;max-width:420px">
+  try {
+    await sendMail({
+      to: user.email,
+      subject: `${code} é o seu código do ${APP_NAME}`,
+      text: `Oi, ${firstName}!\n\nSeu código para confirmar o e-mail no ${APP_NAME} é: ${code}\n\nEle vale por 15 minutos. Se não foi você que criou a conta, é só ignorar este e-mail.`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2937;max-width:420px">
   <p>Oi, ${escapeHtml(firstName)}!</p>
   <p>Seu código para confirmar o e-mail no ${APP_NAME} é:</p>
   <p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:16px 0">${code}</p>
   <p style="color:#6b7280">Ele vale por 15 minutos. Se não foi você que criou a conta, é só ignorar este e-mail.</p>
 </div>`,
-  });
+    });
+  } catch (error) {
+    // o e-mail não saiu: descarta o código para não prender a pessoa no
+    // cooldown de 60s sem nunca ter recebido os 6 dígitos
+    await prisma.emailCode.delete({ where: { userId } }).catch(() => {});
+    throw error;
+  }
 }
 
 /** Confere o código; se certo, marca o e-mail como confirmado. */

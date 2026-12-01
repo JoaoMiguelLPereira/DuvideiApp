@@ -16,6 +16,15 @@ export const BUCKET = process.env.S3_BUCKET ?? "pdfs";
 
 const globalForS3 = globalThis as unknown as { s3?: S3Client };
 
+const accessKeyId = process.env.S3_ACCESS_KEY;
+const secretAccessKey = process.env.S3_SECRET_KEY;
+if (process.env.NODE_ENV === "production" && (!accessKeyId || !secretAccessKey)) {
+  // sem credencial explícita, o código abaixo cairia nas de dev silenciosamente
+  throw new Error(
+    "S3_ACCESS_KEY e S3_SECRET_KEY são obrigatórias em produção.",
+  );
+}
+
 export const s3 =
   globalForS3.s3 ??
   new S3Client({
@@ -23,8 +32,8 @@ export const s3 =
     region: process.env.S3_REGION ?? "us-east-1",
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
     credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY ?? "respondeaki",
-      secretAccessKey: process.env.S3_SECRET_KEY ?? "respondeaki123",
+      accessKeyId: accessKeyId ?? "respondeaki",
+      secretAccessKey: secretAccessKey ?? "respondeaki123",
     },
   });
 

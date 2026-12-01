@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { hash } from "bcryptjs";
+import { cache } from "react";
 
 import type { RegisterInput, UpdateProfileInput } from "@respondeaki/core";
 import { findCourse, findInstitution } from "@respondeaki/core/engineering";
@@ -10,6 +11,13 @@ export class EmailAlreadyInUseError extends Error {
   constructor() {
     super("E-mail já cadastrado");
     this.name = "EmailAlreadyInUseError";
+  }
+}
+
+export class HandleTakenError extends Error {
+  constructor() {
+    super("@ já em uso");
+    this.name = "HandleTakenError";
   }
 }
 
@@ -83,6 +91,8 @@ export async function createUser(input: RegisterInput) {
         name: input.name.trim(),
         email,
         handle,
+        // quem se cadastra pelo formulário não passa pelo onboarding do @
+        handleChosenAt: new Date(),
         passwordHash,
       },
       select: {
@@ -97,6 +107,122 @@ export async function createUser(input: RegisterInput) {
     if (isUniqueConstraintError(error)) throw new EmailAlreadyInUseError();
     throw error;
   }
+}
+
+/**
+ * Login social (Google): o provedor já validou a identidade, então a conta é
+ * criada — ou reaproveitada por e-mail — sem senha e com `emailVerified`
+ * preenchido, para não cair na tela de confirmação de e-mail.
+ */
+export async function findOrCreateOAuthUser(input: {
+  name: string;
+  email: string;
+}) {
+  const email = input.email.trim().toLowerCase();
+  const name = input.name.trim() || email.split("@")[0] || "Estudante";
+
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      name: true,
+      handle: true,
+      role: true,
+      emailVerified: true,
+    },
+  });
+
+  if (existing) {
+    // conta criada antes por senha: o Google provou a posse do e-mail
+    if (existing.emailVerified) {
+      return {
+        id: existing.id,
+        name: existing.name,
+        handle: existing.handle,
+        role: existing.role,
+      };
+    }
+
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: { emailVerified: new Date() },
+      select: { id: true, name: true, handle: true, role: true },
+    });
+  }
+
+  try {
+    return await prisma.user.create({
+      data: {
+        name,
+        email,
+        handle: await uniqueHandle(name),
+        emailVerified: new Date(),
+      },
+      select: { id: true, name: true, handle: true, role: true },
+    });
+  } catch (error) {
+    // corrida: outra aba pode ter criado a conta entre o findUnique e o create
+    if (isUniqueConstraintError(error)) {
+      const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true, name: true, handle: true, role: true },
+      });
+      if (user) return user;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Contas criadas pelo Google nascem com um @ provisório (`handleChosenAt` null)
+ * e o layout manda a pessoa para /boas-vindas até ela escolher o definitivo.
+ */
+export const hasChosenHandle = cache(async function hasChosenHandle(
+  userId: string,
+): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { handleChosenAt: true },
+  });
+  return Boolean(user?.handleChosenAt);
+});
+
+/** O onboarding só troca o @, então o resto do perfil fica como está. */
+export async function setHandle(userId: string, handle: string) {
+  const value = handle.trim().toLowerCase();
+
+  const taken = await prisma.user.findUnique({
+    where: { handle: value },
+    select: { id: true },
+  });
+  if (taken && taken.id !== userId) throw new HandleTakenError();
+
+  try {
+    return await prisma.user.update({
+      where: { id: userId },
+      data: { handle: value, handleChosenAt: new Date() },
+      select: { handle: true },
+    });
+  } catch (error) {
+    // corrida: alguém pode ter pegado o @ entre a checagem e o update
+    if (isUniqueConstraintError(error)) throw new HandleTakenError();
+    throw error;
+  }
+}
+
+/**
+ * Checagem ao vivo do onboarding. Não vaza nada além do que o perfil público
+ * (/u/[handle]) já mostra.
+ */
+export async function isHandleAvailable(handle: string): Promise<boolean> {
+  const value = handle.trim().toLowerCase();
+  if (!value) return false;
+
+  const existing = await prisma.user.findUnique({
+    where: { handle: value },
+    select: { id: true },
+  });
+  return !existing;
 }
 
 /**

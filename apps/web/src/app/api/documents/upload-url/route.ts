@@ -5,7 +5,8 @@ import { z } from "zod";
 
 import { uploadRequestSchema } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { requireVerifiedUser } from "@/lib/session";
 import { createUploadUrl } from "@/lib/storage";
 
 /**
@@ -13,9 +14,30 @@ import { createUploadUrl } from "@/lib/storage";
  * direto para o MinIO/R2. O binário nunca passa pelo servidor Next.
  */
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de publicar.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
+  }
+  const user = auth.user;
+
+  // teto de URLs assinadas por IP: evita gerar presigns em massa para o storage
+  const limiter = rateLimit(`upload-url:${clientIp(request.headers)}`, {
+    limit: 30,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: "Muitos envios. Tente de novo mais tarde." },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
   }
 
   const body = await request.json().catch(() => null);

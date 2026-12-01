@@ -1,16 +1,51 @@
 import { compare } from "bcryptjs";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 
 import { loginSchema } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
+import { findOrCreateOAuthUser } from "@/server/users";
+
+/**
+ * Hash bcrypt de uma senha fictícia. Usado para igualar o tempo de resposta do
+ * login quando o e-mail não existe, evitando que um atacante descubra contas
+ * pelo tempo ("enumerar e-mail por timing").
+ */
+const DUMMY_BCRYPT_HASH =
+  "$2b$12$WQu9UiPKue/bY2bwNkSo/OfsIzi2LYYod0YQH0mZ2qmN1gcv6XAjC";
+
 /**
  * Auth.js v5 com sessão JWT (sem adapter): o app mobile vai consumir a mesma
  * API, então mantemos o fluxo simples de credenciais + cookie assinado.
- * Google OAuth entra depois, quando houver credenciais.
+ *
+ * O Google entra como provedor extra: sem adapter, quem cria a conta no nosso
+ * banco é o callback `signIn` (via `findOrCreateOAuthUser`). As credenciais
+ * ficam em GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET — sem elas o provedor não é
+ * registrado e o botão "Continuar com Google" não aparece.
  */
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const googleProvider = (() => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+
+  return Google({
+    clientId,
+    clientSecret,
+    authorization: {
+      params: { scope: "openid email profile", prompt: "select_account" },
+    },
+  });
+})();
+
+/** A UI usa isto para só mostrar o botão quando o provedor está configurado. */
+export function googleEnabled(): boolean {
+  return googleProvider !== null;
+}
+
+export const { handlers, auth, signIn, signOut, unstable_update: updateSession } =
+  NextAuth({
   trustHost: true,
   session: {
     strategy: "jwt",
@@ -20,6 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/entrar",
   },
   providers: [
+    ...(googleProvider ? [googleProvider] : []),
     Credentials({
       name: "E-mail e senha",
       credentials: {
@@ -42,7 +78,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         });
 
-        if (!user?.passwordHash) return null;
+        if (!user?.passwordHash) {
+          // compara mesmo sem usuário: resposta com o mesmo custo da senha errada
+          await compare(parsed.data.password, DUMMY_BCRYPT_HASH);
+          return null;
+        }
 
         const valid = await compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
@@ -59,11 +99,52 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "google") return true;
+
+      // identidade cujo e-mail o próprio Google não validou não entra
+      if (profile?.email_verified === false) return false;
+      if (!user.email) return false;
+
+      // sem adapter: a conta é criada/amarrada aqui, já com e-mail confirmado
+      const dbUser = await findOrCreateOAuthUser({
+        name: user.name ?? user.email.split("@")[0] ?? "Estudante",
+        email: user.email,
+      });
+
+      // o "sub" do Google não serve como id: as sessões usam o id do banco
+      user.id = dbUser.id;
+      user.handle = dbUser.handle;
+      user.role = dbUser.role;
+      return true;
+    },
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.handle = user.handle;
         token.role = user.role;
+      }
+
+      // onboarding do @: `updateSession` manda o novo handle, o cookie acompanha
+      if (
+        trigger === "update" &&
+        typeof session?.user?.handle === "string" &&
+        session.user.handle
+      ) {
+        token.handle = session.user.handle;
+      }
+
+      // rede de segurança: se o id do banco não veio no login, resolve pelo e-mail
+      if (!token.id && typeof token.email === "string" && token.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: token.email.toLowerCase() },
+          select: { id: true, handle: true, role: true },
+        });
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.handle = dbUser.handle;
+          token.role = dbUser.role;
+        }
       }
       return token;
     },

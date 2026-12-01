@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createFeedCommentSchema } from "@respondeaki/core";
 
-import { getCurrentUser, isModerator } from "@/lib/session";
+import { getCurrentUser, isModerator, requireVerifiedUser } from "@/lib/session";
 import { FeedError } from "@/server/feed";
 import { createComment, listComments } from "@/server/feed-social";
 
@@ -44,10 +44,19 @@ export async function GET(_request: Request, { params }: Params) {
 
 /** Devolve a lista já atualizada, para a tela não precisar de outra ida. */
 export async function POST(request: Request, { params }: Params) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de comentar.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   const { id } = await params;
   const body = await request.json().catch(() => null);
