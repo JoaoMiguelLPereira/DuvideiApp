@@ -76,6 +76,49 @@ import {
   solucoes,
   termoquimica,
 } from "./quimica/geral-2";
+import {
+  caMonofasico,
+  caTrifasico,
+  circuitosMagneticos,
+  transformadores,
+} from "./eletrica/ca-maquinas";
+import { circuitosCC, introEletricidade, transitorio } from "./eletrica/circuitos";
+import {
+  conducao,
+  conveccao,
+  conveccaoMassica,
+  difusaoMassica,
+  fundamentosMassa,
+  radiacao,
+} from "./fenomenos/calor-massa";
+import {
+  analiseDiferencial,
+  analiseDimensional,
+  estaticaFluidos,
+  formaIntegral,
+} from "./fenomenos/mecflu-1";
+import {
+  canalAberto,
+  escoamentoExterno,
+  escoamentoInterno,
+  maquinasFluxo,
+} from "./fenomenos/mecflu-2";
+import { dinamica, estatica } from "./mecanica/estatica-dinamica";
+import { cargasAxiais, flexao, tensaoDeformacao, torcao } from "./mecanica/resistencia-1";
+import {
+  hiperestaticas,
+  linhaElastica,
+  transformacaoTensoes,
+  trelicas,
+} from "./mecanica/resistencia-2";
+import {
+  agitacao,
+  bombasCompressores,
+  colunasSeparacao,
+  flashDestilacao,
+  separacaoParticulas,
+  sistemasParticulados,
+} from "./operacoes-unitarias/aulas";
 import { edo } from "./calculo-2/edo";
 import { improprias } from "./calculo-2/improprias";
 import { series } from "./calculo-2/series";
@@ -448,6 +491,93 @@ export const courses: Course[] = [
       integracaoNumerica,
       edoNumerica,
       autovaloresNumericos,
+    ],
+  }),
+  course({
+    slug: "ufrj-mecanica",
+    area: "mecanica",
+    institution: UFRJ,
+    title: "Mecânica e Resistência dos Materiais",
+    summary:
+      "Estática, dinâmica, tensões, cargas axiais, torção, flexão, treliças, hiperestáticas e flambagem.",
+    modules: [
+      { title: "Mecânica", symbol: "F", lessons: [estatica, dinamica] },
+      {
+        title: "Resistência dos Materiais",
+        symbol: "σ",
+        lessons: [
+          tensaoDeformacao,
+          cargasAxiais,
+          torcao,
+          flexao,
+          transformacaoTensoes,
+          trelicas,
+          hiperestaticas,
+          linhaElastica,
+        ],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-fenomenos",
+    area: "fenomenos",
+    institution: UFRJ,
+    title: "Fenômenos de Transporte",
+    summary: "Mecânica dos fluidos, transferência de calor e transferência de massa.",
+    modules: [
+      {
+        title: "Mecânica dos Fluidos",
+        symbol: "ρ",
+        lessons: [
+          estaticaFluidos,
+          formaIntegral,
+          analiseDiferencial,
+          analiseDimensional,
+          escoamentoInterno,
+          escoamentoExterno,
+          canalAberto,
+          maquinasFluxo,
+        ],
+      },
+      { title: "Transferência de Calor", symbol: "q", lessons: [conducao, conveccao, radiacao] },
+      {
+        title: "Transferência de Massa",
+        symbol: "J",
+        lessons: [fundamentosMassa, difusaoMassica, conveccaoMassica],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-eletrica",
+    area: "eletrica",
+    institution: UFRJ,
+    title: "Elétrica",
+    summary:
+      "Circuitos CC, transitórios, CA monofásico e trifásico, circuitos magnéticos e transformadores.",
+    lessons: [
+      introEletricidade,
+      circuitosCC,
+      transitorio,
+      caMonofasico,
+      caTrifasico,
+      circuitosMagneticos,
+      transformadores,
+    ],
+  }),
+  course({
+    slug: "ufrj-operacoes-unitarias",
+    area: "operacoes-unitarias",
+    institution: UFRJ,
+    title: "Operações Unitárias",
+    summary:
+      "Bombas e compressores, sistemas particulados, separação de partículas, colunas, destilação e agitação.",
+    lessons: [
+      bombasCompressores,
+      sistemasParticulados,
+      separacaoParticulas,
+      colunasSeparacao,
+      flashDestilacao,
+      agitacao,
     ],
   }),
 ];
