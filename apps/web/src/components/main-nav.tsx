@@ -42,6 +42,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M7 11v4.5c1.5 1.3 3 2 5 2s3.5-.7 5-2V11" />
     </>
   ),
+  "/flashcards": (
+    <>
+      <rect x="3" y="7" width="14" height="13" rx="2" />
+      <path d="M7 4h12a2 2 0 0 1 2 2v10" />
+    </>
+  ),
   "/biblioteca": (
     <>
       <path d="M5 4h4v16H5zM10 4h4v16h-4z" />

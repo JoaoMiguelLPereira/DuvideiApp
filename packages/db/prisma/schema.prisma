@@ -189,6 +189,8 @@ model User {
   followers     Follow[]       @relation("FollowFollowing")
   emailCode     EmailCode?
   lessonProgress LessonProgress[]
+  highlights    ProfileHighlight[]
+  flashcards    FlashcardProgress[]
 
   @@index([institutionId, courseId])
 }
@@ -454,6 +456,52 @@ model FeedComment {
 
   @@index([postId, createdAt])
   @@index([authorId])
+}
+
+/// Revisão de um flashcard. Os cartões ficam no código (tirados das aulas),
+/// então o cartão é guardado pelo curso e por um id feito do texto.
+model FlashcardProgress {
+  userId       String
+  courseSlug   String
+  cardId       String
+  intervalDays Int      @default(0)
+  ease         Int      @default(250)
+  reps         Int      @default(0)
+  lapses       Int      @default(0)
+  dueAt        DateTime
+  reviewedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseSlug, cardId])
+  @@index([userId, dueAt])
+}
+
+/// Do que é a foto fixada no perfil.
+enum ProfileHighlightKind {
+  RESEARCH
+  PROJECT
+  WORK
+  EXTENSION
+  OTHER
+}
+
+/// Foto que a pessoa deixa fixada no perfil (pesquisa, trabalho...).
+/// Listas devem selecionar sem `bytes`.
+model ProfileHighlight {
+  id          String               @id @default(cuid())
+  userId      String
+  kind        ProfileHighlightKind @default(OTHER)
+  caption     String?
+  contentType String
+  bytes       Bytes
+  width       Int
+  height      Int
+  createdAt   DateTime             @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 /// Em tabela própria para o feed ser lido sem carregar as imagens.

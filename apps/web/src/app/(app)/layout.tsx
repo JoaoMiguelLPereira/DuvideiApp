@@ -48,6 +48,7 @@ export default async function AppLayout({
     { href: "/painel", label: "Painel", also: ["/cronometro"] },
     { href: "/materias", label: "Matérias" },
     { href: "/aulas", label: "Aulas" },
+    { href: "/flashcards", label: "Flashcards" },
     { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
     ...(isModerator(user)
       ? [{ href: "/moderacao", label: "Moderação" }]

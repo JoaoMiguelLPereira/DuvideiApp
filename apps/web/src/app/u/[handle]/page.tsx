@@ -9,6 +9,7 @@ import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { FollowButton } from "@/components/follow-button";
 import { Heatmap } from "@/components/heatmap";
+import { ProfileHighlights } from "@/components/profile-highlights";
 import { SiteHeader } from "@/components/site-header";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import { getCurrentUser } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
 import { affinityOf, getAffiliation } from "@/server/affinity";
 import { getFollowState } from "@/server/follows";
+import { listHighlights } from "@/server/highlights";
 import { getPublicProfile } from "@/server/study";
 
 type Params = Promise<{ handle: string }>;
@@ -68,6 +70,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   } = profile;
 
   const isOwn = viewer?.handle === user.handle;
+  const highlights = await listHighlights(user.handle);
   const affinity = viewer
     ? affinityOf(await getAffiliation(viewer.id), user.affiliation, isOwn)
     : null;
@@ -203,6 +206,12 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
             )}
           </CardContent>
         </Card>
+
+        <ProfileHighlights
+          items={highlights}
+          isOwn={isOwn}
+          firstName={user.name.split(" ")[0]}
+        />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (

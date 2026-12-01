@@ -20,6 +20,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/biblioteca/") ||
     pathname === "/aulas" ||
     pathname.startsWith("/aulas/") ||
+    pathname === "/flashcards" ||
+    pathname.startsWith("/flashcards/") ||
     pathname === "/feed" ||
     pathname.startsWith("/feed/") ||
     pathname === "/pessoas" ||
@@ -51,6 +53,7 @@ export const config = {
     "/painel/:path*",
     "/biblioteca/:path*",
     "/aulas/:path*",
+    "/flashcards/:path*",
     "/feed/:path*",
     "/pessoas",
     "/materias",
