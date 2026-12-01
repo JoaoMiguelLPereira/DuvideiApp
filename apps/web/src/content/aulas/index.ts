@@ -135,6 +135,31 @@ import { algebra } from "./pre-calculo/algebra";
 import { equacoes } from "./pre-calculo/equacoes";
 import { expLogTrig } from "./pre-calculo/exp-log-trig";
 import { funcoesBasicas } from "./pre-calculo/funcoes";
+import {
+  ciclosSegundaLei,
+  misturasPsicrometria,
+  primeiraLei,
+  sistemasVolumesControle,
+} from "./termodinamica/aulas";
+import {
+  classificacaoMateriais,
+  estruturaAtomica as ligacoesMateriais,
+  solidosCristalinos,
+} from "./materiais/estrutura";
+import { defeitosDeformacao, falhas } from "./materiais/defeitos-falhas";
+import {
+  diagramaFases,
+  ligasMetalicas,
+  transformacoesFases,
+  tratamentoTermico,
+} from "./materiais/fases-ligas";
+import {
+  controladorClassico,
+  metodosControle,
+  sistemasDinamicos,
+} from "./controle/aulas";
+import { linguagemC, linguagemPython } from "./programacao/c-python";
+import { linguagemCpp, linguagemMatlab } from "./programacao/matlab-cpp";
 import type { Lesson } from "./types";
 import { numeros, porcentagem, vetoresMatrizes } from "./ufrj/basica";
 import {
@@ -579,6 +604,63 @@ export const courses: Course[] = [
       flashDestilacao,
       agitacao,
     ],
+  }),
+  course({
+    slug: "ufrj-termodinamica",
+    area: "termodinamica",
+    institution: UFRJ,
+    title: "Termodinâmica",
+    summary:
+      "Sistemas e volumes de controle, primeira e segunda leis, ciclos de potência, relações termodinâmicas, misturas, combustão e psicrometria.",
+    lessons: [
+      sistemasVolumesControle,
+      primeiraLei,
+      ciclosSegundaLei,
+      misturasPsicrometria,
+    ],
+  }),
+  course({
+    slug: "ufrj-materiais",
+    area: "materiais",
+    institution: UFRJ,
+    title: "Ciência dos Materiais",
+    summary:
+      "Propriedades, ligações e cristais, defeitos e deformação, falhas, diagramas e transformações de fases, tratamentos térmicos e ligas.",
+    modules: [
+      {
+        title: "Estrutura e propriedades",
+        symbol: "ε",
+        lessons: [
+          classificacaoMateriais,
+          ligacoesMateriais,
+          solidosCristalinos,
+          defeitosDeformacao,
+          falhas,
+        ],
+      },
+      {
+        title: "Fases, tratamentos e ligas",
+        symbol: "γ",
+        lessons: [diagramaFases, transformacoesFases, tratamentoTermico, ligasMetalicas],
+      },
+    ],
+  }),
+  course({
+    slug: "ufrj-controle",
+    area: "controle",
+    institution: UFRJ,
+    title: "Sistemas de Controle",
+    summary:
+      "Sistemas dinâmicos lineares, lugar das raízes, Bode, PID, espaço de estados e controle digital.",
+    lessons: [sistemasDinamicos, controladorClassico, metodosControle],
+  }),
+  course({
+    slug: "ufrj-programacao",
+    area: "programacao",
+    institution: UFRJ,
+    title: "Programação",
+    summary: "C, Python, Matlab e C++, do primeiro programa a ponteiros, classes e computação numérica.",
+    lessons: [linguagemC, linguagemPython, linguagemMatlab, linguagemCpp],
   }),
 ];
 

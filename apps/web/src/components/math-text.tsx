@@ -29,7 +29,52 @@ function leadingPunctuation(part = ""): string {
  * Só para conteúdo escrito no código: fórmula inválida interrompe a página de
  * propósito, para o erro não passar despercebido.
  */
+/**
+ * Código entre crases: `assim` na linha, ou em bloco entre três crases (a
+ * primeira linha depois das crases pode dizer a linguagem). Dentro do código
+ * nada vira fórmula nem negrito, então `x**2` e `$` ficam como estão.
+ */
+const CODE = /(```[\s\S]*?```|`[^`\n]+`)/;
+
 export function MathText({ children }: { children: string }) {
+  const chunks = children.split(CODE);
+  if (chunks.length === 1) return <MathChunk>{children}</MathChunk>;
+
+  return (
+    <>
+      {chunks.map((chunk, index) => {
+        if (index % 2 === 0) {
+          return chunk ? <MathChunk key={index}>{chunk}</MathChunk> : null;
+        }
+        if (chunk.startsWith("```")) {
+          // a linguagem na primeira linha não aparece
+          const body = chunk
+            .slice(3, -3)
+            .replace(/^[a-z+]*\n/i, "")
+            .replace(/\n$/, "");
+          return (
+            <code
+              key={index}
+              className="my-2 block overflow-x-auto whitespace-pre rounded-lg bg-[#111827] px-4 py-3 font-mono text-[13px] leading-relaxed text-[#e5e7eb]"
+            >
+              {body}
+            </code>
+          );
+        }
+        return (
+          <code
+            key={index}
+            className="rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.9em] text-ink-800"
+          >
+            {chunk.slice(1, -1)}
+          </code>
+        );
+      })}
+    </>
+  );
+}
+
+function MathChunk({ children }: { children: string }) {
   const parts = children.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/);
 
   return (
