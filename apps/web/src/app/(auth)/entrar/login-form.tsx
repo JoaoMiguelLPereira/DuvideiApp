@@ -47,6 +47,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         <FieldError>{state?.fieldErrors?.password?.[0]}</FieldError>
       </div>
 
+      <div className="text-right">
+        <Link
+          href="/esqueci-senha"
+          className="text-sm font-medium text-link-700 hover:underline"
+        >
+          Esqueci minha senha?
+        </Link>
+      </div>
+
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Entrando..." : "Entrar"}
       </Button>

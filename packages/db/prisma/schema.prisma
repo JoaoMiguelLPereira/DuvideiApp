@@ -190,6 +190,7 @@ model User {
   following     Follow[]       @relation("FollowFollower")
   followers     Follow[]       @relation("FollowFollowing")
   emailCode     EmailCode?
+  passwordReset PasswordReset?
   lessonProgress LessonProgress[]
   highlights    ProfileHighlight[]
   flashcards    FlashcardProgress[]
@@ -217,6 +218,18 @@ model EmailCode {
   expiresAt DateTime
   attempts  Int      @default(0)
   sentAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Pedido de troca de senha. Só o hash do token fica salvo; um ativo por usuário.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
