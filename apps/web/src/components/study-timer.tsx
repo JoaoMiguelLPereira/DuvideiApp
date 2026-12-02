@@ -1,9 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
-import { POMODORO, formatClock } from "@respondeaki/core";
+import { POMODORO } from "@respondeaki/core";
 
+import {
+  LAP_SECONDS,
+  LapDots,
+  LapRing,
+  formatClock,
+  useMounted,
+} from "@/components/lap-ring";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
@@ -46,6 +54,13 @@ export function StudyTimer({
 
   const subjectName =
     subjects.find((subject) => subject.id === active?.subjectId)?.name ?? null;
+
+  // o relógio só aparece depois de montar, para a hidratação bater
+  const mounted = useMounted();
+  const hidden = Boolean(active) && !mounted;
+  const elapsed = active && mounted ? seconds : 0;
+  const shownRemaining = mounted ? remainingSeconds : 0;
+  const lap = Math.floor(elapsed / LAP_SECONDS);
 
   return (
     <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-panel p-5 text-white shadow-sm sm:p-6">
@@ -96,28 +111,47 @@ export function StudyTimer({
           </span>
         </div>
 
-        {isPomodoro && active ? (
-          <>
-            <p className="mt-4 font-mono text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
-              {formatClock(remainingSeconds)}
-            </p>
-            <p className="mt-1 text-sm text-white/50">
-              {phase === "focus"
-                ? `Ciclo ${Math.min(completedFocus + 1, POMODORO.cyclesBeforeLongBreak)} de ${POMODORO.cyclesBeforeLongBreak}`
-                : `${completedFocus} foco(s) concluído(s)`}
-              {subjectName ? ` · ${subjectName}` : ""}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="mt-4 font-mono text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
-              {formatClock(active ? seconds : 0)}
-            </p>
-            <p className="mt-1 text-sm text-white/50">
-              {subjectName ?? "Escolha uma matéria para começar"}
-            </p>
-          </>
-        )}
+        <div className="mt-4 flex flex-col items-center gap-3">
+          <Link
+            href="/cronometro"
+            aria-label="Abrir o cronômetro em tela cheia"
+            className="group block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            <LapRing
+              elapsed={elapsed}
+              running={Boolean(active)}
+              paused={active?.status === "PAUSED"}
+              hidden={hidden}
+              onDark
+              className="w-[13.5rem] transition-transform group-hover:scale-[1.02] sm:w-[15rem]"
+            >
+              <span className="font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight">
+                {formatClock(isPomodoro && active ? shownRemaining : elapsed)}
+              </span>
+              <span className="mt-[3cqw] max-w-full truncate text-[5cqw] text-white/60">
+                {isPomodoro && active
+                  ? phase === "focus"
+                    ? `Ciclo ${Math.min(completedFocus + 1, POMODORO.cyclesBeforeLongBreak)} de ${POMODORO.cyclesBeforeLongBreak}`
+                    : `${completedFocus} foco(s) concluído(s)`
+                  : active
+                    ? `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`
+                    : "Voltas de 40 min"}
+              </span>
+              {subjectName && active ? (
+                <span className="mt-[1cqw] max-w-full truncate text-[4.5cqw] text-white/45">
+                  {subjectName}
+                </span>
+              ) : null}
+            </LapRing>
+          </Link>
+          <LapDots laps={lap} className="text-white" />
+          <Link
+            href="/cronometro"
+            className="text-xs font-medium text-white/70 hover:text-white hover:underline"
+          >
+            Abrir em tela cheia →
+          </Link>
+        </div>
 
         {error ? (
           <Alert
@@ -224,8 +258,9 @@ export function StudyTimer({
         )}
 
         <p className="text-xs text-white/60">
-          A duração é calculada no servidor — pode fechar a aba sem perder a
-          sessão (máximo de 8h). No Pomodoro, as pausas não contam.
+          Cada volta no círculo são 40 minutos. A duração é calculada no
+          servidor — pode fechar a aba sem perder a sessão (máximo de 8h). No
+          Pomodoro, as pausas não contam.
         </p>
       </div>
     </div>

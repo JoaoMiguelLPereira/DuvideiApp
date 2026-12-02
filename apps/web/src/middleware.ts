@@ -23,7 +23,31 @@ function isMaterialRoute(pathname: string): boolean {
   );
 }
 
+/** Apelidos do próprio computador que o navegador trata como sites diferentes. */
+const LOOPBACK_ALIASES = new Set(["127.0.0.1", "0.0.0.0", "[::1]"]);
+
+/**
+ * Em dev, 127.0.0.1 e 0.0.0.0 viram localhost. O cookie de login vale só para
+ * o host em que foi criado: alternar entre eles parecia "deslogar", e o retorno
+ * do Google caía no host errado. IPs da rede (celular) não são afetados.
+ */
+function loopbackRedirect(request: NextRequest): NextResponse | null {
+  if (process.env.NODE_ENV !== "development") return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+
+  const host = request.headers.get("host") ?? "";
+  const match = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(host);
+  if (!match || !LOOPBACK_ALIASES.has(match[1] ?? "")) return null;
+
+  const { pathname, search } = request.nextUrl;
+  const port = match[2] ? `:${match[2]}` : "";
+  return NextResponse.redirect(`http://localhost${port}${pathname}${search}`, 307);
+}
+
 export function middleware(request: NextRequest) {
+  const loopback = loopbackRedirect(request);
+  if (loopback) return loopback;
+
   const { pathname } = request.nextUrl;
   const ip = clientIp(request.headers);
 
@@ -109,18 +133,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/boas-vindas",
-    "/painel/:path*",
-    "/biblioteca/:path*",
-    "/aulas/:path*",
-    "/flashcards/:path*",
-    "/feed/:path*",
-    "/pessoas",
-    "/materias",
-    "/enviar",
-    "/perfil",
-    "/moderacao/:path*",
-    "/api/:path*",
-  ],
+  // todas as páginas e APIs (o redirecionamento de localhost vale para qualquer
+  // rota); ficam de fora só os arquivos estáticos
+  matcher: ["/((?!_next/static|_next/image|.*\\.[a-z0-9]+$).*)"],
 };

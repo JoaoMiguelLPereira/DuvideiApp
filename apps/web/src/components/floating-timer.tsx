@@ -90,7 +90,12 @@ export function FloatingTimer({
   // começou, pausou ou terminou em outra aba do navegador
   useEffect(() => onTimerChange(() => router.refresh()), [router]);
 
-  if (!active || pathname === "/painel" || pathname === "/cronometro") {
+  if (
+    !active ||
+    pathname === "/painel" ||
+    pathname === "/cronometro" ||
+    pathname === "/cronometro/foco"
+  ) {
     return null;
   }
   return (

@@ -3,17 +3,17 @@
 # aplica migrations, garante o catálogo de exemplo e inicia o Next em dev.
 #
 # Uso:
-#   scripts/dev-up.sh             # infra + migrations + seed (se vazio) + pnpm dev
-#   scripts/dev-up.sh --infra     # só os containers (sem migrations e sem app)
-#   scripts/dev-up.sh --seed      # força o seed mesmo com catálogo já populado
-#   scripts/dev-up.sh --reset     # docker compose down -v antes de tudo (banco limpo)
-#   scripts/dev-up.sh --dry-run   # mostra os comandos sem executar nada
-#   scripts/dev-up.sh --verbose   # modo detalhado (bash -x) para diagnóstico
-#   scripts/dev-up.sh -- --turbo  # repassa argumentos extras para o `pnpm dev`
+#   ./dev-up.sh             # infra + migrations + seed (se vazio) + pnpm dev
+#   ./dev-up.sh --infra     # só os containers (sem migrations e sem app)
+#   ./dev-up.sh --seed      # força o seed mesmo com catálogo já populado
+#   ./dev-up.sh --reset     # docker compose down -v antes de tudo (banco limpo)
+#   ./dev-up.sh --dry-run   # mostra os comandos sem executar nada
+#   ./dev-up.sh --verbose   # modo detalhado (bash -x) para diagnóstico
+#   ./dev-up.sh -- --turbo  # repassa argumentos extras para o `pnpm dev`
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
 if [[ -t 1 ]]; then

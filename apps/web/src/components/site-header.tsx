@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ActiveTimer } from "@/components/active-timer";
+import { AuthSync } from "@/components/auth-sync";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -54,6 +55,7 @@ export async function SiteHeader() {
       </header>
       {/* fora do header: o blur dele prenderia o que é fixed */}
       {user ? <ActiveTimer userId={user.id} /> : null}
+      <AuthSync userId={user?.id ?? null} />
     </>
   );
 }

@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 export type NavItem = {
   href: string;
   label: string;
+  /** Nome curto para a barra de abas do celular, onde o espaço é pouco. */
+  short?: string;
   /** Outras páginas que contam como esta aba. */
   also?: string[];
 };
@@ -26,8 +28,10 @@ const ICONS: Record<string, ReactNode> = {
   ),
   "/painel": (
     <>
-      <circle cx="12" cy="13" r="7.5" />
-      <path d="M12 9.5V13l2.5 2M10 2.5h4" />
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="4.5" rx="1.5" />
+      <rect x="13" y="10.5" width="7" height="9.5" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
     </>
   ),
   "/materias": (
@@ -52,6 +56,12 @@ const ICONS: Record<string, ReactNode> = {
     <>
       <path d="M5 4h4v16H5zM10 4h4v16h-4z" />
       <path d="m15.5 5.5 3.5-1 2.5 14.5-3.5 1z" />
+    </>
+  ),
+  "/cronometro": (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9.5V13l2.5 2M10 2.5h4" />
     </>
   ),
   "/moderacao": (
@@ -143,7 +153,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                       {ICONS[item.href]}
                     </svg>
                   </span>
-                  <span className="max-w-full truncate px-0.5">{item.label}</span>
+                  <span className="max-w-full truncate px-0.5">{item.short ?? item.label}</span>
                 </Link>
               </li>
             );
