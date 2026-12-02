@@ -9,8 +9,9 @@ import { MathText } from "@/components/math-text";
 import { NoCopy } from "@/components/no-copy";
 import { Reveal, Solution } from "@/components/solution";
 import { Card, CardContent } from "@/components/ui/card";
-import { findCourse, findInstitution } from "@/content/aulas";
-import { correctOption, EXAM_SOURCES, findExam } from "@/content/provas";
+import { findInstitution } from "@/content/aulas";
+import { correctOption, EXAM_SOURCES } from "@/content/provas";
+import { examsPath, findCourseByHash, findExamByHash } from "@/lib/aula-hash";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string; prova: string }>;
@@ -23,8 +24,8 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { curso, prova } = await params;
-  const course = findCourse(curso);
-  const exam = findExam(curso, prova);
+  const course = findCourseByHash(curso);
+  const exam = course ? findExamByHash(course, prova) : undefined;
   return {
     title:
       course && exam
@@ -38,8 +39,8 @@ export default async function ProvaPage({ params }: { params: Params }) {
   if (!user) redirect("/entrar");
 
   const { curso, prova } = await params;
-  const course = findCourse(curso);
-  const exam = findExam(curso, prova);
+  const course = findCourseByHash(curso);
+  const exam = course ? findExamByHash(course, prova) : undefined;
   if (!course || !exam) notFound();
 
   const institution = findInstitution(course.institution);
@@ -49,7 +50,7 @@ export default async function ProvaPage({ params }: { params: Params }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Link
-          href={`/aulas/${course.slug}/provas`}
+          href={examsPath(course)}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← Provas anteriores de {course.title}

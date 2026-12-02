@@ -11,6 +11,7 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
+import { coursePath } from "@/lib/aula-hash";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getUserProfileData } from "@/server/users";
@@ -139,7 +140,7 @@ export default async function AulasPage({
           {courses.map((item) => (
             <li key={item.slug}>
               <Link
-                href={`/aulas/${item.slug}`}
+                href={coursePath(item)}
                 className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-brand-600 px-3 py-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <span aria-hidden className="font-serif text-5xl leading-none">

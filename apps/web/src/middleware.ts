@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+
 /**
  * Checagem otimista apenas para redirecionar cedo: a validação de verdade
  * acontece nos layouts/server components (via auth()).
@@ -33,6 +35,26 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/moderacao/");
 
   if (!isProtected) return NextResponse.next();
+
+  // rate limit em /aulas antes do login: também conta quem ainda não entrou
+  if (pathname === "/aulas" || pathname.startsWith("/aulas/")) {
+    const limiter = rateLimit(`aulas:${clientIp(request.headers)}`, {
+      limit: 60,
+      windowMs: 60 * 1000,
+    });
+    if (!limiter.allowed) {
+      return NextResponse.json(
+        {
+          error: `Muitas solicitações. Tente de novo em ${limiter.retryAfterSeconds}s.`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limiter.retryAfterSeconds) },
+        },
+      );
+    }
+  }
+
   if (hasSessionCookie(request)) return NextResponse.next();
 
   const url = request.nextUrl.clone();

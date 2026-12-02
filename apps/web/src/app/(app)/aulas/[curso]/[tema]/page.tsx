@@ -10,9 +10,14 @@ import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { findCourse } from "@/content/aulas";
 import { LEVELS } from "@/content/aulas/types";
 import { findTopic } from "@/content/calculo-1";
+import {
+  coursePath,
+  findCourseByHash,
+  findLessonByHash,
+  lessonPath,
+} from "@/lib/aula-hash";
 import { getCurrentUser } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
 
@@ -22,8 +27,8 @@ const levelVariant: BadgeVariant[] = ["success", "brand", "warning", "danger"];
 
 async function load(params: Params) {
   const { curso, tema } = await params;
-  const course = findCourse(curso);
-  const lesson = course?.lessons.find((item) => item.slug === tema);
+  const course = findCourseByHash(curso);
+  const lesson = course ? findLessonByHash(course, tema) : undefined;
   return course && lesson ? { course, lesson } : null;
 }
 
@@ -59,7 +64,7 @@ export default async function AulaPage({ params }: { params: Params }) {
       <ScrollToHash />
       <div>
         <Link
-          href={`/aulas/${course.slug}`}
+          href={coursePath(course)}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {course.title}
@@ -236,7 +241,7 @@ export default async function AulaPage({ params }: { params: Params }) {
       <nav className="flex flex-wrap justify-between gap-2" aria-label="Aulas">
         {previous ? (
           <Link
-            href={`/aulas/${course.slug}/${previous.slug}`}
+            href={lessonPath(course, previous)}
             className={buttonClass("secondary", "sm")}
           >
             ← {previous.title}
@@ -246,7 +251,7 @@ export default async function AulaPage({ params }: { params: Params }) {
         )}
         {next ? (
           <Link
-            href={`/aulas/${course.slug}/${next.slug}`}
+            href={lessonPath(course, next)}
             className={buttonClass("primary", "sm")}
           >
             Próxima aula: {next.title} →

@@ -4,20 +4,24 @@ import { cn } from "@/lib/utils";
 
 /** Abas de um curso: as aulas e as provas anteriores. */
 export function CourseTabs({
-  courseSlug,
+  courseHashedSlug,
   active,
   examCount,
 }: {
-  courseSlug: string;
+  courseHashedSlug: string;
   active: "aulas" | "provas";
   examCount: number;
 }) {
   const tabs = [
-    { key: "aulas", label: "Aulas", href: `/aulas/${courseSlug}` },
+    {
+      key: "aulas",
+      label: "Aulas",
+      href: `/aulas/${courseHashedSlug}`,
+    },
     {
       key: "provas",
       label: `Provas anteriores (${examCount})`,
-      href: `/aulas/${courseSlug}/provas`,
+      href: `/aulas/${courseHashedSlug}/provas`,
     },
   ] as const;
 

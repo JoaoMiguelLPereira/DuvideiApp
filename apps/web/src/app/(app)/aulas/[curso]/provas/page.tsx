@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
-import { findArea, findCourse, findInstitution } from "@/content/aulas";
+import { findArea, findInstitution } from "@/content/aulas";
 import { EXAM_SOURCES, examsOf, type Exam } from "@/content/provas";
+import { examPath, findCourseByHash, hashSlug } from "@/lib/aula-hash";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string }>;
@@ -69,7 +70,7 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const course = findCourse((await params).curso);
+  const course = findCourseByHash((await params).curso);
   return {
     title: course ? `Provas anteriores de ${course.title}` : "Curso não encontrado",
   };
@@ -79,7 +80,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const course = findCourse((await params).curso);
+  const course = findCourseByHash((await params).curso);
   const exams = course ? examsOf(course.slug) : [];
   if (!course || exams.length === 0) notFound();
 
@@ -123,7 +124,11 @@ export default async function ProvasPage({ params }: { params: Params }) {
         </p>
       </div>
 
-      <CourseTabs courseSlug={course.slug} active="provas" examCount={exams.length} />
+      <CourseTabs
+        courseHashedSlug={hashSlug(course.slug)}
+        active="provas"
+        examCount={exams.length}
+      />
 
       <div className="space-y-3">
         {groups.map((group) => (
@@ -147,7 +152,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
               {group.exams.map((exam) => (
                 <li key={exam.slug}>
                   <Link
-                    href={`/aulas/${course.slug}/provas/${exam.slug}`}
+                    href={examPath(course, exam)}
                     title={`${exam.questions.length} questões · ${exam.details}`}
                     className="block px-4 py-2.5 pl-10 text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900"
                   >

@@ -7,10 +7,10 @@ import { CheckIcon } from "@/components/lesson-done-button";
 import {
   countExercises,
   findArea,
-  findCourse,
   findInstitution,
 } from "@/content/aulas";
 import { examsOf } from "@/content/provas";
+import { findCourseByHash, hashSlug, lessonPath } from "@/lib/aula-hash";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getCompletedLessons } from "@/server/lesson-progress";
@@ -40,7 +40,7 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const course = findCourse((await params).curso);
+  const course = findCourseByHash((await params).curso);
   return { title: course ? `Aulas de ${course.title}` : "Aula não encontrada" };
 }
 
@@ -48,13 +48,16 @@ export default async function CursoPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const course = findCourse((await params).curso);
+  const course = findCourseByHash((await params).curso);
   if (!course) notFound();
 
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
   const exams = examsOf(course.slug);
-  const completed = await getCompletedLessons(user.id, course.slug);
+  const completed = await getCompletedLessons(
+    user.id,
+    course.slug,
+  );
 
   // só conta aulas que ainda existem no curso
   const doneCount = course.lessons.filter((lesson) => completed.has(lesson.slug)).length;
@@ -85,7 +88,11 @@ export default async function CursoPage({ params }: { params: Params }) {
       </div>
 
       {exams.length > 0 ? (
-        <CourseTabs courseSlug={course.slug} active="aulas" examCount={exams.length} />
+        <CourseTabs
+          courseHashedSlug={hashSlug(course.slug)}
+          active="aulas"
+          examCount={exams.length}
+        />
       ) : null}
 
       <div>
@@ -135,7 +142,7 @@ export default async function CursoPage({ params }: { params: Params }) {
               {module.lessons.map((lesson) => {
                 number += 1;
                 const done = completed.has(lesson.slug);
-                const href = `/aulas/${course.slug}/${lesson.slug}`;
+                const href = lessonPath(course, lesson);
                 return (
                   <li key={lesson.slug}>
                     {/* abre os tópicos para escolher por onde começar; funciona sem JavaScript */}
