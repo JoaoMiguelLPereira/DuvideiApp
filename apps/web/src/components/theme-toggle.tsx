@@ -17,7 +17,7 @@ function readActiveTheme(): ThemeId {
 }
 
 /**
- * Seletor de temas no cabeçalho: alterna entre Solaris, Obsidian, Cobalto e Noite,
+ * Seletor de temas no cabeçalho: alterna entre os temas de `THEMES`,
  * atualizando `data-theme`, `data-mode` e `localStorage` sem piscar a tela.
  */
 export function ThemeToggle() {

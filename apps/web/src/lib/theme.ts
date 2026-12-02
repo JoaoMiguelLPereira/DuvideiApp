@@ -6,7 +6,9 @@ export type ThemeId =
   | "netflix"
   | "violet"
   | "cobalt"
-  | "midnight";
+  | "midnight"
+  | "dusk"
+  | "dawn";
 
 export type ThemeOption = {
   id: ThemeId;
@@ -60,6 +62,20 @@ export const THEMES: ThemeOption[] = [
     mode: "dark",
     swatches: ["#0e131d", "#5d88fc", "#202a3c"],
   },
+  {
+    id: "dusk",
+    label: "Crepúsculo",
+    description: "Gradiente do azul elétrico ao vermelho",
+    mode: "dark",
+    swatches: ["#0f1222", "#3d6dff", "#ff3d55"],
+  },
+  {
+    id: "dawn",
+    label: "Alvorada",
+    description: "Gradiente do azul profundo ao amarelo",
+    mode: "dark",
+    swatches: ["#0c1426", "#2f6bff", "#ffc93c"],
+  },
 ];
 
 export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
@@ -69,6 +85,8 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
   violet: "dark",
   cobalt: "light",
   midnight: "dark",
+  dusk: "dark",
+  dawn: "dark",
 };
 
 /**
