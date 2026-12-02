@@ -74,7 +74,6 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
             email: true,
             handle: true,
             role: true,
-            sessionEpoch: true,
             passwordHash: true,
           },
         });
@@ -95,7 +94,6 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
           email: user.email,
           handle: user.handle,
           role: user.role,
-          sessionEpoch: user.sessionEpoch,
         };
       },
     }),
@@ -118,7 +116,6 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       user.id = dbUser.id;
       user.handle = dbUser.handle;
       user.role = dbUser.role;
-      user.sessionEpoch = dbUser.sessionEpoch;
       return true;
     },
     async jwt({ token, user, trigger, session }) {
@@ -126,7 +123,6 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         token.id = user.id;
         token.handle = user.handle;
         token.role = user.role;
-        token.epoch = user.sessionEpoch ?? 0;
       }
 
       // onboarding do @: `updateSession` manda o novo handle, o cookie acompanha
@@ -138,36 +134,16 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         token.handle = session.user.handle;
       }
 
-      // revogação de sessão: o epoch muda quando a senha é redefinida (ou a
-      // conta é apagada), então um token antigo deixa de valer na próxima ida.
-      if (typeof token.id === "string" && token.id) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.id },
-          select: { sessionEpoch: true },
-        });
-        if (!dbUser) {
-          // conta apagada: derruba a sessão
-          return { name: token.name, email: token.email };
-        }
-        if (token.epoch !== undefined && token.epoch !== dbUser.sessionEpoch) {
-          // senha redefinida depois deste login: derruba a sessão
-          return { name: token.name, email: token.email };
-        }
-        // mantém o epoch em dia (cobre tokens emitidos antes deste recurso)
-        token.epoch = dbUser.sessionEpoch;
-      }
-
       // rede de segurança: se o id do banco não veio no login, resolve pelo e-mail
       if (!token.id && typeof token.email === "string" && token.email) {
         const dbUser = await prisma.user.findUnique({
           where: { email: token.email.toLowerCase() },
-          select: { id: true, handle: true, role: true, sessionEpoch: true },
+          select: { id: true, handle: true, role: true },
         });
         if (dbUser) {
           token.id = dbUser.id;
           token.handle = dbUser.handle;
           token.role = dbUser.role;
-          token.epoch = dbUser.sessionEpoch;
         }
       }
       return token;

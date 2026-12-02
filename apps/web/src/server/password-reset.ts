@@ -99,8 +99,7 @@ export async function resetPassword(
   await prisma.$transaction([
     prisma.user.update({
       where: { id: row.userId },
-      // sessionEpoch++ derruba qualquer sessão antiga (jwt compara o epoch)
-      data: { passwordHash, sessionEpoch: { increment: 1 } },
+      data: { passwordHash },
     }),
     prisma.passwordReset.delete({ where: { id: row.id } }),
   ]);

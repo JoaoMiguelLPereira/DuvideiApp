@@ -128,7 +128,6 @@ export async function findOrCreateOAuthUser(input: {
       name: true,
       handle: true,
       role: true,
-      sessionEpoch: true,
       emailVerified: true,
     },
   });
@@ -141,14 +140,13 @@ export async function findOrCreateOAuthUser(input: {
         name: existing.name,
         handle: existing.handle,
         role: existing.role,
-        sessionEpoch: existing.sessionEpoch,
       };
     }
 
     return prisma.user.update({
       where: { id: existing.id },
       data: { emailVerified: new Date() },
-      select: { id: true, name: true, handle: true, role: true, sessionEpoch: true },
+      select: { id: true, name: true, handle: true, role: true },
     });
   }
 
@@ -160,14 +158,14 @@ export async function findOrCreateOAuthUser(input: {
         handle: await uniqueHandle(name),
         emailVerified: new Date(),
       },
-      select: { id: true, name: true, handle: true, role: true, sessionEpoch: true },
+      select: { id: true, name: true, handle: true, role: true },
     });
   } catch (error) {
     // corrida: outra aba pode ter criado a conta entre o findUnique e o create
     if (isUniqueConstraintError(error)) {
       const user = await prisma.user.findUnique({
         where: { email },
-        select: { id: true, name: true, handle: true, role: true, sessionEpoch: true },
+        select: { id: true, name: true, handle: true, role: true },
       });
       if (user) return user;
     }
