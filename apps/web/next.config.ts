@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
       "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      "form-action 'self' https://accounts.google.com",
     ].join("; ");
 
     return [

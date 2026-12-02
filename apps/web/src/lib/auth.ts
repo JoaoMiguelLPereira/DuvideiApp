@@ -48,6 +48,15 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
   NextAuth({
   secret: process.env.AUTH_SECRET || "dev-fallback-secret-for-ai-studio",
   trustHost: true,
+  logger: {
+    error(error) {
+      if (error.name === "JWTSessionError") {
+        console.warn("[auth] Cookie de sessão antigo ou inválido ignorado.");
+        return;
+      }
+      console.error("[auth][error]", error);
+    },
+  },
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 24 * 30, // 30 dias

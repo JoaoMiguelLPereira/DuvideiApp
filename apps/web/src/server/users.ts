@@ -85,6 +85,9 @@ export async function createUser(input: RegisterInput) {
   const handle = await uniqueHandle(input.handle ?? input.name);
   const passwordHash = await hash(input.password, BCRYPT_ROUNDS);
 
+  // Em ambiente preview sem banco nem SMTP, libera o acesso logo após criar a conta
+  const skipEmailCheck = !process.env.DATABASE_URL && !process.env.SMTP_HOST;
+
   try {
     return await prisma.user.create({
       data: {
@@ -93,6 +96,7 @@ export async function createUser(input: RegisterInput) {
         handle,
         // quem se cadastra pelo formulário não passa pelo onboarding do @
         handleChosenAt: new Date(),
+        ...(skipEmailCheck ? { emailVerified: new Date() } : {}),
         passwordHash,
       },
       select: {

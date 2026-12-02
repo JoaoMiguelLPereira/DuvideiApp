@@ -79,12 +79,21 @@ export async function registerAction(
 
   const redirectTo = safeRedirect(formData.get("redirectTo"));
 
-  // signIn lança um redirect interno do Next; por isso fica fora do try/catch
-  await signIn("credentials", {
-    email: parsed.data.email,
-    password: parsed.data.password,
-    redirectTo,
-  });
+  // signIn lança um redirect interno do Next; só trata AuthError de verdade
+  try {
+    await signIn("credentials", {
+      email: parsed.data.email,
+      password: parsed.data.password,
+      redirectTo,
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return {
+        error: "Conta criada, mas não foi possível iniciar a sessão automaticamente. Tente entrar.",
+      };
+    }
+    throw error;
+  }
 
   return null;
 }
