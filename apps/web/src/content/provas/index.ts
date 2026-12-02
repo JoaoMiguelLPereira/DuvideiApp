@@ -1,11 +1,29 @@
 import type { Exam, ExamQuestion } from "./types";
 import { ufrjCalculo1Exams } from "./ufrj-calculo-1";
+import { f4_p1_2023_1 } from "./ufrj-fisica-4-p1-2023-1";
+import { f4_p1_2023_2_a } from "./ufrj-fisica-4-p1-2023-2";
+import { f4_p1_2024_1 } from "./ufrj-fisica-4-p1-2024-1";
+import { f4_p1_2024_2_a } from "./ufrj-fisica-4-p1-2024-2";
+import { f4_p1_2025_1 } from "./ufrj-fisica-4-p1-2025-1";
+import { f4_p1_2025_2 } from "./ufrj-fisica-4-p1-2025-2";
+import { f4_p1_2026_1_a, f4_p1_2026_1_b, f4_p1_2026_1_c } from "./ufrj-fisica-4-p1-2026-1";
 
 export type { Exam, ExamQuestion } from "./types";
 
 /** Provas anteriores de cada curso (pelo slug do curso). */
 const EXAMS: Record<string, Exam[]> = {
   "ufrj-calculo-1": ufrjCalculo1Exams,
+  "ufrj-fisica-4": [
+    f4_p1_2026_1_a,
+    f4_p1_2026_1_b,
+    f4_p1_2026_1_c,
+    f4_p1_2025_2,
+    f4_p1_2025_1,
+    f4_p1_2024_2_a,
+    f4_p1_2024_1,
+    f4_p1_2023_2_a,
+    f4_p1_2023_1,
+  ],
 };
 
 /** Página oficial com todas as provas, para citar a fonte. */
