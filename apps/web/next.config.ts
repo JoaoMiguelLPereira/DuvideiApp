@@ -8,8 +8,14 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@respondeaki/core", "@respondeaki/db"],
   // Prisma e bcryptjs precisam rodar no Node, não no bundle do servidor
   serverExternalPackages: ["@prisma/client", "bcryptjs"],
-  // libera o servidor de dev quando aberto por um túnel (cloudflared)
-  allowedDevOrigins: ["*.trycloudflare.com"],
+  // libera o servidor de dev quando aberto por um túnel (cloudflared) ou pelo
+  // IP da rede local (celular no mesmo Wi-Fi); vale só para `next dev`
+  allowedDevOrigins: [
+    "*.trycloudflare.com",
+    "10.*.*.*",
+    "172.*.*.*",
+    "192.168.*.*",
+  ],
   experimental: {
     serverActions: {
       bodySizeLimit: "2mb",

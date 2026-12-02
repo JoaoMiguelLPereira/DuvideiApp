@@ -32,3 +32,13 @@ Thumbs.db
 # dados locais
 /.data/
 .neon
+.aider*
+
+# segredos locais: nunca versionar
+Backup-codes-*.txt
+
+# ambientes Python e saídas de render
+/kfokar/
+.venv/
+__pycache__/
+/manim/media/
