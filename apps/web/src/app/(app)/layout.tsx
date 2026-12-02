@@ -4,10 +4,12 @@ import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { ActiveTimer } from "@/components/active-timer";
+import { AuthSync } from "@/components/auth-sync";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { BottomNav, MainNav, type NavItem } from "@/components/main-nav";
 import { NotificationBell } from "@/components/notification-bell";
+import { SessionKeepalive } from "@/components/session-keepalive";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
@@ -48,13 +50,14 @@ export default async function AppLayout({
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
-    { href: "/painel", label: "Painel", also: ["/cronometro"] },
+    { href: "/painel", label: "Painel" },
     { href: "/materias", label: "Matérias" },
     { href: "/aulas", label: "Aulas" },
-    { href: "/flashcards", label: "Flashcards" },
+    { href: "/flashcards", label: "Flashcards", short: "Cards" },
     { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
+    { href: "/cronometro", label: "Cronômetro", short: "Tempo" },
     ...(isModerator(user)
-      ? [{ href: "/moderacao", label: "Moderação" }]
+      ? [{ href: "/moderacao", label: "Moderação", short: "Moderar" }]
       : []),
   ];
 
@@ -112,6 +115,8 @@ export default async function AppLayout({
       </main>
 
       <ActiveTimer userId={user.id} />
+      <SessionKeepalive />
+      <AuthSync userId={user.id} />
       <BottomNav items={navItems} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">

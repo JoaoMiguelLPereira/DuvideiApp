@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 
-import { POMODORO } from "@respondeaki/core";
-
-import { CircularTimer } from "@/components/circular-timer";
+import {
+  LAP_SECONDS,
+  LapDots,
+  LapRing,
+  formatClock,
+  useMounted,
+} from "@/components/lap-ring";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
-  phaseDurationMs,
   useStudySession,
   type ActiveSession,
   type SubjectOption,
@@ -17,18 +21,32 @@ import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
 
-function formatTimer(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const hours = Math.floor(s / 3600);
-  const minutes = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const mm = String(minutes).padStart(2, "0");
-  const ss = String(sec).padStart(2, "0");
-  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+function useFullscreen() {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(document.fullscreenElement !== null);
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    } else {
+      void document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  return { isFullscreen, toggle };
 }
 
-const TARGETS = [30, 45, 60, 90, 120];
-
+/**
+ * Cronômetro em tela inteira: um círculo em que cada volta são 40 minutos,
+ * cada vez mais escuro a cada volta concluída. Usa a mesma sessão do painel e
+ * do cronômetro flutuante.
+ */
 export function CronometroClient({
   active: serverActive,
   subjects,
@@ -37,111 +55,140 @@ export function CronometroClient({
   subjects: SubjectOption[];
 }) {
   const timer = useStudySession(serverActive);
-  // já com o que foi clicado, antes de o servidor confirmar
-  const active = timer.session;
+  const session = timer.session;
+  const mounted = useMounted();
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
+
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
-  const [targetMin, setTargetMin] = useState(60);
+
+  const hidden = Boolean(session) && !mounted;
+  const elapsed = session && mounted ? timer.seconds : 0;
+  const lap = Math.floor(elapsed / LAP_SECONDS);
+  const paused = session?.status === "PAUSED";
 
   const subjectName =
-    subjects.find((subject) => subject.id === active?.subjectId)?.name ?? null;
+    subjects.find((subject) => subject.id === session?.subjectId)?.name ?? null;
 
-  let progress = 0;
-  let time = "00:00";
   let label = "Pronto para começar";
-  let subtitle: string | undefined;
-  let tone: "brand" | "break" = "brand";
-
-  if (active && timer.isPomodoro) {
-    const durationMs = phaseDurationMs(timer.phase);
-    const elapsedMs = Math.min(
-      durationMs,
-      Math.max(0, durationMs - timer.remainingSeconds * 1000),
-    );
-    progress = durationMs > 0 ? elapsedMs / durationMs : 0;
-    time = formatTimer(timer.remainingSeconds);
-    label = PHASE_LABEL[timer.phase];
-    const cycle = Math.min(
-      timer.completedFocus + 1,
-      POMODORO.cyclesBeforeLongBreak,
-    );
-    subtitle =
-      timer.phase === "focus"
-        ? `Ciclo ${cycle} de ${POMODORO.cyclesBeforeLongBreak}${subjectName ? ` · ${subjectName}` : ""}`
-        : `${timer.completedFocus} foco(s) concluído(s)`;
-    tone = timer.phase === "focus" ? "brand" : "break";
-  } else if (active) {
-    const targetSeconds = targetMin * 60;
-    progress = Math.min(1, timer.seconds / targetSeconds);
-    time = formatTimer(timer.seconds);
-    label = subjectName ?? "Estudo livre";
-    subtitle = `Meta da sessão: ${targetMin} min`;
+  let detail = "Cada volta no círculo são 40 minutos";
+  if (session) {
+    if (timer.isPomodoro) {
+      label = PHASE_LABEL[timer.phase];
+      detail = `Faltam ${formatClock(mounted ? timer.remainingSeconds : 0)}${subjectName ? ` · ${subjectName}` : ""}`;
+    } else {
+      label = paused ? "Pausado" : (subjectName ?? "Estudo livre");
+      detail = `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`;
+    }
   }
 
-  async function handleStart() {
-    await timer.startSession({
-      subjectId: subjectId || null,
-      mode,
-      visibility: isPublic ? "PUBLIC" : "PRIVATE",
-    });
-  }
+  const toggleRun = useCallback(() => {
+    if (!session || timer.pending) return;
+    if (timer.isPomodoro) void timer.advance();
+    else if (session.status === "RUNNING") void timer.pause();
+    else void timer.resume();
+  }, [session, timer]);
+
+  // espaço pausa/retoma, F alterna a tela cheia
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, button, a")) return;
+      if (event.code === "Space" && session) {
+        event.preventDefault();
+        toggleRun();
+      } else if (event.key === "f" || event.key === "F") {
+        toggleFullscreen();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [session, toggleRun, toggleFullscreen]);
+
+  // as opções ocupam espaço: com elas na tela, o anel fica menor
+  const ringWidth = session
+    ? "min(88vw, calc(100dvh - 13rem), 46rem)"
+    : "min(80vw, calc(100dvh - 24rem), 40rem)";
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:gap-8">
-      <CircularTimer
-        progress={progress}
-        time={time}
-        label={label}
-        subtitle={subtitle}
-        tone={tone}
-      />
+    // cobre o cabeçalho, a barra de abas e o cronômetro flutuante
+    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink-50 text-ink-900">
+      <div className="fokar-aura-bg pointer-events-none fixed inset-0 opacity-60" />
 
-      {timer.error ? <Alert tone="error">{timer.error}</Alert> : null}
+      <header className="relative flex items-center justify-between gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+        <Link
+          href="/painel"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
+        >
+          <span aria-hidden>←</span> Voltar ao painel
+        </Link>
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          className="inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
+          aria-keyshortcuts="F"
+        >
+          {isFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+        </button>
+      </header>
 
-      <div className="w-full max-w-sm space-y-3">
-        {active ? (
-          <div className="flex w-full gap-2 sm:justify-center">
-            {timer.isPomodoro ? (
-              <Button
-                variant="secondary"
-                className="flex-1 sm:flex-none"
-                disabled={timer.pending}
-                onClick={() => void timer.advance()}
-              >
-                {timer.pending ? "Aguarde..." : "Pular fase"}
-              </Button>
-            ) : active.status === "RUNNING" ? (
-              <Button
-                variant="secondary"
-                className="flex-1 sm:flex-none"
-                disabled={timer.pending}
-                onClick={() => void timer.pause()}
-              >
-                Pausar
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                className="flex-1 sm:flex-none"
-                disabled={timer.pending}
-                onClick={() => void timer.resume()}
-              >
-                Retomar
-              </Button>
-            )}
+      <main className="relative flex flex-1 flex-col items-center justify-center gap-5 px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <LapRing
+          elapsed={elapsed}
+          running={Boolean(session)}
+          paused={paused}
+          hidden={hidden}
+          className="max-w-full shrink-0"
+          style={{ width: ringWidth, minWidth: "13rem" }}
+        >
+          <span
+            role="timer"
+            aria-label={`${formatClock(elapsed)} de estudo`}
+            className={
+              "font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight transition-opacity " +
+              (paused ? "opacity-60" : "")
+            }
+          >
+            {formatClock(elapsed)}
+          </span>
+          <span className="mt-[3cqw] max-w-full truncate text-[clamp(0.8rem,4.2cqw,1.25rem)] font-medium text-ink-600">
+            {label}
+          </span>
+          <span className="mt-[1cqw] max-w-full text-[clamp(0.7rem,3.2cqw,0.95rem)] text-ink-400">
+            {detail}
+          </span>
+        </LapRing>
+
+        <LapDots laps={lap} />
+
+        {timer.error ? <Alert tone="error">{timer.error}</Alert> : null}
+
+        {session ? (
+          <div className="flex w-full max-w-sm gap-2 sm:justify-center">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="flex-1 sm:flex-none"
+              disabled={timer.pending}
+              onClick={toggleRun}
+              aria-keyshortcuts="Space"
+            >
+              {timer.isPomodoro ? "Pular fase" : paused ? "Retomar" : "Pausar"}
+            </Button>
             <Button
               variant="danger"
+              size="lg"
               className="flex-1 sm:flex-none"
               disabled={timer.pending}
               onClick={() => void timer.finish()}
             >
-              {timer.pending ? "Salvando..." : "Finalizar"}
+              Finalizar
             </Button>
           </div>
         ) : (
-          <>
+          <div className="w-full max-w-sm space-y-3">
             <SubjectSelect
               subjects={subjects}
               value={subjectId}
@@ -149,57 +196,42 @@ export function CronometroClient({
               onAddingChange={setAddingSubject}
               placeholder="Sem matéria específica"
             />
-
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-3">
               <Select
                 value={mode}
-                onChange={(event) =>
-                  setMode(event.target.value as "FREE" | "POMODORO")
-                }
+                onChange={(event) => setMode(event.target.value as "FREE" | "POMODORO")}
+                aria-label="Modo de estudo"
               >
-                <option value="FREE">Livre</option>
-                <option value="POMODORO">Pomodoro</option>
+                <option value="FREE">Livre (voltas de 40 min)</option>
+                <option value="POMODORO">Pomodoro (25/5/15 min)</option>
               </Select>
-
-              {mode === "FREE" ? (
-                <Select
-                  value={targetMin}
-                  onChange={(event) => setTargetMin(Number(event.target.value))}
-                >
-                  {TARGETS.map((target) => (
-                    <option key={target} value={target}>
-                      {target} min
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <div className="flex items-center justify-center rounded-xl border border-ink-200 bg-ink-50 text-sm text-ink-500">
-                  25/5/15 min
-                </div>
-              )}
+              <label className="flex items-center gap-2 text-sm text-ink-600">
+                <input
+                  type="checkbox"
+                  checked={isPublic}
+                  onChange={(event) => setIsPublic(event.target.checked)}
+                  className="size-4 rounded accent-brand-600"
+                />
+                Publicar
+              </label>
             </div>
-
-            <label className="flex items-center gap-2 text-sm text-ink-600">
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(event) => setIsPublic(event.target.checked)}
-                className="size-4 rounded accent-brand-600"
-              />
-              Publicar no meu perfil
-            </label>
-
             <Button
-              className="w-full"
               size="lg"
+              className="w-full"
               disabled={timer.pending || addingSubject}
-              onClick={() => void handleStart()}
+              onClick={() =>
+                void timer.startSession({
+                  subjectId: subjectId || null,
+                  mode,
+                  visibility: isPublic ? "PUBLIC" : "PRIVATE",
+                })
+              }
             >
-              {timer.pending ? "Iniciando..." : "Iniciar"}
+              Começar a estudar
             </Button>
-          </>
+          </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

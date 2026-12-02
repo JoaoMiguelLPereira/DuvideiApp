@@ -1,0 +1,202 @@
+"use client";
+
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+/** Uma volta completa no círculo. */
+export const LAP_SECONDS = 40 * 60;
+
+const SIZE = 1000;
+const STROKE = 34;
+const RADIUS = SIZE / 2 - STROKE - 28;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const TICK_OUTER = SIZE / 2 - 6;
+
+/** Arredonda para o servidor e o navegador escreverem o mesmo número. */
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/** Marcas de minuto, as de 5 em 5 maiores; calculadas uma vez só. */
+const TICKS = Array.from({ length: 40 }, (_, minute) => {
+  const angle = (minute / 40) * 2 * Math.PI;
+  const major = minute % 5 === 0;
+  const inner = TICK_OUTER - (major ? 22 : 10);
+  return {
+    minute,
+    major,
+    x1: round2(SIZE / 2 + Math.cos(angle) * inner),
+    y1: round2(SIZE / 2 + Math.sin(angle) * inner),
+    x2: round2(SIZE / 2 + Math.cos(angle) * TICK_OUTER),
+    y2: round2(SIZE / 2 + Math.sin(angle) * TICK_OUTER),
+  };
+});
+
+/**
+ * Cor da volta `lap` (0 = primeira): o destaque do tema, cada volta concluída
+ * puxando mais para o preto, até um limite para o anel não sumir no fundo.
+ */
+export function lapColor(lap: number): string {
+  const darken = Math.min(lap * 14, 70);
+  return darken === 0
+    ? "var(--color-brand-500)"
+    : `color-mix(in oklab, var(--color-brand-500), black ${darken}%)`;
+}
+
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/**
+ * O servidor e o navegador leem o relógio em instantes diferentes: o que
+ * depende da hora só aparece depois de montar, para a hidratação bater.
+ */
+export function useMounted(): boolean {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
+}
+
+/**
+ * Anel de estudo: cada volta são 40 minutos; ao completar, recomeça do topo e
+ * a cor escurece. O centro (`children`) pode usar unidades `cqw` para crescer
+ * junto com o anel, então o número nunca encosta na borda.
+ */
+export function LapRing({
+  elapsed,
+  running,
+  paused = false,
+  hidden = false,
+  onDark = false,
+  className,
+  style,
+  children,
+}: {
+  /** segundos estudados na sessão */
+  elapsed: number;
+  /** há sessão: mostra a ponta do arco */
+  running: boolean;
+  paused?: boolean;
+  /** esconde o arco e o centro (antes de montar no navegador) */
+  hidden?: boolean;
+  /** sobre fundo sempre escuro (card do painel) */
+  onDark?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+}) {
+  const lap = Math.floor(elapsed / LAP_SECONDS);
+  const progress = (elapsed % LAP_SECONDS) / LAP_SECONDS;
+  const current = lapColor(lap);
+  const offset = CIRCUMFERENCE * (1 - progress);
+  const tipAngle = progress * 2 * Math.PI;
+
+  return (
+    <div
+      className={cn("relative aspect-square [container-type:inline-size]", className)}
+      style={style}
+    >
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full -rotate-90" aria-hidden>
+        {TICKS.map((tick) => (
+          <line
+            key={tick.minute}
+            x1={tick.x1}
+            y1={tick.y1}
+            x2={tick.x2}
+            y2={tick.y2}
+            strokeWidth={tick.major ? 5 : 3}
+            strokeLinecap="round"
+            className={
+              onDark
+                ? tick.major
+                  ? "stroke-white/45"
+                  : "stroke-white/20"
+                : tick.major
+                  ? "stroke-ink-400"
+                  : "stroke-ink-300"
+            }
+          />
+        ))}
+
+        {/* trilho: vazio na primeira volta, depois a cor da volta anterior */}
+        <circle
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={RADIUS}
+          fill="none"
+          strokeWidth={STROKE}
+          className={lap === 0 ? (onDark ? "stroke-white/12" : "stroke-ink-200") : undefined}
+          style={lap === 0 ? undefined : { stroke: lapColor(lap - 1), opacity: 0.3 }}
+        />
+
+        {/* volta atual; a key nova a cada volta evita o anel "voltar" animado */}
+        <circle
+          key={lap}
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={RADIUS}
+          fill="none"
+          strokeWidth={STROKE}
+          strokeLinecap="round"
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={offset}
+          style={{
+            stroke: current,
+            opacity: hidden || !running ? 0 : paused ? 0.45 : 1,
+            filter: `drop-shadow(0 0 18px ${current})`,
+            transition: "stroke-dashoffset 1s linear, opacity 0.3s ease, stroke 0.6s ease",
+          }}
+        />
+
+        {/* ponta do arco: onde o tempo está agora */}
+        {running && !hidden ? (
+          <circle
+            key={`ponta-${lap}`}
+            cx={round2(SIZE / 2 + Math.cos(tipAngle) * RADIUS)}
+            cy={round2(SIZE / 2 + Math.sin(tipAngle) * RADIUS)}
+            r={STROKE * 0.42}
+            className="fill-white"
+            style={{
+              opacity: paused ? 0.5 : 0.95,
+              filter: `drop-shadow(0 0 10px ${current})`,
+              transition: "cx 1s linear, cy 1s linear, opacity 0.3s ease",
+            }}
+          />
+        ) : null}
+      </svg>
+
+      <div
+        className={cn(
+          "absolute inset-0 flex flex-col items-center justify-center px-[14cqw] text-center transition-opacity",
+          hidden && "opacity-0",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Uma bolinha por volta concluída, cada uma no seu tom. */
+export function LapDots({ laps, className }: { laps: number; className?: string }) {
+  if (laps <= 0) return null;
+  return (
+    <div
+      className={cn("flex h-3 items-center gap-2", className)}
+      aria-label={`${laps} volta(s) concluída(s)`}
+    >
+      {Array.from({ length: Math.min(laps, 12) }, (_, index) => (
+        <span
+          key={index}
+          className="size-3 rounded-full ring-1 ring-black/10"
+          style={{ background: lapColor(index) }}
+          title={`Volta ${index + 1} concluída`}
+        />
+      ))}
+      {laps > 12 ? <span className="text-xs font-medium opacity-70">+{laps - 12}</span> : null}
+    </div>
+  );
+}
