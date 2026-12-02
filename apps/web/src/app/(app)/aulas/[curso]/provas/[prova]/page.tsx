@@ -7,11 +7,17 @@ import { ExamText } from "@/components/exam-text";
 import { FunctionPlot } from "@/components/function-plot";
 import { MathText } from "@/components/math-text";
 import { NoCopy } from "@/components/no-copy";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { Reveal, Solution } from "@/components/solution";
 import { Card, CardContent } from "@/components/ui/card";
 import { findInstitution } from "@/content/aulas";
 import { correctOption, EXAM_SOURCES } from "@/content/provas";
-import { examsPath, findCourseByHash, findExamByHash } from "@/lib/aula-hash";
+import {
+  examsPath,
+  resolveCourseByToken,
+  resolveExamByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string; prova: string }>;
@@ -23,9 +29,11 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
+  const user = await getCurrentUser();
+  if (!user) return { title: "Prova não encontrada" };
   const { curso, prova } = await params;
-  const course = findCourseByHash(curso);
-  const exam = course ? findExamByHash(course, prova) : undefined;
+  const course = resolveCourseByToken(user.id, curso);
+  const exam = course ? resolveExamByToken(user.id, course.slug, prova) : undefined;
   return {
     title:
       course && exam
@@ -38,9 +46,14 @@ export default async function ProvaPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return <RateLimitNotice retryAfterSeconds={limit.retryAfterSeconds} />;
+  }
+
   const { curso, prova } = await params;
-  const course = findCourseByHash(curso);
-  const exam = course ? findExamByHash(course, prova) : undefined;
+  const course = resolveCourseByToken(user.id, curso);
+  const exam = course ? resolveExamByToken(user.id, course.slug, prova) : undefined;
   if (!course || !exam) notFound();
 
   const institution = findInstitution(course.institution);
@@ -50,7 +63,7 @@ export default async function ProvaPage({ params }: { params: Params }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Link
-          href={examsPath(course)}
+          href={examsPath(user.id, course.slug)}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← Provas anteriores de {course.title}
@@ -106,7 +119,7 @@ export default async function ProvaPage({ params }: { params: Params }) {
                     ) : null}
     
                     {question.figures ? (
-                      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {question.figures.map((figure) => (
                           <li key={figure.label}>
                             <p className="mb-1 text-center text-sm font-semibold text-ink-700">

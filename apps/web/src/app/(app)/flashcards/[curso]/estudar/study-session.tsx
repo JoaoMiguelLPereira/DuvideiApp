@@ -43,11 +43,13 @@ const KEYS: Record<string, FlashcardRating> = {
 };
 
 export function StudySession({
-  courseSlug,
+  courseToken,
+  deckHref,
   title,
   cards,
 }: {
-  courseSlug: string;
+  courseToken: string;
+  deckHref: string;
   title: string;
   cards: SessionCard[];
 }) {
@@ -61,7 +63,6 @@ export function StudySession({
   const [error, setError] = useState<string | null>(null);
 
   const card = queue[0];
-  const deckHref = `/flashcards/${courseSlug}`;
 
   const answer = useCallback(
     async (rating: FlashcardRating) => {
@@ -72,8 +73,13 @@ export function StudySession({
         const response = await fetch("/api/flashcards/review", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ course: courseSlug, cardId: card.id, rating }),
+          body: JSON.stringify({ course: courseToken, cardId: card.id, rating }),
         });
+        if (response.status === 429) {
+          setError("Muitas respostas seguidas. Aguarde alguns segundos e tente de novo.");
+          setSaving(false);
+          return;
+        }
         if (!response.ok) throw new Error();
       } catch {
         setError("Não consegui salvar a resposta. Confira a internet e tente de novo.");
@@ -99,7 +105,7 @@ export function StudySession({
       setShowSteps(false);
       setSaving(false);
     },
-    [card, courseSlug, saving],
+    [card, courseToken, saving],
   );
 
   useEffect(() => {
@@ -148,7 +154,7 @@ export function StudySession({
           ← Sair
         </Link>
         <p className="truncate text-sm text-ink-500">{title}</p>
-        <p className="shrink-0 text-sm font-medium text-ink-700">
+        <p className="shrink-0 text-sm font-medium tabular-nums text-ink-700">
           {done + 1}/{total}
         </p>
       </div>
@@ -161,7 +167,7 @@ export function StudySession({
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <article className="rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-ink-200/70 sm:p-8">
+      <article className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-ink-200/70 sm:p-8">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
           <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-link-700">
             {card.kind === "formula" ? "Fórmula" : "Exemplo"}
@@ -222,7 +228,7 @@ export function StudySession({
       {flipped ? (
         <div>
           <p className="mb-2 text-center text-sm text-ink-500">Você lembrou?</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {FLASHCARD_RATINGS.map((rating, index) => (
               <button
                 key={rating}
@@ -230,7 +236,7 @@ export function StudySession({
                 disabled={saving}
                 onClick={() => void answer(rating)}
                 className={cn(
-                  "flex flex-col items-center rounded-xl px-2 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60",
+                  "flex min-h-12 flex-col items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60",
                   RATING_STYLE[rating],
                 )}
               >

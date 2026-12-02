@@ -14,7 +14,7 @@ export async function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-ink-100 bg-surface/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6">
           <Link
             href="/"
             aria-label={APP_NAME}

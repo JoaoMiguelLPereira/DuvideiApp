@@ -1,10 +1,311 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-outfit), var(--font-body), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Primária cobalto elétrico */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dce6ff;
+  --color-brand-200: #bed0ff;
+  --color-brand-300: #91b0ff;
+  --color-brand-400: #5c87ff;
+  --color-brand-500: #3664fb;
+  --color-brand-600: #2454f3;
+  --color-brand-700: #1b41d6;
+  --color-brand-800: #1c36ab;
+  --color-brand-900: #1d3187;
+
+  /* Destaque secundário coral solar */
+  --color-accent-50: #fff2ec;
+  --color-accent-100: #fde0d2;
+  --color-accent-200: #fabda3;
+  --color-accent-300: #f7956d;
+  --color-accent-400: #f57a4d;
+  --color-accent-500: #f2643b;
+  --color-accent-600: #de4c22;
+  --color-accent-700: #b83a17;
+
+  /* Neutros quentes inspirados em alabastro e obsidiana */
+  --color-ink-50: #f7f5f2;
+  --color-ink-100: #eeebe6;
+  --color-ink-200: #e0dcd5;
+  --color-ink-300: #c5c0b7;
+  --color-ink-400: #87837b;
+  --color-ink-500: #636059;
+  --color-ink-600: #494742;
+  --color-ink-700: #31302d;
+  --color-ink-800: #20201f;
+  --color-ink-900: #15161a;
+
+  /* Cartões, campos e cabeçalho */
+  --color-surface: #ffffff;
+  /* Painel escuro de destaque (cronômetro, resumo e cartões de foco) */
+  --color-panel: #15161a;
+
+  --color-link-600: #2454f3;
+  --color-link-700: #1b41d6;
+  --color-link-800: #1c36ab;
+  --color-danger-600: var(--color-red-600);
+  --color-danger-700: var(--color-red-700);
+}
+
+:root,
+:root[data-theme="solstice"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(242, 100, 59, 0.28);
+  --aura-cobalt: rgba(36, 84, 243, 0.24);
+  --aura-soft: rgba(250, 213, 192, 0.55);
+  --orb-primary: rgba(242, 100, 59, 0.92);
+  --orb-primary-mid: rgba(247, 149, 109, 0.58);
+  --orb-secondary: rgba(54, 100, 251, 0.85);
+  --orb-secondary-mid: rgba(92, 135, 255, 0.36);
+
+  --series-1: #2454f3;
+  --series-1-text: #ffffff;
+  --series-2: #f2643b;
+  --series-3: #17a575;
+  --series-4: #eda100;
+  --series-5: #e06a99;
+  --series-6: #108843;
+  --series-7: #6658e8;
+  --series-8: #e34948;
+  --series-other: #c5c0b7;
+  --series-other-text: #15161a;
+}
+
+/* Tema Obsidian (escuro fosco com brilhos coral e cobalto) */
+:root[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(246, 116, 73, 0.34);
+  --aura-cobalt: rgba(82, 125, 255, 0.34);
+  --aura-soft: rgba(246, 116, 73, 0.14);
+
+  --color-surface: #181a20;
+  --color-panel: #1f222b;
+
+  --color-ink-50: #111216;
+  --color-ink-100: #1e2027;
+  --color-ink-200: #2c2f3a;
+  --color-ink-300: #55596a;
+  --color-ink-400: #8f93a3;
+  --color-ink-500: #a6aab8;
+  --color-ink-600: #c0c3ce;
+  --color-ink-700: #d5d7df;
+  --color-ink-800: #e7e7ec;
+  --color-ink-900: #f5f4f0;
+
+  --color-brand-50: #1a2444;
+  --color-brand-100: #22305c;
+  --color-brand-200: #2a3e7a;
+  --color-brand-300: #35509e;
+  --color-brand-400: #4c74f0;
+  --color-brand-500: #5c87ff;
+  --color-brand-600: #3664fb;
+  --color-brand-700: #2a53df;
+  --color-brand-800: #a6beff;
+  --color-brand-900: #dce6ff;
+
+  --color-accent-50: #331c16;
+  --color-accent-100: #4d261c;
+  --color-accent-200: #6b3324;
+  --color-accent-300: #f58c64;
+  --color-accent-400: #f67449;
+  --color-accent-500: #f67449;
+  --color-accent-600: #e2582c;
+  --color-accent-700: #fabda3;
+
+  --color-link-600: #85a7ff;
+  --color-link-700: #a6beff;
+  --color-link-800: #c7d6ff;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1a1e;
+  --color-red-100: #5a252b;
+  --color-emerald-50: #10302a;
+  --color-emerald-100: #1b4a3f;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352810;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #527dff;
+  --series-1-text: #0b0c10;
+  --series-2: #f67449;
+  --series-3: #22b883;
+  --series-4: #eab030;
+  --series-5: #de6596;
+  --series-6: #24b357;
+  --series-7: #8f82f0;
+  --series-8: #eb6c6c;
+  --series-other: #55596a;
+  --series-other-text: #ffffff;
+}
+
+/* Tema Netflix (escuro carvão profundo com vermelho cinema) */
+:root[data-theme="netflix"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(229, 9, 20, 0.32);
+  --aura-cobalt: rgba(145, 10, 22, 0.34);
+  --aura-soft: rgba(229, 9, 20, 0.12);
+  --orb-primary: rgba(229, 9, 20, 0.94);
+  --orb-primary-mid: rgba(255, 86, 86, 0.55);
+  --orb-secondary: rgba(130, 8, 18, 0.88);
+  --orb-secondary-mid: rgba(229, 9, 20, 0.3);
+
+  --color-surface: #1b1b1e;
+  --color-panel: #101012;
+
+  --color-ink-50: #141414;
+  --color-ink-100: #232327;
+  --color-ink-200: #333339;
+  --color-ink-300: #595963;
+  --color-ink-400: #8c8c96;
+  --color-ink-500: #a6a6b0;
+  --color-ink-600: #c2c2cb;
+  --color-ink-700: #dadae0;
+  --color-ink-800: #ececf0;
+  --color-ink-900: #ffffff;
+
+  --color-brand-50: #3b1014;
+  --color-brand-100: #54141a;
+  --color-brand-200: #731921;
+  --color-brand-300: #991e27;
+  --color-brand-400: #ff525b;
+  --color-brand-500: #f4323c;
+  --color-brand-600: #e50914;
+  --color-brand-700: #c10710;
+  --color-brand-800: #ff999e;
+  --color-brand-900: #ffd6d8;
+
+  --color-accent-50: #381214;
+  --color-accent-100: #52181b;
+  --color-accent-200: #6e1f23;
+  --color-accent-300: #ff7a6b;
+  --color-accent-400: #ff5c4d;
+  --color-accent-500: #b81d24;
+  --color-accent-600: #99161c;
+  --color-accent-700: #ffb4ad;
+
+  --color-link-600: #ff6b72;
+  --color-link-700: #ff8f94;
+  --color-link-800: #ffb5b8;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1a1e;
+  --color-red-100: #5a252b;
+  --color-emerald-50: #10302a;
+  --color-emerald-100: #1b4a3f;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352810;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #e50914;
+  --series-1-text: #ffffff;
+  --series-2: #ff6b4a;
+  --series-3: #22b883;
+  --series-4: #eab030;
+  --series-5: #de6596;
+  --series-6: #24b357;
+  --series-7: #8f82f0;
+  --series-8: #eb6c6c;
+  --series-other: #595963;
+  --series-other-text: #ffffff;
+}
+
+/* Tema Violeta (fundo roxo #4B0090 com azul #10288C, celeste #CBE2FE e rosa #FFE8F0) */
+:root[data-theme="violet"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(255, 232, 240, 0.24);
+  --aura-cobalt: rgba(203, 226, 254, 0.26);
+  --aura-soft: rgba(16, 40, 140, 0.44);
+  --orb-primary: rgba(255, 232, 240, 0.88);
+  --orb-primary-mid: rgba(203, 226, 254, 0.56);
+  --orb-secondary: rgba(16, 40, 140, 0.92);
+  --orb-secondary-mid: rgba(203, 226, 254, 0.34);
+
+  --color-surface: #3b0072;
+  --color-panel: #10288c;
+
+  --color-ink-50: #4b0090;
+  --color-ink-100: #5a0ca3;
+  --color-ink-200: #7329bc;
+  --color-ink-300: #955dd1;
+  --color-ink-400: #b8c9ee;
+  --color-ink-500: #cbe2fe;
+  --color-ink-600: #dcebff;
+  --color-ink-700: #ffe8f0;
+  --color-ink-800: #fff2f6;
+  --color-ink-900: #ffffff;
+
+  --color-brand-50: #10288c;
+  --color-brand-100: #1a37ab;
+  --color-brand-200: #294cc7;
+  --color-brand-300: #668ee3;
+  --color-brand-400: #cbe2fe;
+  --color-brand-500: #a5cbfc;
+  --color-brand-600: #10288c;
+  --color-brand-700: #0c1f6e;
+  --color-brand-800: #cbe2fe;
+  --color-brand-900: #ffe8f0;
+
+  --color-accent-50: #630c49;
+  --color-accent-100: #7d135d;
+  --color-accent-200: #991f73;
+  --color-accent-300: #ffc4db;
+  --color-accent-400: #ffe8f0;
+  --color-accent-500: #9e1b62;
+  --color-accent-600: #821450;
+  --color-accent-700: #ffe8f0;
+
+  --color-link-600: #cbe2fe;
+  --color-link-700: #ffe8f0;
+  --color-link-800: #ffffff;
+
+  --color-danger-600: #ff9eb5;
+  --color-danger-700: #ffb8c9;
+  --color-red-50: #6b103f;
+  --color-red-100: #8a1953;
+  --color-emerald-50: #103b54;
+  --color-emerald-100: #18577a;
+  --color-emerald-700: #cbe2fe;
+  --color-emerald-800: #e8f3ff;
+  --color-amber-50: #5d186e;
+  --color-amber-700: #ffe8f0;
+
+  --series-1: #cbe2fe;
+  --series-1-text: #10288c;
+  --series-2: #ffe8f0;
+  --series-3: #7de2d1;
+  --series-4: #ffd166;
+  --series-5: #f79ad3;
+  --series-6: #63d471;
+  --series-7: #a5b4fc;
+  --series-8: #ff8fa3;
+  --series-other: #7329bc;
+  --series-other-text: #ffffff;
+}
+
+/* Tema Cobalto (claro clássico de estúdio acadêmico) */
+:root[data-theme="cobalt"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(93, 136, 252, 0.2);
+  --aura-cobalt: rgba(35, 64, 237, 0.24);
+  --aura-soft: rgba(219, 230, 255, 0.7);
 
   --color-brand-50: #eef4ff;
   --color-brand-100: #dbe6ff;
@@ -17,53 +318,37 @@
   --color-brand-800: #1d2baf;
   --color-brand-900: #1d2b8a;
 
-  --color-ink-50: #f7f8fa;
-  --color-ink-100: #eef0f4;
-  --color-ink-200: #dde1e9;
-  --color-ink-300: #c3c9d6;
-  --color-ink-400: #8b93a7;
-  --color-ink-500: #646d82;
-  --color-ink-600: #4b5468;
-  --color-ink-700: #333b4d;
-  --color-ink-800: #212838;
-  --color-ink-900: #141a26;
+  --color-accent-50: #eef4ff;
+  --color-accent-100: #dbe6ff;
+  --color-accent-500: #3860f8;
+  --color-accent-600: #2340ed;
 
-  /* cartões, campos e cabeçalho */
+  --color-ink-50: #f5f7fa;
+  --color-ink-100: #ebf0f6;
+  --color-ink-200: #dae1ec;
+  --color-ink-300: #c0c8d6;
+  --color-ink-400: #8590a5;
+  --color-ink-500: #5e6980;
+  --color-ink-600: #465066;
+  --color-ink-700: #2f384b;
+  --color-ink-800: #1e2636;
+  --color-ink-900: #131926;
+
   --color-surface: #ffffff;
-  /* painel escuro do cronômetro, com letras brancas nos dois temas */
-  --color-panel: #141a26;
+  --color-panel: #131926;
 
-  /*
-   * Cores de texto. Separadas de brand e red porque, no escuro, o texto clareia
-   * e o fundo dos botões (com letra branca) não.
-   */
   --color-link-600: #2340ed;
   --color-link-700: #1c2fd9;
   --color-link-800: #1d2baf;
-  --color-danger-600: var(--color-red-600);
-  --color-danger-700: var(--color-red-700);
 }
 
-:root {
-  color-scheme: light;
-
-  /* cores das matérias (gráfico e grade de horários) */
-  --series-1: #2a78d6;
-  --series-1-text: #ffffff;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --series-5: #e87ba4;
-  --series-6: #008300;
-  --series-7: #6250d6;
-  --series-8: #e34948;
-  --series-other: #c3c9d6;
-  --series-other-text: #0b0b0b;
-}
-
-/* Modo noturno: a mesma escala, invertida. */
-:root[data-theme="dark"] {
+/* Tema Noite (escuro azulado de alto contraste) */
+:root[data-theme="midnight"] {
   color-scheme: dark;
+
+  --aura-coral: rgba(93, 136, 252, 0.28);
+  --aura-cobalt: rgba(56, 96, 248, 0.34);
+  --aura-soft: rgba(56, 96, 248, 0.14);
 
   --color-surface: #171e2b;
   --color-panel: #202a3c;
@@ -89,6 +374,11 @@
   --color-brand-700: #2f52e0;
   --color-brand-800: #9db8ff;
   --color-brand-900: #dbe6ff;
+
+  --color-accent-50: #1a2547;
+  --color-accent-100: #223263;
+  --color-accent-500: #5d88fc;
+  --color-accent-600: #3860f8;
 
   --color-link-600: #7d9eff;
   --color-link-700: #9db8ff;
@@ -126,12 +416,22 @@
 
   body {
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
-  /*
-   * A lista aberta usa o fundo do campo; se ele é transparente (cronômetro), o
-   * navegador põe branco. Por isso a cor vai em cada item.
-   */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  button,
+  a,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
   select option,
   select optgroup {
     background-color: var(--color-surface);
@@ -146,4 +446,18 @@
     background-color: var(--color-brand-100);
     color: var(--color-brand-900);
   }
+}
+
+/* Gradiente atmosférico coral + cobalto inspirado na estética Solaris/Obsidian */
+.fokar-aura-bg {
+  background-image:
+    radial-gradient(60% 70% at 88% 12%, var(--aura-cobalt) 0%, transparent 72%),
+    radial-gradient(55% 65% at 15% 88%, var(--aura-coral) 0%, transparent 70%),
+    radial-gradient(85% 85% at 50% 40%, var(--aura-soft) 0%, transparent 78%);
+}
+
+.fokar-orb {
+  background:
+    radial-gradient(65% 58% at 50% 82%, var(--orb-primary, rgba(242, 100, 59, 0.92)) 0%, var(--orb-primary-mid, rgba(247, 149, 109, 0.58)) 38%, transparent 74%),
+    radial-gradient(80% 75% at 52% 46%, var(--orb-secondary, rgba(54, 100, 251, 0.85)) 0%, var(--orb-secondary-mid, rgba(92, 135, 255, 0.36)) 56%, transparent 82%);
 }

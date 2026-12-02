@@ -48,10 +48,26 @@ export function StudyTimer({
     subjects.find((subject) => subject.id === active?.subjectId)?.name ?? null;
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-panel p-5 text-white shadow-sm">
-      <div>
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-panel p-5 text-white shadow-sm sm:p-6">
+      <div
+        aria-hidden
+        className="fokar-orb pointer-events-none -top-16 -right-12 absolute size-64 rounded-full opacity-75 blur-2xl"
+      />
+      <svg
+        aria-hidden
+        viewBox="0 0 360 220"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+        fill="none"
+      >
+        <path
+          d="M-30 190 C 90 40, 220 200, 390 20"
+          stroke="white"
+          strokeWidth="0.9"
+        />
+      </svg>
+      <div className="relative z-10">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-white/70">Cronômetro</p>
+          <p className="text-sm font-medium text-white/75">Cronômetro</p>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
               active?.status === "PAUSED" || (isPomodoro && phase !== "focus")
@@ -113,7 +129,7 @@ export function StudyTimer({
         ) : null}
       </div>
 
-      <div className="mt-6 space-y-3">
+      <div className="relative z-10 mt-6 space-y-3">
         {active ? (
           <div className="flex flex-wrap gap-2">
             {isPomodoro ? (

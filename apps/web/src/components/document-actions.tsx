@@ -58,10 +58,11 @@ export function DocumentActions({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex items-center gap-2">
       <Button
         variant={liked ? "primary" : "secondary"}
         size="sm"
+        className="flex-1 sm:flex-none"
         disabled={pending !== null}
         onClick={() => toggle("like")}
       >
@@ -71,6 +72,7 @@ export function DocumentActions({
       <Button
         variant={saved ? "primary" : "secondary"}
         size="sm"
+        className="flex-1 sm:flex-none"
         disabled={pending !== null}
         onClick={() => toggle("save")}
       >

@@ -85,9 +85,9 @@ export function MainNav({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition-colors xl:px-3",
+                "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5",
                 active
-                  ? "bg-brand-50 font-semibold text-link-700"
+                  ? "bg-ink-900 font-semibold text-ink-50 shadow-xs"
                   : "text-ink-600 hover:bg-ink-100 hover:text-ink-900",
               )}
             >
@@ -109,9 +109,9 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   return (
       <nav
         aria-label="Abas"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200/70 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200/80 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <ul className="flex h-16">
+        <ul className="flex h-15">
           {items.map((item) => {
             const active = isActive(item);
             return (
@@ -120,14 +120,14 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-                    active ? "text-link-700" : "text-ink-500 hover:text-ink-900",
+                    "flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-[color,transform] active:scale-95 sm:text-[11px]",
+                    active ? "text-ink-900 font-semibold" : "text-ink-500 hover:text-ink-900",
                   )}
                 >
                   <span
                     className={cn(
-                      "grid h-7 w-12 place-items-center rounded-full transition-colors",
-                      active && "bg-brand-50",
+                      "grid h-7 w-11 place-items-center rounded-full transition-colors",
+                      active && "bg-ink-900 text-ink-50",
                     )}
                   >
                     <svg

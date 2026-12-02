@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { HeroShowcase } from "@/components/hero-showcase";
 import { SiteHeader } from "@/components/site-header";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
@@ -14,25 +15,69 @@ export const metadata: Metadata = {
 
 const pillars = [
   {
-    title: "Biblioteca de PDFs",
+    number: "01",
+    title: "Biblioteca colaborativa de PDFs",
     description:
-      "Provas, resumos, listas e gabaritos organizados por faculdade, curso e matéria. Envie o seu e acesse o de quem já cursou.",
-    icon: "📚",
-    accent: "bg-brand-50 text-link-700",
+      "Provas antigas, listas resolvidas e resumos organizados por faculdade, curso e matéria.",
+    tile: "bg-brand-600 text-white",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+        <path d="M5 17a3 3 0 0 1 3-3h11" />
+      </svg>
+    ),
   },
   {
-    title: "Cronômetro de estudo",
+    number: "02",
+    title: "Cronômetro e ritmo de estudo",
     description:
-      "Registre cada sessão, acompanhe horas, sequência de dias e evolua por matéria. Tudo salvo no seu perfil.",
-    icon: "⏱️",
-    accent: "bg-emerald-50 text-emerald-700",
+      "Registre sessões livres ou Pomodoro, acompanhe horas por matéria e mantenha sua sequência.",
+    tile: "bg-accent-500 text-white",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        aria-hidden
+      >
+        <circle cx="12" cy="13" r="7.5" />
+        <path d="M12 9.5V13l2.5 2M10 2.5h4" />
+      </svg>
+    ),
   },
   {
-    title: "Dúvidas da turma",
+    number: "03",
+    title: "Aulas, flashcards e turma",
     description:
-      "Poste a dúvida que travou seu estudo e receba respostas de quem já resolveu. Vote nas melhores e marque a solução.",
-    icon: "💬",
-    accent: "bg-amber-50 text-amber-700",
+      "Teoria guiada com exercícios por nível, revisão espaçada e dúvidas resolvidas com colegas.",
+    tile: "bg-panel text-white",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <rect x="3" y="7" width="14" height="13" rx="2" />
+        <path d="M7 4h12a2 2 0 0 1 2 2v10" />
+      </svg>
+    ),
   },
 ];
 
@@ -41,109 +86,187 @@ export default async function HomePage() {
   if (await getCurrentUser()) redirect(HOME_PATH);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-ink-50">
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="mx-auto w-full max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-link-700 ring-1 ring-inset ring-brand-100">
-              Feito para a vida universitária
-            </span>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl">
-              Estude com o material de quem{" "}
-              <span className="text-link-600">já passou por isso</span>.
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-500">
-              O {APP_NAME} junta a biblioteca de provas e resumos da sua
-              faculdade, um cronômetro que registra suas horas de estudo e um
-              espaço para tirar dúvidas com a turma — tudo em um só lugar.
-            </p>
+        {/* Hero assimétrico com paleta obsidiana, cobalto e coral */}
+        <section className="relative overflow-hidden border-b border-ink-200/70">
+          <div
+            aria-hidden
+            className="fokar-aura-bg pointer-events-none absolute inset-0 opacity-75"
+          />
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:py-20">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-600">
+                <span>Feito para a vida universitária</span>
+                <span aria-hidden>·</span>
+                <span>Aulas, provas e cronômetro</span>
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/cadastrar"
-                className={buttonClass("primary", "lg")}
-              >
-                Começar gratuitamente
-              </Link>
-              <Link
-                href="/entrar"
-                className={buttonClass("secondary", "lg")}
-              >
-                Já tenho conta
-              </Link>
+              <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+                Estude com o material de quem{" "}
+                <span className="text-brand-600 dark:text-brand-400">
+                  já passou por isso
+                </span>
+                .
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-600 sm:text-lg">
+                O {APP_NAME} reúne provas anteriores e resumos da sua faculdade,
+                aulas interativas, flashcards e um cronômetro que transforma seu
+                ritmo diário em progresso visível.
+              </p>
+
+              <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/cadastrar"
+                  className={buttonClass(
+                    "obsidian",
+                    "lg",
+                    "w-full justify-between rounded-full pl-6 pr-2.5 sm:w-auto sm:gap-5",
+                  )}
+                >
+                  <span>Começar gratuitamente</span>
+                  <span
+                    aria-hidden
+                    className="grid size-8 place-items-center rounded-full bg-surface text-ink-900"
+                  >
+                    →
+                  </span>
+                </Link>
+                <Link
+                  href="/entrar"
+                  className={buttonClass(
+                    "secondary",
+                    "lg",
+                    "w-full rounded-full sm:w-auto",
+                  )}
+                >
+                  Já tenho conta
+                </Link>
+              </div>
+
+              <p className="mt-4 text-sm text-ink-500">
+                Grátis para estudantes · Você mantém os créditos do material que
+                envia.
+              </p>
             </div>
 
-            <p className="mt-4 text-sm text-ink-400">
-              Grátis para estudantes. Você mantém os créditos do material que
-              envia.
+            <div className="w-full">
+              <HeroShowcase />
+            </div>
+          </div>
+        </section>
+
+        {/* Pilares em bento limpo sem poluição visual */}
+        <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent-600 dark:text-accent-400">
+                Tudo conectado
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+                Organize seu semestre em um só lugar
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-ink-500">
+              Da teoria ao dia da prova, cada ferramenta conversa com suas
+              matérias e seu horário.
             </p>
           </div>
 
-          <div className="mt-16 grid gap-5 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
             {pillars.map((pillar) => (
               <article
-                key={pillar.title}
-                className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-ink-200/70"
+                key={pillar.number}
+                className="flex flex-col justify-between rounded-2xl border border-ink-200/80 bg-surface p-6 transition-shadow hover:shadow-md"
               >
-                <span
-                  className={`grid size-11 place-items-center rounded-xl text-xl ${pillar.accent}`}
-                  aria-hidden
-                >
-                  {pillar.icon}
-                </span>
-                <h2 className="mt-4 text-base font-semibold text-ink-900">
-                  {pillar.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-500">
-                  {pillar.description}
-                </p>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`grid size-11 place-items-center rounded-2xl ${pillar.tile}`}
+                    >
+                      {pillar.icon}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-ink-400">
+                      {pillar.number}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-900">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-500">
+                    {pillar.description}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-ink-100 bg-surface">
+        {/* Fluxo em 3 passos */}
+        <section className="border-y border-ink-200/70 bg-surface">
           <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:grid-cols-3 sm:px-6">
             <div>
-              <p className="text-3xl font-semibold text-link-600">1</p>
+              <p className="font-mono text-2xl font-semibold text-brand-600 dark:text-brand-400">
+                01.
+              </p>
               <h3 className="mt-2 font-medium text-ink-900">Crie sua conta</h3>
               <p className="mt-1 text-sm text-ink-500">
-                Diga em qual faculdade e curso você estuda para receber o
-                material certo.
+                Informe sua faculdade e curso para liberar aulas e materiais
+                alinhados à sua grade.
               </p>
             </div>
             <div>
-              <p className="text-3xl font-semibold text-link-600">2</p>
+              <p className="font-mono text-2xl font-semibold text-accent-500 dark:text-accent-400">
+                02.
+              </p>
               <h3 className="mt-2 font-medium text-ink-900">
                 Envie o que você tem
               </h3>
               <p className="mt-1 text-sm text-ink-500">
-                Provas antigas, resumos e listas com gabarito — em PDF, com
-                matéria e tipo.
+                Provas antigas, resumos e listas com gabarito em PDF, separados
+                por matéria e período.
               </p>
             </div>
             <div>
-              <p className="text-3xl font-semibold text-link-600">3</p>
+              <p className="font-mono text-2xl font-semibold text-ink-900">
+                03.
+              </p>
               <h3 className="mt-2 font-medium text-ink-900">
                 Estude e acompanhe
               </h3>
               <p className="mt-1 text-sm text-ink-500">
-                Use o cronômetro, acumule horas e compartilhe seu progresso no
-                perfil.
+                Use o cronômetro, revise com flashcards e acompanhe sua evolução
+                diária no painel.
               </p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-ink-100 bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} {APP_NAME}</p>
+      <footer className="border-t border-ink-200/70 bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            Ao enviar material você declara ter o direito de compartilhá-lo.
+            © {new Date().getFullYear()} {APP_NAME}
           </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>
+              Ao enviar material você declara ter o direito de compartilhá-lo.
+            </span>
+            <nav aria-label="Links legais" className="flex items-center gap-4">
+              <Link
+                href="/privacidade"
+                className="hover:text-ink-700 hover:underline"
+              >
+                Privacidade
+              </Link>
+              <Link href="/termos" className="hover:text-ink-700 hover:underline">
+                Termos de Uso
+              </Link>
+            </nav>
+          </div>
         </div>
       </footer>
     </div>

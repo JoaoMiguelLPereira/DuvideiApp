@@ -5,12 +5,15 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { cn } from "@/lib/utils";
+
 type Props = {
   handle: string;
   name: string;
   isFollowing: boolean;
   /** a pessoa já segue quem está vendo: o botão vira "Seguir de volta" */
   followsYou?: boolean;
+  className?: string;
 };
 
 export function FollowButton({
@@ -18,6 +21,7 @@ export function FollowButton({
   name,
   isFollowing,
   followsYou = false,
+  className,
 }: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -46,7 +50,7 @@ export function FollowButton({
     <Button
       size="sm"
       variant={isFollowing ? "secondary" : "primary"}
-      className="shrink-0"
+      className={cn("shrink-0", className)}
       disabled={pending}
       aria-pressed={isFollowing}
       aria-label={

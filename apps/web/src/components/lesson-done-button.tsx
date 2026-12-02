@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 
 /** Botão do fim da aula: marca como feita e deixa desmarcar. */
 export function LessonDoneButton({
-  courseSlug,
-  lessonSlug,
+  courseToken,
+  lessonToken,
   initialDone,
 }: {
-  courseSlug: string;
-  lessonSlug: string;
+  courseToken: string;
+  lessonToken: string;
   initialDone: boolean;
 }) {
   const [done, setDone] = useState(initialDone);
@@ -24,7 +24,7 @@ export function LessonDoneButton({
     setDone(next); // muda na hora; volta se der erro
     setError(null);
     startTransition(async () => {
-      const result = await setLessonDoneAction(courseSlug, lessonSlug, next);
+      const result = await setLessonDoneAction(courseToken, lessonToken, next);
       if ("error" in result) {
         setDone(!next);
         setError(result.error);
@@ -40,7 +40,7 @@ export function LessonDoneButton({
         disabled={pending}
         aria-pressed={done}
         className={cn(
-          "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-70",
+          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-70 sm:w-auto",
           done
             ? "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-500"
             : "bg-brand-600 text-white hover:bg-brand-700",

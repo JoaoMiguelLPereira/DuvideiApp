@@ -78,7 +78,7 @@ export default async function DocumentPage({ params }: { params: Params }) {
           </p>
         </div>
 
-        <div className="flex flex-col items-stretch gap-3">
+        <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto">
           <DocumentActions
             documentId={document.id}
             initialLiked={flags.liked}
@@ -99,7 +99,7 @@ export default async function DocumentPage({ params }: { params: Params }) {
           <iframe
             src={`/api/documents/${document.id}/file`}
             title={`Visualização de ${document.title}`}
-            className="h-[75vh] w-full bg-ink-100"
+            className="h-[60vh] w-full bg-ink-100 sm:h-[75vh]"
           />
         </CardContent>
       </Card>

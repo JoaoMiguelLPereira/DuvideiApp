@@ -100,7 +100,7 @@ export function NotificationBell() {
             ? "Notificações"
             : `Notificações, ${unread} ${unread === 1 ? "nova" : "novas"}`
         }
-        className="relative grid size-9 place-items-center rounded-xl text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="relative grid size-10 place-items-center rounded-xl text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:size-9"
         onClick={() => {
           if (!open) void load();
           setOpen(!open);
@@ -134,7 +134,7 @@ export function NotificationBell() {
           <h2 className="border-b border-ink-100 px-4 py-3 text-sm font-semibold text-ink-900">
             Notificações
           </h2>
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[70dvh] overflow-y-auto sm:max-h-96">
             {failed ? (
               <p className="px-4 py-6 text-center text-sm text-ink-500">
                 Não foi possível carregar.{" "}

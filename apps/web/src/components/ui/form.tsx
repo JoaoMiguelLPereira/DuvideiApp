@@ -8,7 +8,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "w-full rounded-xl border border-ink-200 bg-surface px-3 text-sm text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-ink-50 disabled:text-ink-500";
+  "w-full rounded-xl border border-ink-200 bg-surface px-3 text-base sm:text-sm text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-ink-50 disabled:text-ink-500";
 
 export function Input({
   className,

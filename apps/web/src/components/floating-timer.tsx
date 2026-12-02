@@ -29,8 +29,8 @@ const STORAGE_KEY = "cronometro-flutuante";
 const SIZES = ["mini", "medio", "grande"] as const;
 /** Distância mínima das bordas da janela. */
 const GAP = 16;
-/** Altura da barra de abas que fica embaixo no celular. */
-const BOTTOM_BAR = 64;
+/** Altura da barra de abas que fica embaixo no celular (com folga). */
+const BOTTOM_BAR = 68;
 /** Menos que isto é clique, não arraste. */
 const DRAG_THRESHOLD = 4;
 
@@ -252,7 +252,7 @@ function FloatingPanel({
         dragging ? "cursor-grabbing" : "cursor-grab",
         mini && "flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-1.5",
         size === "medio" && "w-64 rounded-2xl p-4",
-        large && "w-96 rounded-2xl p-6",
+        large && "w-[calc(100vw-2rem)] rounded-2xl p-4 sm:w-96 sm:p-6",
       )}
     >
       {mini ? (
@@ -277,7 +277,7 @@ function FloatingPanel({
           <time
             className={cn(
               "mt-1 block font-mono font-semibold tabular-nums tracking-tight",
-              large ? "text-6xl" : "text-4xl",
+              large ? "text-5xl sm:text-6xl" : "text-4xl",
             )}
           >
             {time}
@@ -365,7 +365,7 @@ function IconButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="grid size-8 cursor-pointer place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      className="grid size-10 cursor-pointer place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 sm:size-8"
     >
       <svg
         viewBox="0 0 24 24"

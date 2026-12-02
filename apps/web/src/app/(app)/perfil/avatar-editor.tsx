@@ -102,11 +102,11 @@ export function AvatarEditor({
     <div className="space-y-4">
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-4 sm:gap-5">
         <Avatar
           src={avatarUrl}
           name={name}
-          className="size-20 rounded-2xl text-2xl"
+          className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
         />
 
         <div>

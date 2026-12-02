@@ -89,7 +89,7 @@ export function CronometroClient({
   }
 
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-6 sm:gap-8">
       <CircularTimer
         progress={progress}
         time={time}
@@ -102,10 +102,11 @@ export function CronometroClient({
 
       <div className="w-full max-w-sm space-y-3">
         {active ? (
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex w-full gap-2 sm:justify-center">
             {timer.isPomodoro ? (
               <Button
                 variant="secondary"
+                className="flex-1 sm:flex-none"
                 disabled={timer.pending}
                 onClick={() => void timer.advance()}
               >
@@ -114,6 +115,7 @@ export function CronometroClient({
             ) : active.status === "RUNNING" ? (
               <Button
                 variant="secondary"
+                className="flex-1 sm:flex-none"
                 disabled={timer.pending}
                 onClick={() => void timer.pause()}
               >
@@ -122,6 +124,7 @@ export function CronometroClient({
             ) : (
               <Button
                 variant="secondary"
+                className="flex-1 sm:flex-none"
                 disabled={timer.pending}
                 onClick={() => void timer.resume()}
               >
@@ -130,6 +133,7 @@ export function CronometroClient({
             )}
             <Button
               variant="danger"
+              className="flex-1 sm:flex-none"
               disabled={timer.pending}
               onClick={() => void timer.finish()}
             >

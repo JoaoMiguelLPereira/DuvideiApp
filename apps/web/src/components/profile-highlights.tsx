@@ -14,6 +14,7 @@ import {
 import { Alert, Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label } from "@/components/ui/form";
 import { preparePhoto, type PreparedPhoto } from "@/lib/prepare-photo";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,6 @@ export function ProfileHighlights({
   const canAdd = isOwn && items.length < MAX_PROFILE_HIGHLIGHTS;
 
   async function remove(item: ProfileHighlightItem) {
-    if (!window.confirm("Tirar esta foto do seu perfil?")) return;
     setRemoving(item.id);
     setError(null);
     try {
@@ -116,15 +116,17 @@ export function ProfileHighlights({
                   ) : null}
                 </div>
                 {isOwn ? (
-                  <button
-                    type="button"
-                    onClick={() => remove(item)}
+                  <ConfirmButton
+                    size="xs"
+                    variant="secondary"
+                    onConfirm={() => void remove(item)}
                     disabled={removing === item.id}
                     aria-label="Tirar foto do perfil"
-                    className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white opacity-0 transition-opacity hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-50 [@media(hover:none)]:opacity-100"
+                    confirmLabel="Tirar mesmo?"
+                    className="absolute right-2 top-2 rounded-full bg-black/65 text-white ring-0 opacity-0 transition-opacity hover:bg-black/85 hover:text-white focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                   >
                     {removing === item.id ? "..." : "Tirar"}
-                  </button>
+                  </ConfirmButton>
                 ) : null}
               </li>
             ))}
@@ -304,7 +306,7 @@ function HighlightForm({
                 <label
                   key={option}
                   className={cn(
-                    "cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500",
+                    "inline-flex min-h-9 cursor-pointer items-center rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500",
                     kind === option
                       ? "bg-brand-50 text-link-700 ring-brand-200"
                       : "text-ink-600 ring-ink-200 hover:bg-ink-100",

@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { Card, CardContent } from "@/components/ui/card";
 import { calculo1, calculo1Total } from "@/content/calculo-1";
 import { APP_NAME } from "@/lib/brand";
+import { exerciseTopicPath } from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Cálculo 1 resolvido" };
@@ -12,6 +15,17 @@ export const metadata: Metadata = { title: "Cálculo 1 resolvido" };
 export default async function ExerciciosPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/biblioteca"
+        backLabel="Voltar para a biblioteca"
+      />
+    );
+  }
 
   return (
     <>
@@ -34,7 +48,7 @@ export default async function ExerciciosPage() {
       <ol className="grid gap-4 sm:grid-cols-2">
         {calculo1.map((topic, index) => (
           <li key={topic.slug}>
-            <Link href={`/biblioteca/exercicios/${topic.slug}`}>
+            <Link href={exerciseTopicPath(user.id, topic.slug)}>
               <Card className="h-full transition-shadow hover:shadow-md">
                 <CardContent>
                   <p className="text-xs font-medium text-ink-400">

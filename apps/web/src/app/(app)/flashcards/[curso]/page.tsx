@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { buttonClass } from "@/components/ui/button";
 import { findInstitution } from "@/content/aulas";
-import { findDeck } from "@/content/flashcards";
+import {
+  flashcardsCoursePath,
+  flashcardsLessonToken,
+  resolveFlashcardDeckByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getDeckOverview, NEW_CARDS_PER_SESSION } from "@/server/flashcards";
@@ -16,7 +22,9 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const deck = findDeck((await params).curso);
+  const user = await getCurrentUser();
+  if (!user) return { title: "Baralho não encontrado" };
+  const deck = resolveFlashcardDeckByToken(user.id, (await params).curso);
   return {
     title: deck ? `Flashcards de ${deck.course.title}` : "Baralho não encontrado",
   };
@@ -26,7 +34,21 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const deck = await getDeckOverview(user.id, (await params).curso);
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/flashcards"
+        backLabel="Voltar para flashcards"
+      />
+    );
+  }
+
+  const resolved = resolveFlashcardDeckByToken(user.id, (await params).curso);
+  if (!resolved) notFound();
+
+  const deck = await getDeckOverview(user.id, resolved.course.slug);
   if (!deck) notFound();
 
   const { course } = deck;
@@ -34,7 +56,7 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
   const seen = deck.total - deck.fresh;
   const percent = deck.total ? Math.round((seen / deck.total) * 100) : 0;
   const canStudy = deck.due > 0 || deck.fresh > 0;
-  const base = `/flashcards/${course.slug}/estudar`;
+  const base = `${flashcardsCoursePath(user.id, course.slug)}/estudar`;
 
   const stats = [
     { label: "Para revisar", value: deck.due, strong: deck.due > 0 },
@@ -65,18 +87,18 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         {stats.map((item) => (
           <div
             key={item.label}
-            className="rounded-2xl bg-surface p-4 ring-1 ring-ink-200/70"
+            className="rounded-2xl bg-surface p-3 ring-1 ring-ink-200/70 sm:p-4"
           >
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
               {item.label}
             </p>
             <p
               className={cn(
-                "mt-1 text-2xl font-semibold",
+                "mt-1 text-xl font-semibold tabular-nums sm:text-2xl",
                 item.strong ? "text-link-700" : "text-ink-900",
               )}
             >
@@ -146,7 +168,7 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
                 </div>
                 {has ? (
                   <Link
-                    href={`${base}?aula=${lesson.slug}`}
+                    href={`${base}?aula=${flashcardsLessonToken(user.id, course.slug, lesson.slug)}`}
                     className={buttonClass("secondary", "xs")}
                   >
                     Estudar

@@ -53,6 +53,13 @@ export function ScheduleGrid({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showFullGrid, setShowFullGrid] = useState(false);
+  const [mobileDay, setMobileDay] = useState<number>(() => {
+    const today = new Date().getDay();
+    return slots.some((slot) => slot.weekday === today) || WEEK.includes(today)
+      ? today
+      : 1;
+  });
 
   async function remove(slot: ClassSlotEntry) {
     setRemoving(true);
@@ -85,6 +92,11 @@ export function ScheduleGrid({
   const top = (time: string) =>
     ((minutesOf(time) - from * 60) / 60) * HOUR_HEIGHT;
 
+  const activeMobileDay = days.includes(mobileDay) ? mobileDay : days[0];
+  const daySlots = slots
+    .filter((slot) => slot.weekday === activeMobileDay)
+    .sort((a, b) => minutesOf(a.startTime) - minutesOf(b.startTime));
+
   return (
     <div className="space-y-4">
       {error ? <Alert tone="error">{error}</Alert> : null}
@@ -98,23 +110,154 @@ export function ScheduleGrid({
           onClose={() => setDraft(null)}
         />
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              size="sm"
+              onClick={() =>
+                setDraft({
+                  slot: null,
+                  weekday: activeMobileDay,
+                  startTime: "08:00",
+                })
+              }
+            >
+              + Adicionar aula
+            </Button>
+            <p className="hidden text-xs text-ink-400 md:block">
+              Ou clique num horário da grade. Clique numa aula para editar, ou
+              no × para apagar.
+            </p>
+          </div>
           <Button
-            size="sm"
-            onClick={() =>
-              setDraft({ slot: null, weekday: 1, startTime: "08:00" })
-            }
+            size="xs"
+            variant="ghost"
+            className="md:hidden"
+            onClick={() => setShowFullGrid((current) => !current)}
           >
-            + Adicionar aula
+            {showFullGrid ? "Ver por dia" : "Grade completa"}
           </Button>
-          <p className="text-xs text-ink-400">
-            Ou clique num horário da grade. Clique numa aula para editar, ou no
-            × para apagar.
-          </p>
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      {/* no celular, dia por dia cabe sem rolar para o lado */}
+      {!showFullGrid ? (
+        <div className="space-y-3 md:hidden">
+          <div
+            role="tablist"
+            aria-label="Dia da semana"
+            className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
+          >
+            {days.map((day) => {
+              const selected = day === activeMobileDay;
+              const count = slots.filter((slot) => slot.weekday === day).length;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setMobileDay(day)}
+                  className={cn(
+                    "flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors",
+                    selected
+                      ? "bg-ink-900 text-surface"
+                      : "bg-ink-50 text-ink-600 ring-1 ring-ink-200/80 hover:bg-ink-100",
+                  )}
+                >
+                  <span>{WEEKDAY_NAMES[day]}</span>
+                  {count > 0 ? (
+                    <span
+                      className={cn(
+                        "text-xs tabular-nums",
+                        selected ? "text-surface/75" : "text-ink-400",
+                      )}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          {daySlots.length === 0 ? (
+            <div className="rounded-xl bg-ink-50 p-4 text-center ring-1 ring-ink-200/70">
+              <p className="text-sm text-ink-500">
+                Sem aulas em {WEEKDAY_NAMES[activeMobileDay]}.
+              </p>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-3"
+                onClick={() =>
+                  setDraft({
+                    slot: null,
+                    weekday: activeMobileDay,
+                    startTime: "08:00",
+                  })
+                }
+              >
+                + Adicionar aula neste dia
+              </Button>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {daySlots.map((slot) => (
+                <li
+                  key={slot.id}
+                  className={cn(
+                    "flex items-center gap-3 rounded-xl bg-ink-50 p-3 ring-1 ring-ink-200/70",
+                    draft?.slot?.id === slot.id && "ring-2 ring-brand-500",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="h-10 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: colors.get(slot.subjectId) }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        slot,
+                        weekday: slot.weekday,
+                        startTime: slot.startTime,
+                      })
+                    }
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block truncate text-sm font-semibold text-ink-900">
+                      {slot.subjectName}
+                    </span>
+                    <span className="mt-0.5 block text-xs tabular-nums text-ink-500">
+                      {slot.startTime}–{slot.endTime}
+                      {slot.room ? ` · ${slot.room}` : ""}
+                    </span>
+                  </button>
+                  <ConfirmButton
+                    variant="ghost"
+                    size="sm"
+                    disabled={removing}
+                    aria-label={`Apagar ${slot.subjectName}, ${WEEKDAY_NAMES[slot.weekday]} às ${slot.startTime}`}
+                    confirmLabel="Apagar?"
+                    onConfirm={() => void remove(slot)}
+                  >
+                    Apagar
+                  </ConfirmButton>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "overflow-x-auto",
+          showFullGrid ? "block" : "hidden md:block",
+        )}
+      >
         <div className="min-w-[40rem]">
           <div
             className="grid"
@@ -371,7 +514,7 @@ function SlotForm({
               aria-pressed={weekdays.includes(day)}
               onClick={() => toggleDay(day)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                "min-h-9 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                 weekdays.includes(day)
                   ? "bg-ink-900 text-surface"
                   : "bg-surface text-ink-600 ring-1 ring-ink-200 hover:bg-ink-100",

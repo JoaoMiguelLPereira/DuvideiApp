@@ -188,7 +188,7 @@ function Calendar({
   }
 
   return (
-    <div className="w-full max-w-72">
+    <div className="w-full md:max-w-72">
       <div className="flex items-center justify-between">
         <Button
           size="sm"
@@ -235,7 +235,7 @@ function Calendar({
                 }
                 onClick={() => onSelect(day)}
                 className={cn(
-                  "flex h-9 flex-col items-center justify-center rounded-lg text-xs transition-colors",
+                  "flex h-11 flex-col items-center justify-center rounded-lg text-xs transition-colors md:h-9",
                   day === selected
                     ? "bg-ink-900 text-surface"
                     : day === today
@@ -307,7 +307,7 @@ function AgendaRow({
 
   return (
     <li className="py-3">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
         <input
           type="checkbox"
           checked={item.done}
@@ -317,7 +317,7 @@ function AgendaRow({
             void run(() => send(`/api/agenda/${item.id}`, "PATCH", { done }));
           }}
           aria-label={`Concluir ${item.title}`}
-          className="mt-0.5 size-4 shrink-0 rounded accent-brand-600"
+          className="mt-1 size-5 shrink-0 rounded accent-brand-600 sm:mt-0.5 sm:size-4"
         />
 
         <div className="min-w-0 flex-1">
@@ -369,7 +369,7 @@ function AgendaRow({
           ) : null}
         </div>
 
-        <div className="flex shrink-0">
+        <div className="ml-8 flex shrink-0 items-center gap-1 sm:ml-0">
           <Button size="sm" variant="ghost" disabled={pending} onClick={onEdit}>
             Editar
           </Button>

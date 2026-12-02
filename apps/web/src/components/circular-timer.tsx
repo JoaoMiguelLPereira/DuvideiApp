@@ -25,14 +25,14 @@ export function CircularTimer({
 
   return (
     <div
-      className={cn("relative grid place-items-center", className)}
-      style={{ width: SIZE, height: SIZE }}
+      className={cn(
+        "relative grid aspect-square w-full max-w-[17rem] place-items-center sm:max-w-[20rem]",
+        className,
+      )}
     >
       <svg
-        width={SIZE}
-        height={SIZE}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        className="-rotate-90"
+        className="size-full -rotate-90"
       >
         <circle
           cx={SIZE / 2}
@@ -56,13 +56,17 @@ export function CircularTimer({
         />
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-        <span className="font-mono text-6xl font-semibold tabular-nums text-ink-900">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center sm:px-8">
+        <span className="font-mono text-5xl font-semibold tabular-nums text-ink-900 sm:text-6xl">
           {time}
         </span>
-        <span className="mt-3 text-base font-medium text-ink-600">{label}</span>
+        <span className="mt-2.5 text-sm font-medium text-ink-600 sm:mt-3 sm:text-base">
+          {label}
+        </span>
         {subtitle ? (
-          <span className="mt-1 text-sm text-ink-400">{subtitle}</span>
+          <span className="mt-1 line-clamp-2 text-xs text-ink-400 sm:text-sm">
+            {subtitle}
+          </span>
         ) : null}
       </div>
     </div>

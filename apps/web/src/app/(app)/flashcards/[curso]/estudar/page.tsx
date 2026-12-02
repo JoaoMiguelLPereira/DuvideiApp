@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { MathText } from "@/components/math-text";
-import { findDeck } from "@/content/flashcards";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
+import {
+  flashcardsCoursePath,
+  resolveFlashcardDeckByToken,
+  resolveFlashcardLessonByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { getStudyQueue } from "@/server/flashcards";
 
@@ -16,7 +22,9 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const deck = findDeck((await params).curso);
+  const user = await getCurrentUser();
+  if (!user) return { title: "Baralho não encontrado" };
+  const deck = resolveFlashcardDeckByToken(user.id, (await params).curso);
   return { title: deck ? `Estudar ${deck.course.title}` : "Baralho não encontrado" };
 }
 
@@ -30,18 +38,30 @@ export default async function EstudarPage({
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/flashcards"
+        backLabel="Voltar para flashcards"
+      />
+    );
+  }
+
   const { curso } = await params;
   const { aula } = await searchParams;
-  const deck = findDeck(curso);
+  const deck = resolveFlashcardDeckByToken(user.id, curso);
   if (!deck) notFound();
 
-  const lessonSlug = typeof aula === "string" ? aula : null;
-  const lesson = lessonSlug
-    ? deck.course.lessons.find((item) => item.slug === lessonSlug)
+  const lessonToken = typeof aula === "string" ? aula : null;
+  const lesson = lessonToken
+    ? resolveFlashcardLessonByToken(user.id, deck.course, lessonToken)
     : undefined;
-  if (lessonSlug && !lesson) notFound();
+  if (lessonToken && !lesson) notFound();
 
-  const queue = (await getStudyQueue(user.id, curso, lessonSlug)) ?? [];
+  const queue =
+    (await getStudyQueue(user.id, deck.course.slug, lesson?.slug ?? null)) ?? [];
 
   // as fórmulas são desenhadas aqui no servidor; o navegador só vira o cartão
   const cards: SessionCard[] = queue.map((card) => ({
@@ -59,7 +79,8 @@ export default async function EstudarPage({
 
   return (
     <StudySession
-      courseSlug={curso}
+      courseToken={curso}
+      deckHref={flashcardsCoursePath(user.id, deck.course.slug)}
       title={lesson ? lesson.title : deck.course.title}
       cards={cards}
     />

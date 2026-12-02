@@ -3,11 +3,17 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { MathText } from "@/components/math-text";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { calculo1, findTopic, type ExerciseLevel } from "@/content/calculo-1";
+import { calculo1, type ExerciseLevel } from "@/content/calculo-1";
+import {
+  exerciseTopicPath,
+  resolveExerciseTopicByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ tema: string }>;
@@ -23,7 +29,9 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const topic = findTopic((await params).tema);
+  const user = await getCurrentUser();
+  if (!user) return { title: "Tema não encontrado" };
+  const topic = resolveExerciseTopicByToken(user.id, (await params).tema);
   return {
     title: topic ? `${topic.title} · Cálculo 1` : "Tema não encontrado",
   };
@@ -33,7 +41,18 @@ export default async function TemaPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const topic = findTopic((await params).tema);
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/biblioteca/exercicios"
+        backLabel="Voltar para os exercícios"
+      />
+    );
+  }
+
+  const topic = resolveExerciseTopicByToken(user.id, (await params).tema);
   if (!topic) notFound();
 
   const index = calculo1.indexOf(topic);
@@ -81,7 +100,7 @@ export default async function TemaPage({ params }: { params: Params }) {
       <nav className="flex flex-wrap justify-between gap-2" aria-label="Temas">
         {previous ? (
           <Link
-            href={`/biblioteca/exercicios/${previous.slug}`}
+            href={exerciseTopicPath(user.id, previous.slug)}
             className={buttonClass("secondary", "sm")}
           >
             ← {previous.title}
@@ -91,7 +110,7 @@ export default async function TemaPage({ params }: { params: Params }) {
         )}
         {next ? (
           <Link
-            href={`/biblioteca/exercicios/${next.slug}`}
+            href={exerciseTopicPath(user.id, next.slug)}
             className={buttonClass("secondary", "sm")}
           >
             {next.title} →

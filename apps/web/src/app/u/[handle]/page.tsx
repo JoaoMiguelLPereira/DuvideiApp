@@ -98,13 +98,13 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
     <div className="min-h-dvh bg-ink-50">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <Card>
-          <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-start">
+          <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             <Avatar
               src={user.image}
               name={user.name}
-              className="size-20 rounded-2xl text-2xl"
+              className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
             />
 
             <div className="flex-1">
@@ -195,11 +195,12 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 name={user.name}
                 isFollowing={follow.isFollowing}
                 followsYou={follow.followsYou}
+                className="w-full sm:w-auto"
               />
             ) : (
               <Link
                 href={`/entrar?de=${encodeURIComponent(`/u/${user.handle}`)}`}
-                className={buttonClass("primary", "sm", "shrink-0")}
+                className={buttonClass("primary", "sm", "w-full shrink-0 sm:w-auto")}
               >
                 Seguir
               </Link>
@@ -213,14 +214,14 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           firstName={user.name.split(" ")[0]}
         />
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {stats.map((stat) => (
             <Card key={stat.label}>
               <CardContent>
-                <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
                   {stat.label}
                 </p>
-                <p className="mt-2 text-2xl font-semibold text-ink-900">
+                <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
                   {stat.value}
                 </p>
               </CardContent>

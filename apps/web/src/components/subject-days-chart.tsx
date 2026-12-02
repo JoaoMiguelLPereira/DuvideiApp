@@ -125,7 +125,7 @@ export function SubjectDaysChart({
               <span
                 className={
                   day.total > 0
-                    ? "shrink-0 text-xs font-medium text-ink-700"
+                    ? "shrink-0 text-xs font-medium tabular-nums text-ink-700"
                     : "text-xs text-ink-400"
                 }
               >
@@ -136,7 +136,7 @@ export function SubjectDaysChart({
             {day.total > 0 ? (
               <div
                 role="tooltip"
-                className="pointer-events-none invisible absolute left-16 top-full z-10 w-max max-w-[calc(100%-4rem)] rounded-xl bg-surface px-3 py-2 text-xs opacity-0 shadow-lg ring-1 ring-ink-200 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute left-0 top-full z-10 w-max max-w-full rounded-xl bg-surface px-3 py-2 text-xs opacity-0 shadow-lg ring-1 ring-ink-200 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 group-focus-within:visible group-focus-within:opacity-100 sm:left-16 sm:max-w-[calc(100%-4rem)]"
               >
                 <ul className="space-y-1">
                   {day.parts.map((part) => (
@@ -146,7 +146,7 @@ export function SubjectDaysChart({
                         className="h-0.5 w-3 shrink-0 rounded-full"
                         style={{ backgroundColor: colors.get(part.key)?.fill }}
                       />
-                      <strong className="shrink-0 font-semibold text-ink-900">
+                      <strong className="shrink-0 font-semibold tabular-nums text-ink-900">
                         {formatDuration(part.seconds)}
                       </strong>
                       <span className="truncate text-ink-500">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { ScrollActiveIntoView } from "@/components/scroll-active-into-view";
 import { buttonClass } from "@/components/ui/button";
 import {
@@ -11,7 +12,8 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
-import { coursePath } from "@/lib/aula-hash";
+import { coursePath } from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getUserProfileData } from "@/server/users";
@@ -30,6 +32,17 @@ export default async function AulasPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/painel"
+        backLabel="Voltar para o painel"
+      />
+    );
+  }
 
   const [params, profile] = await Promise.all([
     searchParams,
@@ -140,16 +153,20 @@ export default async function AulasPage({
           {courses.map((item) => (
             <li key={item.slug}>
               <Link
-                href={coursePath(item)}
-                className="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-brand-600 px-3 py-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                href={coursePath(user.id, item.slug)}
+                className="group relative flex h-full min-h-42 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-panel px-3 py-5 text-center text-white ring-1 ring-white/10 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
-                <span aria-hidden className="font-serif text-5xl leading-none">
+                <span
+                  aria-hidden
+                  className="fokar-orb pointer-events-none absolute -bottom-10 -right-10 size-36 rounded-full opacity-65 blur-xl transition-opacity group-hover:opacity-90"
+                />
+                <span aria-hidden className="relative z-10 font-serif text-5xl leading-none">
                   {area.symbol}
                 </span>
-                <span className="text-sm font-bold uppercase tracking-wide">
+                <span className="relative z-10 text-sm font-bold uppercase tracking-wide">
                   {item.title}
                 </span>
-                <span className="text-xs text-white/80">
+                <span className="relative z-10 text-xs text-white/75">
                   {institution ? `${institution.short} · ` : ""}
                   {item.lessons.length} aulas · {countCourseExercises(item)}{" "}
                   questões

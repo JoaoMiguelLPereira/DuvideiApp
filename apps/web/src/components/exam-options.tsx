@@ -39,7 +39,7 @@ export function ExamOptions({
                 aria-pressed={picked}
                 onClick={() => setTried((list) => [...list, position])}
                 className={cn(
-                  "flex w-full gap-2 rounded-lg px-3 py-2 text-left ring-1 ring-inset transition-colors",
+                  "flex min-h-11 w-full items-start gap-2 rounded-lg px-3 py-2.5 text-left ring-1 ring-inset transition-colors",
                   right
                     ? "bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500"
                     : wrong

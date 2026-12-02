@@ -75,8 +75,8 @@ export default async function PainelPage() {
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
             Olá, {user.name.split(" ")[0]} 👋
@@ -85,24 +85,30 @@ export default async function PainelPage() {
             Bora somar mais uma sessão de estudo hoje?
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/biblioteca" className={buttonClass("secondary", "sm")}>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <Link
+            href="/biblioteca"
+            className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
+          >
             Ver biblioteca
           </Link>
-          <Link href="/enviar" className={buttonClass("primary", "sm")}>
+          <Link
+            href="/enviar"
+            className={buttonClass("primary", "sm", "flex-1 sm:flex-none")}
+          >
             Enviar PDF
           </Link>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {cards.map((card) => (
           <Card key={card.label}>
             <CardContent>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-400">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
                 {card.label}
               </p>
-              <p className="mt-2 text-2xl font-semibold text-ink-900">
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
                 {card.value}
               </p>
               <p className="mt-1 text-xs text-ink-400">{card.hint}</p>
@@ -129,43 +135,47 @@ export default async function PainelPage() {
                 {overview.recent.map((session) => (
                   <li
                     key={session.id}
-                    className="flex items-center justify-between gap-3 py-3"
+                    className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink-800">
+                      <p className="truncate text-sm font-medium text-ink-800">
                         {session.subject?.name ?? "Estudo livre"}
                       </p>
                       <p className="text-xs text-ink-400">
                         {formatDateTime(session.startedAt)}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      {session.feedPost ? (
-                        <Badge variant="success">no feed</Badge>
-                      ) : session.status === "DONE" &&
-                        (session.durationSeconds ?? 0) >=
-                          MIN_FEED_SESSION_SECONDS ? (
-                        <Link
-                          href={`/feed?sessao=${session.id}`}
-                          className="text-xs font-medium text-link-700 hover:underline"
-                        >
-                          Publicar
-                        </Link>
-                      ) : null}
-                      {session.visibility === "PUBLIC" ? (
-                        <Badge variant="brand">público</Badge>
-                      ) : null}
-                      {session.status === "ABANDONED" ? (
-                        <Badge variant="warning">auto</Badge>
-                      ) : null}
-                      <span className="text-sm font-medium text-ink-700">
-                        {formatDuration(session.durationSeconds ?? 0)}
-                      </span>
-                      <DeleteSessionButton
-                        sessionId={session.id}
-                        label={`${session.subject?.name ?? "Estudo livre"}, ${formatDateTime(session.startedAt)}`}
-                        published={session.feedPost !== null}
-                      />
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {session.feedPost ? (
+                          <Badge variant="success">no feed</Badge>
+                        ) : session.status === "DONE" &&
+                          (session.durationSeconds ?? 0) >=
+                            MIN_FEED_SESSION_SECONDS ? (
+                          <Link
+                            href={`/feed?sessao=${session.id}`}
+                            className="text-xs font-medium text-link-700 hover:underline"
+                          >
+                            Publicar
+                          </Link>
+                        ) : null}
+                        {session.visibility === "PUBLIC" ? (
+                          <Badge variant="brand">público</Badge>
+                        ) : null}
+                        {session.status === "ABANDONED" ? (
+                          <Badge variant="warning">auto</Badge>
+                        ) : null}
+                      </div>
+                      <div className="ml-auto flex items-center gap-2 sm:ml-0">
+                        <span className="text-sm font-medium tabular-nums text-ink-700">
+                          {formatDuration(session.durationSeconds ?? 0)}
+                        </span>
+                        <DeleteSessionButton
+                          sessionId={session.id}
+                          label={`${session.subject?.name ?? "Estudo livre"}, ${formatDateTime(session.startedAt)}`}
+                          published={session.feedPost !== null}
+                        />
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -209,13 +219,13 @@ export default async function PainelPage() {
           </div>
           <div>
             <p className="text-sm font-medium text-ink-600">Últimos 7 dias</p>
-            <div className="mt-3 flex flex-wrap items-end gap-1.5">
+            <div className="mt-3 grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:items-end">
               {overview.summary.days.map((day) => (
                 <div
                   key={day.date}
                   title={`${day.date}: ${Math.round(day.seconds / 60)}min`}
                   className={cn(
-                    "h-10 w-7 rounded-md sm:w-8",
+                    "h-10 w-full rounded-md sm:w-8",
                     heatmapIntensity(day.seconds),
                   )}
                 />
@@ -232,7 +242,7 @@ export default async function PainelPage() {
         <CardHeader>
           <CardTitle>Seu perfil público</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-4">
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div>
             <p className="text-sm text-ink-600">
               Compartilhe seu progresso:{" "}
@@ -248,11 +258,17 @@ export default async function PainelPage() {
               que você marcar como público.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Link href="/perfil" className={buttonClass("secondary", "sm")}>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Link
+              href="/perfil"
+              className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
+            >
               Editar perfil
             </Link>
-            <Link href={`/u/${user.handle}`} className={buttonClass("primary", "sm")}>
+            <Link
+              href={`/u/${user.handle}`}
+              className={buttonClass("primary", "sm", "flex-1 sm:flex-none")}
+            >
               Ver perfil
             </Link>
           </div>

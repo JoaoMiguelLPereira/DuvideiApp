@@ -1,16 +1,64 @@
 "use client";
 
-import { THEME_STORAGE_KEY } from "@/lib/theme";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  THEME_MODE_MAP,
+  THEME_STORAGE_KEY,
+  THEMES,
+  type ThemeId,
+} from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+function readActiveTheme(): ThemeId {
+  if (typeof document === "undefined") return "solstice";
+  const current = document.documentElement.dataset.theme as ThemeId | undefined;
+  return current && current in THEME_MODE_MAP ? current : "solstice";
+}
 
 /**
- * Os dois ícones vão no HTML e o CSS mostra o certo: assim o servidor não
- * precisa saber o tema de quem está vendo.
+ * Seletor de temas no cabeçalho: alterna entre Solaris, Obsidian, Cobalto e Noite,
+ * atualizando `data-theme`, `data-mode` e `localStorage` sem piscar a tela.
  */
 export function ThemeToggle() {
-  function toggle() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<ThemeId>("solstice");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setActive(readActiveTheme());
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  function selectTheme(next: ThemeId) {
     const root = document.documentElement;
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
+    root.dataset.mode = THEME_MODE_MAP[next];
+    setActive(next);
+    setOpen(false);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
@@ -18,37 +66,110 @@ export function ThemeToggle() {
     }
   }
 
+  const current = THEMES.find((item) => item.id === active) ?? THEMES[0];
+
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label="Alternar entre modo claro e noturno"
-      title="Modo claro ou noturno"
-      className="grid size-9 shrink-0 place-items-center rounded-xl text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-5 dark:hidden"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-        aria-hidden
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Alterar tema (atual: ${current.label})`}
+        title="Alterar tema"
+        className="inline-flex size-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink-100/80 text-xs font-medium text-ink-800 ring-1 ring-inset ring-ink-200/80 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:h-9 sm:w-auto sm:px-3"
       >
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-      </svg>
-      <svg
-        viewBox="0 0 24 24"
-        className="hidden size-5 dark:block"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        aria-hidden
-      >
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-      </svg>
-    </button>
+        <span
+          aria-hidden
+          className="relative size-3.5 shrink-0 overflow-hidden rounded-full ring-1 ring-black/15"
+          style={{
+            background: `linear-gradient(135deg, ${current.swatches[1]} 0%, ${current.swatches[2]} 100%)`,
+          }}
+        />
+        <span className="max-sm:hidden">Tema</span>
+        <svg
+          viewBox="0 0 16 16"
+          className={cn(
+            "size-3.5 text-ink-500 transition-transform duration-150 max-sm:hidden",
+            open && "rotate-180",
+          )}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          aria-label="Escolher tema"
+          className="absolute right-0 z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl bg-surface p-1.5 shadow-xl ring-1 ring-ink-200/85"
+        >
+          <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-400">
+            Aparência
+          </p>
+          <div className="space-y-0.5">
+            {THEMES.map((theme) => {
+              const selected = theme.id === active;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={selected}
+                  onClick={() => selectTheme(theme.id)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
+                    selected
+                      ? "bg-ink-900 text-ink-50"
+                      : "text-ink-800 hover:bg-ink-100",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-black/10"
+                    style={{
+                      background: `radial-gradient(circle at 30% 30%, ${theme.swatches[1]}, ${theme.swatches[2]} 70%, ${theme.swatches[0]} 100%)`,
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold leading-tight">
+                      {theme.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "block truncate text-xs",
+                        selected ? "opacity-80" : "text-ink-500",
+                      )}
+                    >
+                      {theme.description}
+                    </span>
+                  </span>
+                  {selected ? (
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="size-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <path d="m3.5 8.5 3 3 6-6.5" />
+                    </svg>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }

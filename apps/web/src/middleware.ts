@@ -12,8 +12,65 @@ function hasSessionCookie(request: NextRequest): boolean {
   return SESSION_COOKIES.some((name) => request.cookies.has(name));
 }
 
+function isMaterialRoute(pathname: string): boolean {
+  return (
+    pathname === "/aulas" ||
+    pathname.startsWith("/aulas/") ||
+    pathname === "/flashcards" ||
+    pathname.startsWith("/flashcards/") ||
+    pathname === "/biblioteca/exercicios" ||
+    pathname.startsWith("/biblioteca/exercicios/")
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const ip = clientIp(request.headers);
+
+  if (
+    pathname.startsWith("/api/") &&
+    !pathname.startsWith("/api/auth/") &&
+    !pathname.startsWith("/api/cron/")
+  ) {
+    const apiLimit = rateLimit(`edge:api:${ip}`, {
+      limit: 100,
+      windowMs: 60_000,
+    });
+    if (!apiLimit.allowed) {
+      return NextResponse.json(
+        { error: "Muitas solicitações. Aguarde alguns segundos." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(apiLimit.retryAfterSeconds),
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    }
+    return NextResponse.next();
+  }
+
+  if (isMaterialRoute(pathname)) {
+    const matLimit = rateLimit(`edge:material:${ip}`, {
+      limit: 150,
+      windowMs: 60_000,
+    });
+    if (!matLimit.allowed) {
+      return new NextResponse(
+        "Muitas solicitações em sequência. Aguarde alguns segundos e tente novamente.",
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Retry-After": String(matLimit.retryAfterSeconds),
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+          },
+        },
+      );
+    }
+  }
 
   const isProtected =
     pathname === "/boas-vindas" ||
@@ -35,26 +92,6 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/moderacao/");
 
   if (!isProtected) return NextResponse.next();
-
-  // rate limit em /aulas antes do login: também conta quem ainda não entrou
-  if (pathname === "/aulas" || pathname.startsWith("/aulas/")) {
-    const limiter = rateLimit(`aulas:${clientIp(request.headers)}`, {
-      limit: 60,
-      windowMs: 60 * 1000,
-    });
-    if (!limiter.allowed) {
-      return NextResponse.json(
-        {
-          error: `Muitas solicitações. Tente de novo em ${limiter.retryAfterSeconds}s.`,
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(limiter.retryAfterSeconds) },
-        },
-      );
-    }
-  }
-
   if (hasSessionCookie(request)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
@@ -84,5 +121,6 @@ export const config = {
     "/enviar",
     "/perfil",
     "/moderacao/:path*",
+    "/api/:path*",
   ],
 };

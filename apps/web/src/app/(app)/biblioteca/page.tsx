@@ -118,16 +118,19 @@ export default async function BibliotecaPage({
               aria-label="Buscar documentos"
             />
             {type ? <input type="hidden" name="type" value={type} /> : null}
-            <button type="submit" className={buttonClass("secondary", "md")}>
+            <button
+              type="submit"
+              className={buttonClass("secondary", "md", "w-full sm:w-auto")}
+            >
               Buscar
             </button>
           </form>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
             <Link
               href={filterHref()}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                "inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                 !type
                   ? "bg-ink-900 text-surface"
                   : "bg-ink-100 text-ink-600 hover:bg-ink-200",
@@ -140,7 +143,7 @@ export default async function BibliotecaPage({
                 key={value}
                 href={filterHref(value)}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                   type === value
                     ? "bg-ink-900 text-surface"
                     : "bg-ink-100 text-ink-600 hover:bg-ink-200",

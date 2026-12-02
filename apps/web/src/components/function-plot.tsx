@@ -56,7 +56,7 @@ export function FunctionPlot({ plot, id }: { plot: Plot; id: string }) {
   const clip = `recorte-${id}`;
 
   return (
-    <figure className="rounded-xl bg-ink-50 p-4 ring-1 ring-inset ring-ink-100">
+    <figure className="rounded-xl bg-ink-50 p-2.5 ring-1 ring-inset ring-ink-100 sm:p-4">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"

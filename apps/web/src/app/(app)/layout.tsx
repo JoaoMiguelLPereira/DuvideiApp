@@ -28,7 +28,7 @@ async function HeaderAvatar({
     <Avatar
       src={await getAvatarUrl(userId)}
       name={name}
-      className="size-9 rounded-xl text-sm"
+      className="size-10 rounded-xl text-sm sm:size-9"
     />
   );
 }
@@ -60,9 +60,9 @@ export default async function AppLayout({
 
   return (
     // no celular, espaço para a barra de abas fixa embaixo
-    <div className="flex min-h-dvh flex-col bg-ink-50 max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]">
+    <div className="flex min-h-dvh flex-col bg-ink-50 max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Link
               href={HOME_PATH}
@@ -89,7 +89,10 @@ export default async function AppLayout({
             <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
               <Suspense
                 fallback={
-                  <div className="size-9 rounded-xl bg-ink-100" aria-hidden />
+                  <div
+                    className="size-10 rounded-xl bg-ink-100 sm:size-9"
+                    aria-hidden
+                  />
                 }
               >
                 <HeaderAvatar userId={user.id} name={user.name} />
@@ -104,7 +107,7 @@ export default async function AppLayout({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
         {children}
       </main>
 

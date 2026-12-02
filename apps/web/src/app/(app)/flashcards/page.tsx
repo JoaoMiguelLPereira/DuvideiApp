@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { buttonClass } from "@/components/ui/button";
 import { areas, findInstitution } from "@/content/aulas";
 import { deckCoursesOf, deckOf } from "@/content/flashcards";
+import { flashcardsCoursePath } from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { getDueCounts } from "@/server/flashcards";
 import { getUserProfileData } from "@/server/users";
@@ -20,6 +23,17 @@ export default async function FlashcardsPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return (
+      <RateLimitNotice
+        retryAfterSeconds={limit.retryAfterSeconds}
+        backHref="/painel"
+        backLabel="Voltar para o painel"
+      />
+    );
+  }
 
   const [params, profile] = await Promise.all([
     searchParams,
@@ -85,21 +99,25 @@ export default async function FlashcardsPage({
           return (
             <li key={course.slug}>
               <Link
-                href={`/flashcards/${course.slug}`}
-                className="relative flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-brand-600 px-3 py-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                href={flashcardsCoursePath(user.id, course.slug)}
+                className="group relative flex h-full min-h-42 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-panel px-3 py-5 text-center text-white ring-1 ring-white/10 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
+                <span
+                  aria-hidden
+                  className="fokar-orb pointer-events-none absolute -bottom-10 -right-10 size-36 rounded-full opacity-65 blur-xl transition-opacity group-hover:opacity-90"
+                />
                 {count && count.due > 0 ? (
-                  <span className="absolute right-3 top-3 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-700">
+                  <span className="relative z-10 mb-1 rounded-full bg-accent-500 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                     {count.due} para hoje
                   </span>
                 ) : null}
-                <span aria-hidden className="font-serif text-5xl leading-none">
+                <span aria-hidden className="relative z-10 font-serif text-5xl leading-none">
                   {area?.symbol ?? "•"}
                 </span>
-                <span className="text-sm font-bold uppercase tracking-wide">
+                <span className="relative z-10 text-sm font-bold uppercase tracking-wide">
                   {course.title}
                 </span>
-                <span className="text-xs text-white/80">
+                <span className="relative z-10 text-xs text-white/75">
                   {count?.total ?? 0} cartões
                   {seen > 0 ? ` · ${seen} já vistos` : ""}
                 </span>

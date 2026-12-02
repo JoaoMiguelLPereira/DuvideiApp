@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { APP_NAME } from "@/lib/brand";
+import { bodyFont, displayFont, monoFont } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   // endereço público do site: as prévias de link (WhatsApp, redes) usam ele
@@ -22,8 +29,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    // o script abaixo põe data-theme antes de o React assumir a página
-    <html lang="pt-BR" suppressHydrationWarning>
+    // o script abaixo põe data-theme e data-mode antes de o React assumir a página
+    <html
+      lang="pt-BR"
+      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

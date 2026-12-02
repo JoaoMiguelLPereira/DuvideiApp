@@ -3,9 +3,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { findArea, findInstitution } from "@/content/aulas";
 import { EXAM_SOURCES, examsOf, type Exam } from "@/content/provas";
-import { examPath, findCourseByHash, hashSlug } from "@/lib/aula-hash";
+import {
+  coursePath,
+  examPath,
+  resolveCourseByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string }>;
@@ -70,7 +76,9 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const course = findCourseByHash((await params).curso);
+  const user = await getCurrentUser();
+  if (!user) return { title: "Curso não encontrado" };
+  const course = resolveCourseByToken(user.id, (await params).curso);
   return {
     title: course ? `Provas anteriores de ${course.title}` : "Curso não encontrado",
   };
@@ -80,7 +88,12 @@ export default async function ProvasPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const course = findCourseByHash((await params).curso);
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return <RateLimitNotice retryAfterSeconds={limit.retryAfterSeconds} />;
+  }
+
+  const course = resolveCourseByToken(user.id, (await params).curso);
   const exams = course ? examsOf(course.slug) : [];
   if (!course || exams.length === 0) notFound();
 
@@ -125,7 +138,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
       </div>
 
       <CourseTabs
-        courseHashedSlug={hashSlug(course.slug)}
+        basePath={coursePath(user.id, course.slug)}
         active="provas"
         examCount={exams.length}
       />
@@ -152,7 +165,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
               {group.exams.map((exam) => (
                 <li key={exam.slug}>
                   <Link
-                    href={examPath(course, exam)}
+                    href={examPath(user.id, course.slug, exam.slug)}
                     title={`${exam.questions.length} questões · ${exam.details}`}
                     className="block px-4 py-2.5 pl-10 text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900"
                   >

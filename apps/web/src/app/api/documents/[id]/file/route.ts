@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/lib/session";
 import { getDocumentFile } from "@/server/documents";
 
@@ -14,6 +15,32 @@ export async function GET(request: Request, { params }: Params) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  const ip = clientIp(request.headers);
+  const userLimit = rateLimit(`doc-file:user:${user.id}`, {
+    limit: 30,
+    windowMs: 60_000,
+  });
+  const ipLimit = rateLimit(`doc-file:ip:${ip}`, {
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!userLimit.allowed || !ipLimit.allowed) {
+    const retryAfter = Math.max(
+      userLimit.retryAfterSeconds,
+      ipLimit.retryAfterSeconds,
+    );
+    return NextResponse.json(
+      { error: "Muitos downloads em sequência. Aguarde alguns segundos." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(retryAfter),
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   }
 
   const { id } = await params;

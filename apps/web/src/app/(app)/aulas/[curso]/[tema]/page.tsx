@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { LessonBlock } from "@/components/lesson-block";
 import { LessonDoneButton } from "@/components/lesson-done-button";
-import { ScrollToHash } from "@/components/scroll-to-hash";
 import { MathText } from "@/components/math-text";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -14,10 +15,12 @@ import { LEVELS } from "@/content/aulas/types";
 import { findTopic } from "@/content/calculo-1";
 import {
   coursePath,
-  findCourseByHash,
-  findLessonByHash,
+  exerciseTopicPath,
   lessonPath,
-} from "@/lib/aula-hash";
+  resolveCourseByToken,
+  resolveLessonByToken,
+} from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
 
@@ -25,11 +28,11 @@ type Params = Promise<{ curso: string; tema: string }>;
 
 const levelVariant: BadgeVariant[] = ["success", "brand", "warning", "danger"];
 
-async function load(params: Params) {
+async function load(userId: string, params: Params) {
   const { curso, tema } = await params;
-  const course = findCourseByHash(curso);
-  const lesson = course ? findLessonByHash(course, tema) : undefined;
-  return course && lesson ? { course, lesson } : null;
+  const course = resolveCourseByToken(userId, curso);
+  const lesson = course ? resolveLessonByToken(userId, course, tema) : undefined;
+  return course && lesson ? { course, lesson, curso, tema } : null;
 }
 
 export async function generateMetadata({
@@ -37,7 +40,9 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const found = await load(params);
+  const user = await getCurrentUser();
+  if (!user) return { title: "Aula não encontrada" };
+  const found = await load(user.id, params);
   return {
     title: found
       ? `${found.lesson.title} · ${found.course.title}`
@@ -49,9 +54,14 @@ export default async function AulaPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const found = await load(params);
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return <RateLimitNotice retryAfterSeconds={limit.retryAfterSeconds} />;
+  }
+
+  const found = await load(user.id, params);
   if (!found) notFound();
-  const { course, lesson } = found;
+  const { course, lesson, curso, tema } = found;
 
   const index = course.lessons.indexOf(lesson);
   const previous = course.lessons[index - 1];
@@ -64,7 +74,7 @@ export default async function AulaPage({ params }: { params: Params }) {
       <ScrollToHash />
       <div>
         <Link
-          href={coursePath(course)}
+          href={coursePath(user.id, course.slug)}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {course.title}
@@ -216,7 +226,7 @@ export default async function AulaPage({ params }: { params: Params }) {
               {more.map((topic) => (
                 <li key={topic.slug}>
                   <Link
-                    href={`/biblioteca/exercicios/${topic.slug}`}
+                    href={exerciseTopicPath(user.id, topic.slug)}
                     className={buttonClass("secondary", "sm")}
                   >
                     {topic.title}: {topic.exercises.length} questões
@@ -231,28 +241,39 @@ export default async function AulaPage({ params }: { params: Params }) {
       <Card>
         <CardContent>
           <LessonDoneButton
-            courseSlug={course.slug}
-            lessonSlug={lesson.slug}
+            courseToken={curso}
+            lessonToken={tema}
             initialDone={done}
           />
         </CardContent>
       </Card>
 
-      <nav className="flex flex-wrap justify-between gap-2" aria-label="Aulas">
+      <nav
+        className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between"
+        aria-label="Aulas"
+      >
         {previous ? (
           <Link
-            href={lessonPath(course, previous)}
-            className={buttonClass("secondary", "sm")}
+            href={lessonPath(user.id, course.slug, previous.slug)}
+            className={buttonClass(
+              "secondary",
+              "sm",
+              "h-auto min-h-10 w-full whitespace-normal py-2 text-center sm:w-auto",
+            )}
           >
             ← {previous.title}
           </Link>
         ) : (
-          <span />
+          <span className="hidden sm:block" />
         )}
         {next ? (
           <Link
-            href={lessonPath(course, next)}
-            className={buttonClass("primary", "sm")}
+            href={lessonPath(user.id, course.slug, next.slug)}
+            className={buttonClass(
+              "primary",
+              "sm",
+              "h-auto min-h-10 w-full whitespace-normal py-2 text-center sm:w-auto",
+            )}
           >
             Próxima aula: {next.title} →
           </Link>
