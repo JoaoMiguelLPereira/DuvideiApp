@@ -54,7 +54,9 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         console.warn("[auth] Cookie de sessão antigo ou inválido ignorado.");
         return;
       }
-      console.error("[auth][error]", error);
+      // o objeto `cause` some no log padrão ([Object]); é ele que diz o motivo real
+      console.error("[auth][error]", error.name, error.message);
+      if (error.cause) console.error("[auth][error][causa]", error.cause);
     },
   },
   session: {
