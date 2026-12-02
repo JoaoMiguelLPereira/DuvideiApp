@@ -160,6 +160,103 @@ import {
 } from "./controle/aulas";
 import { linguagemC, linguagemPython } from "./programacao/c-python";
 import { linguagemCpp, linguagemMatlab } from "./programacao/matlab-cpp";
+import {
+  f1CircularAcelerado,
+  f1Lancamento,
+  f1MCU,
+  f1MRUV,
+  f1Mov2D,
+  f1Relativo,
+  f1Velocidade,
+  f1Vetores,
+} from "./fisica/f1-cinematica";
+import {
+  f1Atrito,
+  f1ConservacaoEnergia,
+  f1ConservativasNao,
+  f1ElasticaCentripeta,
+  f1EnergiaCineticaPotencial,
+  f1EnergiaForca,
+  f1LeisNewton,
+  f1PesoNormalTracao,
+  f1Trabalho,
+} from "./fisica/f1-dinamica";
+import {
+  f1CentroMassa,
+  f1Colisoes,
+  f1ConservacaoMomento,
+  f1MomentoAngular,
+  f1MomentoImpulso,
+  f1MomentoInercia,
+  f1Torque,
+} from "./fisica/f1-particulas-rotacao";
+import {
+  f2Calor,
+  f2GasesIdeais,
+  f2Hidrodinamica,
+  f2Hidrostatica,
+  f2IntroFluidos,
+  f2Maquinas,
+  f2PrimeiraLei,
+  f2SegundaLei,
+  f2Temperatura,
+} from "./fisica/f2-fluidos-termo";
+import {
+  f2Doppler,
+  f2EnergiaMHS,
+  f2Interferencia,
+  f2IntroMHS,
+  f2IntroOndas,
+  f2MHAForcadas,
+  f2MassaMola,
+  f2OndasCorda,
+  f2OndasSonoras,
+  f2Pendulos,
+  f2TubosBatimentos,
+} from "./fisica/f2-oscilacoes-ondas";
+import {
+  f3CampoExtensos,
+  f3CampoPontual,
+  f3Capacitores,
+  f3Cargas,
+  f3Corrente,
+  f3Gauss,
+  f3PotenciaFem,
+  f3Potencial,
+  f3ResistenciaOhm,
+} from "./fisica/f3-eletricidade";
+import {
+  f3Ampere,
+  f3BiotSavart,
+  f3CampoForcaMagnetica,
+  f3CircuitosCA,
+  f3FaradayLenz,
+  f3Inducao,
+} from "./fisica/f3-magnetismo";
+import {
+  f4Difracao,
+  f4EfeitosRefracao,
+  f4EnergiaPoynting,
+  f4FilmesFinos,
+  f4Interferencia,
+  f4IntroOndasEM,
+  f4MomentoPressao,
+  f4MultiplasFendas,
+  f4Polarizacao,
+  f4Redes,
+  f4RefracaoReflexao,
+} from "./fisica/f4-luz-optica";
+import {
+  f4Bohr,
+  f4CorpoNegroCompton,
+  f4DopplerRelativistico,
+  f4Dualidade,
+  f4Fotons,
+  f4Lorentz,
+  f4MomentoEnergiaRel,
+  f4Schrodinger,
+  f4TempoDistancia,
+} from "./fisica/f4-moderna";
 import type { Lesson } from "./types";
 import { numeros, porcentagem, vetoresMatrizes } from "./ufrj/basica";
 import {
@@ -661,6 +758,65 @@ export const courses: Course[] = [
     title: "Programação",
     summary: "C, Python, Matlab e C++, do primeiro programa a ponteiros, classes e computação numérica.",
     lessons: [linguagemC, linguagemPython, linguagemMatlab, linguagemCpp],
+  }),
+  course({
+    slug: "ufrj-fisica-1",
+    area: "fisica",
+    institution: UFRJ,
+    title: "Física 1",
+    summary:
+      "Vetores, cinemática, leis de Newton, energia, sistemas de partículas e dinâmica de rotação.",
+    modules: [
+      { title: "Grandezas Físicas", symbol: "m", lessons: [f1Vetores] },
+      { title: "Cinemática Retilínea", symbol: "g", lessons: [f1Velocidade, f1MRUV, f1Mov2D, f1Lancamento, f1Relativo] },
+      { title: "Cinemática Angular", symbol: "ω", lessons: [f1MCU, f1CircularAcelerado] },
+      { title: "Leis de Newton", symbol: "F", lessons: [f1LeisNewton, f1PesoNormalTracao, f1Atrito, f1ElasticaCentripeta] },
+      { title: "Energia", symbol: "K", lessons: [f1EnergiaCineticaPotencial, f1ConservacaoEnergia, f1Trabalho, f1ConservativasNao, f1EnergiaForca] },
+      { title: "Sistemas de Partículas", symbol: "p", lessons: [f1MomentoImpulso, f1ConservacaoMomento, f1Colisoes, f1CentroMassa] },
+      { title: "Dinâmica de Rotação", symbol: "I", lessons: [f1MomentoInercia, f1Torque, f1MomentoAngular] },
+    ],
+  }),
+  course({
+    slug: "ufrj-fisica-2",
+    area: "fisica",
+    institution: UFRJ,
+    title: "Física 2",
+    summary:
+      "Fluidos, termodinâmica, oscilações (MHS e MHA) e ondas mecânicas.",
+    modules: [
+      { title: "Fluidos", symbol: "ρ", lessons: [f2IntroFluidos, f2Hidrostatica, f2Hidrodinamica] },
+      { title: "Termodinâmica", symbol: "T", lessons: [f2Temperatura, f2Calor, f2GasesIdeais, f2PrimeiraLei, f2Maquinas, f2SegundaLei] },
+      { title: "MHS e MHA", symbol: "k", lessons: [f2IntroMHS, f2MassaMola, f2EnergiaMHS, f2Pendulos, f2MHAForcadas] },
+      { title: "Ondas", symbol: "λ", lessons: [f2IntroOndas, f2OndasCorda, f2Interferencia, f2OndasSonoras, f2TubosBatimentos, f2Doppler] },
+    ],
+  }),
+  course({
+    slug: "ufrj-fisica-3",
+    area: "fisica",
+    institution: UFRJ,
+    title: "Física 3",
+    summary:
+      "Eletrostática, circuitos elétricos e magnetismo, até indução e circuitos CA.",
+    modules: [
+      { title: "Eletricidade", symbol: "E", lessons: [f3Cargas, f3CampoPontual, f3CampoExtensos, f3Gauss, f3Potencial, f3Capacitores] },
+      { title: "Circuitos Elétricos", symbol: "i", lessons: [f3Corrente, f3ResistenciaOhm, f3PotenciaFem] },
+      { title: "Magnetismo", symbol: "B", lessons: [f3CampoForcaMagnetica, f3BiotSavart, f3Ampere, f3FaradayLenz, f3Inducao, f3CircuitosCA] },
+    ],
+  }),
+  course({
+    slug: "ufrj-fisica-4",
+    area: "fisica",
+    institution: UFRJ,
+    title: "Física 4",
+    summary:
+      "Ondas eletromagnéticas e luz, óptica geométrica e física, relatividade e física quântica.",
+    modules: [
+      { title: "Ondas Eletromagnéticas e Luz", symbol: "c", lessons: [f4IntroOndasEM, f4EnergiaPoynting, f4MomentoPressao, f4Polarizacao] },
+      { title: "Fenômenos da Luz", symbol: "θ", lessons: [f4RefracaoReflexao, f4EfeitosRefracao] },
+      { title: "Óptica Física", symbol: "a", lessons: [f4Interferencia, f4FilmesFinos, f4Difracao, f4MultiplasFendas, f4Redes] },
+      { title: "Relatividade", symbol: "γ", lessons: [f4TempoDistancia, f4Lorentz, f4DopplerRelativistico, f4MomentoEnergiaRel] },
+      { title: "Quântica", symbol: "ψ", lessons: [f4Fotons, f4CorpoNegroCompton, f4Bohr, f4Dualidade, f4Schrodinger] },
+    ],
   }),
 ];
 
