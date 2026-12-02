@@ -1,0 +1,26 @@
+TRANSFORMADA DE LAPLACE — NARRAÇÃO (para teleprompter)
+Duração do vídeo: 5:00.2
+
+[0:00] TÍTULO
+Olá! Nesta aula vamos conhecer a Transformada de Laplace. Ela é uma ferramenta poderosa da engenharia e da matemática aplicada: transforma equações diferenciais complicadas em problemas de álgebra muito mais simples. Vamos ver a definição, um exemplo e como ela resolve um sistema.
+
+[0:20] MOTIVAÇÃO
+Considere uma equação diferencial como y duas linhas, mais três y linha, mais dois y igual a f de t. Resolver isso no domínio do tempo costuma ser trabalhoso. A ideia da Transformada de Laplace é levar o problema para outro domínio, o domínio de s. Ali, as derivadas viram multiplicações, e a equação diferencial se transforma numa simples equação algébrica. Resolvemos na álgebra e, depois, voltamos ao domínio do tempo.
+
+[0:55] DEFINIÇÃO
+Formalmente, a Transformada de Laplace de uma função f de t é a integral, de zero a infinito, de f de t vezes e elevado a menos s t, d t. O resultado é uma nova função, F de s. Aqui, s é um número complexo: s igual a sigma mais j ômega. Repare que a transformada pega uma função do tempo e a leva para o domínio da frequência complexa. Essa integral nem sempre converge: ela existe para valores de s cuja parte real é maior que certo limite, chamado de região de convergência.
+
+[1:40] EXEMPLO — EXPONENCIAL
+Vamos calcular a transformada de uma exponencial. Tomemos e elevado a menos a t, multiplicada pelo degrau unitário u de t. Substituindo na definição, ficamos com a integral de e elevado a menos a t, vezes e elevado a menos s t. Somando os expoentes, obtemos e elevado a menos s mais a, vezes t. Integrando, chegamos a menos um sobre s mais a, vezes e elevado a menos s mais a, t, avaliado de zero a infinito. No limite superior, o termo vai a zero; no inferior, sobra um. O resultado é um sobre s mais a. Um caso particular: se a for zero, a transformada do degrau é um sobre s.
+
+[2:30] PROPRIEDADES
+Duas propriedades tornam a transformada tão útil. A primeira é a linearidade: a transformada de uma combinação a vezes f mais b vezes g é simplesmente a vezes F de s mais b vezes G de s. A segunda, e mais importante, é a propriedade da derivada: a transformada de f linha é s vezes F de s, menos f de zero. E para a segunda derivada, s ao quadrado vezes F de s, menos s vezes f de zero, menos f linha de zero. Em palavras: derivar no tempo equivale a multiplicar por s. É por isso que as equações diferenciais viram equações algébricas.
+
+[3:20] APLICAÇÃO — RESOLVENDO UMA EDO
+Agora, um exemplo completo. Resolva y linha mais dois y igual a zero, com y de zero igual a três. Primeiro, aplicamos a transformada a toda a equação. Pela propriedade da derivada, y linha vira s vezes Y de s, menos y de zero. Substituindo y de zero por três, obtemos s vezes Y, menos três, mais dois Y, igual a zero. Segundo passo: isolamos Y de s. Juntando os termos, s mais dois vezes Y igual a três, e então Y de s é igual a três sobre s mais dois. Terceiro passo: voltamos ao domínio do tempo com a transformada inversa. Reconhecendo o par notável, concluímos que y de t é igual a três, vezes e elevado a menos dois t. Pronto: resolvemos a equação diferencial usando apenas álgebra.
+
+[4:20] PARES NOTÁVEIS
+Na prática, não calculamos a integral toda vez. Usamos uma tabela de pares notáveis. Por exemplo: o impulso se transforma em um; o degrau, em um sobre s; t, em um sobre s ao quadrado; a exponencial, em um sobre s mais a; e o seno e o cosseno têm suas expressões, que você pode consultar rapidamente.
+
+[4:45] FECHAMENTO
+Resumindo: a Transformada de Laplace converte equações diferenciais em álgebra, a derivada vira multiplicação por s, e ao final voltamos com a transformada inversa. Com essas ideias, você resolve muitos problemas de sinais e sistemas. Até a próxima!
