@@ -81,13 +81,15 @@
   --series-other-text: #15161a;
 }
 
-/* Tema Obsidian (escuro fosco com brilhos coral e cobalto) */
+/* Tema Obsidian (escuro fosco: o azul descendo para o laranja) */
 :root[data-theme="obsidian"] {
   color-scheme: dark;
 
-  --aura-coral: rgba(246, 116, 73, 0.34);
+  --aura-coral: rgba(246, 116, 73, 0.42);
   --aura-cobalt: rgba(82, 125, 255, 0.34);
-  --aura-soft: rgba(246, 116, 73, 0.14);
+  --aura-soft: rgba(246, 116, 73, 0.18);
+  /* degradê dos destaques: botões principais e o anel do cronômetro */
+  --brand-gradient: linear-gradient(135deg in oklab, #3664fb 0%, #e2582c 100%);
 
   --color-surface: #181a20;
   --color-panel: #1f222b;
@@ -625,4 +627,17 @@
   background:
     radial-gradient(65% 58% at 50% 82%, var(--orb-primary, rgba(242, 100, 59, 0.92)) 0%, var(--orb-primary-mid, rgba(247, 149, 109, 0.58)) 38%, transparent 74%),
     radial-gradient(80% 75% at 52% 46%, var(--orb-secondary, rgba(54, 100, 251, 0.85)) 0%, var(--orb-secondary-mid, rgba(92, 135, 255, 0.36)) 56%, transparent 82%);
+}
+
+/* Obsidian: botões principais em degradê do azul para o laranja */
+:root[data-theme="obsidian"] .fokar-primary {
+  background-image: var(--brand-gradient);
+}
+:root[data-theme="obsidian"] .fokar-primary:hover {
+  filter: brightness(1.1);
+}
+
+/* Obsidian: a primeira volta do anel desce do azul para o laranja */
+:root[data-theme="obsidian"] .fokar-lap-first {
+  stroke: url(#fokar-lap-gradient) !important;
 }

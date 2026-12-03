@@ -14,6 +14,8 @@ import {
 
 import { formatClock } from "@respondeaki/core";
 
+import { useStudyGoal } from "@/components/study-goal";
+import { useTauntGuard } from "@/components/study-taunts";
 import {
   PHASE_LABEL,
   phaseDurationMs,
@@ -114,6 +116,8 @@ function FloatingPanel({
   const panel = useRef<HTMLElement>(null);
   // só aparece depois de ler o que está salvo, para não pular de lugar
   const [saved, setSaved] = useState<Saved | null>(null);
+  const goal = useStudyGoal(Boolean(timer.session), saved !== null);
+  const { guard, dialog } = useTauntGuard();
   const drag = useRef<{ x: number; y: number; from: Position } | null>(null);
   const [dragging, setDragging] = useState(false);
   const beforeResize = useRef<DOMRect | null>(null);
@@ -169,7 +173,7 @@ function FloatingPanel({
   }, [size, clamp]);
 
   // finalizado: some na hora, sem esperar a página atualizar
-  if (!saved || !timer.session) return null;
+  if (!saved || !timer.session) return dialog;
 
   function resize(step: 1 | -1) {
     beforeResize.current = panel.current?.getBoundingClientRect() ?? null;
@@ -213,9 +217,13 @@ function FloatingPanel({
     : paused
       ? "Pausado"
       : "Em andamento";
-  const time = formatClock(
-    timer.isPomodoro ? timer.remainingSeconds : timer.seconds,
-  );
+  const goalLeft = goal > 0 ? goal * 60 - timer.seconds : 0;
+  const time =
+    !timer.isPomodoro && goal > 0
+      ? goalLeft > 0
+        ? formatClock(goalLeft)
+        : `+${formatClock(-goalLeft)}`
+      : formatClock(timer.isPomodoro ? timer.remainingSeconds : timer.seconds);
   const mini = size === "mini";
   const large = size === "grande";
 
@@ -244,6 +252,7 @@ function FloatingPanel({
   );
 
   return (
+    <>
     <section
       ref={panel}
       aria-label="Cronômetro em andamento"
@@ -326,7 +335,7 @@ function FloatingPanel({
                   ? timer.advance()
                   : paused
                     ? timer.resume()
-                    : timer.pause())
+                    : guard("pause", timer.seconds, goal, () => void timer.pause()))
               }
             >
               {timer.isPomodoro ? "Pular fase" : paused ? "Retomar" : "Pausar"}
@@ -336,7 +345,11 @@ function FloatingPanel({
               variant="danger"
               disabled={timer.pending}
               confirmLabel="Finalizar mesmo?"
-              onConfirm={() => void timer.finish()}
+              onConfirm={() =>
+                guard("finish", timer.seconds, timer.isPomodoro ? 0 : goal, () =>
+                  void timer.finish(),
+                )
+              }
             >
               Finalizar
             </ConfirmButton>
@@ -352,6 +365,8 @@ function FloatingPanel({
         </>
       )}
     </section>
+    {dialog}
+    </>
   );
 }
 
