@@ -1,5 +1,5 @@
 import katex from "katex";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 /** Nomes das funções em português. */
 const MACROS = {
@@ -28,7 +28,7 @@ function leadingPunctuation(part = ""): string {
 
 /**
  * Texto com fórmulas em LaTeX entre $...$ ou $$...$$, desenhadas no servidor, e
- * negrito entre **...** (sem fórmula dentro).
+ * negrito entre **...** (pode ter fórmula dentro).
  * Só para conteúdo escrito no código: fórmula inválida interrompe a página de
  * propósito, para o erro não passar despercebido.
  */
@@ -80,6 +80,23 @@ export function MathText({ children }: { children: string }) {
 function MathChunk({ children }: { children: string }) {
   const parts = children.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/);
 
+  // O negrito pode abraçar fórmulas (**Até $b$.**): cada ** fora das fórmulas
+  // liga ou desliga. Com ** sem par, nada vira negrito.
+  const markers = parts
+    .filter((part) => !part.startsWith("$"))
+    .reduce((count, part) => count + (part.split("**").length - 1), 0);
+  const boldEnabled = markers % 2 === 0;
+  let bold = false;
+
+  const wrap = (node: ReactNode, key: number | string) =>
+    bold ? (
+      <strong key={key} className="font-semibold">
+        {node}
+      </strong>
+    ) : (
+      <Fragment key={key}>{node}</Fragment>
+    );
+
   return (
     <>
       {parts.map((part, index) => {
@@ -88,18 +105,14 @@ function MathChunk({ children }: { children: string }) {
           const text = isShortFormula(parts[index - 1])
             ? part.slice(leadingPunctuation(part).length)
             : part;
+          if (!boldEnabled) return <Fragment key={index}>{text}</Fragment>;
 
           return (
             <Fragment key={index}>
-              {text.split(/\*\*([^*]+)\*\*/).map((piece, position) =>
-                position % 2 === 1 ? (
-                  <strong key={position} className="font-semibold">
-                    {piece}
-                  </strong>
-                ) : (
-                  piece
-                ),
-              )}
+              {text.split("**").map((piece, position) => {
+                if (position > 0) bold = !bold;
+                return piece ? wrap(piece, position) : null;
+              })}
             </Fragment>
           );
         }
@@ -125,13 +138,16 @@ function MathChunk({ children }: { children: string }) {
           ? leadingPunctuation(parts[index + 1])
           : "";
 
-        return after ? (
-          <span key={index} className="whitespace-nowrap">
-            {formula}
-            {after}
-          </span>
-        ) : (
-          formula
+        return wrap(
+          after ? (
+            <span className="whitespace-nowrap">
+              {formula}
+              {after}
+            </span>
+          ) : (
+            formula
+          ),
+          index,
         );
       })}
     </>
