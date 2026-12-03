@@ -5,6 +5,9 @@ import { Fragment } from "react";
 const MACROS = {
   "\\sen": "\\operatorname{sen}",
   "\\arcsen": "\\operatorname{arcsen}",
+  "\\senh": "\\operatorname{senh}",
+  "\\tg": "\\operatorname{tg}",
+  "\\arctg": "\\operatorname{arctg}",
 };
 
 /** Fórmulas até este tamanho não se separam da pontuação que vem depois. */

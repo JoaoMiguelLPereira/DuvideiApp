@@ -123,6 +123,11 @@ import { edo } from "./calculo-2/edo";
 import { improprias } from "./calculo-2/improprias";
 import { series } from "./calculo-2/series";
 import { tecnicas } from "./calculo-2/tecnicas";
+import { c4EdoAplicacao, c4EdoHomogenea } from "./calculo-4/edo-segunda-ordem";
+import { c4Calor, c4EdpQuaisquer, c4Fourier, c4Laplace2D, c4Onda, c4ValorContorno } from "./calculo-4/fourier-edp";
+import { c4Laplace1, c4Laplace2, c4LaplaceEdo, c4LaplaceInversa, c4LaplaceTopicos } from "./calculo-4/laplace";
+import { c4Criterios1, c4Criterios2, c4IntroSeries, c4LimiteSequencia } from "./calculo-4/sequencias-series";
+import { c4EdoSeries, c4SeriesPotencia, c4Taylor } from "./calculo-4/series-potencia";
 import { duplas } from "./calculo-3/duplas";
 import { gradiente } from "./calculo-3/gradiente";
 import { parciais } from "./calculo-3/parciais";
@@ -491,6 +496,33 @@ export const courses: Course[] = [
     title: "Cálculo 3",
     summary: "Derivadas parciais, otimização, integrais duplas e triplas.",
     lessons: [parciais, gradiente, duplas, triplas],
+  }),
+  course({
+    slug: "ufrj-calculo-4",
+    area: "calculo",
+    institution: UFRJ,
+    title: "Cálculo 4",
+    summary:
+      "Sequências e séries, séries de potência, EDOs de 2ª ordem, transformada de Laplace, séries de Fourier e EDPs.",
+    modules: [
+      {
+        title: "Sequências e Séries",
+        symbol: "aₙ",
+        lessons: [c4LimiteSequencia, c4IntroSeries, c4Criterios1, c4Criterios2],
+      },
+      { title: "Série de Potência", symbol: "Σ", lessons: [c4SeriesPotencia, c4Taylor, c4EdoSeries] },
+      { title: "EDO de 2ª Ordem", symbol: "y″", lessons: [c4EdoHomogenea, c4EdoAplicacao] },
+      {
+        title: "Transformada de Laplace",
+        symbol: "ℒ",
+        lessons: [c4Laplace1, c4Laplace2, c4LaplaceInversa, c4LaplaceTopicos, c4LaplaceEdo],
+      },
+      {
+        title: "Série de Fourier e EDP",
+        symbol: "uₓₓ",
+        lessons: [c4Fourier, c4ValorContorno, c4Calor, c4Onda, c4Laplace2D, c4EdpQuaisquer],
+      },
+    ],
   }),
   course({
     slug: "ufrj-algebra-linear",

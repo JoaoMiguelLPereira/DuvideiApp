@@ -2,24 +2,36 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-/** Abas de um curso: as aulas e as provas anteriores. */
+/**
+ * Abas de um curso: as aulas, as provas anteriores e as listas. Provas e
+ * listas só aparecem quando o curso tem alguma.
+ */
 export function CourseTabs({
   basePath,
   active,
   examCount,
+  listCount,
 }: {
   basePath: string;
-  active: "aulas" | "provas";
+  active: "aulas" | "provas" | "listas";
   examCount: number;
+  listCount: number;
 }) {
   const tabs = [
-    { key: "aulas", label: "Aulas", href: basePath },
+    { key: "aulas", label: "Aulas", href: basePath, show: true },
     {
       key: "provas",
       label: `Provas anteriores (${examCount})`,
       href: `${basePath}/provas`,
+      show: examCount > 0,
     },
-  ] as const;
+    {
+      key: "listas",
+      label: `Listas (${listCount})`,
+      href: `${basePath}/listas`,
+      show: listCount > 0,
+    },
+  ].filter((tab) => tab.show);
 
   return (
     <nav

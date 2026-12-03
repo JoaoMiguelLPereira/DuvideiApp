@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CourseTabs } from "@/components/course-tabs";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { findArea, findInstitution } from "@/content/aulas";
+import { listsOf } from "@/content/listas";
 import { EXAM_SOURCES, examsOf, type Exam } from "@/content/provas";
 import {
   coursePath,
@@ -141,6 +142,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
         basePath={coursePath(user.id, course.slug)}
         active="provas"
         examCount={exams.length}
+        listCount={listsOf(course.slug).length}
       />
 
       <div className="space-y-3">

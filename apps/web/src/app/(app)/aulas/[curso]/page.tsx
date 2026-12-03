@@ -10,6 +10,7 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
+import { listsOf } from "@/content/listas";
 import { examsOf } from "@/content/provas";
 import {
   coursePath,
@@ -69,6 +70,7 @@ export default async function CursoPage({ params }: { params: Params }) {
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
   const exams = examsOf(course.slug);
+  const lists = listsOf(course.slug);
   const completed = await getCompletedLessons(user.id, course.slug);
 
   // só conta aulas que ainda existem no curso
@@ -99,8 +101,13 @@ export default async function CursoPage({ params }: { params: Params }) {
         <p className="mt-1 text-sm text-ink-500">{course.summary}</p>
       </div>
 
-      {exams.length > 0 ? (
-        <CourseTabs basePath={currentCoursePath} active="aulas" examCount={exams.length} />
+      {exams.length > 0 || lists.length > 0 ? (
+        <CourseTabs
+          basePath={currentCoursePath}
+          active="aulas"
+          examCount={exams.length}
+          listCount={lists.length}
+        />
       ) : null}
 
       <div>
