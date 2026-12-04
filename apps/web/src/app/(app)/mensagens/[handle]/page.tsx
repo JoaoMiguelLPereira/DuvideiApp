@@ -6,6 +6,7 @@ import { prisma } from "@respondeaki/db";
 import { getCurrentUser } from "@/lib/session";
 import { safeDecode } from "@/lib/utils";
 import { getAvatarUrl } from "@/server/avatars";
+import { listSubjectsForSelect } from "@/server/documents";
 
 import { ChatThread } from "./chat-thread";
 
@@ -35,15 +36,17 @@ export default async function ThreadPage({ params }: { params: Params }) {
   if (!person) notFound();
   if (person.id === user.id) redirect("/mensagens");
 
+  const [avatarUrl, subjects] = await Promise.all([
+    getAvatarUrl(person.id),
+    listSubjectsForSelect(user.id),
+  ]);
+
   return (
     <ChatThread
       // trocar de conversa recomeça a tela do zero
       key={person.handle}
-      other={{
-        name: person.name,
-        handle: person.handle,
-        avatarUrl: await getAvatarUrl(person.id),
-      }}
+      other={{ name: person.name, handle: person.handle, avatarUrl }}
+      subjects={subjects}
     />
   );
 }

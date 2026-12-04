@@ -27,11 +27,39 @@ export type NotificationItem = {
   href: string;
 };
 
+export type MessageKind = "TEXT" | "SESSION" | "INVITE" | "INVITE_REPLY";
+export type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED";
+
+/** Sessão de estudo compartilhada na conversa. */
+export type SharedSession = {
+  subjectName: string | null;
+  durationSeconds: number;
+  startedAt: string;
+  mode: "FREE" | "POMODORO";
+  note: string | null;
+};
+
 export type MessageItem = {
   id: string;
+  kind: MessageKind;
+  /** em sessão e convite é o recado (pode vir vazio) */
   text: string;
   createdAt: string;
   fromMe: boolean;
+  /** SESSION: null quando a sessão foi apagada depois */
+  session?: SharedSession | null;
+  /** INVITE */
+  invite?: {
+    subjectId: string | null;
+    subjectName: string | null;
+    /** horário proposto; null = agora */
+    at: string | null;
+    status: InviteStatus;
+    /** depois disso o convite não pode mais ser respondido */
+    expiresAt: string;
+  };
+  /** INVITE_REPLY */
+  reply?: { inviteId: string | null; accepted: boolean };
 };
 
 export type ConversationItem = {

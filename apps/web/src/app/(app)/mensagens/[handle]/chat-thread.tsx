@@ -25,6 +25,13 @@ import type {
 } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
+import { InviteCard, InviteReplyNotice, SessionCard } from "./message-cards";
+import {
+  StudyAttach,
+  type StudyPayload,
+  type SubjectOption,
+} from "./study-attach";
+
 /**
  * Com a conversa aberta, confere as novas a cada POLL_MIN_MS; a cada conferência
  * vazia o intervalo cresce até POLL_MAX_MS, e volta ao mínimo quando chega ou
@@ -39,6 +46,29 @@ const STICK_TO_BOTTOM_PX = 120;
 
 type LocalMessage = MessageItem & { status?: "sending" | "failed" };
 
+/**
+ * A resposta a um convite chega como mensagem nova: atualiza o cartão do
+ * convite que já está na tela.
+ */
+function applyReplies(
+  list: LocalMessage[],
+  incoming: MessageItem[],
+): LocalMessage[] {
+  const answers = new Map<string, "ACCEPTED" | "DECLINED">();
+  for (const message of incoming) {
+    if (message.reply?.inviteId) {
+      answers.set(message.reply.inviteId, message.reply.accepted ? "ACCEPTED" : "DECLINED");
+    }
+  }
+  if (answers.size === 0) return list;
+  return list.map((message) => {
+    const answer = answers.get(message.id);
+    return answer && message.invite
+      ? { ...message, invite: { ...message.invite, status: answer } }
+      : message;
+  });
+}
+
 /** Junta as mensagens novas às que já estão na tela, sem repetir. */
 function merge(current: LocalMessage[], incoming: MessageItem[]): LocalMessage[] {
   const known = new Set(current.map((message) => message.id));
@@ -47,7 +77,7 @@ function merge(current: LocalMessage[], incoming: MessageItem[]): LocalMessage[]
   const confirmed = current.filter((message) => !message.status);
   const pending = current.filter((message) => message.status);
   // as que ainda estão saindo ficam por último
-  return [...confirmed, ...fresh, ...pending];
+  return applyReplies([...confirmed, ...fresh, ...pending], fresh);
 }
 
 function timeOf(iso: string): string {
@@ -57,7 +87,14 @@ function timeOf(iso: string): string {
   }).format(new Date(iso));
 }
 
-export function ChatThread({ other }: { other: PersonRef }) {
+export function ChatThread({
+  other,
+  subjects,
+}: {
+  other: PersonRef;
+  subjects: SubjectOption[];
+}) {
+  const otherFirstName = other.name.split(" ")[0] || other.name;
   const base = `/api/messages/${encodeURIComponent(other.handle)}`;
   const [messages, setMessages] = useState<LocalMessage[]>([]);
   const [hasOlder, setHasOlder] = useState(false);
@@ -66,6 +103,8 @@ export function ChatThread({ other }: { other: PersonRef }) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** convite sendo respondido agora */
+  const [responding, setResponding] = useState<string | null>(null);
 
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -271,6 +310,7 @@ export function ChatThread({ other }: { other: PersonRef }) {
       ...current,
       {
         id: localId,
+        kind: "TEXT",
         text,
         createdAt: new Date().toISOString(),
         fromMe: true,
@@ -279,6 +319,73 @@ export function ChatThread({ other }: { other: PersonRef }) {
     ]);
     void deliver(localId, text);
     input.current?.focus();
+  }
+
+  /** Põe na tela mensagens que o servidor acabou de confirmar. */
+  function addConfirmed(items: MessageItem[]) {
+    scrollIntent.current = { kind: "bottom" };
+    setMessages((current) => {
+      const ids = new Set(items.map((item) => item.id));
+      const without = current.filter((message) => !ids.has(message.id));
+      const confirmed = without.filter((message) => !message.status);
+      const pending = without.filter((message) => message.status);
+      return applyReplies([...confirmed, ...items, ...pending], items);
+    });
+    speedUpPolling.current();
+    announceMessagesChanged();
+  }
+
+  async function sendStudy(payload: StudyPayload): Promise<string | null> {
+    try {
+      const response = await fetch(base, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        message?: MessageItem;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.message) {
+        return data?.error ?? "Não foi possível enviar.";
+      }
+      addConfirmed([data.message]);
+      return null;
+    } catch {
+      return "Sem conexão. Tente de novo.";
+    }
+  }
+
+  async function respond(invite: MessageItem, accept: boolean) {
+    setResponding(invite.id);
+    setError(null);
+    try {
+      const response = await fetch(
+        `${base}/convites/${encodeURIComponent(invite.id)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accept }),
+        },
+      );
+      const data = (await response.json().catch(() => null)) as {
+        invite?: MessageItem;
+        reply?: MessageItem;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.invite || !data.reply) {
+        throw new Error(data?.error ?? "Não foi possível responder.");
+      }
+      const updated = data.invite;
+      setMessages((current) =>
+        current.map((message) => (message.id === updated.id ? updated : message)),
+      );
+      addConfirmed([data.reply]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível responder.");
+    } finally {
+      setResponding(null);
+    }
   }
 
   function retry(message: LocalMessage) {
@@ -420,6 +527,38 @@ export function ChatThread({ other }: { other: PersonRef }) {
                       </span>
                     </li>
                   ) : null}
+                  {message.kind === "INVITE_REPLY" ? (
+                    <li className="my-2 flex">
+                      <InviteReplyNotice
+                        message={message}
+                        otherFirstName={otherFirstName}
+                        time={timeOf(message.createdAt)}
+                      />
+                    </li>
+                  ) : message.kind === "SESSION" || message.kind === "INVITE" ? (
+                    <li
+                      className={cn(
+                        "flex flex-col",
+                        message.fromMe ? "items-end" : "items-start",
+                        !newDay && "mt-2",
+                      )}
+                    >
+                      {message.kind === "SESSION" ? (
+                        <SessionCard message={message} time={timeOf(message.createdAt)} />
+                      ) : (
+                        <InviteCard
+                          message={message}
+                          time={timeOf(message.createdAt)}
+                          otherFirstName={otherFirstName}
+                          busy={responding === message.id}
+                          onRespond={(accept) => void respond(message, accept)}
+                        />
+                      )}
+                      {message.id === lastOwnSeen ? (
+                        <span className="mt-0.5 text-[11px] text-ink-400">Visto</span>
+                      ) : null}
+                    </li>
+                  ) : (
                   <li
                     className={cn(
                       "flex flex-col",
@@ -461,6 +600,7 @@ export function ChatThread({ other }: { other: PersonRef }) {
                       <span className="mt-0.5 text-[11px] text-ink-400">Visto</span>
                     ) : null}
                   </li>
+                  )}
                 </Fragment>
               );
             })}
@@ -478,6 +618,12 @@ export function ChatThread({ other }: { other: PersonRef }) {
           </p>
         ) : null}
         <div className="flex items-end gap-2">
+          <StudyAttach
+            otherFirstName={otherFirstName}
+            subjects={subjects}
+            disabled={status !== "ready"}
+            onSend={sendStudy}
+          />
           <label htmlFor="message-text" className="sr-only">
             Mensagem para {other.name}
           </label>

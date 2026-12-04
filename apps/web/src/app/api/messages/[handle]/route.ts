@@ -124,7 +124,7 @@ export async function POST(request: Request, { params }: Params) {
     const message = await sendMessage(
       user.id,
       handle.toLowerCase(),
-      parsed.data.text,
+      parsed.data,
     );
     return NextResponse.json({ message }, { status: 201 });
   } catch (error) {
