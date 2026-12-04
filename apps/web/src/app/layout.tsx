@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { bodyFont, displayFont, monoFont } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 
 import "./globals.css";
 
@@ -11,6 +12,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // cor da barra do navegador e da barra de status do app instalado
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f5f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#111216" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -23,6 +29,13 @@ export const metadata: Metadata = {
   description:
     "Biblioteca colaborativa de provas e resumos, cronômetro de estudo e um espaço para tirar dúvidas com a sua turma.",
   applicationName: APP_NAME,
+  // abre em tela cheia quando adicionado à tela inicial do iPhone
+  appleWebApp: {
+    capable: true,
+    title: APP_NAME,
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
 };
 
 export default function RootLayout({
@@ -40,6 +53,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-dvh bg-ink-50 text-ink-900 antialiased">
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
