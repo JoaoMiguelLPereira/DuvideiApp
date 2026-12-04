@@ -42,3 +42,9 @@ Backup-codes-*.txt
 .venv/
 __pycache__/
 /manim/media/
+
+# vídeos e áudios gerados (não versionar por enquanto)
+*.mp4
+*.mp3
+*.wav
+*.srt
