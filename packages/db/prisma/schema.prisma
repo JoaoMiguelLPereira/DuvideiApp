@@ -137,6 +137,7 @@ model Subject {
   posts         Post[]
   agendaItems   AgendaItem[]
   enrollments   Enrollment[]
+  invites       Message[]
 
   @@unique([courseId, slug])
   @@index([courseId])
@@ -196,6 +197,10 @@ model User {
   lessonProgress LessonProgress[]
   highlights    ProfileHighlight[]
   flashcards    FlashcardProgress[]
+  conversationsA Conversation[] @relation("ConversationUserA")
+  conversationsB Conversation[] @relation("ConversationUserB")
+  sentMessages     Message[]    @relation("MessageSender")
+  receivedMessages Message[]    @relation("MessageRecipient")
 
   @@index([institutionId, courseId])
 }
@@ -334,6 +339,8 @@ model StudySession {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   subject  Subject?  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   feedPost FeedPost?
+  /// mensagens em que a sessão foi compartilhada
+  sharedIn Message[]
 
   @@index([userId, startedAt])
   @@index([userId, status])
@@ -596,6 +603,81 @@ model Vote {
 
   @@unique([userId, targetType, targetId])
   @@index([targetType, targetId])
+}
+
+// ---------------------------------------------------------------------------
+// Mensagens diretas
+// ---------------------------------------------------------------------------
+
+/// Conversa entre duas pessoas. O par fica em ordem (userAId < userBId), então
+/// cada dupla tem uma conversa só.
+model Conversation {
+  id            String   @id @default(cuid())
+  userAId       String
+  userBId       String
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  userA    User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userAId, lastMessageAt])
+  @@index([userBId, lastMessageAt])
+}
+
+/// O que a mensagem leva além do texto.
+enum MessageKind {
+  TEXT
+  /// uma sessão de estudo concluída de quem mandou
+  SESSION
+  /// chamado para estudar junto (agora ou num horário)
+  INVITE
+  /// resposta a um convite: aceito ou recusado
+  INVITE_REPLY
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  senderId       String
+  recipientId    String
+  kind           MessageKind @default(TEXT)
+  /// em sessão e convite é o recado opcional (pode ficar vazio)
+  text           String
+  createdAt      DateTime    @default(now())
+  readAt         DateTime?
+
+  /// SESSION: a sessão compartilhada (null se ela foi apagada depois)
+  sessionId    String?
+  /// INVITE: matéria e horário propostos (sem horário = agora)
+  subjectId    String?
+  inviteAt     DateTime?
+  /// INVITE: situação do convite; INVITE_REPLY: a resposta dada
+  inviteStatus InviteStatus?
+  /// INVITE_REPLY: o convite respondido
+  replyToId    String?
+
+  conversation Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient    User          @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  session      StudySession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  subject      Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  replyTo      Message?      @relation("InviteReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]     @relation("InviteReply")
+
+  @@index([conversationId, createdAt])
+  @@index([recipientId, readAt])
+  @@index([senderId])
+  @@index([sessionId])
+  @@index([replyToId])
 }
 
 // ---------------------------------------------------------------------------

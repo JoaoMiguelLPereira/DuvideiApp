@@ -149,9 +149,16 @@ export async function findOrCreateOAuthUser(input: {
       };
     }
 
+    // e-mail nunca confirmado: quem cadastrou a senha pode não ser o dono do
+    // e-mail (cadastro prévio por um atacante). O Google provou a posse agora,
+    // então a senha antiga cai e as sessões abertas com ela são derrubadas.
     return prisma.user.update({
       where: { id: existing.id },
-      data: { emailVerified: new Date() },
+      data: {
+        emailVerified: new Date(),
+        passwordHash: null,
+        sessionEpoch: { increment: 1 },
+      },
       select: { id: true, name: true, handle: true, role: true, sessionEpoch: true },
     });
   }

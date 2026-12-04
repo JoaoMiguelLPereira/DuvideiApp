@@ -3,13 +3,14 @@
  *
  * - Páginas: sempre da rede (o conteúdo depende de quem está logado, então
  *   nenhuma página é guardada). Sem internet, mostra /offline.
- * - Arquivos de /_next/static e /icons: têm hash ou não mudam, então ficam
- *   guardados e abrem na hora.
+ * - Arquivos de /_next/static com hash no nome e /icons: não mudam, então
+ *   ficam guardados e abrem na hora. Sem hash (o `next dev` usa nomes fixos
+ *   como main-app.js) vão sempre à rede, senão o código ficaria velho.
  * - Todo o resto (APIs, server actions, POST) passa direto, sem cache.
  *
  * Ao mudar algo aqui, troque VERSION para descartar os caches antigos.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `fokar-static-${VERSION}`;
 const OFFLINE_CACHE = `fokar-offline-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -38,8 +39,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** Nome com um trecho hexadecimal longo: o conteúdo nunca muda naquele endereço. */
+const HASHED_NAME = /[0-9a-f]{8,}[^/]*$/i;
+
 function isStaticAsset(url) {
-  return url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/");
+  if (url.pathname.startsWith("/icons/")) return true;
+  return url.pathname.startsWith("/_next/static/") && HASHED_NAME.test(url.pathname);
 }
 
 self.addEventListener("fetch", (event) => {

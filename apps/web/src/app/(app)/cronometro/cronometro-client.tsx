@@ -50,16 +50,23 @@ function useFullscreen() {
 export function CronometroClient({
   active: serverActive,
   subjects,
+  initialSubjectId,
 }: {
   active: ActiveSession | null;
   subjects: SubjectOption[];
+  /** matéria que já vem escolhida (quem aceitou um convite para estudar) */
+  initialSubjectId?: string;
 }) {
   const timer = useStudySession(serverActive);
   const session = timer.session;
   const mounted = useMounted();
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
 
-  const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? "");
+  const [subjectId, setSubjectId] = useState(
+    subjects.find((subject) => subject.id === initialSubjectId)?.id ??
+      subjects[0]?.id ??
+      "",
+  );
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);

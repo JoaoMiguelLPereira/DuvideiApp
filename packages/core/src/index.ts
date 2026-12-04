@@ -6,6 +6,7 @@ export * from "./schemas/document";
 export * from "./schemas/enrollment";
 export * from "./schemas/feed";
 export * from "./schemas/highlight";
+export * from "./schemas/message";
 export * from "./schemas/moderation";
 export * from "./schemas/profile";
 export * from "./schemas/social";
