@@ -190,13 +190,21 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
             </div>
 
             {isOwn ? null : viewer ? (
-              <FollowButton
-                handle={user.handle}
-                name={user.name}
-                isFollowing={follow.isFollowing}
-                followsYou={follow.followsYou}
-                className="w-full sm:w-auto"
-              />
+              <div className="flex shrink-0 gap-2 max-sm:w-full">
+                <FollowButton
+                  handle={user.handle}
+                  name={user.name}
+                  isFollowing={follow.isFollowing}
+                  followsYou={follow.followsYou}
+                  className="max-sm:flex-1"
+                />
+                <Link
+                  href={`/mensagens/${encodeURIComponent(user.handle)}`}
+                  className={buttonClass("secondary", "sm", "max-sm:flex-1")}
+                >
+                  Mensagem
+                </Link>
+              </div>
             ) : (
               <Link
                 href={`/entrar?de=${encodeURIComponent(`/u/${user.handle}`)}`}

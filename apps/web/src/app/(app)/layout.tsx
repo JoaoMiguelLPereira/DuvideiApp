@@ -8,6 +8,7 @@ import { AuthSync } from "@/components/auth-sync";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { BottomNav, MainNav, type NavItem } from "@/components/main-nav";
+import { MessagesLink } from "@/components/messages-link";
 import { NotificationBell } from "@/components/notification-bell";
 import { SessionKeepalive } from "@/components/session-keepalive";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -86,6 +87,7 @@ export default async function AppLayout({
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
+            <MessagesLink />
             <NotificationBell />
             <AccountMenu name={user.name} handle={user.handle} links={accountLinks}>
               <Suspense

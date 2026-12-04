@@ -1,0 +1,472 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+
+import { MAX_MESSAGE } from "@respondeaki/core";
+
+import { Avatar } from "@/components/avatar";
+import { Button } from "@/components/ui/button";
+import { announceMessagesChanged, formatDayLabel } from "@/lib/messages";
+import type { MessageItem, PersonRef, ThreadPage } from "@/lib/social";
+import { cn } from "@/lib/utils";
+
+/** Com a conversa aberta, confere as novas neste ritmo. */
+const POLL_MS = 4_000;
+/** Perto assim do fim, uma mensagem nova rola a tela sozinha. */
+const STICK_TO_BOTTOM_PX = 120;
+
+type LocalMessage = MessageItem & { status?: "sending" | "failed" };
+
+/** Junta as mensagens novas às que já estão na tela, sem repetir. */
+function merge(current: LocalMessage[], incoming: MessageItem[]): LocalMessage[] {
+  const known = new Set(current.map((message) => message.id));
+  const fresh = incoming.filter((message) => !known.has(message.id));
+  if (fresh.length === 0) return current;
+  const confirmed = current.filter((message) => !message.status);
+  const pending = current.filter((message) => message.status);
+  // as que ainda estão saindo ficam por último
+  return [...confirmed, ...fresh, ...pending];
+}
+
+function timeOf(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export function ChatThread({ other }: { other: PersonRef }) {
+  const base = `/api/messages/${encodeURIComponent(other.handle)}`;
+  const [messages, setMessages] = useState<LocalMessage[]>([]);
+  const [hasOlder, setHasOlder] = useState(false);
+  const [seenUntil, setSeenUntil] = useState<string | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const scroller = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  /** o que fazer com a rolagem depois de desenhar: ir ao fim ou manter o lugar */
+  const scrollIntent = useRef<
+    { kind: "bottom" } | { kind: "keep"; fromBottom: number } | null
+  >(null);
+
+  const nearBottom = () => {
+    const el = scroller.current;
+    return !el || el.scrollHeight - el.scrollTop - el.clientHeight < STICK_TO_BOTTOM_PX;
+  };
+
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    const intent = scrollIntent.current;
+    if (!el || !intent) return;
+    scrollIntent.current = null;
+    el.scrollTop =
+      intent.kind === "bottom"
+        ? el.scrollHeight
+        : el.scrollHeight - el.clientHeight - intent.fromBottom;
+  }, [messages]);
+
+  const loadFirst = useCallback(async () => {
+    setStatus("loading");
+    try {
+      const response = await fetch(base);
+      if (!response.ok) throw new Error();
+      const page = (await response.json()) as ThreadPage;
+      scrollIntent.current = { kind: "bottom" };
+      setMessages(page.messages);
+      setHasOlder(page.hasOlder);
+      setSeenUntil(page.seenUntil);
+      setStatus("ready");
+      announceMessagesChanged();
+    } catch {
+      setStatus("failed");
+    }
+  }, [base]);
+
+  useEffect(() => {
+    void loadFirst();
+  }, [loadFirst]);
+
+  // confere as novas enquanto a aba está à vista
+  useEffect(() => {
+    if (status !== "ready") return;
+    let busy = false;
+
+    async function poll() {
+      if (busy || document.visibilityState !== "visible") return;
+      busy = true;
+      try {
+        const last = messagesRef.current.findLast((message) => !message.status);
+        const url = last ? `${base}?depois=${encodeURIComponent(last.createdAt)}` : base;
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const page = (await response.json()) as ThreadPage;
+        setSeenUntil(page.seenUntil);
+        const incoming = page.messages.filter(
+          (message) =>
+            !messagesRef.current.some((known) => known.id === message.id),
+        );
+        if (incoming.length > 0) {
+          if (nearBottom()) scrollIntent.current = { kind: "bottom" };
+          setMessages((current) => merge(current, incoming));
+          if (incoming.some((message) => !message.fromMe)) announceMessagesChanged();
+        }
+      } catch {
+        // sem conexão: tenta de novo na próxima volta
+      } finally {
+        busy = false;
+      }
+    }
+
+    const timer = window.setInterval(() => void poll(), POLL_MS);
+    const onVisible = () => void poll();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [status, base]);
+
+  async function loadOlder() {
+    const first = messagesRef.current.find((message) => !message.status);
+    if (!first || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const response = await fetch(
+        `${base}?antes=${encodeURIComponent(first.createdAt)}`,
+      );
+      if (!response.ok) throw new Error();
+      const page = (await response.json()) as ThreadPage;
+      const el = scroller.current;
+      if (el) {
+        scrollIntent.current = {
+          kind: "keep",
+          fromBottom: el.scrollHeight - el.clientHeight - el.scrollTop,
+        };
+      }
+      setMessages((current) => {
+        const known = new Set(current.map((message) => message.id));
+        return [...page.messages.filter((m) => !known.has(m.id)), ...current];
+      });
+      setHasOlder(page.hasOlder);
+    } catch {
+      setError("Não foi possível carregar as mensagens antigas.");
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+  async function deliver(localId: string, text: string) {
+    try {
+      const response = await fetch(base, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        message?: MessageItem;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.message) {
+        throw new Error(data?.error ?? "Não foi possível enviar.");
+      }
+      const sent = data.message;
+      setMessages((current) => {
+        // a conferência pode ter trazido a mesma mensagem antes da resposta
+        const without = current.filter(
+          (message) => message.id !== localId && message.id !== sent.id,
+        );
+        const confirmed = without.filter((message) => !message.status);
+        const pending = without.filter((message) => message.status);
+        return [...confirmed, sent, ...pending];
+      });
+      announceMessagesChanged();
+    } catch (cause) {
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === localId ? { ...message, status: "failed" } : message,
+        ),
+      );
+      setError(cause instanceof Error ? cause.message : "Não foi possível enviar.");
+    }
+  }
+
+  function send(event?: FormEvent) {
+    event?.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    if (text.length > MAX_MESSAGE) {
+      setError(`Use no máximo ${MAX_MESSAGE} caracteres.`);
+      return;
+    }
+    setError(null);
+    setDraft("");
+    const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    scrollIntent.current = { kind: "bottom" };
+    setMessages((current) => [
+      ...current,
+      {
+        id: localId,
+        text,
+        createdAt: new Date().toISOString(),
+        fromMe: true,
+        status: "sending",
+      },
+    ]);
+    void deliver(localId, text);
+    input.current?.focus();
+  }
+
+  function retry(message: LocalMessage) {
+    setError(null);
+    setMessages((current) =>
+      current.map((item) =>
+        item.id === message.id ? { ...item, status: "sending" } : item,
+      ),
+    );
+    void deliver(message.id, message.text);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter envia; Shift+Enter quebra a linha (e no celular o Enter só quebra)
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing &&
+      window.matchMedia("(pointer: fine)").matches
+    ) {
+      event.preventDefault();
+      send();
+    }
+  }
+
+  // a caixa cresce com o texto até umas cinco linhas
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [draft]);
+
+  const lastOwnSeen = (() => {
+    if (!seenUntil) return null;
+    const own = messages.filter((m) => m.fromMe && !m.status);
+    const last = own.at(-1);
+    return last && last.createdAt <= seenUntil ? last.id : null;
+  })();
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-3 border-b border-ink-100 px-3 py-2.5 sm:px-4">
+        <Link
+          href="/mensagens"
+          aria-label="Voltar às conversas"
+          className="grid size-9 place-items-center rounded-xl text-ink-600 hover:bg-ink-100 hover:text-ink-900 md:hidden"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="m15 5-7 7 7 7" />
+          </svg>
+        </Link>
+        <Link
+          href={`/u/${encodeURIComponent(other.handle)}`}
+          className="flex min-w-0 items-center gap-3 rounded-xl pr-2 hover:bg-ink-50"
+        >
+          <Avatar
+            src={other.avatarUrl}
+            name={other.name}
+            className="size-9 rounded-xl text-xs"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink-900">{other.name}</p>
+            <p className="truncate text-xs text-ink-500">@{other.handle}</p>
+          </div>
+        </Link>
+      </header>
+
+      <div
+        ref={scroller}
+        className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
+        {status === "loading" ? (
+          <p className="py-10 text-center text-sm text-ink-400">Carregando...</p>
+        ) : status === "failed" ? (
+          <p className="py-10 text-center text-sm text-ink-500">
+            Não foi possível carregar a conversa.{" "}
+            <button
+              type="button"
+              className="font-medium text-link-700 hover:underline"
+              onClick={() => void loadFirst()}
+            >
+              Tentar de novo
+            </button>
+          </p>
+        ) : messages.length === 0 ? (
+          <div className="grid h-full place-items-center text-center">
+            <div>
+              <Avatar
+                src={other.avatarUrl}
+                name={other.name}
+                className="mx-auto size-16 rounded-2xl text-xl"
+              />
+              <p className="mt-3 text-sm font-medium text-ink-800">{other.name}</p>
+              <p className="mt-1 text-sm text-ink-500">
+                Mande a primeira mensagem.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <ol className="flex flex-col gap-1">
+            {hasOlder ? (
+              <li className="mb-3 text-center">
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  disabled={loadingOlder}
+                  onClick={() => void loadOlder()}
+                >
+                  {loadingOlder ? "Carregando..." : "Mensagens anteriores"}
+                </Button>
+              </li>
+            ) : null}
+            {messages.map((message, index) => {
+              const previous = messages[index - 1];
+              const newDay =
+                !previous ||
+                new Date(previous.createdAt).toDateString() !==
+                  new Date(message.createdAt).toDateString();
+              const sameSender =
+                !newDay && previous && previous.fromMe === message.fromMe;
+              return (
+                <Fragment key={message.id}>
+                  {newDay ? (
+                    <li className="my-3 text-center">
+                      <span className="rounded-full bg-ink-100 px-3 py-1 text-xs font-medium text-ink-500">
+                        {formatDayLabel(message.createdAt)}
+                      </span>
+                    </li>
+                  ) : null}
+                  <li
+                    className={cn(
+                      "flex flex-col",
+                      message.fromMe ? "items-end" : "items-start",
+                      !sameSender && !newDay && "mt-2",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed sm:max-w-[70%]",
+                        message.fromMe
+                          ? "rounded-br-md bg-brand-600 text-white"
+                          : "rounded-bl-md bg-ink-100 text-ink-900",
+                        message.status === "sending" && "opacity-70",
+                        message.status === "failed" && "bg-red-600",
+                      )}
+                    >
+                      {message.text}
+                      <span
+                        className={cn(
+                          "ml-2 inline-block translate-y-0.5 text-[10px]",
+                          message.fromMe ? "text-white/75" : "text-ink-400",
+                        )}
+                      >
+                        {message.status === "sending"
+                          ? "enviando"
+                          : timeOf(message.createdAt)}
+                      </span>
+                    </div>
+                    {message.status === "failed" ? (
+                      <button
+                        type="button"
+                        className="mt-1 text-xs font-medium text-red-700 hover:underline"
+                        onClick={() => retry(message)}
+                      >
+                        Não enviada · tentar de novo
+                      </button>
+                    ) : message.id === lastOwnSeen ? (
+                      <span className="mt-0.5 text-[11px] text-ink-400">Visto</span>
+                    ) : null}
+                  </li>
+                </Fragment>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+
+      <form
+        onSubmit={send}
+        className="border-t border-ink-100 bg-surface px-3 py-2.5 sm:px-4"
+      >
+        {error ? (
+          <p role="alert" className="mb-2 text-xs text-red-700">
+            {error}
+          </p>
+        ) : null}
+        <div className="flex items-end gap-2">
+          <label htmlFor="message-text" className="sr-only">
+            Mensagem para {other.name}
+          </label>
+          <textarea
+            id="message-text"
+            ref={input}
+            rows={1}
+            value={draft}
+            maxLength={MAX_MESSAGE}
+            placeholder="Escreva uma mensagem"
+            disabled={status !== "ready"}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            className="max-h-36 min-h-10 flex-1 resize-none rounded-xl border border-ink-200 bg-surface px-3 py-2 text-base text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-ink-50 sm:text-sm"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            disabled={status !== "ready" || draft.trim().length === 0}
+            aria-label="Enviar"
+            className="h-10 shrink-0 sm:h-10"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-[1.125rem]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M4.5 12 20 4.5 13.5 20l-2.2-6.3z" />
+              <path d="m11.3 13.7 4.2-4.2" />
+            </svg>
+            <span className="max-sm:hidden">Enviar</span>
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

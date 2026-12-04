@@ -26,3 +26,26 @@ export type NotificationItem = {
   preview: string | null;
   href: string;
 };
+
+export type MessageItem = {
+  id: string;
+  text: string;
+  createdAt: string;
+  fromMe: boolean;
+};
+
+export type ConversationItem = {
+  id: string;
+  other: PersonRef;
+  lastMessage: { text: string; fromMe: boolean; createdAt: string } | null;
+  unread: number;
+};
+
+export type ThreadPage = {
+  other: PersonRef;
+  messages: MessageItem[];
+  /** há mensagens mais antigas que as desta página */
+  hasOlder: boolean;
+  /** a outra pessoa leu tudo o que você mandou até este instante */
+  seenUntil: string | null;
+};

@@ -1,0 +1,102 @@
+import { NextResponse } from "next/server";
+
+import { sendMessageSchema } from "@respondeaki/core";
+
+import { rateLimit } from "@/lib/rate-limit";
+import { getCurrentUser, requireVerifiedUser } from "@/lib/session";
+import { getThread, MessageError, sendMessage } from "@/server/messages";
+
+type Params = { params: Promise<{ handle: string }> };
+
+function failure(error: unknown) {
+  if (error instanceof MessageError) {
+    return NextResponse.json({ error: error.message }, { status: error.status });
+  }
+
+  console.error("[api/messages/:handle]", error);
+  return NextResponse.json(
+    { error: "Erro interno nas mensagens." },
+    { status: 500 },
+  );
+}
+
+function parseDate(value: string | null): Date | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+/**
+ * Mensagens da conversa. `?depois=<iso>` traz só as novas (para a tela ir
+ * conferindo); `?antes=<iso>` traz a página anterior.
+ */
+export async function GET(request: Request, { params }: Params) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
+  const { handle } = await params;
+  const search = new URL(request.url).searchParams;
+
+  try {
+    const thread = await getThread(user.id, handle.toLowerCase(), {
+      after: parseDate(search.get("depois")),
+      before: parseDate(search.get("antes")),
+    });
+    return NextResponse.json(thread, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function POST(request: Request, { params }: Params) {
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de mandar mensagens.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
+  }
+  const user = auth.user;
+
+  // conversa rápida passa; disparo em massa, não
+  const limit = rateLimit(`messages:${user.id}`, { limit: 30, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Muitas mensagens seguidas. Espere um pouco." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSeconds) },
+      },
+    );
+  }
+
+  const { handle } = await params;
+  const body = await request.json().catch(() => null);
+  const parsed = sendMessageSchema.safeParse(body ?? {});
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Dados inválidos." },
+      { status: 422 },
+    );
+  }
+
+  try {
+    const message = await sendMessage(
+      user.id,
+      handle.toLowerCase(),
+      parsed.data.text,
+    );
+    return NextResponse.json({ message }, { status: 201 });
+  } catch (error) {
+    return failure(error);
+  }
+}
