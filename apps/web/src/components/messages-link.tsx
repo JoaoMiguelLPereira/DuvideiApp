@@ -7,8 +7,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MESSAGES_CHANGED } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
-/** Entre uma checagem e outra, para não manter o banco acordado à toa. */
-const MIN_CHECK_MS = 20_000;
+/**
+ * Entre uma checagem e outra, para não manter o banco acordado à toa. Mensagem
+ * enviada ou lida na conversa aberta avisa na hora (MESSAGES_CHANGED).
+ */
+const MIN_CHECK_MS = 30_000;
 
 /** Ícone das mensagens no topo, com o número de não lidas. */
 export function MessagesLink() {

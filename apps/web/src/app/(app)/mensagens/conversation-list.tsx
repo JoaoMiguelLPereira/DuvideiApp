@@ -9,7 +9,8 @@ import { formatShortTime, MESSAGES_CHANGED } from "@/lib/messages";
 import type { ConversationItem } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
-const REFRESH_MS = 10_000;
+/** A conversa aberta avisa na hora (MESSAGES_CHANGED); isto cobre as outras. */
+const REFRESH_MS = 30_000;
 
 /** Lista das conversas, da mais recente para a mais antiga. */
 export function ConversationList() {

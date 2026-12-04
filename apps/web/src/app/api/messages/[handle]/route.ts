@@ -4,9 +4,17 @@ import { sendMessageSchema } from "@respondeaki/core";
 
 import { rateLimit } from "@/lib/rate-limit";
 import { getCurrentUser, requireVerifiedUser } from "@/lib/session";
-import { getThread, MessageError, sendMessage } from "@/server/messages";
+import {
+  getNewMessages,
+  getThread,
+  MessageError,
+  sendMessage,
+} from "@/server/messages";
 
 type Params = { params: Promise<{ handle: string }> };
+
+/** Leituras por conta: a conversa aberta confere a cada 5–20 s. */
+const READS_PER_MINUTE = 60;
 
 function failure(error: unknown) {
   if (error instanceof MessageError) {
@@ -27,8 +35,8 @@ function parseDate(value: string | null): Date | undefined {
 }
 
 /**
- * Mensagens da conversa. `?depois=<iso>` traz só as novas (para a tela ir
- * conferindo); `?antes=<iso>` traz a página anterior.
+ * Mensagens da conversa. `?depois=<iso>` traz só as novas e o "visto" (a
+ * conferência leve da tela aberta); `?antes=<iso>` traz a página anterior.
  */
 export async function GET(request: Request, { params }: Params) {
   const user = await getCurrentUser();
@@ -36,12 +44,35 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
   }
 
+  // a tela aberta confere sozinha; o teto é por conta (fora do limite por IP
+  // do middleware, que derrubaria uma turma inteira na mesma Wi-Fi)
+  const limit = rateLimit(`messages:read:${user.id}`, {
+    limit: READS_PER_MINUTE,
+    windowMs: 60_000,
+  });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Muitas consultas seguidas. Espere um pouco." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSeconds) },
+      },
+    );
+  }
+
   const { handle } = await params;
   const search = new URL(request.url).searchParams;
+  const after = parseDate(search.get("depois"));
 
   try {
+    if (after) {
+      const page = await getNewMessages(user.id, handle.toLowerCase(), after);
+      return NextResponse.json(page, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     const thread = await getThread(user.id, handle.toLowerCase(), {
-      after: parseDate(search.get("depois")),
       before: parseDate(search.get("antes")),
     });
     return NextResponse.json(thread, {

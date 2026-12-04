@@ -23,6 +23,18 @@ function isMaterialRoute(pathname: string): boolean {
   );
 }
 
+/**
+ * Leituras de mensagens que as telas abertas repetem sozinhas. Ficam fora do
+ * teto por IP (numa Wi-Fi de faculdade muita gente sai pelo mesmo IP e a turma
+ * inteira tomaria 429); as próprias rotas limitam por conta.
+ */
+function isPerUserPolling(method: string, pathname: string): boolean {
+  return (
+    method === "GET" &&
+    (pathname === "/api/messages" || pathname.startsWith("/api/messages/"))
+  );
+}
+
 /** Apelidos do próprio computador que o navegador trata como sites diferentes. */
 const LOOPBACK_ALIASES = new Set(["127.0.0.1", "0.0.0.0", "[::1]"]);
 
@@ -54,7 +66,8 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/api/") &&
     !pathname.startsWith("/api/auth/") &&
-    !pathname.startsWith("/api/cron/")
+    !pathname.startsWith("/api/cron/") &&
+    !isPerUserPolling(request.method, pathname)
   ) {
     const apiLimit = rateLimit(`edge:api:${ip}`, {
       limit: 100,

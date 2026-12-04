@@ -49,3 +49,9 @@ export type ThreadPage = {
   /** a outra pessoa leu tudo o que você mandou até este instante */
   seenUntil: string | null;
 };
+
+/** Conferência leve da conversa aberta (`?depois=`): só o que chegou e o "visto". */
+export type NewMessagesPage = {
+  messages: MessageItem[];
+  seenUntil: string | null;
+};

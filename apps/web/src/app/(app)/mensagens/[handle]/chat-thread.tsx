@@ -17,11 +17,23 @@ import { MAX_MESSAGE } from "@respondeaki/core";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { announceMessagesChanged, formatDayLabel } from "@/lib/messages";
-import type { MessageItem, PersonRef, ThreadPage } from "@/lib/social";
+import type {
+  MessageItem,
+  NewMessagesPage,
+  PersonRef,
+  ThreadPage,
+} from "@/lib/social";
 import { cn } from "@/lib/utils";
 
-/** Com a conversa aberta, confere as novas neste ritmo. */
-const POLL_MS = 4_000;
+/**
+ * Com a conversa aberta, confere as novas a cada POLL_MIN_MS; a cada conferência
+ * vazia o intervalo cresce até POLL_MAX_MS, e volta ao mínimo quando chega ou
+ * sai mensagem. Conversa parada quase não pesa no banco.
+ */
+const POLL_MIN_MS = 5_000;
+const POLL_MAX_MS = 20_000;
+const POLL_GROWTH = 1.5;
+const EPOCH = new Date(0).toISOString();
 /** Perto assim do fim, uma mensagem nova rola a tela sozinha. */
 const STICK_TO_BOTTOM_PX = 120;
 
@@ -101,26 +113,47 @@ export function ChatThread({ other }: { other: PersonRef }) {
     void loadFirst();
   }, [loadFirst]);
 
+  /** intervalo atual da conferência */
+  const pollDelay = useRef(POLL_MIN_MS);
+  /** volta ao ritmo mais rápido já (depois de enviar, a resposta costuma vir logo) */
+  const speedUpPolling = useRef<() => void>(() => undefined);
+
   // confere as novas enquanto a aba está à vista
   useEffect(() => {
     if (status !== "ready") return;
     let busy = false;
+    let stopped = false;
+    let timer: number | undefined;
+
+    function schedule() {
+      if (stopped) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void poll(), pollDelay.current);
+    }
 
     async function poll() {
-      if (busy || document.visibilityState !== "visible") return;
+      if (busy) return;
+      // aba escondida: não consulta; volta a conferir ao reaparecer
+      if (document.visibilityState !== "visible") return;
       busy = true;
+      let gotMessages = false;
       try {
         const last = messagesRef.current.findLast((message) => !message.status);
-        const url = last ? `${base}?depois=${encodeURIComponent(last.createdAt)}` : base;
-        const response = await fetch(url);
+        // conversa ainda vazia: desde o começo (não usa o relógio do aparelho,
+        // que pode estar adiantado e pular a primeira resposta)
+        const after = last?.createdAt ?? EPOCH;
+        const response = await fetch(
+          `${base}?depois=${encodeURIComponent(after)}`,
+        );
         if (!response.ok) return;
-        const page = (await response.json()) as ThreadPage;
+        const page = (await response.json()) as NewMessagesPage;
         setSeenUntil(page.seenUntil);
         const incoming = page.messages.filter(
           (message) =>
             !messagesRef.current.some((known) => known.id === message.id),
         );
         if (incoming.length > 0) {
+          gotMessages = true;
           if (nearBottom()) scrollIntent.current = { kind: "bottom" };
           setMessages((current) => merge(current, incoming));
           if (incoming.some((message) => !message.fromMe)) announceMessagesChanged();
@@ -129,14 +162,30 @@ export function ChatThread({ other }: { other: PersonRef }) {
         // sem conexão: tenta de novo na próxima volta
       } finally {
         busy = false;
+        pollDelay.current = gotMessages
+          ? POLL_MIN_MS
+          : Math.min(POLL_MAX_MS, Math.round(pollDelay.current * POLL_GROWTH));
+        schedule();
       }
     }
 
-    const timer = window.setInterval(() => void poll(), POLL_MS);
-    const onVisible = () => void poll();
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      pollDelay.current = POLL_MIN_MS;
+      void poll();
+    };
+
+    speedUpPolling.current = () => {
+      pollDelay.current = POLL_MIN_MS;
+      schedule();
+    };
+
+    schedule();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
-      window.clearInterval(timer);
+      stopped = true;
+      speedUpPolling.current = () => undefined;
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [status, base]);
@@ -194,6 +243,7 @@ export function ChatThread({ other }: { other: PersonRef }) {
         const pending = without.filter((message) => message.status);
         return [...confirmed, sent, ...pending];
       });
+      speedUpPolling.current();
       announceMessagesChanged();
     } catch (cause) {
       setMessages((current) =>

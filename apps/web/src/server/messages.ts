@@ -3,6 +3,7 @@ import { prisma } from "@respondeaki/db";
 import type {
   ConversationItem,
   MessageItem,
+  NewMessagesPage,
   PersonRef,
   ThreadPage,
 } from "@/lib/social";
@@ -208,6 +209,69 @@ export async function getThread(
     other,
     messages: page.map((row) => toItem(row, viewerId)),
     hasOlder: cursor.after ? false : hasMore,
+    seenUntil: lastSeen?.createdAt.toISOString() ?? null,
+  };
+}
+
+/**
+ * Conferência rápida da conversa aberta (a tela chama a cada poucos segundos):
+ * só as mensagens a partir de `after` e o "visto". Sem pessoa nem foto, a
+ * conversa sai numa consulta só e a marcação de lido só grava quando chegou
+ * algo da outra pessoa.
+ */
+export async function getNewMessages(
+  viewerId: string,
+  handle: string,
+  after: Date,
+): Promise<NewMessagesPage> {
+  const conversation = await prisma.conversation.findFirst({
+    where: {
+      OR: [
+        { userAId: viewerId, userB: { handle } },
+        { userBId: viewerId, userA: { handle } },
+      ],
+    },
+    select: { id: true },
+  });
+  if (!conversation) return { messages: [], seenUntil: null };
+
+  const [rows, lastSeen] = await Promise.all([
+    prisma.message.findMany({
+      where: { conversationId: conversation.id, createdAt: { gte: after } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        text: true,
+        createdAt: true,
+        senderId: true,
+        readAt: true,
+      },
+    }),
+    prisma.message.findFirst({
+      where: {
+        conversationId: conversation.id,
+        senderId: viewerId,
+        readAt: { not: null },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    }),
+  ]);
+
+  if (rows.some((row) => row.senderId !== viewerId && !row.readAt)) {
+    await prisma.message.updateMany({
+      where: {
+        conversationId: conversation.id,
+        recipientId: viewerId,
+        readAt: null,
+      },
+      data: { readAt: new Date() },
+    });
+  }
+
+  return {
+    messages: rows.map((row) => toItem(row, viewerId)),
     seenUntil: lastSeen?.createdAt.toISOString() ?? null,
   };
 }
