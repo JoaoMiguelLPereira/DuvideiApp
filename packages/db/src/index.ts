@@ -367,14 +367,19 @@ function createMockPrisma(): PrismaClient {
 }
 
 function createPrismaClient(): PrismaClient {
-  if (!process.env.DATABASE_URL) {
+  // em produção nunca cai no banco falso: sem DATABASE_URL o Prisma falha na
+  // primeira consulta (erro visível) em vez de aceitar cadastros que somem
+  const allowMock = process.env.NODE_ENV !== "production";
+
+  if (!process.env.DATABASE_URL && allowMock) {
     return createMockPrisma();
   }
   try {
     return new PrismaClient({
       log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
     });
-  } catch {
+  } catch (error) {
+    if (!allowMock) throw error;
     return createMockPrisma();
   }
 }

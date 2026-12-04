@@ -1,12 +1,24 @@
 import { compare } from "bcryptjs";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 
 import { loginSchema } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { findOrCreateOAuthUser } from "@/server/users";
+
+/** Tentativas demais: o formulário mostra uma mensagem própria (code). */
+export class LoginRateLimitedError extends CredentialsSignin {
+  code = "rate_limited";
+}
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+/** Por e-mail: barra força bruta numa conta mesmo trocando de IP. */
+const LOGIN_LIMIT_PER_EMAIL = 10;
+/** Por IP: barra varrer muitas contas a partir da mesma origem. */
+const LOGIN_LIMIT_PER_IP = 30;
 
 /**
  * Hash bcrypt de uma senha fictícia. Usado para igualar o tempo de resposta do
@@ -46,7 +58,9 @@ export function googleEnabled(): boolean {
 
 export const { handlers, auth, signIn, signOut, unstable_update: updateSession } =
   NextAuth({
-  secret: process.env.AUTH_SECRET || "dev-fallback-secret-for-ai-studio",
+  // sem valor padrão: um segredo conhecido deixaria qualquer um forjar sessões.
+  // Faltando AUTH_SECRET, o Auth.js recusa os pedidos (MissingSecret).
+  secret: process.env.AUTH_SECRET,
   trustHost: true,
   logger: {
     error(error) {
@@ -74,9 +88,23 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         email: { label: "E-mail", type: "email" },
         password: { label: "Senha", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
+
+        // fica aqui (e não só na action) porque o POST direto em
+        // /api/auth/callback/credentials também passa por este ponto
+        const ipHit = rateLimit(`login:ip:${clientIp(request.headers)}`, {
+          limit: LOGIN_LIMIT_PER_IP,
+          windowMs: LOGIN_WINDOW_MS,
+        });
+        const emailHit = rateLimit(
+          `login:email:${parsed.data.email.toLowerCase()}`,
+          { limit: LOGIN_LIMIT_PER_EMAIL, windowMs: LOGIN_WINDOW_MS },
+        );
+        if (!ipHit.allowed || !emailHit.allowed) {
+          throw new LoginRateLimitedError();
+        }
 
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email },

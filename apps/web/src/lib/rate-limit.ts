@@ -60,16 +60,35 @@ export function rateLimit(
 }
 
 /**
- * IP do cliente atrás de túnel/proxy. O primeiro valor de `x-forwarded-for` é o
- * único confiável (os demais podem ser forjados); na ausência, `x-real-ip`.
+ * IP do cliente atrás de túnel/proxy.
+ *
+ * O cliente controla o começo de `x-forwarded-for` (pode mandar o cabeçalho
+ * pronto, com qualquer IP); cada proxy só ACRESCENTA o endereço de quem falou
+ * com ele no fim. Por isso o valor confiável é o que o nosso proxy mais externo
+ * anotou: contando `TRUSTED_PROXY_HOPS` entradas a partir da direita (padrão 1:
+ * um proxy/túnel na frente do Next, como Cloudflare ou Vercel).
+ *
+ * `CLIENT_IP_HEADER` (ex.: `cf-connecting-ip`) tem prioridade, mas só deve ser
+ * definido quando TODO o tráfego passa por esse proxy — senão vira forjável.
  */
 export function clientIp(
   headers: { get(name: string): string | null },
 ): string {
+  const dedicated = process.env.CLIENT_IP_HEADER?.trim().toLowerCase();
+  if (dedicated) {
+    const value = headers.get(dedicated)?.trim();
+    if (value) return value;
+  }
+
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    const hops = Math.max(1, Number(process.env.TRUSTED_PROXY_HOPS) || 1);
+    const entries = forwarded
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    const trusted = entries[Math.max(0, entries.length - hops)];
+    if (trusted) return trusted;
   }
-  return headers.get("x-real-ip") ?? "local";
+  return headers.get("x-real-ip")?.trim() || "local";
 }
