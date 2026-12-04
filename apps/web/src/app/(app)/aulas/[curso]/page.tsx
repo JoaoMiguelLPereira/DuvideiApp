@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
+import { FlashcardsCta } from "@/components/flashcards-cta";
 import { CheckIcon } from "@/components/lesson-done-button";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import {
@@ -10,16 +11,19 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
+import { deckOf } from "@/content/flashcards";
 import { listsOf } from "@/content/listas";
 import { examsOf } from "@/content/provas";
 import {
   coursePath,
+  flashcardsCoursePath,
   lessonPath,
   resolveCourseByToken,
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { getDueCounts } from "@/server/flashcards";
 import { getCompletedLessons } from "@/server/lesson-progress";
 
 type Params = Promise<{ curso: string }>;
@@ -71,7 +75,14 @@ export default async function CursoPage({ params }: { params: Params }) {
   const area = findArea(course.area);
   const exams = examsOf(course.slug);
   const lists = listsOf(course.slug);
-  const completed = await getCompletedLessons(user.id, course.slug);
+  const cards = deckOf(course);
+  const [completed, dueCounts] = await Promise.all([
+    getCompletedLessons(user.id, course.slug),
+    cards.length > 0
+      ? getDueCounts(user.id, [{ slug: course.slug, cards }])
+      : Promise.resolve(null),
+  ]);
+  const deck = dueCounts?.get(course.slug);
 
   // só conta aulas que ainda existem no curso
   const doneCount = course.lessons.filter((lesson) => completed.has(lesson.slug)).length;
@@ -137,6 +148,17 @@ export default async function CursoPage({ params }: { params: Params }) {
           aula no fim dela.
         </p>
       </div>
+
+      {cards.length > 0 ? (
+        <FlashcardsCta
+          href={flashcardsCoursePath(user.id, course.slug)}
+          title={`Flashcards de ${course.title}`}
+          text={`${cards.length} cartões com as fórmulas e exemplos destas aulas.`}
+          due={deck?.due ?? 0}
+          action={deck && deck.due > 0 ? "Revisar agora" : "Estudar cartões"}
+          compact
+        />
+      ) : null}
 
       <div className="space-y-5">
         {course.modules.map((module) => (

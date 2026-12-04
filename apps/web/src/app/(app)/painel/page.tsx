@@ -6,6 +6,8 @@ import {
   dayKey,
   formatDuration,
   MIN_FEED_SESSION_SECONDS,
+  termOf,
+  WEEKDAY_NAMES,
 } from "@respondeaki/core";
 
 import { AgendaCard } from "@/components/agenda-card";
@@ -15,11 +17,19 @@ import { StudyTimer } from "@/components/study-timer";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
 import { cn, formatDateTime } from "@/lib/utils";
 import { listAgenda } from "@/server/agenda";
+import { listClassSlots } from "@/server/class-slots";
 import { listSubjectsForSelect } from "@/server/documents";
+import { listEnrollments } from "@/server/enrollments";
 import { getGoals, getStudyOverview } from "@/server/study";
 
 import { DeleteSessionButton } from "./delete-session-button";
@@ -31,12 +41,22 @@ export default async function PainelPage() {
   if (!user) redirect("/entrar");
 
   const today = dayKey(new Date());
-  const [overview, subjects, goals, agenda] = await Promise.all([
-    getStudyOverview(user.id),
-    listSubjectsForSelect(user.id),
-    getGoals(user.id),
-    listAgenda(user.id, today),
-  ]);
+  const term = termOf(today);
+  const [overview, subjects, goals, agenda, enrolled, slots] =
+    await Promise.all([
+      getStudyOverview(user.id),
+      listSubjectsForSelect(user.id),
+      getGoals(user.id),
+      listAgenda(user.id, today),
+      listEnrollments(user.id, term),
+      listClassSlots(user.id, term),
+    ]);
+
+  // as aulas de hoje na grade, em ordem de horário
+  const weekday = new Date(`${today}T12:00:00`).getDay();
+  const todayClasses = slots
+    .filter((slot) => slot.weekday === weekday)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const globalGoal = goals.find((goal) => goal.subjectId === null);
 
@@ -56,7 +76,11 @@ export default async function PainelPage() {
     : null;
 
   const cards = [
-    { label: "Hoje", value: formatDuration(overview.summary.todaySeconds), hint: "tempo estudado" },
+    {
+      label: "Hoje",
+      value: formatDuration(overview.summary.todaySeconds),
+      hint: "tempo estudado",
+    },
     {
       label: "Últimos 7 dias",
       value: formatDuration(overview.summary.weekSeconds),
@@ -118,7 +142,9 @@ export default async function PainelPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <StudyTimer active={active} subjects={subjects} />
+        <div data-tour="timer">
+          <StudyTimer active={active} subjects={subjects} />
+        </div>
 
         <Card>
           <CardHeader>
@@ -127,8 +153,8 @@ export default async function PainelPage() {
           <CardContent className="pt-2">
             {overview.recent.length === 0 ? (
               <p className="py-6 text-sm text-ink-500">
-                Nenhuma sessão ainda. Inicie o cronômetro ao lado — a primeira
-                é a mais difícil.
+                Nenhuma sessão ainda. Inicie o cronômetro ao lado — a primeira é
+                a mais difícil.
               </p>
             ) : (
               <ul className="divide-y divide-ink-100">
@@ -185,7 +211,86 @@ export default async function PainelPage() {
         </Card>
       </div>
 
-      <Card id="agenda" className="scroll-mt-20">
+      <Card id="materias" data-tour="materias" className="scroll-mt-20">
+        <CardHeader
+          className={cn(
+            "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
+            enrolled.length === 0 && "pb-4 sm:pb-5",
+          )}
+        >
+          <div>
+            <CardTitle>Minhas matérias</CardTitle>
+            <CardDescription>
+              {enrolled.length === 0
+                ? `Nenhuma matéria em ${term} ainda. Adicione as do período e os horários das aulas.`
+                : `${enrolled.length} ${enrolled.length === 1 ? "matéria" : "matérias"} em ${term}`}
+            </CardDescription>
+          </div>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <Link
+              href="/cronograma"
+              className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
+            >
+              Cronograma
+            </Link>
+            <Link
+              href="/materias"
+              className={buttonClass("primary", "sm", "flex-1 sm:flex-none")}
+            >
+              {enrolled.length === 0
+                ? "Adicionar matérias"
+                : "Editar matérias e grade"}
+            </Link>
+          </div>
+        </CardHeader>
+        {enrolled.length > 0 ? (
+          <CardContent className="space-y-4">
+            <ul className="flex flex-wrap gap-2">
+              {enrolled.map((subject) => (
+                <li
+                  key={subject.id}
+                  className="rounded-full bg-ink-100 px-3 py-1 text-xs font-medium text-ink-700"
+                >
+                  {subject.name}
+                </li>
+              ))}
+            </ul>
+            <div>
+              <p className="text-sm font-medium text-ink-600">
+                Aulas de hoje ({WEEKDAY_NAMES[weekday]})
+              </p>
+              {todayClasses.length === 0 ? (
+                <p className="mt-1 text-sm text-ink-400">
+                  Nenhuma aula na grade hoje.
+                </p>
+              ) : (
+                <ul className="mt-2 divide-y divide-ink-100">
+                  {todayClasses.map((slot) => (
+                    <li
+                      key={slot.id}
+                      className="flex items-center justify-between gap-3 py-2 text-sm"
+                    >
+                      <span className="min-w-0 truncate font-medium text-ink-800">
+                        {slot.subjectName}
+                        {slot.room ? (
+                          <span className="ml-2 font-normal text-ink-400">
+                            {slot.room}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="shrink-0 tabular-nums text-ink-500">
+                        {slot.startTime}–{slot.endTime}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </CardContent>
+        ) : null}
+      </Card>
+
+      <Card id="agenda" data-tour="agenda" className="scroll-mt-20">
         <CardHeader>
           <CardTitle>Agenda</CardTitle>
         </CardHeader>

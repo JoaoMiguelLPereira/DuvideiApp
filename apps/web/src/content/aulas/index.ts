@@ -82,7 +82,11 @@ import {
   circuitosMagneticos,
   transformadores,
 } from "./eletrica/ca-maquinas";
-import { circuitosCC, introEletricidade, transitorio } from "./eletrica/circuitos";
+import {
+  circuitosCC,
+  introEletricidade,
+  transitorio,
+} from "./eletrica/circuitos";
 import {
   conducao,
   conveccao,
@@ -104,7 +108,12 @@ import {
   maquinasFluxo,
 } from "./fenomenos/mecflu-2";
 import { dinamica, estatica } from "./mecanica/estatica-dinamica";
-import { cargasAxiais, flexao, tensaoDeformacao, torcao } from "./mecanica/resistencia-1";
+import {
+  cargasAxiais,
+  flexao,
+  tensaoDeformacao,
+  torcao,
+} from "./mecanica/resistencia-1";
 import {
   hiperestaticas,
   linhaElastica,
@@ -124,21 +133,40 @@ import { improprias } from "./calculo-2/improprias";
 import { series } from "./calculo-2/series";
 import { tecnicas } from "./calculo-2/tecnicas";
 import { c4EdoAplicacao, c4EdoHomogenea } from "./calculo-4/edo-segunda-ordem";
-import { c4Calor, c4EdpQuaisquer, c4Fourier, c4Laplace2D, c4Onda, c4ValorContorno } from "./calculo-4/fourier-edp";
-import { c4Laplace1, c4Laplace2, c4LaplaceEdo, c4LaplaceInversa, c4LaplaceTopicos } from "./calculo-4/laplace";
-import { c4Criterios1, c4Criterios2, c4IntroSeries, c4LimiteSequencia } from "./calculo-4/sequencias-series";
-import { c4EdoSeries, c4SeriesPotencia, c4Taylor } from "./calculo-4/series-potencia";
+import {
+  c4Calor,
+  c4EdpQuaisquer,
+  c4Fourier,
+  c4Laplace2D,
+  c4Onda,
+  c4ValorContorno,
+} from "./calculo-4/fourier-edp";
+import {
+  c4Laplace1,
+  c4Laplace2,
+  c4LaplaceEdo,
+  c4LaplaceInversa,
+  c4LaplaceTopicos,
+} from "./calculo-4/laplace";
+import {
+  c4Criterios1,
+  c4Criterios2,
+  c4IntroSeries,
+  c4LimiteSequencia,
+} from "./calculo-4/sequencias-series";
+import {
+  c4EdoSeries,
+  c4SeriesPotencia,
+  c4Taylor,
+} from "./calculo-4/series-potencia";
 import { duplas } from "./calculo-3/duplas";
 import { gradiente } from "./calculo-3/gradiente";
 import { parciais } from "./calculo-3/parciais";
 import { triplas } from "./calculo-3/triplas";
 import { derivadas } from "./derivadas";
-import { funcoes } from "./funcoes";
 import { integrais } from "./integrais";
 import { limites } from "./limites";
 import { algebra } from "./pre-calculo/algebra";
-import { equacoes } from "./pre-calculo/equacoes";
-import { expLogTrig } from "./pre-calculo/exp-log-trig";
 import { funcoesBasicas } from "./pre-calculo/funcoes";
 import {
   ciclosSegundaLei,
@@ -262,6 +290,19 @@ import {
   f4Schrodinger,
   f4TempoDistancia,
 } from "./fisica/f4-moderna";
+import { calculo1DerivadasNotes } from "./explicacoes/calculo-1-derivadas";
+import { calculo1DerivadasBasicoNotes } from "./explicacoes/calculo-1-derivadas-basico";
+import { calculo1IntegraisNotes } from "./explicacoes/calculo-1-integrais";
+import { calculo1IntegraisBasicoNotes } from "./explicacoes/calculo-1-integrais-basico";
+import { calculo2Notes } from "./explicacoes/calculo-2";
+import { calculo3Notes } from "./explicacoes/calculo-3";
+import { calculo4FourierEdpNotes } from "./explicacoes/calculo-4-fourier-edp";
+import { calculo4LaplaceNotes } from "./explicacoes/calculo-4-laplace";
+import { calculo4PotenciasEdoNotes } from "./explicacoes/calculo-4-potencias-edo";
+import { calculo4SequenciasSeriesNotes } from "./explicacoes/calculo-4-sequencias-series";
+import { preCalculoNotes } from "./explicacoes/pre-calculo";
+import { preCalculoBasicoNotes } from "./explicacoes/pre-calculo-basico";
+import type { LessonNotes } from "./explicacoes/types";
 import type { Lesson } from "./types";
 import { numeros, porcentagem, vetoresMatrizes } from "./ufrj/basica";
 import {
@@ -271,7 +312,13 @@ import {
   taxas,
   tecnicasDeDerivacao,
 } from "./ufrj/calculo-1-derivadas";
-import { arco, improprias1, metodos1, tfc, volumes } from "./ufrj/calculo-1-integrais";
+import {
+  arco,
+  improprias1,
+  metodos1,
+  tfc,
+  volumes,
+} from "./ufrj/calculo-1-integrais";
 import {
   extraDerivadasDeFuncoes,
   extraEsboco,
@@ -290,6 +337,13 @@ import {
 import { equacoesP3, funcoesP3 } from "./ufrj/equacoes-e-funcoes-p3";
 import { funcoesUfrj, inequacoes, polinomios } from "./ufrj/pre-calculo-p2";
 import { triangulos } from "./ufrj/triangulos";
+import { calculo1aModules } from "./uff/calculo-1a";
+import { calculo2aModules } from "./uff/calculo-2a";
+import { calculo2bModules } from "./uff/calculo-2b";
+import { calculo3aModules } from "./uff/calculo-3a";
+import { equacoesDiferenciaisModules } from "./uff/equacoes-diferenciais";
+import { fisica1Modules } from "./uff/fisica-1";
+import { fisica2Modules } from "./uff/fisica-2";
 import { trigonometria } from "./ufrj/trigonometria";
 
 export type Area = {
@@ -320,10 +374,79 @@ export type Course = {
   lessons: Lesson[];
 };
 
-function course(input: Omit<Course, "lessons" | "modules"> & ({ lessons: Lesson[] } | { modules: Module[] })): Course {
-  const modules =
-    "modules" in input ? input.modules : [{ title: "", lessons: input.lessons }];
-  return { ...input, modules, lessons: modules.flatMap((item) => item.lessons) };
+/** Explicações completas dos exercícios, escritas à parte (por matéria). */
+/** Junta arquivos de explicação que cobrem as mesmas aulas (por exemplo, níveis 0–1 e 2–3). */
+function mergeNotes(...parts: LessonNotes[]): LessonNotes {
+  const merged: LessonNotes = {};
+  for (const part of parts) {
+    for (const [lesson, notes] of Object.entries(part))
+      merged[lesson] = { ...merged[lesson], ...notes };
+  }
+  return merged;
+}
+
+const EXERCISE_NOTES: Record<string, LessonNotes> = {
+  "ufrj-pre-calculo": mergeNotes(preCalculoNotes, preCalculoBasicoNotes),
+  "ufrj-calculo-1": mergeNotes(
+    calculo1DerivadasNotes,
+    calculo1IntegraisNotes,
+    calculo1DerivadasBasicoNotes,
+    calculo1IntegraisBasicoNotes,
+  ),
+  "ufrj-calculo-2": calculo2Notes,
+  "ufrj-calculo-3": calculo3Notes,
+  "ufrj-calculo-4": mergeNotes(
+    calculo4SequenciasSeriesNotes,
+    calculo4PotenciasEdoNotes,
+    calculo4LaplaceNotes,
+    calculo4FourierEdpNotes,
+  ),
+};
+
+/**
+ * Junta as explicações aos exercícios da aula. Se o começo do enunciado não
+ * bater (a ordem mudou ou há erro de digitação), em desenvolvimento isso para
+ * tudo, para não mostrar a explicação no exercício errado.
+ */
+function withNotes(courseSlug: string, lesson: Lesson): Lesson {
+  const notes = EXERCISE_NOTES[courseSlug]?.[lesson.slug];
+  if (!notes) return lesson;
+  const exercises = lesson.exercises.map((group) => [
+    ...group,
+  ]) as Lesson["exercises"];
+  for (const [position, { check, ...extra }] of Object.entries(notes)) {
+    const [level, index] = position.split(".").map(Number);
+    const exercise = exercises[level]?.[index];
+    if (!exercise || !exercise.statement.startsWith(check)) {
+      if (process.env.NODE_ENV !== "production") {
+        throw new Error(
+          `Explicação ${courseSlug}/${lesson.slug} ${position} não bate com o enunciado.`,
+        );
+      }
+      continue;
+    }
+    exercises[level][index] = { ...exercise, ...extra };
+  }
+  return { ...lesson, exercises };
+}
+
+function course(
+  input: Omit<Course, "lessons" | "modules"> &
+    ({ lessons: Lesson[] } | { modules: Module[] }),
+): Course {
+  const rawModules =
+    "modules" in input
+      ? input.modules
+      : [{ title: "", lessons: input.lessons }];
+  const modules = rawModules.map((item) => ({
+    ...item,
+    lessons: item.lessons.map((lesson) => withNotes(input.slug, lesson)),
+  }));
+  return {
+    ...input,
+    modules,
+    lessons: modules.flatMap((item) => item.lessons),
+  };
 }
 
 /** A mesma aula com mais questões no fim de cada nível. */
@@ -342,57 +465,64 @@ function withExtra(lesson: Lesson, extra: Lesson["exercises"]): Lesson {
 export const areas: Area[] = [
   { slug: "calculo", title: "Cálculo", symbol: "π" },
   { slug: "fisica", title: "Física", symbol: "ħ" },
-  { slug: "algebra-linear", title: "Álgebra Linear e Geometria Analítica", symbol: "λ", short: "Álgebra Linear" },
-  { slug: "probabilidade", title: "Probabilidade e Estatística", symbol: "σ", short: "Probabilidade" },
+  {
+    slug: "algebra-linear",
+    title: "Álgebra Linear e Geometria Analítica",
+    symbol: "λ",
+    short: "Álgebra Linear",
+  },
+  {
+    slug: "probabilidade",
+    title: "Probabilidade e Estatística",
+    symbol: "σ",
+    short: "Probabilidade",
+  },
   { slug: "quimica", title: "Química", symbol: "pH" },
   { slug: "calculo-numerico", title: "Cálculo Numérico", symbol: "≈" },
-  { slug: "mecanica", title: "Mecânica e Resistência dos Materiais", symbol: "τ", short: "Mecânica" },
-  { slug: "fenomenos", title: "FenTrans, MecFlu, TransCal e TransMassa", symbol: "∇", short: "Fenômenos" },
+  {
+    slug: "mecanica",
+    title: "Mecânica e Resistência dos Materiais",
+    symbol: "τ",
+    short: "Mecânica",
+  },
+  {
+    slug: "fenomenos",
+    title: "FenTrans, MecFlu, TransCal e TransMassa",
+    symbol: "∇",
+    short: "Fenômenos",
+  },
   { slug: "eletrica", title: "Elétrica", symbol: "Ω" },
-  { slug: "operacoes-unitarias", title: "Operações Unitárias", symbol: "⇄", short: "Op. Unitárias" },
+  {
+    slug: "operacoes-unitarias",
+    title: "Operações Unitárias",
+    symbol: "⇄",
+    short: "Op. Unitárias",
+  },
   { slug: "termodinamica", title: "Termodinâmica", symbol: "Δ" },
-  { slug: "materiais", title: "Ciência dos Materiais", symbol: "ε", short: "Materiais" },
-  { slug: "controle", title: "Sistemas de Controle", symbol: "ζ", short: "Controle" },
+  {
+    slug: "materiais",
+    title: "Ciência dos Materiais",
+    symbol: "ε",
+    short: "Materiais",
+  },
+  {
+    slug: "controle",
+    title: "Sistemas de Controle",
+    symbol: "ζ",
+    short: "Controle",
+  },
   { slug: "programacao", title: "Programação", symbol: "{}" },
 ];
 
-export const institutions: Institution[] = [{ slug: "emec-586", short: "UFRJ" }];
+export const institutions: Institution[] = [
+  { slug: "emec-586", short: "UFRJ" },
+  { slug: "emec-572", short: "UFF" },
+];
 
 const UFRJ = "emec-586";
 
-/** Em cada área, na ordem em que uma matéria depende da outra. */
-export const courses: Course[] = [
-  course({
-    slug: "pre-calculo",
-    area: "calculo",
-    title: "Pré-Cálculo",
-    summary: "Álgebra, equações, funções, exponencial, logaritmo e trigonometria.",
-    lessons: [algebra, equacoes, funcoesBasicas, expLogTrig],
-  }),
-  course({
-    slug: "calculo-1",
-    area: "calculo",
-    title: "Cálculo 1",
-    summary: "Funções, limites, derivadas e integrais, do zero ao nível de prova.",
-    lessons: [funcoes, limites, derivadas, integrais],
-  }),
-  course({
-    slug: "calculo-2",
-    area: "calculo",
-    title: "Cálculo 2",
-    summary:
-      "Técnicas de integração, integrais impróprias, séries e equações diferenciais.",
-    lessons: [tecnicas, improprias, series, edo],
-  }),
-  course({
-    slug: "calculo-3",
-    area: "calculo",
-    title: "Cálculo 3",
-    summary:
-      "Várias variáveis: derivadas parciais, otimização, integrais duplas e triplas.",
-    lessons: [parciais, gradiente, duplas, triplas],
-  }),
-
+/** Matérias da UFRJ, na ordem em que uma depende da outra. */
+const ufrjCourses: Course[] = [
   // UFRJ: o conteúdo das três provas, na ordem do curso
   course({
     slug: "ufrj-pre-calculo",
@@ -409,7 +539,8 @@ export const courses: Course[] = [
           {
             ...algebra,
             title: "Potenciação e radiciação",
-            summary: "Potências, raízes, fatoração, frações algébricas e racionalização.",
+            summary:
+              "Potências, raízes, fatoração, frações algébricas e racionalização.",
           },
           porcentagem,
           vetoresMatrizes,
@@ -422,7 +553,10 @@ export const courses: Course[] = [
         symbol: "f(x)",
         lessons: [
           polinomios,
-          { ...funcoesUfrj, title: "Funções modular, exponencial e logarítmica" },
+          {
+            ...funcoesUfrj,
+            title: "Funções modular, exponencial e logarítmica",
+          },
           inequacoes,
           trigonometria,
           equacoesP3,
@@ -436,7 +570,8 @@ export const courses: Course[] = [
     area: "calculo",
     institution: UFRJ,
     title: "Cálculo 1",
-    summary: "Limites, derivadas, integrais e suas aplicações, na ordem da UFRJ.",
+    summary:
+      "Limites, derivadas, integrais e suas aplicações, na ordem da UFRJ.",
     modules: [
       {
         // a P1 da UFRJ cobra limites, continuidade e assíntotas
@@ -486,7 +621,8 @@ export const courses: Course[] = [
     area: "calculo",
     institution: UFRJ,
     title: "Cálculo 2",
-    summary: "Técnicas de integração, impróprias, séries e equações diferenciais.",
+    summary:
+      "Técnicas de integração, impróprias, séries e equações diferenciais.",
     lessons: [tecnicas, improprias, series, edo],
   }),
   course({
@@ -510,17 +646,38 @@ export const courses: Course[] = [
         symbol: "aₙ",
         lessons: [c4LimiteSequencia, c4IntroSeries, c4Criterios1, c4Criterios2],
       },
-      { title: "Série de Potência", symbol: "Σ", lessons: [c4SeriesPotencia, c4Taylor, c4EdoSeries] },
-      { title: "EDO de 2ª Ordem", symbol: "y″", lessons: [c4EdoHomogenea, c4EdoAplicacao] },
+      {
+        title: "Série de Potência",
+        symbol: "Σ",
+        lessons: [c4SeriesPotencia, c4Taylor, c4EdoSeries],
+      },
+      {
+        title: "EDO de 2ª Ordem",
+        symbol: "y″",
+        lessons: [c4EdoHomogenea, c4EdoAplicacao],
+      },
       {
         title: "Transformada de Laplace",
         symbol: "ℒ",
-        lessons: [c4Laplace1, c4Laplace2, c4LaplaceInversa, c4LaplaceTopicos, c4LaplaceEdo],
+        lessons: [
+          c4Laplace1,
+          c4Laplace2,
+          c4LaplaceInversa,
+          c4LaplaceTopicos,
+          c4LaplaceEdo,
+        ],
       },
       {
         title: "Série de Fourier e EDP",
         symbol: "uₓₓ",
-        lessons: [c4Fourier, c4ValorContorno, c4Calor, c4Onda, c4Laplace2D, c4EdpQuaisquer],
+        lessons: [
+          c4Fourier,
+          c4ValorContorno,
+          c4Calor,
+          c4Onda,
+          c4Laplace2D,
+          c4EdpQuaisquer,
+        ],
       },
     ],
   }),
@@ -535,10 +692,23 @@ export const courses: Course[] = [
       {
         title: "Matrizes e sistemas lineares",
         symbol: "A",
-        lessons: [matrizesOperacoes, parametrizacao, sistemasLineares, nucleoImagem],
+        lessons: [
+          matrizesOperacoes,
+          parametrizacao,
+          sistemasLineares,
+          nucleoImagem,
+        ],
       },
-      { title: "Determinantes", symbol: "det", lessons: [determinantes, determinantesAplicacoes] },
-      { title: "Vetores", symbol: "v", lessons: [vetoresPlanoEspaco, vetoresRn] },
+      {
+        title: "Determinantes",
+        symbol: "det",
+        lessons: [determinantes, determinantesAplicacoes],
+      },
+      {
+        title: "Vetores",
+        symbol: "v",
+        lessons: [vetoresPlanoEspaco, vetoresRn],
+      },
       {
         title: "Espaços vetoriais e transformações lineares",
         symbol: "T",
@@ -606,7 +776,12 @@ export const courses: Course[] = [
       {
         title: "Físico-Química",
         symbol: "ΔG",
-        lessons: [termodinamica, fenomenosSuperficie, eletroquimica, cineticaAvancada],
+        lessons: [
+          termodinamica,
+          fenomenosSuperficie,
+          eletroquimica,
+          cineticaAvancada,
+        ],
       },
       {
         title: "Outros assuntos de Química",
@@ -677,7 +852,8 @@ export const courses: Course[] = [
     area: "fenomenos",
     institution: UFRJ,
     title: "Fenômenos de Transporte",
-    summary: "Mecânica dos fluidos, transferência de calor e transferência de massa.",
+    summary:
+      "Mecânica dos fluidos, transferência de calor e transferência de massa.",
     modules: [
       {
         title: "Mecânica dos Fluidos",
@@ -693,7 +869,11 @@ export const courses: Course[] = [
           maquinasFluxo,
         ],
       },
-      { title: "Transferência de Calor", symbol: "q", lessons: [conducao, conveccao, radiacao] },
+      {
+        title: "Transferência de Calor",
+        symbol: "q",
+        lessons: [conducao, conveccao, radiacao],
+      },
       {
         title: "Transferência de Massa",
         symbol: "J",
@@ -770,7 +950,12 @@ export const courses: Course[] = [
       {
         title: "Fases, tratamentos e ligas",
         symbol: "γ",
-        lessons: [diagramaFases, transformacoesFases, tratamentoTermico, ligasMetalicas],
+        lessons: [
+          diagramaFases,
+          transformacoesFases,
+          tratamentoTermico,
+          ligasMetalicas,
+        ],
       },
     ],
   }),
@@ -788,7 +973,8 @@ export const courses: Course[] = [
     area: "programacao",
     institution: UFRJ,
     title: "Programação",
-    summary: "C, Python, Matlab e C++, do primeiro programa a ponteiros, classes e computação numérica.",
+    summary:
+      "C, Python, Matlab e C++, do primeiro programa a ponteiros, classes e computação numérica.",
     lessons: [linguagemC, linguagemPython, linguagemMatlab, linguagemCpp],
   }),
   course({
@@ -800,12 +986,52 @@ export const courses: Course[] = [
       "Vetores, cinemática, leis de Newton, energia, sistemas de partículas e dinâmica de rotação.",
     modules: [
       { title: "Grandezas Físicas", symbol: "m", lessons: [f1Vetores] },
-      { title: "Cinemática Retilínea", symbol: "g", lessons: [f1Velocidade, f1MRUV, f1Mov2D, f1Lancamento, f1Relativo] },
-      { title: "Cinemática Angular", symbol: "ω", lessons: [f1MCU, f1CircularAcelerado] },
-      { title: "Leis de Newton", symbol: "F", lessons: [f1LeisNewton, f1PesoNormalTracao, f1Atrito, f1ElasticaCentripeta] },
-      { title: "Energia", symbol: "K", lessons: [f1EnergiaCineticaPotencial, f1ConservacaoEnergia, f1Trabalho, f1ConservativasNao, f1EnergiaForca] },
-      { title: "Sistemas de Partículas", symbol: "p", lessons: [f1MomentoImpulso, f1ConservacaoMomento, f1Colisoes, f1CentroMassa] },
-      { title: "Dinâmica de Rotação", symbol: "I", lessons: [f1MomentoInercia, f1Torque, f1MomentoAngular] },
+      {
+        title: "Cinemática Retilínea",
+        symbol: "g",
+        lessons: [f1Velocidade, f1MRUV, f1Mov2D, f1Lancamento, f1Relativo],
+      },
+      {
+        title: "Cinemática Angular",
+        symbol: "ω",
+        lessons: [f1MCU, f1CircularAcelerado],
+      },
+      {
+        title: "Leis de Newton",
+        symbol: "F",
+        lessons: [
+          f1LeisNewton,
+          f1PesoNormalTracao,
+          f1Atrito,
+          f1ElasticaCentripeta,
+        ],
+      },
+      {
+        title: "Energia",
+        symbol: "K",
+        lessons: [
+          f1EnergiaCineticaPotencial,
+          f1ConservacaoEnergia,
+          f1Trabalho,
+          f1ConservativasNao,
+          f1EnergiaForca,
+        ],
+      },
+      {
+        title: "Sistemas de Partículas",
+        symbol: "p",
+        lessons: [
+          f1MomentoImpulso,
+          f1ConservacaoMomento,
+          f1Colisoes,
+          f1CentroMassa,
+        ],
+      },
+      {
+        title: "Dinâmica de Rotação",
+        symbol: "I",
+        lessons: [f1MomentoInercia, f1Torque, f1MomentoAngular],
+      },
     ],
   }),
   course({
@@ -816,10 +1042,46 @@ export const courses: Course[] = [
     summary:
       "Fluidos, termodinâmica, oscilações (MHS e MHA) e ondas mecânicas.",
     modules: [
-      { title: "Fluidos", symbol: "ρ", lessons: [f2IntroFluidos, f2Hidrostatica, f2Hidrodinamica] },
-      { title: "Termodinâmica", symbol: "T", lessons: [f2Temperatura, f2Calor, f2GasesIdeais, f2PrimeiraLei, f2Maquinas, f2SegundaLei] },
-      { title: "MHS e MHA", symbol: "k", lessons: [f2IntroMHS, f2MassaMola, f2EnergiaMHS, f2Pendulos, f2MHAForcadas] },
-      { title: "Ondas", symbol: "λ", lessons: [f2IntroOndas, f2OndasCorda, f2Interferencia, f2OndasSonoras, f2TubosBatimentos, f2Doppler] },
+      {
+        title: "Fluidos",
+        symbol: "ρ",
+        lessons: [f2IntroFluidos, f2Hidrostatica, f2Hidrodinamica],
+      },
+      {
+        title: "Termodinâmica",
+        symbol: "T",
+        lessons: [
+          f2Temperatura,
+          f2Calor,
+          f2GasesIdeais,
+          f2PrimeiraLei,
+          f2Maquinas,
+          f2SegundaLei,
+        ],
+      },
+      {
+        title: "MHS e MHA",
+        symbol: "k",
+        lessons: [
+          f2IntroMHS,
+          f2MassaMola,
+          f2EnergiaMHS,
+          f2Pendulos,
+          f2MHAForcadas,
+        ],
+      },
+      {
+        title: "Ondas",
+        symbol: "λ",
+        lessons: [
+          f2IntroOndas,
+          f2OndasCorda,
+          f2Interferencia,
+          f2OndasSonoras,
+          f2TubosBatimentos,
+          f2Doppler,
+        ],
+      },
     ],
   }),
   course({
@@ -830,9 +1092,35 @@ export const courses: Course[] = [
     summary:
       "Eletrostática, circuitos elétricos e magnetismo, até indução e circuitos CA.",
     modules: [
-      { title: "Eletricidade", symbol: "E", lessons: [f3Cargas, f3CampoPontual, f3CampoExtensos, f3Gauss, f3Potencial, f3Capacitores] },
-      { title: "Circuitos Elétricos", symbol: "i", lessons: [f3Corrente, f3ResistenciaOhm, f3PotenciaFem] },
-      { title: "Magnetismo", symbol: "B", lessons: [f3CampoForcaMagnetica, f3BiotSavart, f3Ampere, f3FaradayLenz, f3Inducao, f3CircuitosCA] },
+      {
+        title: "Eletricidade",
+        symbol: "E",
+        lessons: [
+          f3Cargas,
+          f3CampoPontual,
+          f3CampoExtensos,
+          f3Gauss,
+          f3Potencial,
+          f3Capacitores,
+        ],
+      },
+      {
+        title: "Circuitos Elétricos",
+        symbol: "i",
+        lessons: [f3Corrente, f3ResistenciaOhm, f3PotenciaFem],
+      },
+      {
+        title: "Magnetismo",
+        symbol: "B",
+        lessons: [
+          f3CampoForcaMagnetica,
+          f3BiotSavart,
+          f3Ampere,
+          f3FaradayLenz,
+          f3Inducao,
+          f3CircuitosCA,
+        ],
+      },
     ],
   }),
   course({
@@ -843,13 +1131,181 @@ export const courses: Course[] = [
     summary:
       "Ondas eletromagnéticas e luz, óptica geométrica e física, relatividade e física quântica.",
     modules: [
-      { title: "Ondas Eletromagnéticas e Luz", symbol: "c", lessons: [f4IntroOndasEM, f4EnergiaPoynting, f4MomentoPressao, f4Polarizacao] },
-      { title: "Fenômenos da Luz", symbol: "θ", lessons: [f4RefracaoReflexao, f4EfeitosRefracao] },
-      { title: "Óptica Física", symbol: "a", lessons: [f4Interferencia, f4FilmesFinos, f4Difracao, f4MultiplasFendas, f4Redes] },
-      { title: "Relatividade", symbol: "γ", lessons: [f4TempoDistancia, f4Lorentz, f4DopplerRelativistico, f4MomentoEnergiaRel] },
-      { title: "Quântica", symbol: "ψ", lessons: [f4Fotons, f4CorpoNegroCompton, f4Bohr, f4Dualidade, f4Schrodinger] },
+      {
+        title: "Ondas Eletromagnéticas e Luz",
+        symbol: "c",
+        lessons: [
+          f4IntroOndasEM,
+          f4EnergiaPoynting,
+          f4MomentoPressao,
+          f4Polarizacao,
+        ],
+      },
+      {
+        title: "Fenômenos da Luz",
+        symbol: "θ",
+        lessons: [f4RefracaoReflexao, f4EfeitosRefracao],
+      },
+      {
+        title: "Óptica Física",
+        symbol: "a",
+        lessons: [
+          f4Interferencia,
+          f4FilmesFinos,
+          f4Difracao,
+          f4MultiplasFendas,
+          f4Redes,
+        ],
+      },
+      {
+        title: "Relatividade",
+        symbol: "γ",
+        lessons: [
+          f4TempoDistancia,
+          f4Lorentz,
+          f4DopplerRelativistico,
+          f4MomentoEnergiaRel,
+        ],
+      },
+      {
+        title: "Quântica",
+        symbol: "ψ",
+        lessons: [
+          f4Fotons,
+          f4CorpoNegroCompton,
+          f4Bohr,
+          f4Dualidade,
+          f4Schrodinger,
+        ],
+      },
     ],
   }),
+];
+
+/** Resumos sem citar a faculdade, para a versão geral. */
+const GENERAL_SUMMARY: Record<string, string> = {
+  "ufrj-pre-calculo":
+    "Matemática básica e Pré-Cálculo: números, álgebra, funções, polinômios e trigonometria.",
+  "ufrj-calculo-1":
+    "Limites, derivadas, integrais e suas aplicações, do zero ao nível de prova.",
+};
+
+/**
+ * A versão geral (sem faculdade) tem exatamente as mesmas aulas e questões da
+ * UFRJ, só que sem as provas anteriores e as listas, que são da faculdade.
+ * O slug é o mesmo sem o "ufrj-" (Pré-Cálculo e Cálculo 1 a 3 mantêm o slug
+ * antigo, então o progresso e os flashcards de quem já estudava continuam).
+ */
+const generalCourses: Course[] = ufrjCourses.map(
+  ({ institution: _institution, ...item }) => ({
+    ...item,
+    slug: item.slug.replace(/^ufrj-/, ""),
+    summary: GENERAL_SUMMARY[item.slug] ?? item.summary,
+  }),
+);
+
+const UFF = "emec-572";
+
+/** Uma aula de um curso da UFRJ, já com as explicações dos exercícios. */
+function ufrjLesson(courseSlug: string, lessonSlug: string): Lesson {
+  const lesson = ufrjCourses
+    .find((item) => item.slug === courseSlug)
+    ?.lessons.find((item) => item.slug === lessonSlug);
+  if (!lesson) throw new Error(`Aula ${courseSlug}/${lessonSlug} não existe.`);
+  return lesson;
+}
+
+/** Matérias da UFF, na divisão de aulas da UFF, com o conteúdo que já existe. */
+const uffCalculo1a = course({
+  slug: "uff-calculo-1a",
+  area: "calculo",
+  institution: UFF,
+  title: "Cálculo IA",
+  summary:
+    "Pré-Cálculo, limites, derivadas, Taylor e integrais, na ordem da UFF.",
+  modules: calculo1aModules({ ufrj: ufrjLesson, derivadas, integrais }),
+});
+
+function uff1aLesson(lessonSlug: string): Lesson {
+  const lesson = uffCalculo1a.lessons.find((item) => item.slug === lessonSlug);
+  if (!lesson) throw new Error(`Aula uff-calculo-1a/${lessonSlug} não existe.`);
+  return lesson;
+}
+
+const uffCalculo2b = course({
+  slug: "uff-calculo-2b",
+  area: "calculo",
+  institution: UFF,
+  title: "Cálculo IIB",
+  summary:
+    "Cônicas, planos, funções de várias variáveis, otimização e Taylor, na ordem da UFF.",
+  modules: calculo2bModules({ ufrj: ufrjLesson }),
+});
+
+function uff2bLesson(lessonSlug: string): Lesson {
+  const lesson = uffCalculo2b.lessons.find((item) => item.slug === lessonSlug);
+  if (!lesson) throw new Error(`Aula uff-calculo-2b/${lessonSlug} não existe.`);
+  return lesson;
+}
+
+const uffCourses: Course[] = [
+  uffCalculo1a,
+  course({
+    slug: "uff-calculo-2a",
+    area: "calculo",
+    institution: UFF,
+    title: "Cálculo IIA",
+    summary:
+      "Integrais, aplicações de integrais e EDOs de 1ª e 2ª ordem, na ordem da UFF.",
+    modules: calculo2aModules({
+      ufrj: ufrjLesson,
+      uff1a: uff1aLesson,
+      integrais,
+    }),
+  }),
+  uffCalculo2b,
+  course({
+    slug: "uff-calculo-3a",
+    area: "calculo",
+    institution: UFF,
+    title: "Cálculo IIIA",
+    summary: "Integrais duplas e triplas e cônicas, na ordem da UFF.",
+    modules: calculo3aModules({ ufrj: ufrjLesson, uff2b: uff2bLesson }),
+  }),
+  course({
+    slug: "uff-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFF,
+    title: "Equações Diferenciais",
+    summary:
+      "Sequências e séries, séries de potência, transformada de Laplace e sistemas de EDO, na ordem da UFF.",
+    modules: equacoesDiferenciaisModules({ ufrj: ufrjLesson }),
+  }),
+  course({
+    slug: "uff-fisica-1",
+    area: "fisica",
+    institution: UFF,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, sistemas de partículas, energia, rotação, gravitação e MHS, na ordem da UFF.",
+    modules: fisica1Modules({ ufrj: ufrjLesson }),
+  }),
+  course({
+    slug: "uff-fisica-2",
+    area: "fisica",
+    institution: UFF,
+    title: "Física 2",
+    summary:
+      "Eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da UFF.",
+    modules: fisica2Modules({ ufrj: ufrjLesson }),
+  }),
+];
+
+/** Em cada área, a ordem do array é a ordem em que as matérias aparecem. */
+export const courses: Course[] = [
+  ...generalCourses,
+  ...ufrjCourses,
+  ...uffCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {

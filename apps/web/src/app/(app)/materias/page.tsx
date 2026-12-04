@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { addTerms, dayKey, termOf, termSchema } from "@respondeaki/core";
 
+import { SectionTabs, STUDY_TABS } from "@/components/section-tabs";
 import { buttonClass } from "@/components/ui/button";
 import {
   Card,
@@ -46,7 +47,16 @@ export default async function MateriasPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
+      <Link
+        href="/painel#materias"
+        className="text-sm font-medium text-link-700 hover:underline"
+      >
+        ← Painel
+      </Link>
+
+      <SectionTabs items={STUDY_TABS} current="/materias" label="Matérias e cronograma" />
+
+      <div data-tour="materias">
         <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
           Minhas matérias
         </h1>

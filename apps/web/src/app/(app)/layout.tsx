@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
 import { ActiveTimer } from "@/components/active-timer";
+import { AppTour } from "@/components/app-tour";
 import { AuthSync } from "@/components/auth-sync";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
@@ -50,11 +51,11 @@ export default async function AppLayout({
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
-    { href: "/painel", label: "Painel" },
-    { href: "/materias", label: "Matérias" },
-    { href: "/aulas", label: "Aulas" },
-    { href: "/flashcards", label: "Flashcards", short: "Cards" },
-    { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
+    // matérias e cronograma moram dentro do painel; flashcards, dentro das aulas
+    { href: "/painel", label: "Painel", also: ["/materias", "/cronograma"] },
+    { href: "/aulas", label: "Aulas", also: ["/flashcards"] },
+    { href: "/biblioteca", label: "Biblioteca", short: "PDFs", also: ["/enviar"] },
+    { href: "/grupos", label: "Grupos" },
     ...(isModerator(user)
       ? [{ href: "/moderacao", label: "Moderação", short: "Moderar" }]
       : []),
@@ -86,6 +87,19 @@ export default async function AppLayout({
                 @{user.handle}
               </p>
             </div>
+            <Link
+              href="/tutorial"
+              data-tour="ajuda"
+              aria-label="Ajuda: tutorial e avaliação do site"
+              title="Tutorial e avaliação"
+              className={buttonClass("ghost", "sm", "size-10 px-0 sm:size-9")}
+            >
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" />
+                <path d="M12 17h.01" />
+              </svg>
+            </Link>
             <ThemeToggle />
             <NotificationBell />
             <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
@@ -117,11 +131,20 @@ export default async function AppLayout({
       <SessionKeepalive />
       <AuthSync userId={user.id} />
       <BottomNav items={navItems} />
+      <AppTour userId={user.id} firstName={firstName} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
-        <p className="mx-auto w-full max-w-6xl px-4 text-xs text-ink-400 sm:px-6">
-          {APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.
-        </p>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-400 sm:px-6">
+          <p>{APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.</p>
+          <nav aria-label="Ajuda" className="flex gap-4">
+            <Link href="/tutorial" className="hover:text-ink-700 hover:underline">
+              Tutorial
+            </Link>
+            <Link href="/avaliar" className="hover:text-ink-700 hover:underline">
+              O que pode melhorar?
+            </Link>
+          </nav>
+        </div>
       </footer>
     </div>
   );

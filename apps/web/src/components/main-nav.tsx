@@ -58,6 +58,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="m15.5 5.5 3.5-1 2.5 14.5-3.5 1z" />
     </>
   ),
+  "/grupos": (
+    <>
+      <circle cx="9" cy="8.5" r="3" />
+      <path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" />
+      <circle cx="16.5" cy="9.5" r="2.4" />
+      <path d="M15.5 14.4c2.6-.3 4.6 1.2 5 4.1" />
+    </>
+  ),
   "/cronometro": (
     <>
       <circle cx="12" cy="13" r="7.5" />
@@ -93,6 +101,7 @@ export function MainNav({ items }: { items: NavItem[] }) {
             <Link
               key={item.href}
               href={item.href}
+              data-tour={`nav-${item.href}`}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5",
@@ -128,6 +137,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
+                  data-tour={`nav-${item.href}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-[color,transform] active:scale-95 sm:text-[11px]",

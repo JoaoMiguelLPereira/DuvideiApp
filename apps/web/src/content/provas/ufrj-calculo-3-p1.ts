@@ -119,7 +119,20 @@ export const c3_p1_2026_2: Exam = {
         r`**Limites:** $\big[(3-y)e^y\big]_0^2=e^2-3$. Então $I=\dfrac{e^2-3}{2}\approx2{,}19$.`,
       ],
       r`$I=\dfrac{e^2-3}{2}$`,
-      { solutionPlot: region2026_2_q1 },
+      {
+        solutionPlot: region2026_2_q1,
+        understand: r`São **duas integrais duplas somadas**, com o mesmo integrando $\frac{e^y}{2y+1}$. Cada uma descreve um pedaço do plano. A prova quer que você perceba que os dois pedaços juntos formam **uma região só**, e que nessa região a conta fica fácil se você integrar em $x$ primeiro.
+
+**O que você precisa saber antes:** (1) como desenhar a região a partir dos limites de uma integral dupla; (2) como trocar a ordem de integração ($dy\,dx\to dx\,dy$); (3) integração por partes.`,
+        hint: r`Não tente integrar $\frac{e^y}{2y+1}$ em $y$: não tem primitiva. **Desenhe as duas regiões, junte numa só e troque a ordem para $dx\,dy$.** Depois fatore o comprimento do intervalo em $x$: aparece um $2y+1$ que cancela.`,
+        pitfalls: [
+          r`Tentar resolver $\int\frac{e^y}{2y+1}dy$ na marra (substituição, partes...). Não existe primitiva elementar: é o sinal para trocar a ordem.`,
+          r`Trocar a ordem **sem desenhar**. Os limites novos saem do desenho, não de "inverter as letras".`,
+          r`Esquecer que $y=\sqrt{x+1}$ é a parábola **deitada** $x=y^2-1$ (só a metade de cima, porque a raiz é $\ge0$).`,
+          r`Errar o sinal no "por partes": $\int(2-y)e^ydy=(2-y)e^y+\int e^ydy$ (o $du=-dy$ vira $+$).`,
+        ],
+        takeaway: r`**Integrando sem primitiva numa integral dupla? Troque a ordem.** Receita: (1) desenhe a região a partir dos limites; (2) escolha a outra variável para ficar "por fora" e leia os novos limites no desenho, com retas paralelas ao eixo; (3) faça a integral de dentro (geralmente fica fácil) e procure algo que **cancele**. Duas integrais somadas com o mesmo integrando quase sempre viram uma só depois da troca.`,
+      },
     ),
     q(
       "Questão 2",
@@ -143,7 +156,20 @@ export const c3_p1_2026_2: Exam = {
         r`**(c) Somando:** os $\frac{3\pi}{16}$ se cancelam e $A=\frac{\sqrt3\pi}6-\frac{\sqrt3\pi}{12}=\dfrac{\sqrt3\,\pi}{12}\approx0{,}45$.`,
       ],
       r`(a) O ponto de encontro é $\left(\frac{\sqrt3}2,\frac{\sqrt3}2\right)$, sobre $y=x$. (b) Duas lúnulas entre as curvas. (c) Área $=\dfrac{\sqrt3\,\pi}{12}$.`,
-      { solutionPlot: region2026_2_q2 },
+      {
+        solutionPlot: region2026_2_q2,
+        understand: r`Temos um **círculo** (raio $\sqrt{3/2}$) e uma **elipse** (mais alta do que larga), os dois centrados na origem. (a) pede o ponto onde eles se cruzam; (b) pede para entender uma região escrita como "produto $\le0$"; (c) pede a área dessa região.
+
+**O que você precisa saber antes:** resolver sistema por substituição; regra de sinais de um produto; área em coordenadas polares, $A=\frac12\int r^2\,d\theta$.`,
+        hint: r`Produto $\le0$ significa **sinais opostos**: dentro de uma curva e fora da outra. As curvas trocam de posição em $\theta=\frac\pi4$. Use polares: área $=\frac12\int\left(r_{\text{fora}}^2-r_{\text{dentro}}^2\right)d\theta$, separando em $[0,\frac\pi4]$ e $[\frac\pi4,\frac\pi2]$.`,
+        pitfalls: [
+          r`Achar que $\Omega$ é "dentro das duas" ou "dentro de uma só". Produto $\le0$ = **exatamente uma** das expressões é negativa.`,
+          r`Usar a mesma curva por fora no quadrante inteiro. Abaixo de $y=x$ o círculo está por fora; acima, a elipse.`,
+          r`Escrever a área polar como $\int r\,d\theta$. O certo é $\frac12\int r^2\,d\theta$ (área de setor).`,
+          r`Travar em $\int\frac{d\theta}{1+2\cos^2\theta}$. O truque é dividir por $\cos^2\theta$ e substituir $u=\tan\theta$.`,
+        ],
+        takeaway: r`**Região "entre duas curvas centradas na origem" → polares.** Receita: (1) ache onde as curvas se cruzam (isso dá os ângulos que separam os pedaços); (2) em cada pedaço, veja qual curva está por fora; (3) some $\frac12\int\left(r_{\text{fora}}^2-r_{\text{dentro}}^2\right)d\theta$. Para elipse, escreva $r^2=\frac{1}{\cos^2\theta/a^2+\sin^2\theta/b^2}$ e integre com $u=\tan\theta$.`,
+      },
     ),
     q(
       "Questão 3",
@@ -157,6 +183,18 @@ export const c3_p1_2026_2: Exam = {
         r`**Por que a mudança é válida.** Em cada parábola $y=vx^2$ (com $v$ fixo), $u=x^2+v^2x^4$ só cresce com $x>0$: cada par $(u,v)$ vem de um único ponto. A transformação é injetora na região.`,
       ],
       r`$I=5$`,
+      {
+        understand: r`A região tem **quatro fronteiras curvas** (dois círculos e duas "parábolas", já que $y=0$ é o caso $\frac{y}{x^2}=0$). Em $x$ e $y$ ela é horrível de descrever; a prova quer uma **mudança de variáveis** que a transforme num retângulo.
+
+**O que você precisa saber antes:** mudança de variáveis em integral dupla, $dx\,dy=\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$, e o fato de que esse jacobiano é o **inverso** de $\frac{\partial(u,v)}{\partial(x,y)}$.`,
+        hint: r`Chame de $u$ e $v$ as expressões que aparecem nas fronteiras: $u=x^2+y^2$ e $v=\frac{y}{x^2}$. A região vira $2\le u\le12$, $0\le v\le1$. Calcule $\frac{\partial(u,v)}{\partial(x,y)}$ e compare com o integrando.`,
+        pitfalls: [
+          r`Tentar polares: o círculo fica bom, mas a parábola $y=x^2$ não. Quando as fronteiras vêm em pares "mesma expressão = constante", a mudança é $u,v$ = essas expressões.`,
+          r`Multiplicar pelo jacobiano errado. Você calcula $\frac{\partial(u,v)}{\partial(x,y)}$ (fácil), mas o $dx\,dy$ pede o **inverso** dele.`,
+          r`Ler $yx^{-2}=1$ como $y=x^{-2}$. É $\frac{y}{x^2}=1$, ou seja, $y=x^2$.`,
+        ],
+        takeaway: r`**Fronteiras do tipo $g(x,y)=a$, $g(x,y)=b$, $h(x,y)=c$, $h(x,y)=d$? Faça $u=g$, $v=h$.** A região vira um retângulo. Calcule $J=\frac{\partial(u,v)}{\partial(x,y)}$ (derivar é mais fácil que inverter) e use $dx\,dy=\frac{du\,dv}{|J|}$. Se o integrando for múltiplo de $J$, a integral vira só a área do retângulo.`,
+      },
     ),
     q(
       "Questão 4",
@@ -175,7 +213,20 @@ export const c3_p1_2026_2: Exam = {
         r`**(b) Integrando:** $\displaystyle\int_{\pi/2}^{5\pi/6}\cos3\theta\,d\theta=\left[\frac{\sin3\theta}3\right]_{\pi/2}^{5\pi/6}=\frac{\sin\frac{5\pi}2-\sin\frac{3\pi}2}{3}=\frac{1-(-1)}3=\frac23.$ Positivo, como deve ser: a integral de linha escalar de uma $f\ge0$ não pode dar negativa.`,
       ],
       r`(a) $r=\cos3\theta$. (b) $\displaystyle\int_Cf\,ds=\frac23$.`,
-      { solutionPlot: rose2026_2_q4 },
+      {
+        solutionPlot: rose2026_2_q4,
+        understand: r`A curva vem numa equação cartesiana feia. (a) pede para passá-la para polares (a dica entrega a identidade do $\cos3\theta$). (b) pede uma **integral de linha de função escalar** (o "$\int f\,ds$", que soma $f$ ao longo do comprimento da curva) só no pedaço do 2º quadrante.
+
+**O que você precisa saber antes:** $x=r\cos\theta$, $x^2+y^2=r^2$; o formato das rosáceas $r=\cos(n\theta)$; e o elemento de arco em polares, $ds=\sqrt{r^2+(r')^2}\,d\theta$.`,
+        hint: r`Em polares a curva é $r=\cos3\theta$. No 2º quadrante está a pétala inteira de $\theta=\frac\pi2$ a $\frac{5\pi}6$. Escreva $f$ e $ds$ em $\theta$: as duas raízes são iguais e se cancelam.`,
+        pitfalls: [
+          r`Confundir $\int_Cf\,ds$ (função escalar, usa o comprimento $ds$) com $\int_C\vec F\cdot d\vec r$ (campo vetorial). Aqui é o primeiro.`,
+          r`Usar $ds=r\,d\theta$. Isso só vale para círculo ($r$ constante). Em geral, $ds=\sqrt{r^2+(r')^2}\,d\theta$.`,
+          r`Pegar os limites errados da pétala. Teste: no meio da pétala ($\theta=\frac{2\pi}3$) $r=\cos2\pi=1$, o máximo; nas pontas, $r=0$.`,
+          r`Dar resposta negativa. Se $f\ge0$, $\int_Cf\,ds\ge0$ sempre: é uma soma de coisas positivas.`,
+        ],
+        takeaway: r`**Integral de linha escalar numa curva polar:** $\int_Cf\,ds=\int_{\theta_1}^{\theta_2}f\big(r\cos\theta,r\sin\theta\big)\sqrt{r^2+(r')^2}\,d\theta$. Em prova, a função quase sempre é escolhida para **cancelar a raiz do $ds$**: se aparecer uma raiz feia, procure a mesma raiz no $f$. Para achar a pétala de $r=\cos(n\theta)$, procure onde $r=0$ dos dois lados do ângulo onde $r$ é máximo.`,
+      },
     ),
   ],
 };

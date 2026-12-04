@@ -91,16 +91,27 @@ export function ExamQuestions({
                     <FunctionPlot plot={question.plot} id={`${idPrefix}-${index}`} />
                   ) : null}
 
-                  <Reveal show="Ver resolução" hide="Esconder resolução">
-                    <Solution steps={question.steps} answer={question.answer} />
-                    {question.solutionPlot ? (
-                      <div className="mt-4">
-                        <FunctionPlot
-                          plot={question.solutionPlot}
-                          id={`${idPrefix}-${index}-resolucao`}
-                        />
+                  {question.hint ? (
+                    <Reveal show="💡 Me dá só uma dica" hide="Esconder a dica">
+                      <div className="mt-3 overflow-x-auto overflow-y-hidden rounded-xl bg-brand-50/60 px-4 py-3 text-sm leading-relaxed text-ink-700 ring-1 ring-inset ring-brand-100">
+                        <MathText>{question.hint}</MathText>
                       </div>
-                    ) : null}
+                    </Reveal>
+                  ) : null}
+
+                  <Reveal show="Ver resolução" hide="Esconder resolução">
+                    <Solution
+                      steps={question.steps}
+                      answer={question.answer}
+                      understand={question.understand}
+                      pitfalls={question.pitfalls}
+                      takeaway={question.takeaway}
+                      figure={
+                        question.solutionPlot ? (
+                          <FunctionPlot plot={question.solutionPlot} id={`${idPrefix}-${index}-resolucao`} />
+                        ) : undefined
+                      }
+                    />
                   </Reveal>
                 </CardContent>
               </Card>

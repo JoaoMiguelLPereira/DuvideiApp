@@ -57,6 +57,12 @@ export type LessonExercise = {
   hint: string;
   steps: string[];
   answer: string;
+  /** "Entendendo a questão": o que se pede e o que é preciso saber antes */
+  understand?: string;
+  /** "Onde a galera erra": as armadilhas */
+  pitfalls?: string[];
+  /** "Leve para a prova": a receita que serve para exercícios parecidos */
+  takeaway?: string;
 };
 
 /** Do mais simples ao mais difícil. */
