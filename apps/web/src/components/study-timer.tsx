@@ -235,14 +235,15 @@ export function StudyTimer({
                 type="checkbox"
                 checked={isPublic}
                 onChange={(event) => setIsPublic(event.target.checked)}
-                className="size-4 rounded border-white/30 accent-brand-500"
+                className="size-4 rounded border-white/30"
+                style={{ accentColor: "var(--timer-ring)" }}
               />
               Publicar no meu perfil
             </label>
 
             <Button
-              variant="secondary"
-              className="w-full dark:bg-brand-600 dark:text-white dark:ring-0 dark:hover:bg-brand-700"
+              variant="primary"
+              className="fokar-timer-cta w-full"
               disabled={pending || addingSubject}
               onClick={() =>
                 void startSession({

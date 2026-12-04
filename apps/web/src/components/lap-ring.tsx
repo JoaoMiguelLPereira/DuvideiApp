@@ -147,8 +147,12 @@ export function LapRing({
           r={RADIUS}
           fill="none"
           strokeWidth={STROKE}
-          className={lap === 0 ? (onDark ? "stroke-white/12" : "stroke-ink-200") : undefined}
-          style={lap === 0 ? undefined : { stroke: lapColor(lap - 1), opacity: 0.3 }}
+          // parado ou na primeira volta, o trilho já mostra as cores do tema, bem de leve
+          style={
+            lap === 0
+              ? { stroke: `url(#${gradientId})`, opacity: onDark ? 0.28 : 0.22 }
+              : { stroke: lapColor(lap - 1), opacity: 0.3 }
+          }
         />
 
         {/* volta atual; a key nova a cada volta evita o anel "voltar" animado */}

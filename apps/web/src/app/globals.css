@@ -636,6 +636,7 @@
   --timer-ring-2: #5c87ff;
   --timer-panel-from: #15161a;
   --timer-panel-to: #1f2747;
+  --timer-on-ring: #ffffff;
 }
 
 :root[data-theme="obsidian"] {
@@ -647,6 +648,7 @@
   --timer-ring-2: #ffc2a3;
   --timer-panel-from: #1f222b;
   --timer-panel-to: #33211b;
+  --timer-on-ring: #1d0f0a;
 }
 
 :root[data-theme="netflix"] {
@@ -654,6 +656,7 @@
   --timer-ring-2: #ff6b4a;
   --timer-panel-from: #101012;
   --timer-panel-to: #2e0a0e;
+  --timer-on-ring: #ffffff;
 }
 
 :root[data-theme="violet"] {
@@ -661,6 +664,7 @@
   --timer-ring-2: #cbe2fe;
   --timer-panel-from: #10288c;
   --timer-panel-to: #4b0090;
+  --timer-on-ring: #1b1040;
 }
 
 :root[data-theme="cobalt"] {
@@ -672,6 +676,7 @@
   --timer-ring-2: #dbe6ff;
   --timer-panel-from: #131a4a;
   --timer-panel-to: #2340ed;
+  --timer-on-ring: #0b1a4a;
 }
 
 :root[data-theme="midnight"] {
@@ -683,6 +688,7 @@
   --timer-ring-2: #2dd4bf;
   --timer-panel-from: #0a0f1a;
   --timer-panel-to: #14263f;
+  --timer-on-ring: #ffffff;
 }
 
 :root[data-theme="dusk"] {
@@ -690,6 +696,7 @@
   --timer-ring-2: #ff3d55;
   --timer-panel-from: #171a3a;
   --timer-panel-to: #3b1328;
+  --timer-on-ring: #ffffff;
 }
 
 :root[data-theme="dawn"] {
@@ -697,6 +704,7 @@
   --timer-ring-2: #ffc93c;
   --timer-panel-from: #142449;
   --timer-panel-to: #2e2440;
+  --timer-on-ring: #ffffff;
 }
 
 :root[data-theme="marigold"] {
@@ -704,6 +712,16 @@
   --timer-ring-2: #f3d58d;
   --timer-panel-from: #2f4366;
   --timer-panel-to: #1b2234;
+  --timer-on-ring: #1b2234;
+}
+
+/* Botão "Iniciar sessão" do cronômetro, nas cores do anel do tema */
+.fokar-timer-cta {
+  background-image: linear-gradient(135deg, var(--timer-ring), var(--timer-ring-2));
+  color: var(--timer-on-ring, #ffffff);
+}
+.fokar-timer-cta:hover {
+  filter: brightness(1.08);
 }
 
 /* Painel do cronômetro (card do painel e cronômetro flutuante) */
