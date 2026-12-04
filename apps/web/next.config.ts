@@ -24,11 +24,13 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    // 'unsafe-inline'/'unsafe-eval' existem por causa do dev (HMR) e dos scripts
-    // inline que o Next injeta; em produção, remova os dois e adicione nonces.
+    // 'unsafe-eval' só no dev (HMR/React Refresh); o build de produção não
+    // precisa. 'unsafe-inline' fica pelos scripts inline do Next e do tema —
+    // tirá-lo exige nonces (CSP montada no middleware).
+    const isDev = process.env.NODE_ENV !== "production";
     const contentSecurityPolicy = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",

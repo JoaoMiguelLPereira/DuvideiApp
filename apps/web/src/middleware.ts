@@ -132,17 +132,44 @@ export function middleware(request: NextRequest) {
   if (hasSessionCookie(request)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
-  // atrás de proxy ou túnel, nextUrl traz o endereço interno do servidor
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  if (host) url.host = host;
-  if (host && !host.includes(":")) url.port = "";
-  if (proto === "http" || proto === "https") url.protocol = proto;
+  const appUrl = configuredOrigin();
+  if (appUrl) {
+    // endereço oficial do site: cabeçalho nenhum do pedido escolhe o destino
+    url.protocol = appUrl.protocol;
+    url.host = appUrl.host;
+  } else {
+    // dev (celular na rede, túnel ngrok/cloudflared) ou produção sem
+    // NEXT_PUBLIC_APP_URL: atrás de proxy, nextUrl traz o endereço interno,
+    // então usa o host que o proxy repassou
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    if (host) url.host = host;
+    if (host && !host.includes(":")) url.port = "";
+    if (proto === "http" || proto === "https") url.protocol = proto;
+  }
   url.pathname = "/entrar";
   url.search = "";
   url.searchParams.set("de", pathname);
 
   return NextResponse.redirect(url);
+}
+
+/**
+ * Origem pública do site (NEXT_PUBLIC_APP_URL), só em produção. Com ela, o redirect
+ * para o login não depende de `x-forwarded-host`/`host`, que o cliente pode
+ * forjar para mandar a pessoa a outro domínio ou envenenar um cache.
+ */
+function configuredOrigin(): URL | null {
+  // no dev o .env aponta para localhost; seguir isso quebraria o acesso pelo
+  // celular ou por túnel
+  if (process.env.NODE_ENV !== "production") return null;
+  const value = process.env.NEXT_PUBLIC_APP_URL;
+  if (!value) return null;
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
 }
 
 export const config = {

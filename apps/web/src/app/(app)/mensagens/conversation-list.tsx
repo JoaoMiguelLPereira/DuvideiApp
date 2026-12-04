@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { formatShortTime, MESSAGES_CHANGED } from "@/lib/messages";
 import type { ConversationItem } from "@/lib/social";
-import { cn } from "@/lib/utils";
+import { cn, safeDecode } from "@/lib/utils";
 
 /** A conversa aberta avisa na hora (MESSAGES_CHANGED); isto cobre as outras. */
 const REFRESH_MS = 30_000;
@@ -19,7 +19,7 @@ export function ConversationList() {
   const [failed, setFailed] = useState(false);
 
   const openHandle = pathname.startsWith("/mensagens/")
-    ? decodeURIComponent(pathname.slice("/mensagens/".length)).toLowerCase()
+    ? safeDecode(pathname.slice("/mensagens/".length)).toLowerCase()
     : null;
 
   /** em segundo plano, só confere com a aba à vista */

@@ -69,6 +69,8 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
     publicSessionsCount,
   } = profile;
 
+  // o @ da sessão é relido do banco a cada pedido (lib/auth.ts), então vale
+  // como identidade aqui
   const isOwn = viewer?.handle === user.handle;
   const highlights = await listHighlights(user.handle);
   const affinity = viewer

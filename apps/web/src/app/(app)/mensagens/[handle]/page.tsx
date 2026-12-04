@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@respondeaki/db";
 
 import { getCurrentUser } from "@/lib/session";
+import { safeDecode } from "@/lib/utils";
 import { getAvatarUrl } from "@/server/avatars";
 
 import { ChatThread } from "./chat-thread";
@@ -12,7 +13,7 @@ type Params = Promise<{ handle: string }>;
 
 async function findPerson(handle: string) {
   return prisma.user.findUnique({
-    where: { handle: decodeURIComponent(handle).toLowerCase() },
+    where: { handle: safeDecode(handle).toLowerCase() },
     select: { id: true, name: true, handle: true },
   });
 }

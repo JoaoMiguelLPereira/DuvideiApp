@@ -161,7 +161,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       user.sessionEpoch = dbUser.sessionEpoch;
       return true;
     },
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.handle = user.handle;
@@ -169,21 +169,12 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         token.epoch = user.sessionEpoch ?? 0;
       }
 
-      // onboarding do @: `updateSession` manda o novo handle, o cookie acompanha
-      if (
-        trigger === "update" &&
-        typeof session?.user?.handle === "string" &&
-        session.user.handle
-      ) {
-        token.handle = session.user.handle;
-      }
-
       // revogação de sessão: o epoch muda quando a senha é redefinida (ou a
       // conta é apagada), então um token antigo deixa de valer na próxima ida.
       if (typeof token.id === "string" && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { sessionEpoch: true, role: true },
+          select: { sessionEpoch: true, role: true, handle: true },
         });
         if (!dbUser) {
           // conta apagada: derruba a sessão
@@ -197,6 +188,10 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         token.epoch = dbUser.sessionEpoch;
         // o papel acompanha o banco: promover ou rebaixar vale sem novo login
         token.role = dbUser.role;
+        // o @ também vem do banco, nunca do pedido: `update()` da sessão aceita
+        // dados do navegador e deixaria alguém se passar pelo @ de outra pessoa.
+        // Depois do onboarding do @, `updateSession` só força esta releitura.
+        token.handle = dbUser.handle;
       }
 
       // rede de segurança: se o id do banco não veio no login, resolve pelo e-mail

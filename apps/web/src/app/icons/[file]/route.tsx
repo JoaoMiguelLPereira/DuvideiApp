@@ -24,7 +24,8 @@ export async function GET(
   { params }: { params: Promise<{ file: string }> },
 ) {
   const { file } = await params;
-  const icon = ICONS[file];
+  // hasOwn: "__proto__"/"constructor" não podem virar ícone
+  const icon = Object.hasOwn(ICONS, file) ? ICONS[file] : undefined;
   if (!icon) return new Response("Not found", { status: 404 });
 
   const { size, maskable } = icon;
