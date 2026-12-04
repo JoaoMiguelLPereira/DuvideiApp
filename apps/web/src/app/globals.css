@@ -560,9 +560,166 @@
   --series-other-text: #ffffff;
 }
 
-/* Fundo em gradiente diagonal dos temas Crepúsculo e Alvorada */
+/* Tema Calêndula (claro pérola com azul-marinho e calêndula) */
+:root[data-theme="marigold"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(229, 158, 44, 0.3);
+  --aura-cobalt: rgba(47, 67, 102, 0.22);
+  --aura-soft: rgba(243, 213, 141, 0.55);
+  --orb-primary: rgba(229, 158, 44, 0.92);
+  --orb-primary-mid: rgba(243, 213, 141, 0.6);
+  --orb-secondary: rgba(47, 67, 102, 0.88);
+  --orb-secondary-mid: rgba(93, 114, 153, 0.36);
+  --theme-gradient-from: rgba(243, 213, 141, 0.38);
+  --theme-gradient-to: rgba(47, 67, 102, 0.08);
+
+  --color-surface: #fffaf2;
+  --color-panel: #2f4366;
+
+  --color-ink-50: #fbebd3;
+  --color-ink-100: #f4e0c3;
+  --color-ink-200: #e9d3b2;
+  --color-ink-300: #cfbc9e;
+  --color-ink-400: #8e877c;
+  --color-ink-500: #6b6a6c;
+  --color-ink-600: #4f5463;
+  --color-ink-700: #3a4254;
+  --color-ink-800: #262f42;
+  --color-ink-900: #1b2234;
+
+  --color-brand-50: #eef1f6;
+  --color-brand-100: #dce2ec;
+  --color-brand-200: #bcc7d9;
+  --color-brand-300: #8e9fbc;
+  --color-brand-400: #5d7299;
+  --color-brand-500: #42577d;
+  --color-brand-600: #2f4366;
+  --color-brand-700: #263755;
+  --color-brand-800: #1f2d46;
+  --color-brand-900: #18233a;
+
+  --color-accent-50: #fdf4e4;
+  --color-accent-100: #fae5bf;
+  --color-accent-200: #f3d58d;
+  --color-accent-300: #eebb63;
+  --color-accent-400: #e9a940;
+  --color-accent-500: #e59e2c;
+  --color-accent-600: #c98318;
+  --color-accent-700: #9d6511;
+
+  --color-link-600: #2f4366;
+  --color-link-700: #263755;
+  --color-link-800: #1f2d46;
+
+  --series-1: #2f4366;
+  --series-1-text: #ffffff;
+  --series-2: #e59e2c;
+  --series-3: #17a575;
+  --series-4: #c4563a;
+  --series-5: #e06a99;
+  --series-6: #108843;
+  --series-7: #6658e8;
+  --series-8: #e34948;
+  --series-other: #cfbc9e;
+  --series-other-text: #1b2234;
+}
+
+/*
+ * Cronômetro: cada tema tem seu anel (gradiente de --timer-ring a --timer-ring-2)
+ * e seu painel (gradiente de --timer-panel-from a --timer-panel-to), para o
+ * cronômetro mudar de cara junto com o tema, e não só no Netflix.
+ */
+:root,
+:root[data-theme="solstice"] {
+  --timer-ring: #f2643b;
+  --timer-ring-2: #5c87ff;
+  --timer-panel-from: #15161a;
+  --timer-panel-to: #1f2747;
+}
+
+:root[data-theme="obsidian"] {
+  --orb-primary: rgba(246, 116, 73, 0.9);
+  --orb-primary-mid: rgba(250, 160, 120, 0.5);
+  --orb-secondary: rgba(82, 125, 255, 0.7);
+  --orb-secondary-mid: rgba(82, 125, 255, 0.28);
+  --timer-ring: #f67449;
+  --timer-ring-2: #ffc2a3;
+  --timer-panel-from: #1f222b;
+  --timer-panel-to: #33211b;
+}
+
+:root[data-theme="netflix"] {
+  --timer-ring: #e50914;
+  --timer-ring-2: #ff6b4a;
+  --timer-panel-from: #101012;
+  --timer-panel-to: #2e0a0e;
+}
+
+:root[data-theme="violet"] {
+  --timer-ring: #ffb3cf;
+  --timer-ring-2: #cbe2fe;
+  --timer-panel-from: #10288c;
+  --timer-panel-to: #4b0090;
+}
+
+:root[data-theme="cobalt"] {
+  --orb-primary: rgba(125, 211, 252, 0.85);
+  --orb-primary-mid: rgba(186, 230, 253, 0.45);
+  --orb-secondary: rgba(35, 64, 237, 0.9);
+  --orb-secondary-mid: rgba(93, 136, 252, 0.36);
+  --timer-ring: #7dd3fc;
+  --timer-ring-2: #dbe6ff;
+  --timer-panel-from: #131a4a;
+  --timer-panel-to: #2340ed;
+}
+
+:root[data-theme="midnight"] {
+  --orb-primary: rgba(45, 212, 191, 0.7);
+  --orb-primary-mid: rgba(94, 234, 212, 0.32);
+  --orb-secondary: rgba(93, 136, 252, 0.85);
+  --orb-secondary-mid: rgba(56, 96, 248, 0.34);
+  --timer-ring: #5d88fc;
+  --timer-ring-2: #2dd4bf;
+  --timer-panel-from: #0a0f1a;
+  --timer-panel-to: #14263f;
+}
+
+:root[data-theme="dusk"] {
+  --timer-ring: #3d6dff;
+  --timer-ring-2: #ff3d55;
+  --timer-panel-from: #171a3a;
+  --timer-panel-to: #3b1328;
+}
+
+:root[data-theme="dawn"] {
+  --timer-ring: #2f6bff;
+  --timer-ring-2: #ffc93c;
+  --timer-panel-from: #142449;
+  --timer-panel-to: #2e2440;
+}
+
+:root[data-theme="marigold"] {
+  --timer-ring: #e59e2c;
+  --timer-ring-2: #f3d58d;
+  --timer-panel-from: #2f4366;
+  --timer-panel-to: #1b2234;
+}
+
+/* Painel do cronômetro (card do painel e cronômetro flutuante) */
+.fokar-timer-panel {
+  background-color: var(--color-panel);
+  background-image: linear-gradient(
+    150deg,
+    var(--timer-panel-from, var(--color-panel)) 0%,
+    var(--timer-panel-to, var(--color-panel)) 100%
+  );
+}
+
+/* Fundo em gradiente diagonal dos temas Crepúsculo, Alvorada e Calêndula */
 :root[data-theme="dusk"] body,
-:root[data-theme="dawn"] body {
+:root[data-theme="dawn"] body,
+:root[data-theme="marigold"] body {
   background-image: linear-gradient(
     145deg,
     var(--theme-gradient-from) 0%,

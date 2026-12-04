@@ -63,7 +63,7 @@ export function StudyTimer({
   const lap = Math.floor(elapsed / LAP_SECONDS);
 
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-panel p-5 text-white shadow-sm sm:p-6">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl fokar-timer-panel p-5 text-white shadow-sm sm:p-6">
       <div
         aria-hidden
         className="fokar-orb pointer-events-none -top-16 -right-12 absolute size-64 rounded-full opacity-75 blur-2xl"
