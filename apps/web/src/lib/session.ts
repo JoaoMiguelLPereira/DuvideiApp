@@ -34,6 +34,10 @@ export function isModerator(
   return user?.role === "MODERATOR" || user?.role === "ADMIN";
 }
 
+export function isAdmin(user: Pick<SessionUser, "role"> | null): boolean {
+  return user?.role === "ADMIN";
+}
+
 export type VerifiedUserResult =
   | { ok: true; user: SessionUser }
   | { ok: false; reason: "unauthenticated" | "unverified" };
