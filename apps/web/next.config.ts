@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // IP da rede local (celular no mesmo Wi-Fi); vale só para `next dev`
   allowedDevOrigins: [
     "*.trycloudflare.com",
+    "*.ngrok-free.dev",
+    "*.ngrok-free.app",
     "10.*.*.*",
     "172.*.*.*",
     "192.168.*.*",
