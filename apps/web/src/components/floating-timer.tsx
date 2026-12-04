@@ -253,7 +253,7 @@ function FloatingPanel({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       className={cn(
-        "fixed z-40 max-w-[calc(100vw-2rem)] touch-none select-none bg-panel text-white shadow-xl ring-1 ring-white/15",
+        "fixed z-40 max-w-[calc(100vw-2rem)] touch-none select-none fokar-timer-panel text-white shadow-xl ring-1 ring-white/15",
         dragging ? "cursor-grabbing" : "cursor-grab",
         mini && "flex items-center gap-2.5 rounded-full py-1.5 pl-4 pr-1.5",
         size === "medio" && "w-64 rounded-2xl p-4",

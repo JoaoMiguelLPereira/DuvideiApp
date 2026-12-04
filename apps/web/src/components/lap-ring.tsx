@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -31,15 +31,22 @@ const TICKS = Array.from({ length: 40 }, (_, minute) => {
   };
 });
 
+/** Escurece `color` conforme a volta, até um limite para o anel não sumir no fundo. */
+function shade(color: string, lap: number): string {
+  const darken = Math.min(lap * 14, 70);
+  return darken === 0 ? color : `color-mix(in oklab, ${color}, black ${darken}%)`;
+}
+
+/** Cores do anel definidas por tema em globals.css (`--timer-ring` e `--timer-ring-2`). */
+const RING_START = "var(--timer-ring, var(--color-brand-500))";
+const RING_END = "var(--timer-ring-2, var(--timer-ring, var(--color-brand-500)))";
+
 /**
- * Cor da volta `lap` (0 = primeira): o destaque do tema, cada volta concluída
- * puxando mais para o preto, até um limite para o anel não sumir no fundo.
+ * Cor da volta `lap` (0 = primeira): a cor do cronômetro no tema, cada volta
+ * concluída puxando mais para o preto.
  */
 export function lapColor(lap: number): string {
-  const darken = Math.min(lap * 14, 70);
-  return darken === 0
-    ? "var(--color-brand-500)"
-    : `color-mix(in oklab, var(--color-brand-500), black ${darken}%)`;
+  return shade(RING_START, lap);
 }
 
 export function formatClock(totalSeconds: number): string {
@@ -91,6 +98,8 @@ export function LapRing({
   const lap = Math.floor(elapsed / LAP_SECONDS);
   const progress = (elapsed % LAP_SECONDS) / LAP_SECONDS;
   const current = lapColor(lap);
+  const currentEnd = shade(RING_END, lap);
+  const gradientId = `anel-${useId().replace(/:/g, "")}`;
   const offset = CIRCUMFERENCE * (1 - progress);
   const tipAngle = progress * 2 * Math.PI;
 
@@ -100,6 +109,16 @@ export function LapRing({
       style={style}
     >
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full -rotate-90" aria-hidden>
+        {/*
+          com o -90°, o eixo y do SVG vira o horizontal da tela: o arco começa
+          à direita na cor inicial do tema e termina à esquerda na final
+        */}
+        <defs>
+          <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={0} y1={SIZE} x2={0} y2={0}>
+            <stop offset="0%" style={{ stopColor: current, transition: "stop-color 0.6s ease" }} />
+            <stop offset="100%" style={{ stopColor: currentEnd, transition: "stop-color 0.6s ease" }} />
+          </linearGradient>
+        </defs>
         {TICKS.map((tick) => (
           <line
             key={tick.minute}
@@ -128,8 +147,12 @@ export function LapRing({
           r={RADIUS}
           fill="none"
           strokeWidth={STROKE}
-          className={lap === 0 ? (onDark ? "stroke-white/12" : "stroke-ink-200") : undefined}
-          style={lap === 0 ? undefined : { stroke: lapColor(lap - 1), opacity: 0.3 }}
+          // parado ou na primeira volta, o trilho já mostra as cores do tema, bem de leve
+          style={
+            lap === 0
+              ? { stroke: `url(#${gradientId})`, opacity: onDark ? 0.28 : 0.22 }
+              : { stroke: lapColor(lap - 1), opacity: 0.3 }
+          }
         />
 
         {/* volta atual; a key nova a cada volta evita o anel "voltar" animado */}
@@ -144,10 +167,10 @@ export function LapRing({
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={offset}
           style={{
-            stroke: current,
+            stroke: `url(#${gradientId})`,
             opacity: hidden || !running ? 0 : paused ? 0.45 : 1,
             filter: `drop-shadow(0 0 18px ${current})`,
-            transition: "stroke-dashoffset 1s linear, opacity 0.3s ease, stroke 0.6s ease",
+            transition: "stroke-dashoffset 1s linear, opacity 0.3s ease",
           }}
         />
 
@@ -161,7 +184,7 @@ export function LapRing({
             className="fill-white"
             style={{
               opacity: paused ? 0.5 : 0.95,
-              filter: `drop-shadow(0 0 10px ${current})`,
+              filter: `drop-shadow(0 0 10px ${currentEnd})`,
               transition: "cx 1s linear, cy 1s linear, opacity 0.3s ease",
             }}
           />
@@ -192,7 +215,9 @@ export function LapDots({ laps, className }: { laps: number; className?: string 
         <span
           key={index}
           className="size-3 rounded-full ring-1 ring-black/10"
-          style={{ background: lapColor(index) }}
+          style={{
+            background: `linear-gradient(135deg, ${lapColor(index)}, ${shade(RING_END, index)})`,
+          }}
           title={`Volta ${index + 1} concluída`}
         />
       ))}

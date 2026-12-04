@@ -8,7 +8,8 @@ export type ThemeId =
   | "cobalt"
   | "midnight"
   | "dusk"
-  | "dawn";
+  | "dawn"
+  | "marigold";
 
 export type ThemeOption = {
   id: ThemeId;
@@ -76,6 +77,13 @@ export const THEMES: ThemeOption[] = [
     mode: "dark",
     swatches: ["#0c1426", "#2f6bff", "#ffc93c"],
   },
+  {
+    id: "marigold",
+    label: "Calêndula",
+    description: "Claro pérola com azul-marinho e calêndula",
+    mode: "light",
+    swatches: ["#fbebd3", "#2f4366", "#e59e2c"],
+  },
 ];
 
 export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
@@ -87,6 +95,7 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
   midnight: "dark",
   dusk: "dark",
   dawn: "dark",
+  marigold: "light",
 };
 
 /**

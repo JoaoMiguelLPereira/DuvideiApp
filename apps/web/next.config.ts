@@ -54,6 +54,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // o navegador precisa sempre buscar a versão nova do service worker
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
         source: "/aulas/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },

@@ -63,7 +63,7 @@ export function StudyTimer({
   const lap = Math.floor(elapsed / LAP_SECONDS);
 
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-panel p-5 text-white shadow-sm sm:p-6">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl fokar-timer-panel p-5 text-white shadow-sm sm:p-6">
       <div
         aria-hidden
         className="fokar-orb pointer-events-none -top-16 -right-12 absolute size-64 rounded-full opacity-75 blur-2xl"
@@ -235,14 +235,15 @@ export function StudyTimer({
                 type="checkbox"
                 checked={isPublic}
                 onChange={(event) => setIsPublic(event.target.checked)}
-                className="size-4 rounded border-white/30 accent-brand-500"
+                className="size-4 rounded border-white/30"
+                style={{ accentColor: "var(--timer-ring)" }}
               />
               Publicar no meu perfil
             </label>
 
             <Button
-              variant="secondary"
-              className="w-full dark:bg-brand-600 dark:text-white dark:ring-0 dark:hover:bg-brand-700"
+              variant="primary"
+              className="fokar-timer-cta w-full"
               disabled={pending || addingSubject}
               onClick={() =>
                 void startSession({

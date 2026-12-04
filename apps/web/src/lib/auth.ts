@@ -155,7 +155,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       if (typeof token.id === "string" && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { sessionEpoch: true },
+          select: { sessionEpoch: true, role: true },
         });
         if (!dbUser) {
           // conta apagada: derruba a sessão
@@ -167,6 +167,8 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         }
         // mantém o epoch em dia (cobre tokens emitidos antes deste recurso)
         token.epoch = dbUser.sessionEpoch;
+        // o papel acompanha o banco: promover ou rebaixar vale sem novo login
+        token.role = dbUser.role;
       }
 
       // rede de segurança: se o id do banco não veio no login, resolve pelo e-mail

@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 export type NavItem = {
   href: string;
   label: string;
-  /** Nome curto para a barra de abas do celular, onde o espaço é pouco. */
-  short?: string;
   /** Outras páginas que contam como esta aba. */
   also?: string[];
+  /** Na barra do topo, mostra só o ícone (o nome fica para leitores de tela). */
+  iconOnly?: boolean;
+  /** Vira um grupo: abre um menu com estas abas em vez de navegar. */
+  children?: NavItem[];
 };
 
 function isUnder(pathname: string, href: string): boolean {
@@ -64,6 +66,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M12 9.5V13l2.5 2M10 2.5h4" />
     </>
   ),
+  "/estudar": (
+    <>
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+      <path d="m13.5 6.5 4 4" />
+    </>
+  ),
   "/moderacao": (
     <>
       <path d="M12 3 5 6v5.5c0 4.3 3 7.6 7 9.5 4-1.9 7-5.2 7-9.5V6z" />
@@ -74,8 +82,136 @@ const ICONS: Record<string, ReactNode> = {
 
 function useIsActive() {
   const pathname = usePathname();
-  return (item: NavItem) =>
-    [item.href, ...(item.also ?? [])].some((href) => isUnder(pathname, href));
+  const isActive = (item: NavItem): boolean =>
+    item.children
+      ? item.children.some(isActive)
+      : [item.href, ...(item.also ?? [])].some((href) => isUnder(pathname, href));
+  return isActive;
+}
+
+function NavIcon({ href, className }: { href: string; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn("size-5", className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {ICONS[href]}
+    </svg>
+  );
+}
+
+/** Abre/fecha um menu, fechando ao clicar fora, no Esc ou ao trocar de página. */
+function useDisclosure() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return { open, setOpen, ref };
+}
+
+/** Itens de um grupo, no menu que abre a partir da aba. */
+function GroupMenu({
+  items,
+  isActive,
+  className,
+}: {
+  items: NavItem[];
+  isActive: (item: NavItem) => boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      role="menu"
+      className={cn(
+        "absolute z-40 w-52 rounded-2xl bg-surface p-1.5 shadow-xl ring-1 ring-ink-200/85",
+        className,
+      )}
+    >
+      {items.map((child) => {
+        const active = isActive(child);
+        return (
+          <Link
+            key={child.href}
+            href={child.href}
+            role="menuitem"
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition-colors",
+              active ? "bg-ink-900 font-semibold text-ink-50" : "text-ink-800 hover:bg-ink-100",
+            )}
+          >
+            <NavIcon href={child.href} className="size-[1.125rem]" />
+            {child.label}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+const topTabClass = (active: boolean) =>
+  cn(
+    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5",
+    active
+      ? "bg-ink-900 font-semibold text-ink-50 shadow-xs"
+      : "text-ink-600 hover:bg-ink-100 hover:text-ink-900",
+  );
+
+function TopGroup({ item, isActive }: { item: NavItem; isActive: (item: NavItem) => boolean }) {
+  const { open, setOpen, ref } = useDisclosure();
+  const active = isActive(item);
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((value) => !value)}
+        className={topTabClass(active)}
+      >
+        {item.label}
+        <svg
+          viewBox="0 0 16 16"
+          className={cn("size-3.5 transition-transform duration-150", open && "rotate-180")}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="m4 6 4 4 4-4" />
+        </svg>
+      </button>
+      {open && item.children ? (
+        <GroupMenu items={item.children} isActive={isActive} className="left-0 mt-2" />
+      ) : null}
+    </div>
+  );
 }
 
 /** Abas no topo, da tela média para cima, com a da página atual destacada. */
@@ -83,28 +219,26 @@ export function MainNav({ items }: { items: NavItem[] }) {
   const isActive = useIsActive();
 
   return (
-    <nav
-        aria-label="Abas"
-        className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] max-md:hidden"
-      >
-        {items.map((item) => {
-          const active = isActive(item);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors xl:px-3.5",
-                active
-                  ? "bg-ink-900 font-semibold text-ink-50 shadow-xs"
-                  : "text-ink-600 hover:bg-ink-100 hover:text-ink-900",
-              )}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+    // sem overflow aqui: ele cortaria o menu do grupo "Estudar"
+    <nav aria-label="Abas" className="flex min-w-0 items-center gap-1 max-md:hidden">
+      {items.map((item) => {
+        if (item.children) {
+          return <TopGroup key={item.href} item={item} isActive={isActive} />;
+        }
+        const active = isActive(item);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            aria-label={item.iconOnly ? item.label : undefined}
+            title={item.iconOnly ? item.label : undefined}
+            className={cn(topTabClass(active), item.iconOnly && "px-2.5 xl:px-2.5")}
+          >
+            {item.iconOnly ? <NavIcon href={item.href} /> : item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -122,43 +256,78 @@ export function BottomNav({ items }: { items: NavItem[] }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200/80 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <ul className="flex h-15">
-          {items.map((item) => {
-            const active = isActive(item);
-            return (
+          {items.map((item) =>
+            item.children ? (
+              <BottomGroup key={item.href} item={item} isActive={isActive} />
+            ) : (
               <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-[color,transform] active:scale-95 sm:text-[11px]",
-                    active ? "text-ink-900 font-semibold" : "text-ink-500 hover:text-ink-900",
-                  )}
+                  aria-current={isActive(item) ? "page" : undefined}
+                  title={item.label}
+                  className={bottomTabClass(isActive(item))}
                 >
-                  <span
-                    className={cn(
-                      "grid h-7 w-11 place-items-center rounded-full transition-colors",
-                      active && "bg-ink-900 text-ink-50",
-                    )}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="size-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden
-                    >
-                      {ICONS[item.href]}
-                    </svg>
-                  </span>
-                  <span className="max-w-full truncate px-0.5">{item.short ?? item.label}</span>
+                  <BottomTabContent item={item} active={isActive(item)} />
                 </Link>
               </li>
-            );
-          })}
+            ),
+          )}
         </ul>
       </nav>
+  );
+}
+
+const bottomTabClass = (active: boolean) =>
+  cn(
+    "flex h-full w-full items-center justify-center transition-[color,transform] active:scale-95",
+    active ? "text-ink-900 font-semibold" : "text-ink-500 hover:text-ink-900",
+  );
+
+function BottomTabContent({ item, active }: { item: NavItem; active: boolean }) {
+  return (
+    <>
+      <span
+        className={cn(
+          "grid h-9 w-12 place-items-center rounded-full transition-colors",
+          active && "bg-ink-900 text-ink-50",
+        )}
+      >
+        <NavIcon href={item.href} className="size-[1.375rem]" />
+      </span>
+      {/* no celular, só o ícone: o nome fica para leitores de tela e na dica */}
+      <span className="sr-only">{item.label}</span>
+    </>
+  );
+}
+
+function BottomGroup({
+  item,
+  isActive,
+}: {
+  item: NavItem;
+  isActive: (item: NavItem) => boolean;
+}) {
+  const { open, setOpen, ref } = useDisclosure();
+  const active = isActive(item);
+  return (
+    <li ref={ref} className="relative min-w-0 flex-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((value) => !value)}
+        title={item.label}
+        className={bottomTabClass(active || open)}
+      >
+        <BottomTabContent item={item} active={active || open} />
+      </button>
+      {open && item.children ? (
+        <GroupMenu
+          items={item.children}
+          isActive={isActive}
+          className="right-0 bottom-full mb-2"
+        />
+      ) : null}
+    </li>
   );
 }
