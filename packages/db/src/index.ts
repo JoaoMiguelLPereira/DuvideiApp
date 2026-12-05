@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -131,6 +131,28 @@ function applyDefaults(model: string, data: Row): Row {
   if (!("id" in row)) row.id = globalThis.crypto.randomUUID();
   if (!("createdAt" in row)) row.createdAt = now;
   row.updatedAt = now;
+
+  // os @default do schema (ex.: pausedSeconds = 0) e null nos campos opcionais,
+  // como o Prisma de verdade devolve; sem isso, contas com eles davam NaN
+  const fields = Prisma.dmmf.datamodel.models.find(
+    (candidate) => candidate.name.charAt(0).toLowerCase() + candidate.name.slice(1) === model,
+  )?.fields;
+  for (const field of fields ?? []) {
+    if (row[field.name] !== undefined || field.kind === "object") continue;
+    const fallback = field.default as unknown;
+    if (field.hasDefaultValue && isPlainObject(fallback)) {
+      if (fallback.name === "now") row[field.name] = now;
+      else if (fallback.name === "cuid" || fallback.name === "uuid") {
+        row[field.name] = globalThis.crypto.randomUUID();
+      }
+    } else if (field.hasDefaultValue) {
+      row[field.name] = Array.isArray(fallback) ? [...fallback] : fallback;
+    } else if (field.isList) {
+      row[field.name] = [];
+    } else if (!field.isRequired) {
+      row[field.name] = null;
+    }
+  }
 
   if (model === "user") {
     if (row.role === undefined) row.role = "USER";
