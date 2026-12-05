@@ -41,4 +41,10 @@ Backup-codes-*.txt
 /kfokar/
 .venv/
 __pycache__/
-/manim/media/
+
+# criação de vídeo/voz (manim, TTS) e mídia gerada: fica só local
+/manim/
+*.mp4
+*.mp3
+*.wav
+*.srt

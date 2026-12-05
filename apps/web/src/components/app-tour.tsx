@@ -51,21 +51,21 @@ const STEPS: Step[] = [
   },
   {
     href: "/aulas",
-    target: "nav-/aulas",
+    target: "nav-/estudar",
     title: "Aulas e provas anteriores",
-    text: "Conteúdo explicado passo a passo e provas antigas das faculdades com a resolução escondida em cada questão. Tente antes de olhar!",
+    text: "Ficam no menu Estudar. Conteúdo explicado passo a passo e provas antigas das faculdades com a resolução escondida em cada questão. Tente antes de olhar!",
   },
   {
     href: "/aulas",
     target: "flashcards",
     title: "Flashcards",
-    text: "Ficam aqui dentro das Aulas. Revise com repetição espaçada: o site mostra cada cartão na hora certa para você não esquecer.",
+    text: "Também no menu Estudar. Revise com repetição espaçada: o site mostra cada cartão na hora certa para você não esquecer.",
   },
   {
     href: "/biblioteca",
-    target: "nav-/biblioteca",
+    target: "nav-/estudar",
     title: "Biblioteca",
-    text: "Provas, listas e resumos em PDF enviados pela galera. Salve os que gostar e envie os seus.",
+    text: "Também no menu Estudar: provas, listas e resumos em PDF enviados pela galera. Salve os que gostar e envie os seus.",
   },
   {
     href: "/grupos",

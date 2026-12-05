@@ -7,7 +7,12 @@ import { z } from "zod";
 
 import { handleSchema, loginSchema, registerSchema } from "@respondeaki/core";
 
-import { signIn, signOut, updateSession } from "@/lib/auth";
+import {
+  LoginRateLimitedError,
+  signIn,
+  signOut,
+  updateSession,
+} from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
@@ -120,6 +125,16 @@ export async function loginAction(
       redirectTo,
     });
   } catch (error) {
+    if (
+      error instanceof LoginRateLimitedError ||
+      (error instanceof AuthError &&
+        "code" in error &&
+        error.code === "rate_limited")
+    ) {
+      return {
+        error: "Muitas tentativas de login. Aguarde alguns minutos e tente de novo.",
+      };
+    }
     if (error instanceof AuthError) {
       return {
         error:

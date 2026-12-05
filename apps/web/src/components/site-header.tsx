@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ActiveTimer } from "@/components/active-timer";
 import { AuthSync } from "@/components/auth-sync";
 import { Logo } from "@/components/logo";
+import { MessagesLink } from "@/components/messages-link";
 import { NotificationBell } from "@/components/notification-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export async function SiteHeader() {
             <ThemeToggle />
             {user ? (
               <>
+                <MessagesLink />
                 <NotificationBell />
                 <Link
                   href="/biblioteca"

@@ -2,20 +2,21 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { logoutAction } from "@/app/actions/auth";
+import { AccountMenu } from "@/components/account-menu";
 import { ActiveTimer } from "@/components/active-timer";
 import { AppTour } from "@/components/app-tour";
 import { AuthSync } from "@/components/auth-sync";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { BottomNav, MainNav, type NavItem } from "@/components/main-nav";
+import { MessagesLink } from "@/components/messages-link";
 import { NotificationBell } from "@/components/notification-bell";
 import { SessionKeepalive } from "@/components/session-keepalive";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { HOME_PATH } from "@/lib/routes";
-import { getCurrentUser, isModerator } from "@/lib/session";
+import { getCurrentUser, isAdmin, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
 import { hasChosenHandle } from "@/server/users";
@@ -51,14 +52,26 @@ export default async function AppLayout({
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
-    // matérias e cronograma moram dentro do painel; flashcards, dentro das aulas
-    { href: "/painel", label: "Painel", also: ["/materias", "/cronograma"] },
-    { href: "/aulas", label: "Aulas", also: ["/flashcards"] },
-    { href: "/biblioteca", label: "Biblioteca", short: "PDFs", also: ["/enviar"] },
+    // o cronograma mora dentro do painel
+    { href: "/painel", label: "Painel", also: ["/cronograma"] },
+    { href: "/materias", label: "Matérias" },
+    {
+      href: "/estudar",
+      label: "Estudar",
+      children: [
+        { href: "/aulas", label: "Aulas" },
+        { href: "/flashcards", label: "Flashcards" },
+        { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
+      ],
+    },
     { href: "/grupos", label: "Grupos" },
-    ...(isModerator(user)
-      ? [{ href: "/moderacao", label: "Moderação", short: "Moderar" }]
-      : []),
+    { href: "/cronometro", label: "Cronômetro", iconOnly: true },
+  ];
+
+  // moderação e admin ficam no menu da conta: na barra, não cabiam
+  const accountLinks = [
+    ...(isModerator(user) ? [{ href: "/moderacao", label: "Moderação" }] : []),
+    ...(isAdmin(user) ? [{ href: "/admin", label: "Administração" }] : []),
   ];
 
   return (
@@ -79,14 +92,6 @@ export default async function AppLayout({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <div className="hidden text-right xl:block">
-              <p className="text-sm font-medium leading-tight text-ink-900">
-                {firstName}
-              </p>
-              <p className="text-xs leading-tight text-ink-400">
-                @{user.handle}
-              </p>
-            </div>
             <Link
               href="/tutorial"
               data-tour="ajuda"
@@ -101,8 +106,9 @@ export default async function AppLayout({
               </svg>
             </Link>
             <ThemeToggle />
+            <MessagesLink />
             <NotificationBell />
-            <Link href="/perfil" aria-label="Meu perfil" className="shrink-0">
+            <AccountMenu name={user.name} handle={user.handle} links={accountLinks}>
               <Suspense
                 fallback={
                   <div
@@ -113,12 +119,7 @@ export default async function AppLayout({
               >
                 <HeaderAvatar userId={user.id} name={user.name} />
               </Suspense>
-            </Link>
-            <form action={logoutAction}>
-              <button type="submit" className={buttonClass("ghost", "sm")}>
-                Sair
-              </button>
-            </form>
+            </AccountMenu>
           </div>
         </div>
       </header>

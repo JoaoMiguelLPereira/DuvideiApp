@@ -8,6 +8,7 @@ export * from "./schemas/feed";
 export * from "./schemas/feedback";
 export * from "./schemas/group";
 export * from "./schemas/highlight";
+export * from "./schemas/message";
 export * from "./schemas/moderation";
 export * from "./schemas/profile";
 export * from "./schemas/social";

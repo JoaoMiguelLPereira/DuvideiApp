@@ -10,7 +10,13 @@ import { CronometroClient } from "./cronometro-client";
 
 export const metadata: Metadata = { title: "Cronômetro" };
 
-export default async function CronometroPage() {
+export default async function CronometroPage({
+  searchParams,
+}: {
+  // ?materia=<id>: chegou de um convite para estudar já com a matéria escolhida
+  searchParams: Promise<{ materia?: string | string[] }>;
+}) {
+  const { materia } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
@@ -23,6 +29,7 @@ export default async function CronometroPage() {
     <CronometroClient
       active={toActiveSession(overview.active)}
       subjects={subjects}
+      initialSubjectId={typeof materia === "string" ? materia : undefined}
     />
   );
 }

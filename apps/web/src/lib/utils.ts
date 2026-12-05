@@ -58,3 +58,15 @@ export function formatDateTime(date: Date | string): string {
     minute: "2-digit",
   }).format(value);
 }
+
+/**
+ * `decodeURIComponent` que não lança: com `%` solto no endereço (ex.:
+ * `/mensagens/%E0%A4%A`), a versão nativa derruba a página inteira.
+ */
+export function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}

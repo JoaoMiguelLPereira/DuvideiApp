@@ -1,5 +1,3 @@
-import type { Plot } from "@/content/aulas/types";
-
 import type { Exam, ExamQuestion } from "./types";
 
 /**
