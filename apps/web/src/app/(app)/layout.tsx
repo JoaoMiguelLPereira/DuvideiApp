@@ -19,6 +19,7 @@ import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isAdmin, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
+import { isPremium } from "@/server/premium";
 import { hasChosenHandle } from "@/server/users";
 
 async function HeaderAvatar({
@@ -48,6 +49,7 @@ export default async function AppLayout({
   if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
 
   const firstName = user.name.split(" ")[0] || user.name;
+  const premium = await isPremium(user.id);
 
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
@@ -70,6 +72,7 @@ export default async function AppLayout({
 
   // moderação e admin ficam no menu da conta: na barra, não cabiam
   const accountLinks = [
+    { href: "/premium", label: premium ? "Seu premium" : "Seja premium" },
     ...(isModerator(user) ? [{ href: "/moderacao", label: "Moderação" }] : []),
     ...(isAdmin(user) ? [{ href: "/admin", label: "Administração" }] : []),
   ];
@@ -105,7 +108,7 @@ export default async function AppLayout({
                 <path d="M12 17h.01" />
               </svg>
             </Link>
-            <ThemeToggle />
+            <ThemeToggle premium={premium} />
             <MessagesLink />
             <NotificationBell />
             <AccountMenu name={user.name} handle={user.handle} links={accountLinks}>

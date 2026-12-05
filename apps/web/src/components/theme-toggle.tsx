@@ -1,9 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
+  isPremiumTheme,
   THEME_MODE_MAP,
+  THEME_PREMIUM_KEY,
   THEME_STORAGE_KEY,
   THEMES,
   type ThemeId,
@@ -16,18 +19,59 @@ function readActiveTheme(): ThemeId {
   return current && current in THEME_MODE_MAP ? current : "solstice";
 }
 
+function readPremiumFlag(): boolean {
+  try {
+    return localStorage.getItem(THEME_PREMIUM_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function applyTheme(next: ThemeId) {
+  const root = document.documentElement;
+  root.dataset.theme = next;
+  root.dataset.mode = THEME_MODE_MAP[next];
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // sem armazenamento, vale só até fechar a página
+  }
+}
+
 /**
  * Seletor de temas no cabeçalho: alterna entre os temas de `THEMES`,
  * atualizando `data-theme`, `data-mode` e `localStorage` sem piscar a tela.
+ *
+ * `premium` vem do servidor dentro do app; fora dele (página inicial, perfil
+ * público) fica indefinido e vale o que o app deixou guardado no aparelho.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<ThemeId>("solstice");
+  const [unlocked, setUnlocked] = useState(premium ?? false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setActive(readActiveTheme());
-  }, []);
+    const hasPremium = premium ?? readPremiumFlag();
+    if (premium !== undefined) {
+      try {
+        if (premium) localStorage.setItem(THEME_PREMIUM_KEY, "1");
+        else localStorage.removeItem(THEME_PREMIUM_KEY);
+      } catch {
+        // sem armazenamento: o servidor continua decidindo a cada página
+      }
+    }
+    setUnlocked(hasPremium);
+
+    let current = readActiveTheme();
+    // o premium acabou: volta para um tema grátis
+    if (!hasPremium && isPremiumTheme(current)) {
+      current = THEME_MODE_MAP[current] === "light" ? "solstice" : "obsidian";
+      applyTheme(current);
+    }
+    setActive(current);
+  }, [premium]);
 
   useEffect(() => {
     if (!open) return;
@@ -54,16 +98,13 @@ export function ThemeToggle() {
   }, [open]);
 
   function selectTheme(next: ThemeId) {
-    const root = document.documentElement;
-    root.dataset.theme = next;
-    root.dataset.mode = THEME_MODE_MAP[next];
-    setActive(next);
     setOpen(false);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // sem armazenamento, vale só até fechar a página
+    if (!unlocked && isPremiumTheme(next)) {
+      router.push("/premium");
+      return;
     }
+    applyTheme(next);
+    setActive(next);
   }
 
   const current = THEMES.find((item) => item.id === active) ?? THEMES[0];
@@ -116,18 +157,21 @@ export function ThemeToggle() {
           <div className="space-y-0.5">
             {THEMES.map((theme) => {
               const selected = theme.id === active;
+              const locked = !unlocked && isPremiumTheme(theme.id);
               return (
                 <button
                   key={theme.id}
                   type="button"
                   role="menuitemradio"
                   aria-checked={selected}
+                  aria-label={locked ? `${theme.label} (premium)` : undefined}
                   onClick={() => selectTheme(theme.id)}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
                     selected
                       ? "bg-ink-900 text-ink-50"
                       : "text-ink-800 hover:bg-ink-100",
+                    locked && "opacity-70",
                   )}
                 >
                   <span
@@ -138,8 +182,9 @@ export function ThemeToggle() {
                     }}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-tight">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold leading-tight">
                       {theme.label}
+                      {locked ? <PremiumTag /> : null}
                     </span>
                     <span
                       className={cn(
@@ -171,5 +216,13 @@ export function ThemeToggle() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function PremiumTag() {
+  return (
+    <span className="rounded-full bg-amber-500/20 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-amber-600">
+      Premium
+    </span>
   );
 }

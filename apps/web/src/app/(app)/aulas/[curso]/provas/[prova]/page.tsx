@@ -13,6 +13,7 @@ import {
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
+import { isPremium } from "@/server/premium";
 
 type Params = Promise<{ curso: string; prova: string }>;
 
@@ -86,7 +87,11 @@ export default async function ProvaPage({ params }: { params: Params }) {
         </p>
       </div>
 
-      <ExamQuestions questions={exam.questions} idPrefix={exam.slug} />
+      <ExamQuestions
+        questions={exam.questions}
+        idPrefix={exam.slug}
+        locked={!(await isPremium(user.id))}
+      />
 
       {!exam.source ? (
         <p className="text-xs text-ink-400">

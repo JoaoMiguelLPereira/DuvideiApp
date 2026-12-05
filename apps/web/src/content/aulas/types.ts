@@ -77,6 +77,11 @@ export type Lesson = {
   slug: string;
   title: string;
   summary: string;
+  /**
+   * Aula gravada (premium): endereço de incorporação do vídeo, ex.:
+   * "https://www.youtube-nocookie.com/embed/ID" de um vídeo não listado.
+   */
+  video?: string;
   /** o que a pessoa sabe fazer no fim */
   goals: string[];
   sections: LessonSection[];

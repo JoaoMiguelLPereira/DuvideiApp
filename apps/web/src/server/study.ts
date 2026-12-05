@@ -14,6 +14,7 @@ import {
 import { prisma, type StudySession } from "@respondeaki/db";
 
 import { getAvatarUrl } from "@/server/avatars";
+import { premiumActive } from "@/server/premium";
 import {
   listPublicDocuments,
   type DocumentWithRelations,
@@ -413,6 +414,8 @@ export type PublicProfile = {
     image: string | null;
     createdAt: Date;
     reputation: number;
+    /** selo de verificado: conta premium */
+    verified: boolean;
     institution: string | null;
     course: string | null;
     /** para comparar com quem está vendo */
@@ -444,6 +447,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       instagram: true,
       createdAt: true,
       reputation: true,
+      premiumUntil: true,
       timezone: true,
       institutionId: true,
       institution: { select: { name: true } },
@@ -492,6 +496,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       image: avatarUrl,
       createdAt: user.createdAt,
       reputation: user.reputation,
+      verified: premiumActive(user.premiumUntil),
       institution: user.institution?.name ?? null,
       course: user.course?.name ?? null,
       affiliation: {

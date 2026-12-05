@@ -6,6 +6,7 @@ import { FlashcardsCta } from "@/components/flashcards-cta";
 import { LessonBlock } from "@/components/lesson-block";
 import { LessonDoneButton } from "@/components/lesson-done-button";
 import { MathText } from "@/components/math-text";
+import { PremiumLock } from "@/components/premium-lock";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { ScrollToHash } from "@/components/scroll-to-hash";
 import { Reveal, Solution } from "@/components/solution";
@@ -27,6 +28,7 @@ import {
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
+import { isPremium } from "@/server/premium";
 
 type Params = Promise<{ curso: string; tema: string }>;
 
@@ -93,6 +95,26 @@ export default async function AulaPage({ params }: { params: Params }) {
         </h1>
         <p className="mt-1 text-sm text-ink-500">{lesson.summary}</p>
       </div>
+
+      {lesson.video ? (
+        (await isPremium(user.id)) ? (
+          <div className="aspect-video overflow-hidden rounded-2xl bg-black shadow-sm ring-1 ring-ink-200/70">
+            <iframe
+              src={lesson.video}
+              title={`Aula gravada: ${lesson.title}`}
+              className="size-full"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        ) : (
+          <PremiumLock title="Aula gravada no premium">
+            Esta aula tem vídeo. Assine o premium para assistir junto do conteúdo.
+          </PremiumLock>
+        )
+      ) : null}
 
       <Card>
         <CardContent className="grid gap-5 sm:grid-cols-2">

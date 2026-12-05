@@ -3,6 +3,7 @@ import { ExamText } from "@/components/exam-text";
 import { FunctionPlot } from "@/components/function-plot";
 import { MathText } from "@/components/math-text";
 import { NoCopy } from "@/components/no-copy";
+import { PremiumLock } from "@/components/premium-lock";
 import { Reveal, Solution } from "@/components/solution";
 import { Card, CardContent } from "@/components/ui/card";
 import { correctOption, type ExamQuestion } from "@/content/provas";
@@ -16,16 +17,22 @@ const LETTERS = "ABCDEFGHIJKLMN";
 export function ExamQuestions({
   questions,
   idPrefix,
+  locked = false,
 }: {
   questions: ExamQuestion[];
   /** prefixo único dos ids dos gráficos, ex.: o slug da prova */
   idPrefix: string;
+  /**
+   * Correção só no premium: sem ela, gabarito e resolução nem saem do
+   * servidor (as alternativas aparecem sem a conferência).
+   */
+  locked?: boolean;
 }) {
   return (
     <NoCopy>
       <ol className="space-y-4">
         {questions.map((question, index) => {
-          const correct = correctOption(question);
+          const correct = locked ? null : correctOption(question);
           return (
             <li key={index}>
               <Card>
@@ -99,7 +106,12 @@ export function ExamQuestions({
                     </Reveal>
                   ) : null}
 
-                  <Reveal show="Ver resolução" hide="Esconder resolução">
+{locked ? (
+                    <PremiumLock title="Correção no premium">
+                      A resolução completa e o gabarito desta questão são do Fokar Premium.
+                    </PremiumLock>
+                  ) : (
+                                    <Reveal show="Ver resolução" hide="Esconder resolução">
                     <Solution
                       steps={question.steps}
                       answer={question.answer}
@@ -113,6 +125,7 @@ export function ExamQuestions({
                       }
                     />
                   </Reveal>
+                  )}
                 </CardContent>
               </Card>
             </li>

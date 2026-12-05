@@ -167,6 +167,8 @@ model User {
   timezone       String    @default("America/Sao_Paulo")
   role           Role      @default(USER)
   reputation     Int       @default(0)
+  /// até quando a pessoa é premium; null ou no passado = plano grátis
+  premiumUntil   DateTime?
   institutionId  String?
   courseId       String?
   createdAt      DateTime  @default(now())

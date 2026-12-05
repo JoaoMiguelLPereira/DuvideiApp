@@ -1,4 +1,13 @@
 export const THEME_STORAGE_KEY = "tema";
+/** "1" quando a conta é premium: os outros temas só valem com ele. */
+export const THEME_PREMIUM_KEY = "tema-premium";
+
+/** Temas do plano grátis; os demais são do premium. */
+export const FREE_THEMES: readonly ThemeId[] = ["solstice", "obsidian"];
+
+export function isPremiumTheme(id: ThemeId): boolean {
+  return !FREE_THEMES.includes(id);
+}
 
 export type ThemeId =
   | "solstice"
@@ -104,25 +113,37 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
  */
 export const THEME_SCRIPT = `(function () {
   var key = ${JSON.stringify(THEME_STORAGE_KEY)};
+  var premiumKey = ${JSON.stringify(THEME_PREMIUM_KEY)};
   var modes = ${JSON.stringify(THEME_MODE_MAP)};
+  var free = ${JSON.stringify(FREE_THEMES)};
   var root = document.documentElement;
   var device = window.matchMedia("(prefers-color-scheme: dark)");
-  function normalize(value) {
+  function fallback() {
+    return device.matches ? "obsidian" : "solstice";
+  }
+  function normalize(value, premium) {
     if (value === "light") return "solstice";
     if (value === "dark") return "obsidian";
-    if (value && Object.prototype.hasOwnProperty.call(modes, value)) return value;
-    return device.matches ? "obsidian" : "solstice";
+    if (value && Object.prototype.hasOwnProperty.call(modes, value)) {
+      // tema do premium sem o premium: volta para um grátis
+      return premium || free.indexOf(value) !== -1 ? value : fallback();
+    }
+    return fallback();
   }
   function apply() {
     var saved = null;
-    try { saved = localStorage.getItem(key); } catch (e) {}
-    var theme = normalize(saved);
+    var premium = false;
+    try {
+      saved = localStorage.getItem(key);
+      premium = localStorage.getItem(premiumKey) === "1";
+    } catch (e) {}
+    var theme = normalize(saved, premium);
     root.dataset.theme = theme;
     root.dataset.mode = modes[theme];
   }
   apply();
   device.addEventListener("change", apply);
   window.addEventListener("storage", function (event) {
-    if (event.key === key || event.key === null) apply();
+    if (event.key === key || event.key === premiumKey || event.key === null) apply();
   });
 })();`;

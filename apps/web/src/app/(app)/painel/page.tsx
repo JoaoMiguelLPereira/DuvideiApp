@@ -30,6 +30,7 @@ import { listAgenda } from "@/server/agenda";
 import { listClassSlots } from "@/server/class-slots";
 import { listSubjectsForSelect } from "@/server/documents";
 import { listEnrollments } from "@/server/enrollments";
+import { isPremium } from "@/server/premium";
 import { getGoals, getStudyOverview } from "@/server/study";
 
 import { DeleteSessionButton } from "./delete-session-button";
@@ -295,7 +296,12 @@ export default async function PainelPage() {
           <CardTitle>Agenda</CardTitle>
         </CardHeader>
         <CardContent>
-          <AgendaCard items={agenda} subjects={subjects} today={today} />
+          <AgendaCard
+            items={agenda}
+            subjects={subjects}
+            today={today}
+            premium={await isPremium(user.id)}
+          />
         </CardContent>
       </Card>
 
