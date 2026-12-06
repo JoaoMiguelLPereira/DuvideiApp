@@ -7,6 +7,7 @@ import { c2_p1_2025_1, c2_p1_2025_2, c2_p1_2026_1 } from "./ufrj-calculo-2-p1";
 import { c2_p1_2020_2, c2_p1_2022_1, c2_p1_2022_2 } from "./ufrj-calculo-2-p1-2020-2022";
 import { c2_p1_2023_1, c2_p1_2023_2, c2_p1_2024_1, c2_p1_2024_2 } from "./ufrj-calculo-2-p1-2023-2024";
 import { c2_p2_2024_2, c2_p2_2025_1, c2_p2_2025_2, c2_p2_2026_1 } from "./ufrj-calculo-2-p2";
+import { c2_p2_2023_1, c2_p2_2023_2, c2_p2_2024_1 } from "./ufrj-calculo-2-p2-2023-2024";
 import { c3_p1_2025_1, c3_p1_2025_2, c3_p1_2026_1, c3_p1_2026_2 } from "./ufrj-calculo-3-p1";
 import { c3_p1_2023_1, c3_p1_2023_2, c3_p1_2024_1, c3_p1_2024_2 } from "./ufrj-calculo-3-p1-2023-2024";
 import { c3_p1_2022_1, c3_p1_2022_2 } from "./ufrj-calculo-3-p1-2022";
@@ -50,6 +51,9 @@ const EXAMS: Record<string, Exam[]> = {
     c2_p2_2025_2,
     c2_p2_2025_1,
     c2_p2_2024_2,
+    c2_p2_2024_1,
+    c2_p2_2023_2,
+    c2_p2_2023_1,
   ],
   "ufrj-pre-calculo": [preCalculo_p1_2026_1],
   "ufrj-calculo-3": [c3_p1_2026_2, c3_p1_2026_1, c3_p1_2025_2, c3_p1_2025_1, c3_p1_2024_2, c3_p1_2024_1, c3_p1_2023_2, c3_p1_2023_1, c3_p1_2022_2, c3_p1_2022_1, c3_p2_2026_1, c3_p2_2025_2, c3_p2_2025_1, c3_p2_2024_1, c3_p2_2023_1, c3_p2_2022_2, c3_p2_2022_1, c3_p3_2024_2, c3_pf_2026_1, c3_pf_2025_2, c3_pf_2025_1, c3_pf_2024_2, c3_pf_2024_1, c3_pf_2023_2, c3_pf_2023_1],
