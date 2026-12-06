@@ -544,6 +544,47 @@ export async function recordReplay(
   return new Blob(chunks, { type: type.split(";")[0] });
 }
 
+/** Replay em loop, sem gravar: a prévia de quem ainda não é premium. */
+export function playReplay(
+  canvas: HTMLCanvasElement,
+  data: StickerData,
+  isCancelled: () => boolean,
+  onFrame?: () => void,
+) {
+  const startedAt = performance.now();
+  function frame(now: number) {
+    if (isCancelled()) return;
+    const elapsed = ((now - startedAt) / 1000) % REPLAY_SECONDS;
+    drawReplayFrame(canvas, data, Math.min(elapsed / (REPLAY_SECONDS - 1), 1));
+    onFrame?.();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/**
+ * Faixa "prévia" por cima do desenho: quem não é premium vê como fica, mas
+ * um print da tela não serve como etiqueta.
+ */
+export function drawPreviewMark(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  context.save();
+  context.shadowColor = "transparent";
+  context.translate(canvas.width / 2, canvas.height / 2);
+  context.rotate(-Math.PI / 9);
+  const bandWidth = Math.hypot(canvas.width, canvas.height);
+  context.fillStyle = "rgba(245, 158, 11, 0.85)";
+  context.fillRect(-bandWidth / 2, -70, bandWidth, 140);
+  context.fillStyle = "#ffffff";
+  context.font = font(72, 800);
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.letterSpacing = "10px";
+  context.fillText("PRÉVIA · PREMIUM", 0, 4);
+  context.restore();
+}
+
 const DRAWERS: Record<Exclude<StickerStyle, "replay">, (canvas: HTMLCanvasElement, data: StickerData) => void> = {
   splits: drawSplits,
   numbers: drawNumbers,

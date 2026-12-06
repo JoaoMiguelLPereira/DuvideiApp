@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { drawShareCard, type ShareData, type ShareStyle } from "@/lib/share-card";
 import {
+  drawPreviewMark,
   drawSticker,
+  playReplay,
   PREMIUM_STICKERS,
   recordReplay,
   STICKER_LABELS,
@@ -165,9 +167,29 @@ function ShareContent({
     setBlob(null);
     setError(null);
     setMessage(null);
-    if (locked || (isSticker(style) && !stats)) return;
+    if (isSticker(style) && !stats) return;
 
     const shared = { ...data, questions: Number(questions) || 0 };
+
+    // etiqueta do premium para quem é grátis: só a prévia, sem arquivo
+    if (locked && stats && isSticker(style)) {
+      if (style === "replay") {
+        playReplay(canvas, { ...shared, stats }, () => cancelled, () => drawPreviewMark(canvas));
+      } else {
+        drawSticker(canvas, style, { ...shared, stats })
+          .then(() => {
+            if (!cancelled) drawPreviewMark(canvas);
+          })
+          .catch((drawError: unknown) => {
+            if (!cancelled) {
+              setError(drawError instanceof Error ? drawError.message : "Erro inesperado.");
+            }
+          });
+      }
+      return () => {
+        cancelled = true;
+      };
+    }
     const toPng = () =>
       new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
 
@@ -298,29 +320,31 @@ function ShareContent({
         />
       </div>
 
-      {locked ? (
-        <PremiumLock title={`A etiqueta ${LABELS[style]} é do premium`}>
-          Assine para compartilhar sua semana em barras, a contagem para a prova e o
-          replay animado do dia.
-        </PremiumLock>
-      ) : (
-        <div className="relative flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
+      <div className="relative flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
           <canvas
             ref={canvasRef}
             role="img"
             aria-label={`${data.duration} de ${data.subject}`}
             className="max-h-full max-w-full rounded-lg"
+            // sem "salvar imagem como" na prévia do premium
+            onContextMenu={locked ? (event) => event.preventDefault() : undefined}
           />
           {waitingStats && !statsError ? (
             <p className="absolute text-sm text-white">Carregando seus números…</p>
           ) : null}
-          {style === "replay" && !blob && !error && stats ? (
+          {style === "replay" && !locked && !blob && !error && stats ? (
             <p className="absolute bottom-2 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
               Gravando o vídeo…
             </p>
           ) : null}
         </div>
-      )}
+
+      {locked ? (
+        <PremiumLock title={`A etiqueta ${LABELS[style]} é do premium`}>
+          Essa é a prévia com os seus números. Assine para baixar e compartilhar a
+          semana em barras, a contagem para a prova e o replay do dia.
+        </PremiumLock>
+      ) : null}
 
       {!locked && (style === "sticker" || (isSticker(style) && style !== "replay")) ? (
         <p className="text-xs text-ink-500">
