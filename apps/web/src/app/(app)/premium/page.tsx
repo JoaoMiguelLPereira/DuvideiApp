@@ -49,6 +49,12 @@ const PERKS: { icon: React.ReactNode; title: string; free: string; premium: stri
     premium: "Todos os temas",
   },
   {
+    icon: "📸",
+    title: "Etiquetas para o story",
+    free: "Parciais, números, hora de início, recibo e chips",
+    premium: "Também semana em barras, contagem para a prova e replay em vídeo",
+  },
+  {
     icon: "📅",
     title: "Lembretes do calendário",
     free: "Visual padrão",

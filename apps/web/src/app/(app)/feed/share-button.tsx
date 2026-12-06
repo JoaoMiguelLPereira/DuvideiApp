@@ -2,11 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { PremiumLock } from "@/components/premium-lock";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { drawShareCard, type ShareData, type ShareStyle } from "@/lib/share-card";
+import {
+  drawSticker,
+  PREMIUM_STICKERS,
+  recordReplay,
+  STICKER_LABELS,
+  type StickerStyle,
+} from "@/lib/share-stickers";
 import { cn } from "@/lib/utils";
+import type { StickerStats } from "@/server/share-stickers";
 
 /** O número fica só neste navegador, por publicação. */
 function storageKey(postId: string): string {
@@ -21,13 +30,41 @@ function readQuestions(postId: string): string {
   }
 }
 
-type PostShareData = Omit<ShareData, "questions">;
+type PostShareData = Omit<ShareData, "questions"> & { durationSeconds: number };
 
-const LABELS: Record<ShareStyle, string> = {
+type Choice = ShareStyle | StickerStyle;
+
+const LABELS: Record<Choice, string> = {
   photo: "Com a foto",
   color: "Colorido",
-  sticker: "Etiqueta",
+  sticker: "Clássica",
+  ...STICKER_LABELS,
 };
+
+const STICKERS: StickerStyle[] = [
+  "splits",
+  "numbers",
+  "start",
+  "receipt",
+  "chips",
+  "week",
+  "countdown",
+  "replay",
+];
+
+function isSticker(choice: Choice): choice is StickerStyle {
+  return choice in STICKER_LABELS;
+}
+
+function isLocked(choice: Choice, stats: StickerStats | null): boolean {
+  return isSticker(choice) && PREMIUM_STICKERS.includes(choice) && !stats?.premium;
+}
+
+/** Nome e tipo do arquivo conforme o que foi gerado (imagem ou vídeo). */
+function fileOf(blob: Blob): File {
+  const extension = blob.type.includes("mp4") ? "mp4" : blob.type.includes("webm") ? "webm" : "png";
+  return new File([blob], `fokar-estudo.${extension}`, { type: blob.type || "image/png" });
+}
 
 export function ShareButton({
   postId,
@@ -83,11 +120,36 @@ function ShareContent({
   data: PostShareData;
   onClose: () => void;
 }) {
-  const styles: ShareStyle[] = data.photoUrl
-    ? ["photo", "color", "sticker"]
-    : ["color", "sticker"];
+  const styles: ShareStyle[] = data.photoUrl ? ["photo", "color"] : ["color"];
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [style, setStyle] = useState<ShareStyle>(styles[0]);
+  const [style, setStyle] = useState<Choice>(styles[0]);
+  const [stats, setStats] = useState<StickerStats | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
+
+  // números das etiquetas (semana, matérias do dia, prova...): uma vez por abertura
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/feed/${postId}/share`)
+      .then(async (response) => {
+        const body = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(body?.error ?? "Não consegui carregar seus números.");
+        return body as StickerStats;
+      })
+      .then((result) => {
+        if (!cancelled) setStats(result);
+      })
+      .catch((fetchError: unknown) => {
+        if (!cancelled) {
+          setStatsError(fetchError instanceof Error ? fetchError.message : "Erro inesperado.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [postId]);
+
+  const locked = isLocked(style, stats);
+  const waitingStats = isSticker(style) && !stats;
   const [questions, setQuestions] = useState(() => readQuestions(postId));
   const [blob, setBlob] = useState<Blob | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -103,22 +165,25 @@ function ShareContent({
     setBlob(null);
     setError(null);
     setMessage(null);
+    if (locked || (isSticker(style) && !stats)) return;
 
-    drawShareCard(
-      canvas,
-      style,
-      { ...data, questions: Number(questions) || 0 },
-      () => cancelled,
-    )
-      .then(
-        () =>
-          new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, "image/png"),
-          ),
-      )
+    const shared = { ...data, questions: Number(questions) || 0 };
+    const toPng = () =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+
+    let job: Promise<Blob | null>;
+    if (style === "replay" && stats) {
+      job = recordReplay(canvas, { ...shared, stats }, () => cancelled);
+    } else if (isSticker(style) && stats) {
+      job = drawSticker(canvas, style as Exclude<StickerStyle, "replay">, { ...shared, stats }).then(toPng);
+    } else {
+      job = drawShareCard(canvas, style as ShareStyle, shared, () => cancelled).then(toPng);
+    }
+
+    job
       .then((result) => {
         if (cancelled) return;
-        if (!result) throw new Error("Não consegui criar a imagem.");
+        if (!result || result.size === 0) throw new Error("Não consegui criar a imagem.");
         setBlob(result);
       })
       .catch((drawError: unknown) => {
@@ -131,17 +196,18 @@ function ShareContent({
     return () => {
       cancelled = true;
     };
-  }, [style, data, questions]);
+  }, [style, data, questions, stats, locked]);
 
-  const file = blob
-    ? new File([blob], "fokar-estudo.png", { type: "image/png" })
-    : null;
+  const file = blob ? fileOf(blob) : null;
+  const isVideo = file !== null && !file.type.startsWith("image/");
   const canShare =
     file !== null &&
     typeof navigator.canShare === "function" &&
     navigator.canShare({ files: [file] });
   const canCopy =
-    typeof ClipboardItem !== "undefined" && Boolean(navigator.clipboard?.write);
+    !isVideo &&
+    typeof ClipboardItem !== "undefined" &&
+    Boolean(navigator.clipboard?.write);
 
   function changeQuestions(value: string) {
     // só algarismos, sem zeros à esquerda, até 999
@@ -156,13 +222,18 @@ function ShareContent({
 
   const download = useCallback(() => {
     if (!blob) return;
+    const named = fileOf(blob);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "fokar-estudo.png";
+    link.download = named.name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Imagem baixada. Abra o Instagram e escolha-a no story.");
+    setMessage(
+      named.type.startsWith("image/")
+        ? "Imagem baixada. Abra o Instagram e escolha-a no story."
+        : "Vídeo baixado. Abra o Instagram e escolha-o no story.",
+    );
   }, [blob]);
 
   async function share() {
@@ -196,23 +267,21 @@ function ShareContent({
         </Button>
       </div>
 
-      <div className="flex gap-2" role="group" aria-label="Modelo">
-        {styles.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === style}
-            onClick={() => setStyle(option)}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-              option === style
-                ? "bg-ink-900 text-surface"
-                : "bg-ink-100 text-ink-600 hover:bg-ink-200",
-            )}
-          >
-            {LABELS[option]}
-          </button>
-        ))}
+      <div className="space-y-2">
+        <ChoiceRow
+          label="Story"
+          options={styles}
+          active={style}
+          stats={stats}
+          onPick={setStyle}
+        />
+        <ChoiceRow
+          label="Etiquetas"
+          options={["sticker", ...STICKERS]}
+          active={style}
+          stats={stats}
+          onPick={setStyle}
+        />
       </div>
 
       <div className="flex items-center gap-3">
@@ -229,23 +298,40 @@ function ShareContent({
         />
       </div>
 
-      <div className="flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label={`${data.duration} de ${data.subject}`}
-          className="max-h-full max-w-full rounded-lg"
-        />
-      </div>
+      {locked ? (
+        <PremiumLock title={`A etiqueta ${LABELS[style]} é do premium`}>
+          Assine para compartilhar sua semana em barras, a contagem para a prova e o
+          replay animado do dia.
+        </PremiumLock>
+      ) : (
+        <div className="relative flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={`${data.duration} de ${data.subject}`}
+            className="max-h-full max-w-full rounded-lg"
+          />
+          {waitingStats && !statsError ? (
+            <p className="absolute text-sm text-white">Carregando seus números…</p>
+          ) : null}
+          {style === "replay" && !blob && !error && stats ? (
+            <p className="absolute bottom-2 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
+              Gravando o vídeo…
+            </p>
+          ) : null}
+        </div>
+      )}
 
-      {style === "sticker" ? (
+      {!locked && (style === "sticker" || (isSticker(style) && style !== "replay")) ? (
         <p className="text-xs text-ink-500">
           Fundo transparente: cole por cima de uma foto sua no story.
         </p>
       ) : null}
+      {isSticker(style) && statsError ? <Alert tone="error">{statsError}</Alert> : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="success">{message}</Alert> : null}
 
+      {locked ? null : (
       <div className="flex flex-wrap gap-2">
         {canShare ? (
           <Button size="sm" disabled={!blob} onClick={() => void share()}>
@@ -258,7 +344,7 @@ function ShareContent({
           disabled={!blob}
           onClick={download}
         >
-          Baixar imagem
+          {isVideo ? "Baixar vídeo" : "Baixar imagem"}
         </Button>
         {canCopy ? (
           <Button
@@ -270,6 +356,53 @@ function ShareContent({
             Copiar
           </Button>
         ) : null}
+      </div>
+      )}
+    </div>
+  );
+}
+
+function ChoiceRow({
+  label,
+  options,
+  active,
+  stats,
+  onPick,
+}: {
+  label: string;
+  options: Choice[];
+  active: Choice;
+  stats: StickerStats | null;
+  onPick: (choice: Choice) => void;
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="mb-1.5 text-xs font-medium text-ink-500">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const premiumOnly = isSticker(option) && PREMIUM_STICKERS.includes(option);
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === active}
+              onClick={() => onPick(option)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                option === active
+                  ? "bg-ink-900 text-surface"
+                  : "bg-ink-100 text-ink-600 hover:bg-ink-200",
+              )}
+            >
+              {LABELS[option]}
+              {premiumOnly ? (
+                <span aria-label={isLocked(option, stats) ? "do premium, bloqueada" : "do premium"}>
+                  {isLocked(option, stats) ? "🔒" : "✨"}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
