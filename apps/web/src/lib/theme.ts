@@ -7,12 +7,7 @@ export const DEFAULT_LIGHT_THEME: ThemeId = "cobalt";
 export const DEFAULT_DARK_THEME: ThemeId = "midnight";
 
 /** Temas do plano grátis; os demais são do premium. */
-export const FREE_THEMES: readonly ThemeId[] = [
-  "cobalt",
-  "midnight",
-  "solstice",
-  "obsidian",
-];
+export const FREE_THEMES: readonly ThemeId[] = ["cobalt", "midnight"];
 
 /** Tema padrão (Claro ou Escuro) para o modo dado. */
 export function defaultTheme(mode: "light" | "dark"): ThemeId {
