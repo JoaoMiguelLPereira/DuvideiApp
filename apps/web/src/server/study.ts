@@ -38,7 +38,7 @@ export type StudyOverview = {
   recent: Array<
     StudySession & {
       subject: { name: string } | null;
-      feedPost: { id: string } | null;
+      feedPost: { id: string; photo: { width: number } | null } | null;
     }
   >;
   summary: StudySummary;
@@ -311,7 +311,7 @@ export async function getStudyOverview(
       take: 6,
       include: {
         subject: { select: { name: true } },
-        feedPost: { select: { id: true } },
+        feedPost: { select: { id: true, photo: { select: { width: true } } } },
       },
     }),
   ]);

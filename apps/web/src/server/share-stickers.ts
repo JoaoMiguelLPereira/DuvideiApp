@@ -53,10 +53,24 @@ function hourMinute(date: Date, timeZone: string): { text: string; hour: number 
 export async function getStickerStats(postId: string, userId: string): Promise<StickerStats> {
   const post = await prisma.feedPost.findUnique({
     where: { id: postId },
+    select: { authorId: true, sessionId: true },
+  });
+  if (!post || post.authorId !== userId || !post.sessionId) {
+    throw new HttpError("Publicação não encontrada.", 404);
+  }
+  return getSessionStickerStats(post.sessionId, userId);
+}
+
+/** Mesmos números, a partir de uma sessão encerrada da própria pessoa (publicada ou não). */
+export async function getSessionStickerStats(
+  sessionId: string,
+  userId: string,
+): Promise<StickerStats> {
+  const target = await prisma.studySession.findFirst({
+    where: { id: sessionId, userId, status: { in: ["DONE", "ABANDONED"] } },
     select: {
-      authorId: true,
-      session: { select: { startedAt: true } },
-      author: {
+      startedAt: true,
+      user: {
         select: {
           timezone: true,
           institution: { select: { slug: true, name: true } },
@@ -64,12 +78,10 @@ export async function getStickerStats(postId: string, userId: string): Promise<S
       },
     },
   });
-  if (!post || post.authorId !== userId || !post.session) {
-    throw new HttpError("Publicação não encontrada.", 404);
-  }
+  if (!target) throw new HttpError("Sessão não encontrada.", 404);
 
-  const timeZone = post.author.timezone || "America/Sao_Paulo";
-  const sessionDay = dayKey(post.session.startedAt, timeZone);
+  const timeZone = target.user.timezone || "America/Sao_Paulo";
+  const sessionDay = dayKey(target.startedAt, timeZone);
   // folga de um dia nas pontas por causa do fuso; a conta usa o dia local
   const from = new Date(`${addDays(sessionDay, -60)}T00:00:00Z`);
   const to = new Date(`${addDays(sessionDay, 2)}T00:00:00Z`);
@@ -152,10 +164,10 @@ export async function getStickerStats(postId: string, userId: string): Promise<S
     };
   }
 
-  const start = hourMinute(post.session.startedAt, timeZone);
+  const start = hourMinute(target.startedAt, timeZone);
   const [year, month, day] = sessionDay.split("-").map(Number);
   const localDate = new Date(Date.UTC(year, month - 1, day));
-  const institution = post.author.institution;
+  const institution = target.user.institution;
 
   return {
     premium,

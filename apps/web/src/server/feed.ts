@@ -1,6 +1,5 @@
 import {
   MAX_FEED_PHOTO_BYTES,
-  MIN_FEED_SESSION_SECONDS,
   type CreateFeedPostInput,
   type FeedPostKind,
 } from "@respondeaki/core";
@@ -176,7 +175,6 @@ export async function listShareableSessions(userId: string) {
     where: {
       userId,
       status: "DONE",
-      durationSeconds: { gte: MIN_FEED_SESSION_SECONDS },
       feedPost: { is: null },
     },
     orderBy: { startedAt: "desc" },
@@ -206,7 +204,6 @@ export async function createFeedPost(
         id: input.sessionId,
         userId: authorId,
         status: "DONE",
-        durationSeconds: { gte: MIN_FEED_SESSION_SECONDS },
       },
       select: { feedPost: { select: { id: true } } },
     });

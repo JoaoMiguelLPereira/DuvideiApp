@@ -17,14 +17,25 @@ import {
 import { cn } from "@/lib/utils";
 import type { StickerStats } from "@/server/share-stickers";
 
-/** O número fica só neste navegador, por publicação. */
-function storageKey(postId: string): string {
-  return `share-questions:${postId}`;
+/** De onde vêm os números: uma publicação do feed ou uma sessão do painel. */
+export type ShareSource = { kind: "post" | "session"; id: string };
+
+function statsUrl(source: ShareSource): string {
+  return source.kind === "post"
+    ? `/api/feed/${source.id}/share`
+    : `/api/study-sessions/${source.id}/share`;
 }
 
-function readQuestions(postId: string): string {
+/** O número fica só neste navegador, por publicação ou sessão. */
+function storageKey(source: ShareSource): string {
+  return source.kind === "post"
+    ? `share-questions:${source.id}`
+    : `share-questions:session:${source.id}`;
+}
+
+function readQuestions(source: ShareSource): string {
   try {
-    return localStorage.getItem(storageKey(postId)) ?? "";
+    return localStorage.getItem(storageKey(source)) ?? "";
   } catch {
     return ""; // localStorage indisponível
   }
@@ -67,10 +78,10 @@ function fileOf(blob: Blob): File {
 }
 
 export function ShareButton({
-  postId,
+  source,
   data,
 }: {
-  postId: string;
+  source: ShareSource;
   data: PostShareData;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -101,7 +112,7 @@ export function ShareButton({
       >
         {open ? (
           <ShareContent
-            postId={postId}
+            source={source}
             data={data}
             onClose={() => dialogRef.current?.close()}
           />
@@ -112,11 +123,11 @@ export function ShareButton({
 }
 
 function ShareContent({
-  postId,
+  source,
   data,
   onClose,
 }: {
-  postId: string;
+  source: ShareSource;
   data: PostShareData;
   onClose: () => void;
 }) {
@@ -125,11 +136,12 @@ function ShareContent({
   const [style, setStyle] = useState<Choice>(styles[0]);
   const [stats, setStats] = useState<StickerStats | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
+  const url = statsUrl(source);
 
   // números das etiquetas (semana, matérias do dia, prova...): uma vez por abertura
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/feed/${postId}/share`)
+    fetch(url)
       .then(async (response) => {
         const body = await response.json().catch(() => null);
         if (!response.ok) throw new Error(body?.error ?? "Não consegui carregar seus números.");
@@ -146,11 +158,11 @@ function ShareContent({
     return () => {
       cancelled = true;
     };
-  }, [postId]);
+  }, [url]);
 
   const locked = isLocked(style, stats);
   const waitingStats = isSticker(style) && !stats;
-  const [questions, setQuestions] = useState(() => readQuestions(postId));
+  const [questions, setQuestions] = useState(() => readQuestions(source));
   const [blob, setBlob] = useState<Blob | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -214,7 +226,7 @@ function ShareContent({
     const next = value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3);
     setQuestions(next);
     try {
-      localStorage.setItem(storageKey(postId), next);
+      localStorage.setItem(storageKey(source), next);
     } catch {
       // localStorage indisponível: vale só até fechar
     }
@@ -285,11 +297,11 @@ function ShareContent({
       </div>
 
       <div className="flex items-center gap-3">
-        <Label htmlFor={`questions-${postId}`} className="mb-0 shrink-0 whitespace-nowrap">
+        <Label htmlFor={`questions-${source.kind}-${source.id}`} className="mb-0 shrink-0 whitespace-nowrap">
           Questões feitas
         </Label>
         <Input
-          id={`questions-${postId}`}
+          id={`questions-${source.kind}-${source.id}`}
           inputMode="numeric"
           placeholder="opcional"
           value={questions}
