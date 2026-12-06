@@ -31,6 +31,22 @@ export async function verifyEmailAction(
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
+  // server actions não passam pelo teto de /api/* do middleware: limita aqui,
+  // por conta e por IP, além do limite de 5 erros por código
+  const ip = clientIp(await headers());
+  const userLimit = rateLimit(`verify-code:user:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  const ipLimit = rateLimit(`verify-code:ip:${ip}`, {
+    limit: 30,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!userLimit.allowed || !ipLimit.allowed) {
+    const wait = Math.max(userLimit.retryAfterSeconds, ipLimit.retryAfterSeconds);
+    return { error: `Muitas tentativas. Tente de novo em ${wait}s.` };
+  }
+
   try {
     await verifyCode(user.id, String(formData.get("code") ?? ""));
   } catch (error) {

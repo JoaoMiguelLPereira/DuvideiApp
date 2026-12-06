@@ -110,22 +110,26 @@ export async function verifyCode(userId: string, typed: string): Promise<void> {
     throw new VerificationError("O código tem 6 números.");
   }
 
+  // A tentativa é gasta ANTES de comparar, numa operação só no banco: com
+  // ler-comparar-incrementar, pedidos simultâneos liam o mesmo `attempts` e
+  // furavam o limite de 5 (força bruta do código em paralelo).
+  const { count } = await prisma.emailCode.updateMany({
+    where: { userId, attempts: { lt: MAX_ATTEMPTS }, expiresAt: { gt: new Date() } },
+    data: { attempts: { increment: 1 } },
+  });
   const saved = await prisma.emailCode.findUnique({ where: { userId } });
   if (!saved || saved.expiresAt <= new Date()) {
     throw new VerificationError("Este código expirou. Peça um novo.");
   }
-  if (saved.attempts >= MAX_ATTEMPTS) {
+  if (count === 0) {
     throw new VerificationError("Muitas tentativas erradas. Peça um novo código.");
   }
 
   const expected = Buffer.from(saved.codeHash, "hex");
   const received = Buffer.from(hashCode(userId, code), "hex");
   if (!timingSafeEqual(expected, received)) {
-    await prisma.emailCode.update({
-      where: { userId },
-      data: { attempts: { increment: 1 } },
-    });
-    const left = MAX_ATTEMPTS - saved.attempts - 1;
+    // `attempts` já inclui esta tentativa
+    const left = MAX_ATTEMPTS - saved.attempts;
     throw new VerificationError(
       left > 0
         ? `Código errado. Você tem mais ${left} ${left === 1 ? "tentativa" : "tentativas"}.`

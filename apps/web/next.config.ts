@@ -37,8 +37,12 @@ const nextConfig: NextConfig = {
       "connect-src 'self'",
       "object-src 'none'",
       // aulas gravadas (premium): vídeos incorporados do YouTube ou do Vimeo
-      "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
+      // 'self': o leitor de PDF da biblioteca é um iframe de /api/documents/:id/file
+      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
       "base-uri 'self'",
+      // nenhum outro site pode carregar o Fokar num iframe (clickjacking); só o
+      // próprio site, que mostra o PDF da biblioteca num iframe
+      "frame-ancestors 'self'",
       "form-action 'self' https://accounts.google.com",
     ].join("; ");
 
@@ -47,6 +51,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          // navegadores antigos que não entendem frame-ancestors
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",

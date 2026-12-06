@@ -5,6 +5,7 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   PutBucketCorsCommand,
+  PutBucketLifecycleConfigurationCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -85,6 +86,30 @@ export function ensureBucket(): Promise<void> {
       );
     } catch (error) {
       console.warn("[storage] não foi possível configurar CORS:", error);
+    }
+
+    // Uploads ainda não publicados ficam em `uploads/`; ao publicar, o arquivo
+    // é validado e movido para `documents/`. Quem pede a URL assinada e não
+    // termina deixaria arquivos (de qualquer tamanho) para sempre: expira em 1 dia.
+    try {
+      await s3.send(
+        new PutBucketLifecycleConfigurationCommand({
+          Bucket: BUCKET,
+          LifecycleConfiguration: {
+            Rules: [
+              {
+                ID: "expira-uploads-abandonados",
+                Status: "Enabled",
+                Filter: { Prefix: "uploads/" },
+                Expiration: { Days: 1 },
+                AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 },
+              },
+            ],
+          },
+        }),
+      );
+    } catch (error) {
+      console.warn("[storage] não foi possível configurar a expiração de uploads:", error);
     }
   })();
 
