@@ -10,6 +10,7 @@ export * from "./schemas/group";
 export * from "./schemas/highlight";
 export * from "./schemas/message";
 export * from "./schemas/moderation";
+export * from "./schemas/payment";
 export * from "./schemas/profile";
 export * from "./schemas/social";
 export * from "./schemas/study";

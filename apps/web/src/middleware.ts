@@ -67,6 +67,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/api/") &&
     !pathname.startsWith("/api/auth/") &&
     !pathname.startsWith("/api/cron/") &&
+    // o Asaas manda tudo de poucos IPs; a rota exige o token do webhook
+    !pathname.startsWith("/api/webhooks/") &&
     !isPerUserPolling(request.method, pathname)
   ) {
     const apiLimit = rateLimit(`edge:api:${ip}`, {

@@ -150,66 +150,70 @@ model Subject {
 // ---------------------------------------------------------------------------
 
 model User {
-  id             String    @id @default(cuid())
-  handle         String    @unique
+  id              String    @id @default(cuid())
+  handle          String    @unique
   /// quando a pessoa escolheu o @; null = onboarding pendente (conta criada pelo Google)
-  handleChosenAt DateTime?
-  name           String
-  email          String    @unique
-  emailVerified  DateTime?
-  passwordHash   String?
+  handleChosenAt  DateTime?
+  name            String
+  email           String    @unique
+  emailVerified   DateTime?
+  passwordHash    String?
   /// incrementado a cada troca de senha para derrubar sessões antigas
-  sessionEpoch   Int       @default(0)
-  image          String?
-  bio            String?
+  sessionEpoch    Int       @default(0)
+  image           String?
+  bio             String?
   /// usuário do Instagram, sem @
-  instagram      String?
-  timezone       String    @default("America/Sao_Paulo")
-  role           Role      @default(USER)
-  reputation     Int       @default(0)
+  instagram       String?
+  timezone        String    @default("America/Sao_Paulo")
+  role            Role      @default(USER)
+  reputation      Int       @default(0)
   /// até quando a pessoa é premium; null ou no passado = plano grátis
-  premiumUntil   DateTime?
-  institutionId  String?
-  courseId       String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  premiumUntil    DateTime?
+  /// cliente no Asaas, criado no primeiro pagamento
+  asaasCustomerId String?   @unique
+  institutionId   String?
+  courseId        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
   course      Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
-  documents      Document[]
-  documentLikes  DocumentLike[]
-  documentSaves  DocumentSave[]
-  studySessions  StudySession[]
-  studyGoals     StudyGoal[]
-  posts          Post[]
-  feedPosts      FeedPost[]
-  enrollments    Enrollment[]
-  agendaItems    AgendaItem[]
-  answers        Answer[]
-  votes          Vote[]
-  comments       Comment[]
-  reports        Report[]            @relation("ReportReporter")
-  notifications  Notification[]      @relation("NotificationUser")
-  notified       Notification[]      @relation("NotificationActor")
-  feedLikes      FeedLike[]
-  feedComments   FeedComment[]
-  following      Follow[]            @relation("FollowFollower")
-  followers      Follow[]            @relation("FollowFollowing")
-  emailCode      EmailCode?
-  passwordReset  PasswordReset?
-  lessonProgress LessonProgress[]
+  documents        Document[]
+  documentLikes    DocumentLike[]
+  documentSaves    DocumentSave[]
+  studySessions    StudySession[]
+  studyGoals       StudyGoal[]
+  posts            Post[]
+  feedPosts        FeedPost[]
+  enrollments      Enrollment[]
+  agendaItems      AgendaItem[]
+  answers          Answer[]
+  votes            Vote[]
+  comments         Comment[]
+  reports          Report[]              @relation("ReportReporter")
+  notifications    Notification[]        @relation("NotificationUser")
+  notified         Notification[]        @relation("NotificationActor")
+  feedLikes        FeedLike[]
+  feedComments     FeedComment[]
+  following        Follow[]              @relation("FollowFollower")
+  followers        Follow[]              @relation("FollowFollowing")
+  emailCode        EmailCode?
+  passwordReset    PasswordReset?
+  lessonProgress   LessonProgress[]
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
   studyBlocks      StudyBlock[]
-  groupsOwned      StudyGroup[]        @relation("StudyGroupOwner")
+  groupsOwned      StudyGroup[]          @relation("StudyGroupOwner")
   groupMembers     StudyGroupMember[]
   groupMessages    StudyGroupMessage[]
   feedbacks        Feedback[]
-  conversationsA   Conversation[]      @relation("ConversationUserA")
-  conversationsB   Conversation[]      @relation("ConversationUserB")
-  sentMessages     Message[]           @relation("MessageSender")
-  receivedMessages Message[]           @relation("MessageRecipient")
+  conversationsA   Conversation[]        @relation("ConversationUserA")
+  conversationsB   Conversation[]        @relation("ConversationUserB")
+  sentMessages     Message[]             @relation("MessageSender")
+  receivedMessages Message[]             @relation("MessageRecipient")
+  premiumPayments  PremiumPayment[]
+  premiumSubs      PremiumSubscription[]
 
   @@index([institutionId, courseId])
 }
@@ -840,4 +844,78 @@ model Feedback {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Pagamentos do premium (Asaas)
+// ---------------------------------------------------------------------------
+
+/// MONTHLY: assinatura com 12 mensalidades; SEMIANNUAL: assinatura com 6
+/// mensalidades; SINGLE: um mês avulso; YEARLY: 12 meses pagos de uma vez
+enum PremiumPlan {
+  MONTHLY
+  SEMIANNUAL
+  SINGLE
+  YEARLY
+}
+
+enum PremiumSubscriptionStatus {
+  ACTIVE
+  FINISHED
+  CANCELED
+}
+
+/// Assinatura no Asaas (planos mensal e semestral). Cada mensalidade vira um
+/// PremiumPayment de 1 mês.
+model PremiumSubscription {
+  id                  String                    @id @default(cuid())
+  userId              String
+  asaasSubscriptionId String                    @unique
+  plan                PremiumPlan
+  /// valor de cada mensalidade em centavos
+  amountCents         Int
+  /// quantas mensalidades a assinatura tem
+  totalPayments       Int
+  status              PremiumSubscriptionStatus @default(ACTIVE)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments PremiumPayment[]
+
+  @@index([userId, status])
+}
+
+enum PremiumPaymentStatus {
+  PENDING
+  PAID
+  CANCELED
+  REFUNDED
+}
+
+/// Cobrança do premium no Asaas. Valor e meses ficam gravados no momento da
+/// cobrança: mudar o preço no .env não altera cobranças já criadas.
+model PremiumPayment {
+  id             String               @id @default(cuid())
+  userId         String
+  asaasPaymentId String               @unique
+  plan           PremiumPlan
+  /// preenchido nas mensalidades da assinatura mensal
+  subscriptionId String?
+  /// valor cobrado em centavos
+  amountCents    Int
+  months         Int
+  status         PremiumPaymentStatus @default(PENDING)
+  /// página do Asaas onde a pessoa escolhe Pix, boleto ou cartão
+  invoiceUrl     String
+  dueDate        DateTime
+  paidAt         DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription PremiumSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([subscriptionId])
 }

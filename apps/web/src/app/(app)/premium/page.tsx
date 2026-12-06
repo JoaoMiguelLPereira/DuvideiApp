@@ -7,6 +7,17 @@ import { VerifiedBadge } from "@/components/premium-lock";
 import { Card, CardContent } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
 import { FREE_FLASHCARDS_PER_DAY, isPremium } from "@/server/premium";
+import {
+  activePremiumSubscription,
+  formatBRL,
+  getPremiumOffers,
+  isSubscriptionPlan,
+  MONTHLY_PAYMENTS,
+  openPremiumPayment,
+  type PremiumOffer,
+} from "@/server/premium-payments";
+
+import { PremiumCheckout, type PlanCard } from "./premium-checkout";
 
 export const metadata: Metadata = { title: "Premium" };
 
@@ -49,6 +60,58 @@ const PERKS: { icon: React.ReactNode; title: string; free: string; premium: stri
   },
 ];
 
+const PLAN_NAMES: Record<PremiumOffer["plan"], string> = {
+  MONTHLY: "Mensal",
+  SEMIANNUAL: "Semestral",
+  SINGLE: "1 mês",
+  YEARLY: "Anual",
+};
+
+function planCards(
+  offers: PremiumOffer[],
+  subscription: { plan: PremiumOffer["plan"]; paid: number; totalPayments: number } | null,
+): PlanCard[] {
+  const monthly = offers.find((offer) => offer.plan === "MONTHLY");
+  return offers.map((offer): PlanCard => {
+    const base = {
+      plan: offer.plan,
+      title: PLAN_NAMES[offer.plan],
+      price: formatBRL(offer.priceCents),
+      priceSuffix: "",
+      highlight: null,
+      disabledReason: null,
+    };
+    if (isSubscriptionPlan(offer.plan)) {
+      return {
+        ...base,
+        priceSuffix: "/mês",
+        detail: `${offer.payments} mensalidades, uma por mês`,
+        // uma assinatura por vez: com uma ativa, as duas ficam travadas
+        disabledReason: subscription
+          ? `Sua assinatura ${PLAN_NAMES[subscription.plan].toLowerCase()} está ativa (${subscription.paid} de ${subscription.totalPayments} pagas)`
+          : null,
+      };
+    }
+    if (offer.plan === "SINGLE") {
+      return { ...base, detail: "Pagamento único, sem compromisso" };
+    }
+    // anual: mostra quanto sai por mês e quanto economiza frente à mensal
+    const perMonth = formatBRL(Math.round(offer.priceCents / 12));
+    const fullYear = monthly ? monthly.priceCents * MONTHLY_PAYMENTS : null;
+    const saving =
+      fullYear && fullYear > offer.priceCents
+        ? Math.round((1 - offer.priceCents / fullYear) * 100)
+        : null;
+    return {
+      ...base,
+      detail: saving
+        ? `Sai por ${perMonth}/mês · economize ${saving}%`
+        : `Sai por ${perMonth}/mês`,
+      highlight: "Mais vantajoso",
+    };
+  });
+}
+
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("pt-BR", {
     day: "numeric",
@@ -65,8 +128,20 @@ export default async function PremiumPage() {
   const premium = await isPremium(user.id);
   const row = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { premiumUntil: true },
+    select: { premiumUntil: true, role: true },
   });
+  const offers = getPremiumOffers();
+  // admins já têm tudo liberado; não faz sentido cobrar
+  const canBuy = offers.length > 0 && row?.role !== "ADMIN";
+  const [openPayment, subscription] = canBuy
+    ? await Promise.all([openPremiumPayment(user.id), activePremiumSubscription(user.id)])
+    : [null, null];
+  const cards = planCards(offers, subscription);
+  const defaultPlan =
+    cards.find((card) => card.plan === "YEARLY" && !card.disabledReason)?.plan ??
+    cards.find((card) => !card.disabledReason)?.plan ??
+    cards[0]?.plan ??
+    "SINGLE";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -115,7 +190,29 @@ export default async function PremiumPage() {
         </CardContent>
       </Card>
 
-      {premium ? null : (
+      {canBuy && openPayment ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-5 py-4 text-sm ring-1 ring-inset ring-amber-200">
+          <span className="text-amber-900">
+            {isSubscriptionPlan(openPayment.plan) ? "Mensalidade" : "Cobrança"} de{" "}
+            <strong>{formatBRL(openPayment.amountCents)}</strong> aberta, vence em{" "}
+            {formatDate(openPayment.dueDate)}.
+          </span>
+          <a
+            href={openPayment.invoiceUrl}
+            className="rounded-full bg-amber-500 px-4 py-1.5 font-medium text-white hover:bg-amber-600"
+          >
+            Pagar agora
+          </a>
+        </div>
+      ) : null}
+
+      {canBuy ? (
+        <Card>
+          <CardContent className="p-6">
+            <PremiumCheckout plans={cards} defaultPlan={defaultPlan} renew={premium} />
+          </CardContent>
+        </Card>
+      ) : premium ? null : (
         <p className="text-center text-sm text-ink-500">
           A assinatura pelo site chega em breve. Por enquanto, o premium é ativado
           pela equipe do Fokar.

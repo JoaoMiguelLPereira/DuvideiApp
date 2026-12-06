@@ -1,6 +1,7 @@
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import { deleteObject } from "@/lib/storage";
+import { premiumUntilAfter } from "@/server/premium";
 
 export type AppRole = "USER" | "MODERATOR" | "ADMIN";
 
@@ -290,11 +291,7 @@ export async function setUserPremium(targetId: string, months: number) {
       where: { id: targetId },
       select: { premiumUntil: true },
     });
-    const now = new Date();
-    const base =
-      current?.premiumUntil && current.premiumUntil > now ? current.premiumUntil : now;
-    premiumUntil = new Date(base);
-    premiumUntil.setMonth(premiumUntil.getMonth() + months);
+    premiumUntil = premiumUntilAfter(current?.premiumUntil ?? null, months);
   }
   return prisma.user.update({
     where: { id: targetId },

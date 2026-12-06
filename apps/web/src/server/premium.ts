@@ -11,6 +11,24 @@ export function premiumActive(premiumUntil: Date | null | undefined): boolean {
 }
 
 /**
+ * Novo `premiumUntil` depois de somar (ou, se negativo, tirar) `months`.
+ * Somar parte do fim do premium atual, se ainda vale, ou de agora. Tirar
+ * meses que deixem a data no passado encerra o premium (null).
+ */
+export function premiumUntilAfter(
+  current: Date | null,
+  months: number,
+  now = new Date(),
+): Date | null {
+  if (months === 0) return current;
+  const base = current && current > now ? current : now;
+  if (months < 0 && base === now) return null;
+  const result = new Date(base);
+  result.setMonth(result.getMonth() + months);
+  return result > now ? result : null;
+}
+
+/**
  * Se a pessoa tem o premium agora. Lido do banco a cada pedido (e não do
  * cookie da sessão), para valer na hora em que o admin ativa ou tira.
  * Admins têm tudo liberado, para conseguir testar.
