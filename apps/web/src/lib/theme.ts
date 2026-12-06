@@ -2,8 +2,22 @@ export const THEME_STORAGE_KEY = "tema";
 /** "1" quando a conta é premium: os outros temas só valem com ele. */
 export const THEME_PREMIUM_KEY = "tema-premium";
 
+/** Temas padrão: quem nunca escolheu recebe um deles conforme o aparelho. */
+export const DEFAULT_LIGHT_THEME: ThemeId = "cobalt";
+export const DEFAULT_DARK_THEME: ThemeId = "midnight";
+
 /** Temas do plano grátis; os demais são do premium. */
-export const FREE_THEMES: readonly ThemeId[] = ["solstice", "obsidian"];
+export const FREE_THEMES: readonly ThemeId[] = [
+  "cobalt",
+  "midnight",
+  "solstice",
+  "obsidian",
+];
+
+/** Tema padrão (Claro ou Escuro) para o modo dado. */
+export function defaultTheme(mode: "light" | "dark"): ThemeId {
+  return mode === "dark" ? DEFAULT_DARK_THEME : DEFAULT_LIGHT_THEME;
+}
 
 export function isPremiumTheme(id: ThemeId): boolean {
   return !FREE_THEMES.includes(id);
@@ -13,7 +27,6 @@ export type ThemeId =
   | "solstice"
   | "obsidian"
   | "netflix"
-  | "violet"
   | "cobalt"
   | "midnight"
   | "dusk"
@@ -29,67 +42,65 @@ export type ThemeOption = {
   swatches: [string, string, string];
 };
 
+/**
+ * Os IDs ficam em inglês porque já estão guardados no aparelho das pessoas;
+ * só os rótulos mudam. O antigo "violet" (Violeta) saiu: quem o tinha salvo
+ * cai no tema padrão.
+ */
 export const THEMES: ThemeOption[] = [
   {
+    id: "cobalt",
+    label: "Claro",
+    description: "Claro clássico com azul cobalto",
+    mode: "light",
+    swatches: ["#f5f7fa", "#2340ed", "#141a26"],
+  },
+  {
+    id: "midnight",
+    label: "Escuro",
+    description: "Escuro azulado de alto contraste",
+    mode: "dark",
+    swatches: ["#0e131d", "#5d88fc", "#202a3c"],
+  },
+  {
     id: "solstice",
-    label: "Solaris",
-    description: "Claro quente com cobalto e coral",
+    label: "Areia",
+    description: "Claro quente com azul e coral",
     mode: "light",
     swatches: ["#f7f5f2", "#2454f3", "#f2643b"],
   },
   {
     id: "obsidian",
-    label: "Obsidian",
+    label: "Grafite",
     description: "Escuro fosco com brilhos coral e azul",
     mode: "dark",
     swatches: ["#111216", "#f67449", "#527dff"],
   },
   {
     id: "netflix",
-    label: "Netflix",
-    description: "Escuro carvão e vermelho cinema",
+    label: "Rubi",
+    description: "Escuro carvão e vermelho intenso",
     mode: "dark",
     swatches: ["#141414", "#e50914", "#8a0c14"],
   },
   {
-    id: "violet",
-    label: "Violeta",
-    description: "Fundo roxo com azul e rosa claro",
-    mode: "dark",
-    swatches: ["#4b0090", "#cbe2fe", "#ffe8f0"],
-  },
-  {
-    id: "cobalt",
-    label: "Cobalto",
-    description: "Claro clássico de estúdio acadêmico",
-    mode: "light",
-    swatches: ["#f5f7fa", "#2340ed", "#141a26"],
-  },
-  {
-    id: "midnight",
-    label: "Noite",
-    description: "Escuro azulado de alto contraste",
-    mode: "dark",
-    swatches: ["#0e131d", "#5d88fc", "#202a3c"],
-  },
-  {
     id: "dusk",
-    label: "Crepúsculo",
+    label: "Ocaso",
     description: "Gradiente do azul elétrico ao vermelho",
     mode: "dark",
     swatches: ["#0f1222", "#3d6dff", "#ff3d55"],
   },
   {
     id: "dawn",
-    label: "Alvorada",
+    label: "Aurora",
     description: "Gradiente do azul profundo ao amarelo",
     mode: "dark",
     swatches: ["#0c1426", "#2f6bff", "#ffc93c"],
   },
   {
     id: "marigold",
-    label: "Calêndula",
-    description: "Claro pérola com azul-marinho e calêndula",
+    label: "Âmbar",
+    description: "Claro creme com azul-marinho e âmbar",
     mode: "light",
     swatches: ["#fbebd3", "#2f4366", "#e59e2c"],
   },
@@ -99,7 +110,6 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
   solstice: "light",
   obsidian: "dark",
   netflix: "dark",
-  violet: "dark",
   cobalt: "light",
   midnight: "dark",
   dusk: "dark",
@@ -109,7 +119,8 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
 
 /**
  * Roda no <head>, antes de a página aparecer, para não piscar. Converte escolhas
- * antigas ("light"/"dark") para os temas novos e acompanha o aparelho se vazio.
+ * antigas ("light"/"dark") para os temas padrão e acompanha o aparelho se vazio.
+ * Valores que não existem mais (como o antigo "violet") também caem no padrão.
  */
 export const THEME_SCRIPT = `(function () {
   var key = ${JSON.stringify(THEME_STORAGE_KEY)};
@@ -118,12 +129,14 @@ export const THEME_SCRIPT = `(function () {
   var free = ${JSON.stringify(FREE_THEMES)};
   var root = document.documentElement;
   var device = window.matchMedia("(prefers-color-scheme: dark)");
+  var light = ${JSON.stringify(DEFAULT_LIGHT_THEME)};
+  var dark = ${JSON.stringify(DEFAULT_DARK_THEME)};
   function fallback() {
-    return device.matches ? "obsidian" : "solstice";
+    return device.matches ? dark : light;
   }
   function normalize(value, premium) {
-    if (value === "light") return "solstice";
-    if (value === "dark") return "obsidian";
+    if (value === "light") return light;
+    if (value === "dark") return dark;
     if (value && Object.prototype.hasOwnProperty.call(modes, value)) {
       // tema do premium sem o premium: volta para um grátis
       return premium || free.indexOf(value) !== -1 ? value : fallback();

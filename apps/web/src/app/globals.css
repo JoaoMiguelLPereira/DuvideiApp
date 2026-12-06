@@ -81,7 +81,7 @@
   --series-other-text: #15161a;
 }
 
-/* Tema Obsidian (escuro fosco: o azul descendo para o laranja) */
+/* Tema Grafite (escuro fosco: o azul descendo para o laranja) */
 :root[data-theme="obsidian"] {
   color-scheme: dark;
 
@@ -153,7 +153,7 @@
   --series-other-text: #ffffff;
 }
 
-/* Tema Netflix (escuro carvão profundo com vermelho cinema) */
+/* Tema Rubi (escuro carvão profundo com vermelho cinema) */
 :root[data-theme="netflix"] {
   color-scheme: dark;
 
@@ -227,81 +227,7 @@
   --series-other-text: #ffffff;
 }
 
-/* Tema Violeta (fundo roxo #4B0090 com azul #10288C, celeste #CBE2FE e rosa #FFE8F0) */
-:root[data-theme="violet"] {
-  color-scheme: dark;
-
-  --aura-coral: rgba(255, 232, 240, 0.24);
-  --aura-cobalt: rgba(203, 226, 254, 0.26);
-  --aura-soft: rgba(16, 40, 140, 0.44);
-  --orb-primary: rgba(255, 232, 240, 0.88);
-  --orb-primary-mid: rgba(203, 226, 254, 0.56);
-  --orb-secondary: rgba(16, 40, 140, 0.92);
-  --orb-secondary-mid: rgba(203, 226, 254, 0.34);
-
-  --color-surface: #3b0072;
-  --color-panel: #10288c;
-
-  --color-ink-50: #4b0090;
-  --color-ink-100: #5a0ca3;
-  --color-ink-200: #7329bc;
-  --color-ink-300: #955dd1;
-  --color-ink-400: #b8c9ee;
-  --color-ink-500: #cbe2fe;
-  --color-ink-600: #dcebff;
-  --color-ink-700: #ffe8f0;
-  --color-ink-800: #fff2f6;
-  --color-ink-900: #ffffff;
-
-  --color-brand-50: #10288c;
-  --color-brand-100: #1a37ab;
-  --color-brand-200: #294cc7;
-  --color-brand-300: #668ee3;
-  --color-brand-400: #cbe2fe;
-  --color-brand-500: #a5cbfc;
-  --color-brand-600: #10288c;
-  --color-brand-700: #0c1f6e;
-  --color-brand-800: #cbe2fe;
-  --color-brand-900: #ffe8f0;
-
-  --color-accent-50: #630c49;
-  --color-accent-100: #7d135d;
-  --color-accent-200: #991f73;
-  --color-accent-300: #ffc4db;
-  --color-accent-400: #ffe8f0;
-  --color-accent-500: #9e1b62;
-  --color-accent-600: #821450;
-  --color-accent-700: #ffe8f0;
-
-  --color-link-600: #cbe2fe;
-  --color-link-700: #ffe8f0;
-  --color-link-800: #ffffff;
-
-  --color-danger-600: #ff9eb5;
-  --color-danger-700: #ffb8c9;
-  --color-red-50: #6b103f;
-  --color-red-100: #8a1953;
-  --color-emerald-50: #103b54;
-  --color-emerald-100: #18577a;
-  --color-emerald-700: #cbe2fe;
-  --color-emerald-800: #e8f3ff;
-  --color-amber-50: #5d186e;
-  --color-amber-700: #ffe8f0;
-
-  --series-1: #cbe2fe;
-  --series-1-text: #10288c;
-  --series-2: #ffe8f0;
-  --series-3: #7de2d1;
-  --series-4: #ffd166;
-  --series-5: #f79ad3;
-  --series-6: #63d471;
-  --series-7: #a5b4fc;
-  --series-8: #ff8fa3;
-  --series-other: #7329bc;
-  --series-other-text: #ffffff;
-}
-
-/* Tema Cobalto (claro clássico de estúdio acadêmico) */
+/* Tema Claro, o padrão (claro clássico de estúdio acadêmico) */
 :root[data-theme="cobalt"] {
   color-scheme: light;
 
@@ -344,7 +270,7 @@
   --color-link-800: #1d2baf;
 }
 
-/* Tema Noite (escuro azulado de alto contraste) */
+/* Tema Escuro, o padrão (escuro azulado de alto contraste) */
 :root[data-theme="midnight"] {
   color-scheme: dark;
 
@@ -410,7 +336,7 @@
   --series-other-text: #ffffff;
 }
 
-/* Tema Crepúsculo (gradiente do azul elétrico ao vermelho) */
+/* Tema Ocaso (gradiente do azul elétrico ao vermelho) */
 :root[data-theme="dusk"] {
   color-scheme: dark;
 
@@ -486,7 +412,7 @@
   --series-other-text: #ffffff;
 }
 
-/* Tema Alvorada (gradiente do azul profundo ao amarelo) */
+/* Tema Aurora (gradiente do azul profundo ao amarelo) */
 :root[data-theme="dawn"] {
   color-scheme: dark;
 
@@ -562,7 +488,7 @@
   --series-other-text: #ffffff;
 }
 
-/* Tema Calêndula (claro pérola com azul-marinho e calêndula) */
+/* Tema Âmbar (claro pérola com azul-marinho e calêndula) */
 :root[data-theme="marigold"] {
   color-scheme: light;
 
@@ -659,14 +585,6 @@
   --timer-panel-from: #101012;
   --timer-panel-to: #2e0a0e;
   --timer-on-ring: #ffffff;
-}
-
-:root[data-theme="violet"] {
-  --timer-ring: #ffb3cf;
-  --timer-ring-2: #cbe2fe;
-  --timer-panel-from: #10288c;
-  --timer-panel-to: #4b0090;
-  --timer-on-ring: #1b1040;
 }
 
 :root[data-theme="cobalt"] {
