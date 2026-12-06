@@ -4,8 +4,29 @@
     {
       "name": "web",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run dev"],
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "web-build",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd /home/joao/Documents/Kfokar-temas/apps/web && PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npx next start -p 3000 -H 0.0.0.0"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-3001",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd apps/web && PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npx next dev -p 3001 -H 0.0.0.0"
+      ],
+      "port": 3001
     }
   ]
 }
