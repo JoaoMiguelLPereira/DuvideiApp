@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { youtubeEmbedUrl, youtubeWatchUrl } from "@respondeaki/core";
+
 import { FlashcardsCta } from "@/components/flashcards-cta";
 import { LessonBlock } from "@/components/lesson-block";
 import { LessonDoneButton } from "@/components/lesson-done-button";
+import { LessonVideoForm } from "@/components/lesson-video-form";
 import { MathText } from "@/components/math-text";
 import { PremiumLock } from "@/components/premium-lock";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
@@ -26,8 +29,9 @@ import {
   resolveLessonByToken,
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, isAdmin } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
+import { resolveLessonVideo } from "@/server/lesson-videos";
 import { isPremium } from "@/server/premium";
 
 type Params = Promise<{ curso: string; tema: string }>;
@@ -75,7 +79,12 @@ export default async function AulaPage({ params }: { params: Params }) {
   const previous = course.lessons[index - 1];
   const next = course.lessons[index + 1];
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
-  const done = await isLessonDone(user.id, course.slug, lesson.slug);
+  const [done, video] = await Promise.all([
+    isLessonDone(user.id, course.slug, lesson.slug),
+    resolveLessonVideo(course.slug, lesson),
+  ]);
+  const admin = isAdmin(user);
+  const canWatch = video ? video.free || (await isPremium(user.id)) : false;
   const lessonCards = deckOf(course).filter(
     (card) => card.lessonSlug === lesson.slug,
   );
@@ -96,11 +105,11 @@ export default async function AulaPage({ params }: { params: Params }) {
         <p className="mt-1 text-sm text-ink-500">{lesson.summary}</p>
       </div>
 
-      {lesson.video ? (
-        (await isPremium(user.id)) ? (
+      {video ? (
+        canWatch ? (
           <div className="aspect-video overflow-hidden rounded-2xl bg-black shadow-sm ring-1 ring-ink-200/70">
             <iframe
-              src={lesson.video}
+              src={youtubeEmbedUrl(video.youtubeId)}
               title={`Aula gravada: ${lesson.title}`}
               className="size-full"
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -114,6 +123,26 @@ export default async function AulaPage({ params }: { params: Params }) {
             Esta aula tem vídeo. Assine o premium para assistir junto do conteúdo.
           </PremiumLock>
         )
+      ) : null}
+
+      {admin ? (
+        <details className="rounded-2xl border border-dashed border-ink-300 bg-surface px-4 py-3 text-sm open:pb-4">
+          <summary className="cursor-pointer font-medium text-ink-700">
+            {video ? "Trocar o vídeo desta aula" : "Adicionar vídeo do YouTube"}
+            <span className="ml-2 text-xs font-normal text-ink-400">só admins veem isto</span>
+          </summary>
+          <div className="mt-3">
+            <LessonVideoForm
+              key={`${video?.source ?? "none"}/${video?.youtubeId ?? ""}`}
+              courseSlug={course.slug}
+              lessonSlug={lesson.slug}
+              initialUrl={video?.source === "db" ? youtubeWatchUrl(video.youtubeId) : ""}
+              initialFree={video?.source === "db" ? video.free : false}
+              removable={video?.source === "db"}
+              codeVideo={Boolean(lesson.video)}
+            />
+          </div>
+        </details>
       ) : null}
 
       <Card>
