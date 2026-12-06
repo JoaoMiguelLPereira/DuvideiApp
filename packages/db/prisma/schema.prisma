@@ -203,6 +203,7 @@ model User {
   emailCode        EmailCode?
   passwordReset    PasswordReset?
   lessonProgress   LessonProgress[]
+  lessonVideos     LessonVideo[]
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
   studyBlocks      StudyBlock[]
@@ -231,6 +232,24 @@ model LessonProgress {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, courseSlug, lessonSlug])
+}
+
+/// Vídeo do YouTube de uma aula, posto por um admin pelo site. Tem prioridade
+/// sobre o campo `video` do código da aula.
+model LessonVideo {
+  courseSlug  String
+  lessonSlug  String
+  /// ID de 11 caracteres do vídeo
+  youtubeId   String
+  /// liberado para quem não é premium
+  free        Boolean  @default(false)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@id([courseSlug, lessonSlug])
 }
 
 /// Código de 6 dígitos que confirma o e-mail. Um por usuário; só o hash fica salvo.

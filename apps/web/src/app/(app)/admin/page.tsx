@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { lessonPath } from "@/lib/content-paths";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { getSiteMetrics, listUsersForAdmin, METRIC_DAYS } from "@/server/admin";
+import { lessonVideoCourseOptions, listLessonVideos } from "@/server/lesson-videos";
 
+import { AdminLessonVideos } from "./admin-lesson-videos";
 import { AdminUsers } from "./admin-users";
 import { DailyBars } from "./daily-bars";
 
@@ -36,7 +39,11 @@ export default async function AdminPage({
   if (!isAdmin(user)) redirect("/painel");
 
   const { q = "" } = await searchParams;
-  const [metrics, list] = await Promise.all([getSiteMetrics(), listUsersForAdmin(q)]);
+  const [metrics, list, videos] = await Promise.all([
+    getSiteMetrics(),
+    listUsersForAdmin(q),
+    listLessonVideos(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -109,6 +116,32 @@ export default async function AdminPage({
             unit="h"
           />
         </div>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="aulas-gravadas">
+        <div>
+          <h2 id="aulas-gravadas" className="text-base font-semibold text-ink-900">
+            Aulas gravadas
+          </h2>
+          <p className="mt-0.5 text-sm text-ink-500">
+            Suba o vídeo no YouTube (de preferência como não listado) e cole o link aqui. Também dá
+            para colar direto na página da aula.
+          </p>
+        </div>
+        <AdminLessonVideos
+          courses={lessonVideoCourseOptions()}
+          videos={videos.map((video) => ({
+            courseSlug: video.courseSlug,
+            courseTitle: video.courseTitle,
+            lessonSlug: video.lessonSlug,
+            lessonTitle: video.lessonTitle,
+            youtubeId: video.youtubeId,
+            free: video.free,
+            source: video.source,
+            codeVideo: video.codeVideo,
+            href: lessonPath(user.id, video.courseSlug, video.lessonSlug),
+          }))}
+        />
       </section>
 
       <section className="space-y-3" aria-labelledby="contas">
