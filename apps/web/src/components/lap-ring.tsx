@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 
+import { LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { wordmarkFont } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 /** Uma volta completa no círculo. */
@@ -78,6 +80,7 @@ export function LapRing({
   paused = false,
   hidden = false,
   onDark = false,
+  goalSeconds = 0,
   className,
   style,
   children,
@@ -91,12 +94,23 @@ export function LapRing({
   hidden?: boolean;
   /** sobre fundo sempre escuro (card do painel) */
   onDark?: boolean;
+  /**
+   * Meta da sessão em segundos: o arco começa cheio e vai sendo comido até
+   * zerar. Depois da meta, volta às voltas de 40 min (já mais escuras).
+   */
+  goalSeconds?: number;
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
 }) {
-  const lap = Math.floor(elapsed / LAP_SECONDS);
-  const progress = (elapsed % LAP_SECONDS) / LAP_SECONDS;
+  const beforeGoal = goalSeconds > 0 && elapsed < goalSeconds;
+  const overtime = goalSeconds > 0 ? Math.max(0, elapsed - goalSeconds) : elapsed;
+  const lap = beforeGoal
+    ? 0
+    : Math.floor(overtime / LAP_SECONDS) + (goalSeconds > 0 ? 1 : 0);
+  const progress = beforeGoal
+    ? 1 - elapsed / goalSeconds
+    : (overtime % LAP_SECONDS) / LAP_SECONDS;
   const current = lapColor(lap);
   const currentEnd = shade(RING_END, lap);
   const gradientId = `anel-${useId().replace(/:/g, "")}`;
@@ -197,6 +211,31 @@ export function LapRing({
           hidden && "opacity-0",
         )}
       >
+        {/* a marca no centro: aparece em quem gravar ou printar o relógio */}
+        <span
+          className={cn(
+            "mb-[3cqw] flex items-center gap-[1.5cqw]",
+            onDark ? "text-white/85" : "text-ink-800",
+          )}
+        >
+          <svg
+            viewBox="0 0 100 100"
+            fill="currentColor"
+            className="size-[6.5cqw] shrink-0 text-brand-500"
+            aria-hidden
+          >
+            <path d={LOGO_PATH} />
+            <circle {...LOGO_DOT} />
+          </svg>
+          <span
+            className={cn(
+              wordmarkFont.className,
+              "text-[6cqw] leading-none tracking-tight",
+            )}
+          >
+            {WORDMARK}
+          </span>
+        </span>
         {children}
       </div>
     </div>

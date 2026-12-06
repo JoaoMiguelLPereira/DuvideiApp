@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { AccountMenu } from "@/components/account-menu";
 import { ActiveTimer } from "@/components/active-timer";
+import { AppTour } from "@/components/app-tour";
 import { AuthSync } from "@/components/auth-sync";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
@@ -12,11 +13,13 @@ import { MessagesLink } from "@/components/messages-link";
 import { NotificationBell } from "@/components/notification-bell";
 import { SessionKeepalive } from "@/components/session-keepalive";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isAdmin, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
+import { isPremium } from "@/server/premium";
 import { hasChosenHandle } from "@/server/users";
 
 async function HeaderAvatar({
@@ -45,10 +48,14 @@ export default async function AppLayout({
   // quem veio do Google escolhe o @ antes de entrar no site
   if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
 
+  const firstName = user.name.split(" ")[0] || user.name;
+  const premium = await isPremium(user.id);
+
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
-    { href: "/painel", label: "Painel" },
+    // o cronograma mora dentro do painel
+    { href: "/painel", label: "Painel", also: ["/cronograma"] },
     { href: "/materias", label: "Matérias" },
     {
       href: "/estudar",
@@ -59,11 +66,13 @@ export default async function AppLayout({
         { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
       ],
     },
+    { href: "/grupos", label: "Grupos" },
     { href: "/cronometro", label: "Cronômetro", iconOnly: true },
   ];
 
   // moderação e admin ficam no menu da conta: na barra, não cabiam
   const accountLinks = [
+    { href: "/premium", label: premium ? "Seu premium" : "Seja premium" },
     ...(isModerator(user) ? [{ href: "/moderacao", label: "Moderação" }] : []),
     ...(isAdmin(user) ? [{ href: "/admin", label: "Administração" }] : []),
   ];
@@ -86,7 +95,20 @@ export default async function AppLayout({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle />
+            <Link
+              href="/tutorial"
+              data-tour="ajuda"
+              aria-label="Ajuda: tutorial e avaliação do site"
+              title="Tutorial e avaliação"
+              className={buttonClass("ghost", "sm", "size-10 px-0 sm:size-9")}
+            >
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" />
+                <path d="M12 17h.01" />
+              </svg>
+            </Link>
+            <ThemeToggle premium={premium} />
             <MessagesLink />
             <NotificationBell />
             <AccountMenu name={user.name} handle={user.handle} links={accountLinks}>
@@ -113,11 +135,20 @@ export default async function AppLayout({
       <SessionKeepalive />
       <AuthSync userId={user.id} />
       <BottomNav items={navItems} />
+      <AppTour userId={user.id} firstName={firstName} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
-        <p className="mx-auto w-full max-w-6xl px-4 text-xs text-ink-400 sm:px-6">
-          {APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.
-        </p>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-400 sm:px-6">
+          <p>{APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.</p>
+          <nav aria-label="Ajuda" className="flex gap-4">
+            <Link href="/tutorial" className="hover:text-ink-700 hover:underline">
+              Tutorial
+            </Link>
+            <Link href="/avaliar" className="hover:text-ink-700 hover:underline">
+              O que pode melhorar?
+            </Link>
+          </nav>
+        </div>
       </footer>
     </div>
   );

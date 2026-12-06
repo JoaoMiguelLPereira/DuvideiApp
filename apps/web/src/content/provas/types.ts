@@ -22,8 +22,19 @@ export type ExamQuestion = {
   solutionPlot?: Plot;
   /** gráficos numerados (I, II, III...) que as alternativas citam */
   figures?: { label: string; plot: Plot }[];
+  /**
+   * "Entendendo a questão": o que ela pede em palavras simples e o que é
+   * preciso saber antes. Aparece antes do passo a passo.
+   */
+  understand?: string;
+  /** a ideia-chave numa frase: aparece sozinha no botão "Me dá uma dica" */
+  hint?: string;
   steps: string[];
   answer: string;
+  /** "Onde a galera erra": as armadilhas da questão */
+  pitfalls?: string[];
+  /** "Leve para a prova": a receita que serve para questões parecidas */
+  takeaway?: string;
 };
 
 export type Exam = {
@@ -38,3 +49,9 @@ export type Exam = {
   source?: string;
   questions: ExamQuestion[];
 };
+
+/** Os campos didáticos de uma questão, escritos à parte do arquivo da prova. */
+export type QuestionNotes = Pick<ExamQuestion, "understand" | "hint" | "pitfalls" | "takeaway">;
+
+/** Notas por prova (slug) e por questão (label). */
+export type ExamNotes = Record<string, Record<string, QuestionNotes>>;

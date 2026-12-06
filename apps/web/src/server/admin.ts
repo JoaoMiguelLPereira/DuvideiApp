@@ -176,6 +176,7 @@ export async function listUsersForAdmin(query: string, limit = 100) {
         handle: true,
         email: true,
         role: true,
+        premiumUntil: true,
         emailVerified: true,
         passwordHash: true,
         createdAt: true,
@@ -218,6 +219,10 @@ export async function listUsersForAdmin(query: string, limit = 100) {
       handle: user.handle,
       email: user.email,
       role: user.role as AppRole,
+      premiumUntil:
+        user.premiumUntil && user.premiumUntil.getTime() > Date.now()
+          ? user.premiumUntil.toISOString()
+          : null,
       verified: Boolean(user.emailVerified),
       hasPassword: Boolean(user.passwordHash),
       createdAt: user.createdAt.toISOString(),
@@ -270,6 +275,31 @@ export async function setUserRole(actorId: string, targetId: string, role: AppRo
     where: { id: targetId },
     data: { role },
     select: { id: true, role: true },
+  });
+}
+
+/**
+ * Dá `months` meses de premium, somados ao que a pessoa ainda tem; com 0,
+ * tira o premium na hora.
+ */
+export async function setUserPremium(targetId: string, months: number) {
+  await getTarget(targetId);
+  let premiumUntil: Date | null = null;
+  if (months > 0) {
+    const current = await prisma.user.findUnique({
+      where: { id: targetId },
+      select: { premiumUntil: true },
+    });
+    const now = new Date();
+    const base =
+      current?.premiumUntil && current.premiumUntil > now ? current.premiumUntil : now;
+    premiumUntil = new Date(base);
+    premiumUntil.setMonth(premiumUntil.getMonth() + months);
+  }
+  return prisma.user.update({
+    where: { id: targetId },
+    data: { premiumUntil },
+    select: { id: true, premiumUntil: true },
   });
 }
 

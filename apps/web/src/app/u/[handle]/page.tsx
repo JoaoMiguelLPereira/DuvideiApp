@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { VerifiedBadge } from "@/components/premium-lock";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser } from "@/lib/session";
@@ -111,8 +112,9 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
 
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+                <h1 className="flex items-center gap-1.5 text-2xl font-semibold tracking-tight text-ink-900">
                   {user.name}
+                  {user.verified ? <VerifiedBadge className="size-6" /> : null}
                 </h1>
                 <span className="text-sm text-ink-400">@{user.handle}</span>
                 {follow.followsYou && !isOwn ? (

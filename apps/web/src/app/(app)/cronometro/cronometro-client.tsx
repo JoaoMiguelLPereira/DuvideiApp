@@ -10,6 +10,14 @@ import {
   formatClock,
   useMounted,
 } from "@/components/lap-ring";
+import {
+  DEFAULT_GOAL_MINUTES,
+  GOAL_OPTIONS,
+  formatGoal,
+  saveStudyGoal,
+  useStudyGoal,
+} from "@/components/study-goal";
+import { useTauntGuard } from "@/components/study-taunts";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
@@ -70,11 +78,17 @@ export function CronometroClient({
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
+  const [goalChoice, setGoalChoice] = useState<number>(DEFAULT_GOAL_MINUTES);
+  const { guard, dialog } = useTauntGuard();
 
   const hidden = Boolean(session) && !mounted;
   const elapsed = session && mounted ? timer.seconds : 0;
   const lap = Math.floor(elapsed / LAP_SECONDS);
   const paused = session?.status === "PAUSED";
+  const goal = useStudyGoal(Boolean(session), mounted);
+  const goalSeconds = !timer.isPomodoro && goal > 0 ? goal * 60 : 0;
+  const goalLeft = goalSeconds - elapsed;
+  const goalDone = goalSeconds > 0 && goalLeft <= 0;
 
   const subjectName =
     subjects.find((subject) => subject.id === session?.subjectId)?.name ?? null;
@@ -88,15 +102,27 @@ export function CronometroClient({
     } else {
       label = paused ? "Pausado" : (subjectName ?? "Estudo livre");
       detail = `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`;
+      if (goalSeconds > 0) {
+        detail = goalDone
+          ? `Meta de ${formatGoal(goal)} batida! ${formatClock(elapsed)} estudados`
+          : `Meta ${formatGoal(goal)} · ${formatClock(elapsed)} estudados`;
+      }
     }
   }
+  const clock =
+    goalSeconds > 0
+      ? goalDone
+        ? `+${formatClock(-goalLeft)}`
+        : formatClock(goalLeft)
+      : formatClock(elapsed);
 
   const toggleRun = useCallback(() => {
     if (!session || timer.pending) return;
     if (timer.isPomodoro) void timer.advance();
-    else if (session.status === "RUNNING") void timer.pause();
+    else if (session.status === "RUNNING")
+      guard("pause", elapsed, goal, () => void timer.pause());
     else void timer.resume();
-  }, [session, timer]);
+  }, [session, timer, guard, elapsed, goal]);
 
   // espaço pausa/retoma, F alterna a tela cheia
   useEffect(() => {
@@ -147,6 +173,7 @@ export function CronometroClient({
           running={Boolean(session)}
           paused={paused}
           hidden={hidden}
+          goalSeconds={goalSeconds}
           className="max-w-full shrink-0"
           style={{ width: ringWidth, minWidth: "13rem" }}
         >
@@ -158,7 +185,7 @@ export function CronometroClient({
               (paused ? "opacity-60" : "")
             }
           >
-            {formatClock(elapsed)}
+            {clock}
           </span>
           <span className="mt-[3cqw] max-w-full truncate text-[clamp(0.8rem,4.2cqw,1.25rem)] font-medium text-ink-600">
             {label}
@@ -189,7 +216,9 @@ export function CronometroClient({
               size="lg"
               className="flex-1 sm:flex-none"
               disabled={timer.pending}
-              onClick={() => void timer.finish()}
+              onClick={() =>
+                guard("finish", elapsed, timer.isPomodoro ? 0 : goal, () => void timer.finish())
+              }
             >
               Finalizar
             </Button>
@@ -222,23 +251,38 @@ export function CronometroClient({
                 Publicar
               </label>
             </div>
+            {mode === "FREE" ? (
+              <Select
+                value={String(goalChoice)}
+                onChange={(event) => setGoalChoice(Number(event.target.value))}
+                aria-label="Meta de tempo"
+              >
+                {GOAL_OPTIONS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 0 ? "Sem meta de tempo" : `Meta: ${formatGoal(minutes)}`}
+                  </option>
+                ))}
+              </Select>
+            ) : null}
             <Button
               size="lg"
               className="w-full"
               disabled={timer.pending || addingSubject}
-              onClick={() =>
+              onClick={() => {
+                saveStudyGoal(mode === "FREE" ? goalChoice : 0);
                 void timer.startSession({
                   subjectId: subjectId || null,
                   mode,
                   visibility: isPublic ? "PUBLIC" : "PRIVATE",
-                })
-              }
+                });
+              }}
             >
               Começar a estudar
             </Button>
           </div>
         )}
       </main>
+      {dialog}
     </div>
   );
 }

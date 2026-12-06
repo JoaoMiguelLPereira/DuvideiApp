@@ -15,7 +15,7 @@ const base =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
+  primary: "fokar-primary bg-brand-600 text-white shadow-sm hover:bg-brand-700",
   obsidian: "bg-ink-900 text-ink-50 shadow-sm hover:bg-ink-800",
   accent: "bg-accent-500 text-white shadow-sm hover:bg-accent-600",
   secondary:

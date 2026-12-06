@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { prisma } from "@respondeaki/db";
+
+import { VerifiedBadge } from "@/components/premium-lock";
+import { Card, CardContent } from "@/components/ui/card";
+import { getCurrentUser } from "@/lib/session";
+import { FREE_FLASHCARDS_PER_DAY, isPremium } from "@/server/premium";
+
+export const metadata: Metadata = { title: "Premium" };
+
+const PERKS: { icon: React.ReactNode; title: string; free: string; premium: string }[] = [
+  {
+    icon: "🎬",
+    title: "Aulas gravadas",
+    free: "Só as aulas em texto",
+    premium: "Vídeo das aulas junto do conteúdo",
+  },
+  {
+    icon: "📝",
+    title: "Correção das provas antigas",
+    free: "Enunciados e dicas",
+    premium: "Resolução completa e gabarito de cada questão",
+  },
+  {
+    icon: "🃏",
+    title: "Flashcards",
+    free: `${FREE_FLASHCARDS_PER_DAY} cartões por dia`,
+    premium: "Sem limite",
+  },
+  {
+    icon: "🎨",
+    title: "Temas do site",
+    free: "Obsidian e Solaris",
+    premium: "Todos os temas",
+  },
+  {
+    icon: "📅",
+    title: "Lembretes do calendário",
+    free: "Visual padrão",
+    premium: "Skin premium nos lembretes",
+  },
+  {
+    icon: <VerifiedBadge className="size-6" />,
+    title: "Selo de verificado",
+    free: "—",
+    premium: "Selo azul ao lado do seu nome no perfil",
+  },
+];
+
+function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).format(date);
+}
+
+export default async function PremiumPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/entrar");
+
+  const premium = await isPremium(user.id);
+  const row = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { premiumUntil: true },
+  });
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 p-6 text-white shadow-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
+          Fokar Premium
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+          {premium ? "Você é premium ✨" : "Estude sem limites"}
+        </h1>
+        <p className="mt-2 max-w-lg text-sm text-white/90">
+          {premium
+            ? row?.premiumUntil
+              ? `Seu premium vale até ${formatDate(row.premiumUntil)}.`
+              : "Tudo liberado na sua conta."
+            : "Aulas gravadas, correção das provas, flashcards à vontade, todos os temas e o selo de verificado."}
+        </p>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 border-b border-ink-100 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ink-400">
+            <span>Recurso</span>
+            <span className="w-28 text-center sm:w-40">Grátis</span>
+            <span className="w-28 text-center text-amber-700 sm:w-40">Premium</span>
+          </div>
+          <ul className="divide-y divide-ink-100">
+            {PERKS.map((perk) => (
+              <li
+                key={perk.title}
+                className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 px-5 py-3 text-sm"
+              >
+                <span className="flex items-center gap-2 font-medium text-ink-900">
+                  <span aria-hidden className="flex w-6 justify-center text-lg">
+                    {perk.icon}
+                  </span>
+                  {perk.title}
+                </span>
+                <span className="w-28 text-center text-xs text-ink-500 sm:w-40">{perk.free}</span>
+                <span className="w-28 text-center text-xs font-medium text-ink-800 sm:w-40">
+                  {perk.premium}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+
+      {premium ? null : (
+        <p className="text-center text-sm text-ink-500">
+          A assinatura pelo site chega em breve. Por enquanto, o premium é ativado
+          pela equipe do Fokar.
+        </p>
+      )}
+    </div>
+  );
+}

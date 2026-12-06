@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { FlashcardsCta } from "@/components/flashcards-cta";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { ScrollActiveIntoView } from "@/components/scroll-active-into-view";
 import { buttonClass } from "@/components/ui/button";
@@ -12,10 +13,12 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
+import { deckCoursesOf, deckOf } from "@/content/flashcards";
 import { coursePath } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { getDueCounts } from "@/server/flashcards";
 import { getUserProfileData } from "@/server/users";
 
 export const metadata: Metadata = { title: "Aulas" };
@@ -54,10 +57,24 @@ export default async function AulasPage({
 
   // a faculdade do perfil, se ela tiver aulas próprias nesta área
   const mine = findInstitution(profile?.institution?.slug);
-  const hasMine = mine !== undefined && coursesOf(area.slug, mine.slug).length > 0;
+  const hasMine =
+    mine !== undefined && coursesOf(area.slug, mine.slug).length > 0;
   const institution = hasMine && params.versao !== "geral" ? mine : undefined;
   const courses = coursesOf(area.slug, institution?.slug ?? null);
   const query = (versao: string) => `/aulas?area=${area.slug}&versao=${versao}`;
+
+  // cartões para hoje, nos baralhos da faculdade do perfil (ou nos gerais)
+  const deckInstitution =
+    mine && deckCoursesOf(mine.slug).length > 0 ? mine.slug : null;
+  const decks = deckCoursesOf(deckInstitution);
+  const due = [
+    ...(
+      await getDueCounts(
+        user.id,
+        decks.map((course) => ({ slug: course.slug, cards: deckOf(course) })),
+      )
+    ).values(),
+  ].reduce((sum, item) => sum + item.due, 0);
 
   return (
     <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
@@ -84,7 +101,9 @@ export default async function AulasPage({
                   >
                     {item.symbol}
                   </span>
-                  <span className="min-w-0 md:hidden">{item.short ?? item.title}</span>
+                  <span className="min-w-0 md:hidden">
+                    {item.short ?? item.title}
+                  </span>
                   <span className="hidden min-w-0 md:inline">{item.title}</span>
                 </Link>
               </li>
@@ -115,14 +134,20 @@ export default async function AulasPage({
               <Link
                 href={query(mine.slug)}
                 aria-current={institution ? "page" : undefined}
-                className={buttonClass(institution ? "primary" : "secondary", "sm")}
+                className={buttonClass(
+                  institution ? "primary" : "secondary",
+                  "sm",
+                )}
               >
                 {mine.short}
               </Link>
               <Link
                 href={query("geral")}
                 aria-current={institution ? undefined : "page"}
-                className={buttonClass(institution ? "secondary" : "primary", "sm")}
+                className={buttonClass(
+                  institution ? "secondary" : "primary",
+                  "sm",
+                )}
               >
                 Geral
               </Link>
@@ -130,16 +155,33 @@ export default async function AulasPage({
           ) : null}
         </div>
 
+        <div data-tour="flashcards" className="mt-5">
+          <FlashcardsCta
+            href="/flashcards"
+            title="Flashcards"
+            text={
+              due > 0
+                ? "Seus cartões de hoje estão esperando. Revise antes que a matéria esfrie."
+                : "Fórmulas e exemplos das aulas em cartões, com revisão na hora certa."
+            }
+            due={due}
+            action={due > 0 ? "Revisar agora" : "Abrir flashcards"}
+          />
+        </div>
+
         {!hasMine && profile?.institution && courses.length > 0 ? (
           <p className="mt-3 rounded-xl bg-ink-100 px-4 py-2 text-xs text-ink-600">
-            Ainda não temos aulas no formato da {profile.institution.name}. Estas
-            valem para todas as faculdades.
+            Ainda não temos aulas no formato da {profile.institution.name}.
+            Estas valem para todas as faculdades.
           </p>
         ) : null}
 
         {courses.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-ink-200 px-6 py-12 text-center">
-            <span aria-hidden className="font-serif text-5xl leading-none text-ink-300">
+            <span
+              aria-hidden
+              className="font-serif text-5xl leading-none text-ink-300"
+            >
               {area.symbol}
             </span>
             <p className="mt-3 text-sm font-medium text-ink-700">Em breve</p>
@@ -160,7 +202,10 @@ export default async function AulasPage({
                   aria-hidden
                   className="fokar-orb pointer-events-none absolute -bottom-10 -right-10 size-36 rounded-full opacity-65 blur-xl transition-opacity group-hover:opacity-90"
                 />
-                <span aria-hidden className="relative z-10 font-serif text-5xl leading-none">
+                <span
+                  aria-hidden
+                  className="relative z-10 font-serif text-5xl leading-none"
+                >
                   {area.symbol}
                 </span>
                 <span className="relative z-10 text-sm font-bold uppercase tracking-wide">

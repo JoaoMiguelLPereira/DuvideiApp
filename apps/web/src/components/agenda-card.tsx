@@ -37,6 +37,26 @@ const kindDot: Record<AgendaKindValue, string> = {
   OUTRO: "bg-ink-400",
 };
 
+/** Skin premium dos lembretes: cartão com degradê e ícone por tipo. */
+const premiumSkin: Record<AgendaKindValue, { card: string; icon: string }> = {
+  PROVA: {
+    card: "bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent ring-rose-400/40",
+    icon: "📝",
+  },
+  TRABALHO: {
+    card: "bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent ring-amber-400/40",
+    icon: "📂",
+  },
+  LISTA: {
+    card: "bg-gradient-to-r from-brand-500/15 via-brand-500/5 to-transparent ring-brand-400/40",
+    icon: "✏️",
+  },
+  OUTRO: {
+    card: "bg-gradient-to-r from-violet-500/15 via-violet-500/5 to-transparent ring-violet-400/40",
+    icon: "📌",
+  },
+};
+
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 function formatDay(date: string, options: Intl.DateTimeFormatOptions): string {
@@ -67,10 +87,13 @@ export function AgendaCard({
   items,
   subjects,
   today,
+  premium = false,
 }: {
   items: AgendaEntry[];
   subjects: SubjectChoice[];
   today: string;
+  /** lembretes com a skin premium */
+  premium?: boolean;
 }) {
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -148,12 +171,18 @@ export function AgendaCard({
                   Nada marcado neste dia.
                 </p>
               ) : (
-                <ul className="max-h-96 divide-y divide-ink-100 overflow-y-auto">
+                <ul
+                  className={cn(
+                    "max-h-96 overflow-y-auto",
+                    premium ? "space-y-2 py-2" : "divide-y divide-ink-100",
+                  )}
+                >
                   {group.items.map((item) => (
                     <AgendaRow
                       key={item.id}
                       item={item}
                       today={today}
+                      premium={premium}
                       onEdit={() => setEditing(item)}
                     />
                   ))}
@@ -280,10 +309,12 @@ function Calendar({
 function AgendaRow({
   item,
   today,
+  premium,
   onEdit,
 }: {
   item: AgendaEntry;
   today: string;
+  premium: boolean;
   onEdit: () => void;
 }) {
   const router = useRouter();
@@ -305,8 +336,16 @@ function AgendaRow({
 
   const days = daysBetween(today, item.date);
 
+  const skin = premium ? premiumSkin[item.kind] : null;
+
   return (
-    <li className="py-3">
+    <li
+      className={cn(
+        skin
+          ? cn("rounded-xl px-3 py-3 ring-1 ring-inset", skin.card, item.done && "opacity-60")
+          : "py-3",
+      )}
+    >
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
         <input
           type="checkbox"
@@ -327,6 +366,11 @@ function AgendaRow({
               item.done ? "text-ink-400 line-through" : "text-ink-900",
             )}
           >
+            {skin ? (
+              <span aria-hidden className="mr-1.5">
+                {skin.icon}
+              </span>
+            ) : null}
             {item.title}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-500">

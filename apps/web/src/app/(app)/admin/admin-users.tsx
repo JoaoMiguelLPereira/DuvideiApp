@@ -67,6 +67,20 @@ export function AdminUsers({
       `@${user.handle} agora é ${ROLE_LABEL[role].toLowerCase()}.`,
     );
 
+  const setPremium = (user: AdminUserRow, months: number) =>
+    call(
+      user.id,
+      `/api/admin/users/${user.id}/premium`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ months }),
+      },
+      months > 0
+        ? `@${user.handle} ganhou ${months} ${months === 1 ? "mês" : "meses"} de premium.`
+        : `@${user.handle} voltou para o plano grátis.`,
+    );
+
   const revoke = (user: AdminUserRow) =>
     call(
       user.id,
@@ -138,6 +152,11 @@ export function AdminUsers({
                       <p className="font-medium text-ink-900">
                         {user.name}
                         {self ? <span className="ml-1.5 text-xs text-ink-500">(você)</span> : null}
+                        {user.premiumUntil ? (
+                          <Badge variant="warning" className="ml-1.5">
+                            Premium
+                          </Badge>
+                        ) : null}
                       </p>
                       <p className="text-xs text-ink-500">
                         @{user.handle} · {user.email}
@@ -200,6 +219,11 @@ export function AdminUsers({
                           <Detail label="Último estudo">
                             {user.lastStudyAt ? date.format(new Date(user.lastStudyAt)) : "—"}
                           </Detail>
+                          <Detail label="Plano">
+                            {user.premiumUntil
+                              ? `Premium até ${date.format(new Date(user.premiumUntil))}`
+                              : "Grátis"}
+                          </Detail>
                           <Detail label="Conteúdo">
                             {user.documents} material(is) · {user.feedPosts} post(s) ·{" "}
                             {user.followers} seguidor(es)
@@ -214,6 +238,33 @@ export function AdminUsers({
                             Ver perfil
                           </Link>
                           <span className="flex-1" />
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={busy}
+                            onClick={() => void setPremium(user, 1)}
+                          >
+                            +1 mês de premium
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={busy}
+                            onClick={() => void setPremium(user, 12)}
+                          >
+                            +1 ano de premium
+                          </Button>
+                          {user.premiumUntil ? (
+                            <ConfirmButton
+                              variant="secondary"
+                              size="sm"
+                              disabled={busy}
+                              confirmLabel="Confirmar: tirar premium"
+                              onConfirm={() => void setPremium(user, 0)}
+                            >
+                              Tirar premium
+                            </ConfirmButton>
+                          ) : null}
                           <ConfirmButton
                             variant="secondary"
                             size="sm"

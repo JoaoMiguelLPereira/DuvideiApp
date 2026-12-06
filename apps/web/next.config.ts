@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
       "font-src 'self' data:",
       "connect-src 'self'",
       "object-src 'none'",
+      // aulas gravadas (premium): vídeos incorporados do YouTube ou do Vimeo
+      "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
       "base-uri 'self'",
       "form-action 'self' https://accounts.google.com",
     ].join("; ");

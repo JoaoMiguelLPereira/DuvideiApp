@@ -7,6 +7,11 @@ import {
 import { prisma } from "@respondeaki/db";
 
 import { findDeck, type Flashcard } from "@/content/flashcards";
+import {
+  FREE_FLASHCARDS_PER_DAY,
+  isPremium,
+  startOfTodaySaoPaulo,
+} from "@/server/premium";
 
 /** Cartões novos por sessão de estudo, para não virar uma maratona. */
 export const NEW_CARDS_PER_SESSION = 20;
@@ -131,6 +136,18 @@ export async function getStudyQueue(
   return [...due, ...fresh.slice(0, NEW_CARDS_PER_SESSION)].slice(0, MAX_SESSION_CARDS);
 }
 
+/**
+ * Quantos cartões diferentes a pessoa ainda pode responder hoje, ou null se
+ * não tem limite (premium). Repetir um cartão já respondido hoje não conta.
+ */
+export async function flashcardsLeftToday(userId: string): Promise<number | null> {
+  if (await isPremium(userId)) return null;
+  const used = await prisma.flashcardProgress.count({
+    where: { userId, reviewedAt: { gte: startOfTodaySaoPaulo() } },
+  });
+  return Math.max(0, FREE_FLASHCARDS_PER_DAY - used);
+}
+
 export async function reviewFlashcard(
   userId: string,
   courseSlug: string,
@@ -145,9 +162,30 @@ export async function reviewFlashcard(
   const key = { userId, courseSlug, cardId };
   const current = await prisma.flashcardProgress.findUnique({
     where: { userId_courseSlug_cardId: key },
-    select: { intervalDays: true, ease: true, reps: true, lapses: true },
+    select: { intervalDays: true, ease: true, reps: true, lapses: true, reviewedAt: true },
   });
-  const { dueAt, ...state } = scheduleFlashcard(current ?? NEW_FLASHCARD_STATE, rating);
+
+  const alreadyToday = current != null && current.reviewedAt >= startOfTodaySaoPaulo();
+  if (!alreadyToday) {
+    const left = await flashcardsLeftToday(userId);
+    if (left === 0) {
+      throw new FlashcardError(
+        `O plano grátis tem ${FREE_FLASHCARDS_PER_DAY} flashcards por dia. Volte amanhã ou assine o premium.`,
+        402,
+      );
+    }
+  }
+  const { dueAt, ...state } = scheduleFlashcard(
+    current
+      ? {
+          intervalDays: current.intervalDays,
+          ease: current.ease,
+          reps: current.reps,
+          lapses: current.lapses,
+        }
+      : NEW_FLASHCARD_STATE,
+    rating,
+  );
   const data = { ...state, dueAt, reviewedAt: new Date() };
 
   await prisma.flashcardProgress.upsert({

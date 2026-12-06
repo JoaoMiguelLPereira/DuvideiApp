@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import Link from "next/link";
+
 import { MathText } from "@/components/math-text";
+import { PremiumLock } from "@/components/premium-lock";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import {
   flashcardsCoursePath,
@@ -10,7 +13,8 @@ import {
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
-import { getStudyQueue } from "@/server/flashcards";
+import { flashcardsLeftToday, getStudyQueue } from "@/server/flashcards";
+import { FREE_FLASHCARDS_PER_DAY } from "@/server/premium";
 
 import { StudySession, type SessionCard } from "./study-session";
 
@@ -60,8 +64,28 @@ export default async function EstudarPage({
     : undefined;
   if (lessonToken && !lesson) notFound();
 
-  const queue =
+  const deckHref = flashcardsCoursePath(user.id, deck.course.slug);
+  const left = await flashcardsLeftToday(user.id);
+  if (left === 0) {
+    return (
+      <div className="mx-auto max-w-xl space-y-4 py-10">
+        <PremiumLock title={`Você já usou os ${FREE_FLASHCARDS_PER_DAY} flashcards de hoje`}>
+          No plano grátis são {FREE_FLASHCARDS_PER_DAY} cartões por dia. Volte amanhã ou
+          assine o premium para estudar sem limite.
+        </PremiumLock>
+        <p className="text-center">
+          <Link href={deckHref} className="text-sm font-medium text-link-700 hover:underline">
+            ← Voltar ao baralho
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  const fullQueue =
     (await getStudyQueue(user.id, deck.course.slug, lesson?.slug ?? null)) ?? [];
+  // plano grátis: a sessão para no limite do dia
+  const queue = left === null ? fullQueue : fullQueue.slice(0, left);
 
   // as fórmulas são desenhadas aqui no servidor; o navegador só vira o cartão
   const cards: SessionCard[] = queue.map((card) => ({
@@ -80,7 +104,8 @@ export default async function EstudarPage({
   return (
     <StudySession
       courseToken={curso}
-      deckHref={flashcardsCoursePath(user.id, deck.course.slug)}
+      deckHref={deckHref}
+      dailyLimit={left === null ? null : FREE_FLASHCARDS_PER_DAY}
       title={lesson ? lesson.title : deck.course.title}
       cards={cards}
     />

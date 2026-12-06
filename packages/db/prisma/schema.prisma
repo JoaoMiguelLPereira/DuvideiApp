@@ -137,6 +137,8 @@ model Subject {
   posts         Post[]
   agendaItems   AgendaItem[]
   enrollments   Enrollment[]
+  studyBlocks   StudyBlock[]
+  studyGroups   StudyGroup[]
   invites       Message[]
 
   @@unique([courseId, slug])
@@ -148,59 +150,66 @@ model Subject {
 // ---------------------------------------------------------------------------
 
 model User {
-  id            String    @id @default(cuid())
-  handle        String    @unique
+  id             String    @id @default(cuid())
+  handle         String    @unique
   /// quando a pessoa escolheu o @; null = onboarding pendente (conta criada pelo Google)
   handleChosenAt DateTime?
-  name          String
-  email         String    @unique
-  emailVerified DateTime?
-  passwordHash  String?
+  name           String
+  email          String    @unique
+  emailVerified  DateTime?
+  passwordHash   String?
   /// incrementado a cada troca de senha para derrubar sessões antigas
-  sessionEpoch  Int       @default(0)
-  image         String?
-  bio           String?
+  sessionEpoch   Int       @default(0)
+  image          String?
+  bio            String?
   /// usuário do Instagram, sem @
-  instagram     String?
-  timezone     String    @default("America/Sao_Paulo")
-  role          Role      @default(USER)
-  reputation    Int       @default(0)
-  institutionId String?
-  courseId      String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  instagram      String?
+  timezone       String    @default("America/Sao_Paulo")
+  role           Role      @default(USER)
+  reputation     Int       @default(0)
+  /// até quando a pessoa é premium; null ou no passado = plano grátis
+  premiumUntil   DateTime?
+  institutionId  String?
+  courseId       String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
   course      Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
-  documents     Document[]
-  documentLikes DocumentLike[]
-  documentSaves DocumentSave[]
-  studySessions StudySession[]
-  studyGoals    StudyGoal[]
-  posts         Post[]
-  feedPosts     FeedPost[]
-  enrollments   Enrollment[]
-  agendaItems   AgendaItem[]
-  answers       Answer[]
-  votes         Vote[]
-  comments      Comment[]
-  reports       Report[]       @relation("ReportReporter")
-  notifications Notification[] @relation("NotificationUser")
-  notified      Notification[] @relation("NotificationActor")
-  feedLikes     FeedLike[]
-  feedComments  FeedComment[]
-  following     Follow[]       @relation("FollowFollower")
-  followers     Follow[]       @relation("FollowFollowing")
-  emailCode     EmailCode?
-  passwordReset PasswordReset?
+  documents      Document[]
+  documentLikes  DocumentLike[]
+  documentSaves  DocumentSave[]
+  studySessions  StudySession[]
+  studyGoals     StudyGoal[]
+  posts          Post[]
+  feedPosts      FeedPost[]
+  enrollments    Enrollment[]
+  agendaItems    AgendaItem[]
+  answers        Answer[]
+  votes          Vote[]
+  comments       Comment[]
+  reports        Report[]            @relation("ReportReporter")
+  notifications  Notification[]      @relation("NotificationUser")
+  notified       Notification[]      @relation("NotificationActor")
+  feedLikes      FeedLike[]
+  feedComments   FeedComment[]
+  following      Follow[]            @relation("FollowFollower")
+  followers      Follow[]            @relation("FollowFollowing")
+  emailCode      EmailCode?
+  passwordReset  PasswordReset?
   lessonProgress LessonProgress[]
-  highlights    ProfileHighlight[]
-  flashcards    FlashcardProgress[]
-  conversationsA Conversation[] @relation("ConversationUserA")
-  conversationsB Conversation[] @relation("ConversationUserB")
-  sentMessages     Message[]    @relation("MessageSender")
-  receivedMessages Message[]    @relation("MessageRecipient")
+  highlights       ProfileHighlight[]
+  flashcards       FlashcardProgress[]
+  studyBlocks      StudyBlock[]
+  groupsOwned      StudyGroup[]        @relation("StudyGroupOwner")
+  groupMembers     StudyGroupMember[]
+  groupMessages    StudyGroupMessage[]
+  feedbacks        Feedback[]
+  conversationsA   Conversation[]      @relation("ConversationUserA")
+  conversationsB   Conversation[]      @relation("ConversationUserB")
+  sentMessages     Message[]           @relation("MessageSender")
+  receivedMessages Message[]           @relation("MessageRecipient")
 
   @@index([institutionId, courseId])
 }
@@ -729,4 +738,106 @@ model Notification {
   @@index([actorId])
   @@index([feedPostId])
   @@index([feedCommentId])
+}
+
+// ---------------------------------------------------------------------------
+// Cronograma de estudos
+// ---------------------------------------------------------------------------
+
+/// Bloco de estudo planejado na semana (repete toda semana).
+model StudyBlock {
+  id        String   @id @default(cuid())
+  userId    String
+  subjectId String?
+  weekday   Int // 0 = domingo
+  startTime String // "HH:mm"
+  endTime   String
+  /// o que estudar: "lista 3", "revisar integrais"...
+  topic     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, weekday])
+}
+
+// ---------------------------------------------------------------------------
+// Grupos de estudo
+// ---------------------------------------------------------------------------
+
+enum GroupRole {
+  OWNER
+  MEMBER
+}
+
+model StudyGroup {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  subjectId   String?
+  ownerId     String
+  /// código do convite: quem tem o link entra
+  inviteCode  String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner    User                @relation("StudyGroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  subject  Subject?            @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  members  StudyGroupMember[]
+  messages StudyGroupMessage[]
+
+  @@index([ownerId])
+}
+
+model StudyGroupMember {
+  groupId        String
+  userId         String
+  role           GroupRole @default(MEMBER)
+  /// se o grupo vê quanto tempo a pessoa estudou na semana
+  shareStudyTime Boolean   @default(true)
+  joinedAt       DateTime  @default(now())
+
+  group StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+/// Mensagem no mural do grupo.
+model StudyGroupMessage {
+  id        String   @id @default(cuid())
+  groupId   String
+  authorId  String
+  text      String
+  createdAt DateTime @default(now())
+
+  group  StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Avaliações do site
+// ---------------------------------------------------------------------------
+
+/// "O que pode melhorar": nota de 1 a 5 e o comentário de quem usa.
+model Feedback {
+  id         String    @id @default(cuid())
+  userId     String
+  rating     Int
+  category   String
+  message    String
+  /// página de onde a pessoa veio, para dar contexto
+  page       String?
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
 }

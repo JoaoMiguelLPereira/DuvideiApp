@@ -123,8 +123,14 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/feed/") ||
     pathname === "/pessoas" ||
     pathname === "/materias" ||
+    pathname === "/cronograma" ||
+    pathname === "/grupos" ||
+    pathname.startsWith("/grupos/") ||
+    pathname === "/avaliar" ||
+    pathname === "/tutorial" ||
     pathname === "/enviar" ||
     pathname === "/perfil" ||
+    pathname === "/premium" ||
     pathname === "/moderacao" ||
     pathname.startsWith("/moderacao/");
 

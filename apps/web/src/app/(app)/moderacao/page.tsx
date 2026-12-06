@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { reportReasonLabels, type ReportReasonValue } from "@respondeaki/core";
 
 import { getCurrentUser, isModerator } from "@/lib/session";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { listOpenReports } from "@/server/documents";
+import { listFeedback } from "@/server/feedback";
+
+import { FeedbackList } from "./feedback-list";
 
 import { ModerationQueue } from "./moderation-queue";
 
@@ -15,7 +19,7 @@ export default async function ModeracaoPage() {
   if (!user) redirect("/entrar");
   if (!isModerator(user)) redirect("/biblioteca");
 
-  const reports = await listOpenReports();
+  const [reports, feedback] = await Promise.all([listOpenReports(), listFeedback()]);
 
   const items = reports.map((report) => ({
     id: report.id,
@@ -49,6 +53,20 @@ export default async function ModeracaoPage() {
       </div>
 
       <ModerationQueue reports={items} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Avaliações do site</CardTitle>
+          <CardDescription>
+            {feedback.total === 0
+              ? "O que a galera acha que pode melhorar."
+              : `${feedback.total} ${feedback.total === 1 ? "avaliação" : "avaliações"} · nota média ${(feedback.average ?? 0).toFixed(1).replace(".", ",")} de 5`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pt-1">
+          <FeedbackList items={feedback.items} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

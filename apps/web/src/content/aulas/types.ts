@@ -57,6 +57,12 @@ export type LessonExercise = {
   hint: string;
   steps: string[];
   answer: string;
+  /** "Entendendo a questão": o que se pede e o que é preciso saber antes */
+  understand?: string;
+  /** "Onde a galera erra": as armadilhas */
+  pitfalls?: string[];
+  /** "Leve para a prova": a receita que serve para exercícios parecidos */
+  takeaway?: string;
 };
 
 /** Do mais simples ao mais difícil. */
@@ -71,6 +77,11 @@ export type Lesson = {
   slug: string;
   title: string;
   summary: string;
+  /**
+   * Aula gravada (premium): endereço de incorporação do vídeo, ex.:
+   * "https://www.youtube-nocookie.com/embed/ID" de um vídeo não listado.
+   */
+  video?: string;
   /** o que a pessoa sabe fazer no fim */
   goals: string[];
   sections: LessonSection[];

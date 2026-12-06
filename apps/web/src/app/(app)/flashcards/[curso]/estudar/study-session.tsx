@@ -47,11 +47,14 @@ export function StudySession({
   deckHref,
   title,
   cards,
+  dailyLimit = null,
 }: {
   courseToken: string;
   deckHref: string;
   title: string;
   cards: SessionCard[];
+  /** limite de cartões por dia do plano grátis; null = premium, sem limite */
+  dailyLimit?: number | null;
 }) {
   // quem erra volta para o fim da fila desta sessão
   const [queue, setQueue] = useState(cards);
@@ -61,8 +64,9 @@ export function StudySession({
   const [right, setRight] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
 
-  const card = queue[0];
+  const card = limitReached ? undefined : queue[0];
 
   const answer = useCallback(
     async (rating: FlashcardRating) => {
@@ -77,6 +81,11 @@ export function StudySession({
         });
         if (response.status === 429) {
           setError("Muitas respostas seguidas. Aguarde alguns segundos e tente de novo.");
+          setSaving(false);
+          return;
+        }
+        if (response.status === 402) {
+          setLimitReached(true);
           setSaving(false);
           return;
         }
@@ -138,6 +147,15 @@ export function StudySession({
             ? `Você respondeu ${done} ${done === 1 ? "cartão" : "cartões"} e lembrou de ${right}. Os que você acertou voltam daqui a alguns dias.`
             : "Os cartões voltam quando for hora de revisar."}
         </p>
+        {dailyLimit !== null && (limitReached || cards.length >= 1) ? (
+          <p className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-ink-700 ring-1 ring-inset ring-amber-500/30">
+            {limitReached ? "Acabaram os flashcards de hoje. " : ""}
+            O plano grátis tem {dailyLimit} flashcards por dia.{" "}
+            <Link href="/premium" className="font-semibold underline">
+              Com o premium é sem limite.
+            </Link>
+          </p>
+        ) : null}
         <Link href={deckHref} className={buttonClass("primary", "md")}>
           Voltar ao baralho
         </Link>

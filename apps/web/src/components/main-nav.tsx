@@ -66,6 +66,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M12 9.5V13l2.5 2M10 2.5h4" />
     </>
   ),
+  "/grupos": (
+    <>
+      <circle cx="9" cy="8.5" r="3" />
+      <path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" />
+      <circle cx="16.5" cy="9.5" r="2.4" />
+      <path d="M15.5 14.4c2.6-.3 4.6 1.2 5 4.1" />
+    </>
+  ),
   "/estudar": (
     <>
       <path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -158,6 +166,7 @@ function GroupMenu({
             key={child.href}
             href={child.href}
             role="menuitem"
+            data-tour={`nav-${child.href}`}
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition-colors",
@@ -190,6 +199,7 @@ function TopGroup({ item, isActive }: { item: NavItem; isActive: (item: NavItem)
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
+        data-tour={`nav-${item.href}`}
         onClick={() => setOpen((value) => !value)}
         className={topTabClass(active)}
       >
@@ -230,6 +240,7 @@ export function MainNav({ items }: { items: NavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
+            data-tour={`nav-${item.href}`}
             aria-current={active ? "page" : undefined}
             aria-label={item.iconOnly ? item.label : undefined}
             title={item.iconOnly ? item.label : undefined}
@@ -263,6 +274,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
+                  data-tour={`nav-${item.href}`}
                   aria-current={isActive(item) ? "page" : undefined}
                   title={item.label}
                   className={bottomTabClass(isActive(item))}
@@ -315,6 +327,7 @@ function BottomGroup({
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
+        data-tour={`nav-${item.href}`}
         onClick={() => setOpen((value) => !value)}
         title={item.label}
         className={bottomTabClass(active || open)}

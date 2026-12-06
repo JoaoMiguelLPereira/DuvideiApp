@@ -55,7 +55,13 @@ export default async function FlashcardsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+          <Link
+            href="/aulas"
+            className="text-sm font-medium text-link-700 hover:underline"
+          >
+            ← Aulas
+          </Link>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">
             Flashcards
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-500">

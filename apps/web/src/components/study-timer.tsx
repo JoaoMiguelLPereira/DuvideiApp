@@ -12,6 +12,14 @@ import {
   formatClock,
   useMounted,
 } from "@/components/lap-ring";
+import {
+  DEFAULT_GOAL_MINUTES,
+  GOAL_OPTIONS,
+  formatGoal,
+  saveStudyGoal,
+  useStudyGoal,
+} from "@/components/study-goal";
+import { useTauntGuard } from "@/components/study-taunts";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
@@ -51,6 +59,8 @@ export function StudyTimer({
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
+  const [goalChoice, setGoalChoice] = useState<number>(DEFAULT_GOAL_MINUTES);
+  const { guard, dialog } = useTauntGuard();
 
   const subjectName =
     subjects.find((subject) => subject.id === active?.subjectId)?.name ?? null;
@@ -61,6 +71,25 @@ export function StudyTimer({
   const elapsed = active && mounted ? seconds : 0;
   const shownRemaining = mounted ? remainingSeconds : 0;
   const lap = Math.floor(elapsed / LAP_SECONDS);
+  const goal = useStudyGoal(Boolean(active), mounted);
+  const goalSeconds = !isPomodoro && goal > 0 ? goal * 60 : 0;
+  const goalLeft = goalSeconds - elapsed;
+  const goalDone = goalSeconds > 0 && goalLeft <= 0;
+
+  let clock = formatClock(isPomodoro && active ? shownRemaining : elapsed);
+  let caption = isPomodoro && active
+    ? phase === "focus"
+      ? `Ciclo ${Math.min(completedFocus + 1, POMODORO.cyclesBeforeLongBreak)} de ${POMODORO.cyclesBeforeLongBreak}`
+      : `${completedFocus} foco(s) concluído(s)`
+    : active
+      ? `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`
+      : "Voltas de 40 min";
+  if (active && goalSeconds > 0) {
+    clock = goalDone ? `+${formatClock(-goalLeft)}` : formatClock(goalLeft);
+    caption = goalDone
+      ? `Meta de ${formatGoal(goal)} batida!`
+      : `Meta ${formatGoal(goal)} · ${formatClock(elapsed)} estudados`;
+  }
 
   return (
     <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl fokar-timer-panel p-5 text-white shadow-sm sm:p-6">
@@ -123,19 +152,16 @@ export function StudyTimer({
               paused={active?.status === "PAUSED"}
               hidden={hidden}
               onDark
+              goalSeconds={goalSeconds}
               className="w-[13.5rem] transition-transform group-hover:scale-[1.02] sm:w-[15rem]"
             >
               <span className="font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight">
-                {formatClock(isPomodoro && active ? shownRemaining : elapsed)}
+                {clock}
               </span>
-              <span className="mt-[3cqw] max-w-full truncate text-[5cqw] text-white/60">
-                {isPomodoro && active
-                  ? phase === "focus"
-                    ? `Ciclo ${Math.min(completedFocus + 1, POMODORO.cyclesBeforeLongBreak)} de ${POMODORO.cyclesBeforeLongBreak}`
-                    : `${completedFocus} foco(s) concluído(s)`
-                  : active
-                    ? `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`
-                    : "Voltas de 40 min"}
+              <span
+                className={`mt-[3cqw] max-w-full truncate text-[5cqw] ${goalDone ? "font-semibold text-emerald-300" : "text-white/60"}`}
+              >
+                {caption}
               </span>
               {subjectName && active ? (
                 <span className="mt-[1cqw] max-w-full truncate text-[4.5cqw] text-white/45">
@@ -180,7 +206,7 @@ export function StudyTimer({
                 variant="secondary"
                 size="sm"
                 disabled={pending}
-                onClick={() => void pause()}
+                onClick={() => guard("pause", elapsed, goal, () => void pause())}
               >
                 Pausar
               </Button>
@@ -198,7 +224,9 @@ export function StudyTimer({
               variant="danger"
               size="sm"
               disabled={pending}
-              onClick={() => void finish()}
+              onClick={() =>
+                guard("finish", elapsed, isPomodoro ? 0 : goal, () => void finish())
+              }
             >
               {pending ? "Salvando..." : "Finalizar"}
             </Button>
@@ -230,6 +258,21 @@ export function StudyTimer({
               </option>
             </Select>
 
+            {mode === "FREE" ? (
+              <Select
+                value={String(goalChoice)}
+                onChange={(event) => setGoalChoice(Number(event.target.value))}
+                className="border-white/15 bg-white/10 text-white"
+                aria-label="Meta de tempo"
+              >
+                {GOAL_OPTIONS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 0 ? "Sem meta de tempo" : `Meta: ${formatGoal(minutes)}`}
+                  </option>
+                ))}
+              </Select>
+            ) : null}
+
             <label className="flex items-center gap-2 text-sm text-white/70">
               <input
                 type="checkbox"
@@ -245,13 +288,14 @@ export function StudyTimer({
               variant="primary"
               className="fokar-timer-cta w-full"
               disabled={pending || addingSubject}
-              onClick={() =>
+              onClick={() => {
+                saveStudyGoal(mode === "FREE" ? goalChoice : 0);
                 void startSession({
                   subjectId: subjectId || null,
                   mode,
                   visibility: isPublic ? "PUBLIC" : "PRIVATE",
-                })
-              }
+                });
+              }}
             >
               {pending ? "Iniciando..." : "Iniciar sessão"}
             </Button>
@@ -259,11 +303,13 @@ export function StudyTimer({
         )}
 
         <p className="text-xs text-white/60">
-          Cada volta no círculo são 40 minutos. A duração é calculada no
+          Com meta, o círculo vai sendo comido até zerar; sem meta, cada volta
+          são 40 minutos. A duração é calculada no
           servidor — pode fechar a aba sem perder a sessão (máximo de 8h). No
           Pomodoro, as pausas não contam.
         </p>
       </div>
+      {dialog}
     </div>
   );
 }

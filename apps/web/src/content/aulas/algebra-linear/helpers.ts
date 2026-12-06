@@ -22,3 +22,14 @@ export function m(...rows: (string | number)[][]): string {
 export function col(...entries: (string | number)[]): string {
   return m(...entries.map((entry) => [entry]));
 }
+
+/** Exercício com explicação completa: entendendo a questão, onde a galera erra e o que levar para a prova. */
+export function exm(
+  statement: string,
+  hint: string,
+  steps: string[],
+  answer: string,
+  more: Pick<LessonExercise, "understand" | "pitfalls" | "takeaway">,
+): LessonExercise {
+  return { statement, hint, steps, answer, ...more };
+}

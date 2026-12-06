@@ -2,16 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { ExamOptions } from "@/components/exam-options";
-import { ExamText } from "@/components/exam-text";
-import { FunctionPlot } from "@/components/function-plot";
-import { MathText } from "@/components/math-text";
-import { NoCopy } from "@/components/no-copy";
+import { ExamQuestions } from "@/components/exam-questions";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
-import { Reveal, Solution } from "@/components/solution";
-import { Card, CardContent } from "@/components/ui/card";
 import { findInstitution } from "@/content/aulas";
-import { correctOption, EXAM_SOURCES } from "@/content/provas";
+import { EXAM_SOURCES } from "@/content/provas";
 import {
   examsPath,
   resolveCourseByToken,
@@ -19,10 +13,9 @@ import {
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
+import { isPremium } from "@/server/premium";
 
 type Params = Promise<{ curso: string; prova: string }>;
-
-const LETTERS = "ABCDEFGHIJKLMN";
 
 export async function generateMetadata({
   params,
@@ -94,93 +87,11 @@ export default async function ProvaPage({ params }: { params: Params }) {
         </p>
       </div>
 
-      <NoCopy>
-        <ol className="space-y-4">
-          {exam.questions.map((question, index) => {
-            const correct = correctOption(question);
-            return (
-              <li key={index}>
-                <Card>
-                  <CardContent className="space-y-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
-                      {question.label ?? `Questão ${index + 1}`}
-                      {question.points ? ` · ${question.points}` : ""}
-                    </p>
-    
-                    <div className="text-sm leading-relaxed text-ink-800">
-                      <ExamText text={question.statement} />
-                    </div>
-
-                    {question.statementPlot ? (
-                      <FunctionPlot
-                        plot={question.statementPlot}
-                        id={`${exam.slug}-${index}-enunciado`}
-                      />
-                    ) : null}
-    
-                    {question.figures ? (
-                      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        {question.figures.map((figure) => (
-                          <li key={figure.label}>
-                            <p className="mb-1 text-center text-sm font-semibold text-ink-700">
-                              {figure.label}
-                            </p>
-                            <FunctionPlot
-                              plot={figure.plot}
-                              id={`${exam.slug}-${index}-${figure.label}`}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-    
-                    {question.options && correct !== null ? (
-                      <ExamOptions
-                        correct={correct}
-                        options={question.options.map((option, position) => (
-                          <MathText key={position}>{option}</MathText>
-                        ))}
-                      />
-                    ) : question.options ? (
-                      <ol className="grid gap-2 text-sm text-ink-700 sm:grid-cols-2">
-                        {question.options.map((option, position) => (
-                          <li
-                            key={position}
-                            className="flex gap-2 rounded-lg bg-ink-50 px-3 py-2 ring-1 ring-inset ring-ink-100"
-                          >
-                            <span className="font-semibold text-ink-500">
-                              ({LETTERS[position]})
-                            </span>
-                            <span className="min-w-0 overflow-x-auto overflow-y-hidden">
-                              <MathText>{option}</MathText>
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
-                    ) : null}
-    
-                    {question.plot ? (
-                      <FunctionPlot plot={question.plot} id={`${exam.slug}-${index}`} />
-                    ) : null}
-    
-                    <Reveal show="Ver resolução" hide="Esconder resolução">
-                      <Solution steps={question.steps} answer={question.answer} />
-                      {question.solutionPlot ? (
-                        <div className="mt-4">
-                          <FunctionPlot
-                            plot={question.solutionPlot}
-                            id={`${exam.slug}-${index}-resolucao`}
-                          />
-                        </div>
-                      ) : null}
-                    </Reveal>
-                  </CardContent>
-                </Card>
-              </li>
-            );
-          })}
-        </ol>
-      </NoCopy>
+      <ExamQuestions
+        questions={exam.questions}
+        idPrefix={exam.slug}
+        locked={!(await isPremium(user.id))}
+      />
 
       {!exam.source ? (
         <p className="text-xs text-ink-400">

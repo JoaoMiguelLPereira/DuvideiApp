@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { FlashcardsCta } from "@/components/flashcards-cta";
 import { LessonBlock } from "@/components/lesson-block";
 import { LessonDoneButton } from "@/components/lesson-done-button";
 import { MathText } from "@/components/math-text";
+import { PremiumLock } from "@/components/premium-lock";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { ScrollToHash } from "@/components/scroll-to-hash";
 import { Reveal, Solution } from "@/components/solution";
@@ -13,9 +15,12 @@ import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { LEVELS } from "@/content/aulas/types";
 import { findTopic } from "@/content/calculo-1";
+import { deckOf } from "@/content/flashcards";
 import {
   coursePath,
   exerciseTopicPath,
+  flashcardsCoursePath,
+  flashcardsLessonToken,
   lessonPath,
   resolveCourseByToken,
   resolveLessonByToken,
@@ -23,6 +28,7 @@ import {
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
+import { isPremium } from "@/server/premium";
 
 type Params = Promise<{ curso: string; tema: string }>;
 
@@ -31,7 +37,9 @@ const levelVariant: BadgeVariant[] = ["success", "brand", "warning", "danger"];
 async function load(userId: string, params: Params) {
   const { curso, tema } = await params;
   const course = resolveCourseByToken(userId, curso);
-  const lesson = course ? resolveLessonByToken(userId, course, tema) : undefined;
+  const lesson = course
+    ? resolveLessonByToken(userId, course, tema)
+    : undefined;
   return course && lesson ? { course, lesson, curso, tema } : null;
 }
 
@@ -68,6 +76,9 @@ export default async function AulaPage({ params }: { params: Params }) {
   const next = course.lessons[index + 1];
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
   const done = await isLessonDone(user.id, course.slug, lesson.slug);
+  const lessonCards = deckOf(course).filter(
+    (card) => card.lessonSlug === lesson.slug,
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -84,6 +95,26 @@ export default async function AulaPage({ params }: { params: Params }) {
         </h1>
         <p className="mt-1 text-sm text-ink-500">{lesson.summary}</p>
       </div>
+
+      {lesson.video ? (
+        (await isPremium(user.id)) ? (
+          <div className="aspect-video overflow-hidden rounded-2xl bg-black shadow-sm ring-1 ring-ink-200/70">
+            <iframe
+              src={lesson.video}
+              title={`Aula gravada: ${lesson.title}`}
+              className="size-full"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        ) : (
+          <PremiumLock title="Aula gravada no premium">
+            Esta aula tem vídeo. Assine o premium para assistir junto do conteúdo.
+          </PremiumLock>
+        )
+      ) : null}
 
       <Card>
         <CardContent className="grid gap-5 sm:grid-cols-2">
@@ -153,19 +184,23 @@ export default async function AulaPage({ params }: { params: Params }) {
             Tente antes de abrir a dica. Os níveis sobem aos poucos.
           </p>
           <nav className="mt-3 flex flex-wrap gap-2" aria-label="Níveis">
-            {LEVELS.map((level, position) => (
-              <a
-                key={level.title}
-                href={`#nivel-${position + 1}`}
-                className={buttonClass("secondary", "sm")}
-              >
-                {position + 1}. {level.title}
-              </a>
-            ))}
+            {LEVELS.map((level, position) =>
+              lesson.exercises[position].length === 0 ? null : (
+                <a
+                  key={level.title}
+                  href={`#nivel-${position + 1}`}
+                  className={buttonClass("secondary", "sm")}
+                >
+                  {position + 1}. {level.title}
+                </a>
+              ),
+            )}
           </nav>
         </div>
 
         {LEVELS.map((level, position) => {
+          // aulas montadas a partir de outras podem não ter todos os níveis
+          if (lesson.exercises[position].length === 0) return null;
           const before = lesson.exercises
             .slice(0, position)
             .reduce((total, group) => total + group.length, 0);
@@ -206,6 +241,9 @@ export default async function AulaPage({ params }: { params: Params }) {
                       <Solution
                         steps={exercise.steps}
                         answer={exercise.answer}
+                        understand={exercise.understand}
+                        pitfalls={exercise.pitfalls}
+                        takeaway={exercise.takeaway}
                       />
                     </Reveal>
                   </CardContent>
@@ -247,6 +285,16 @@ export default async function AulaPage({ params }: { params: Params }) {
           />
         </CardContent>
       </Card>
+
+      {lessonCards.length > 0 ? (
+        <FlashcardsCta
+          href={`${flashcardsCoursePath(user.id, course.slug)}/estudar?aula=${flashcardsLessonToken(user.id, course.slug, lesson.slug)}`}
+          title="Fixe com os flashcards"
+          text={`${lessonCards.length} ${lessonCards.length === 1 ? "cartão" : "cartões"} desta aula para você não esquecer.`}
+          action="Estudar cartões"
+          compact
+        />
+      ) : null}
 
       <nav
         className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-between"
