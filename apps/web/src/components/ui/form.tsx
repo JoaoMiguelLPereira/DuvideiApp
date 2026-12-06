@@ -1,11 +1,12 @@
 import type {
   InputHTMLAttributes,
   LabelHTMLAttributes,
-  SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
 
 import { cn } from "@/lib/utils";
+
+export { Select, type SelectChangeEvent } from "@/components/ui/select";
 
 const fieldBase =
   "w-full rounded-xl border border-ink-200 bg-surface px-3 text-base sm:text-sm text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-ink-50 disabled:text-ink-500";
@@ -24,13 +25,6 @@ export function Textarea({
   return (
     <textarea className={cn(fieldBase, "min-h-24 py-2", className)} {...props} />
   );
-}
-
-export function Select({
-  className,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(fieldBase, "h-11", className)} {...props} />;
 }
 
 export function Label({

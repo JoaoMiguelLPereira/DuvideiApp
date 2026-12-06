@@ -15,8 +15,6 @@ export type SubjectChoice = {
   mine?: boolean;
 };
 
-const NEW = "__new__";
-
 function renderOption(subject: SubjectChoice) {
   return (
     <option key={subject.id} value={subject.id}>
@@ -59,9 +57,9 @@ export function SubjectSelect({
   const mine = options.filter((subject) => subject.mine);
   const others = options.filter((subject) => !subject.mine);
 
-  function toggleAdding(next: boolean) {
+  function toggleAdding(next: boolean, initialName = "") {
     setAdding(next);
-    setName("");
+    setName(initialName);
     setError(null);
     onAddingChange?.(next);
   }
@@ -117,31 +115,28 @@ export function SubjectSelect({
       <Select
         id={id}
         aria-label={id ? undefined : "Matéria"}
-        value={adding ? NEW : value}
+        value={value}
         disabled={pending}
+        searchable
         onChange={(event) => {
-          if (event.target.value === NEW) {
+          if (adding) toggleAdding(false);
+          onChange(event.target.value);
+        }}
+        action={{
+          label: (query) =>
+            query ? `Adicionar “${query}”` : "Adicionar outra matéria",
+          onSelect: (query) => {
             onChange("");
-            toggleAdding(true);
-          } else {
-            if (adding) toggleAdding(false);
-            onChange(event.target.value);
-          }
+            toggleAdding(true, query.slice(0, MAX_SUBJECT_NAME));
+          },
         }}
         className={fieldClassName}
       >
-        <option value="">
-          {placeholder}
-        </option>
-        <option value={NEW}>
-          + Adicionar outra matéria
-        </option>
+        <option value="">{placeholder}</option>
         {mine.length > 0 ? (
           <>
-            <optgroup label="Deste período" className="text-ink-500">
-              {mine.map(renderOption)}
-            </optgroup>
-            <optgroup label="Outras matérias" className="text-ink-500">
+            <optgroup label="Deste período">{mine.map(renderOption)}</optgroup>
+            <optgroup label="Outras matérias">
               {others.map(renderOption)}
             </optgroup>
           </>

@@ -812,3 +812,19 @@
   filter: brightness(1.1);
 }
 
+
+/* Lista suspensa dos seletores (components/ui/select.tsx) */
+@keyframes fokar-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+}
+.fokar-pop {
+  animation: fokar-pop 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fokar-pop {
+    animation: none;
+  }
+}
