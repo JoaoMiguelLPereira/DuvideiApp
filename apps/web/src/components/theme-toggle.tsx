@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
+  DEFAULT_LIGHT_THEME,
+  defaultTheme,
   isPremiumTheme,
   THEME_MODE_MAP,
   THEME_PREMIUM_KEY,
@@ -14,9 +16,9 @@ import {
 import { cn } from "@/lib/utils";
 
 function readActiveTheme(): ThemeId {
-  if (typeof document === "undefined") return "cobalt";
+  if (typeof document === "undefined") return DEFAULT_LIGHT_THEME;
   const current = document.documentElement.dataset.theme as ThemeId | undefined;
-  return current && current in THEME_MODE_MAP ? current : "cobalt";
+  return current && current in THEME_MODE_MAP ? current : DEFAULT_LIGHT_THEME;
 }
 
 function readPremiumFlag(): boolean {
@@ -48,7 +50,7 @@ function applyTheme(next: ThemeId) {
 export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<ThemeId>("cobalt");
+  const [active, setActive] = useState<ThemeId>(DEFAULT_LIGHT_THEME);
   const [unlocked, setUnlocked] = useState(premium ?? false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +69,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     let current = readActiveTheme();
     // o premium acabou: volta para um tema grátis
     if (!hasPremium && isPremiumTheme(current)) {
-      current = THEME_MODE_MAP[current] === "light" ? "cobalt" : "midnight";
+      current = defaultTheme(THEME_MODE_MAP[current]);
       applyTheme(current);
     }
     setActive(current);

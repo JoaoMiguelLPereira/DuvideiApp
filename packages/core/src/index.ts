@@ -7,6 +7,7 @@ export * from "./schemas/enrollment";
 export * from "./schemas/feed";
 export * from "./schemas/feedback";
 export * from "./schemas/group";
+export * from "./schemas/lesson-video";
 export * from "./schemas/highlight";
 export * from "./schemas/message";
 export * from "./schemas/moderation";

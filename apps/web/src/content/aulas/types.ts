@@ -78,8 +78,9 @@ export type Lesson = {
   title: string;
   summary: string;
   /**
-   * Aula gravada (premium): endereço de incorporação do vídeo, ex.:
-   * "https://www.youtube-nocookie.com/embed/ID" de um vídeo não listado.
+   * Aula gravada no YouTube (premium): qualquer link do vídeo ou só o ID,
+   * ex.: "https://youtu.be/ID". De preferência um vídeo não listado. O vídeo
+   * que um admin põe pelo site (painel admin ou página da aula) passa na frente.
    */
   video?: string;
   /** o que a pessoa sabe fazer no fim */

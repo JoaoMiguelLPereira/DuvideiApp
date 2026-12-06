@@ -25,6 +25,7 @@ import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { getDueCounts } from "@/server/flashcards";
 import { getCompletedLessons } from "@/server/lesson-progress";
+import { lessonsWithVideo } from "@/server/lesson-videos";
 
 type Params = Promise<{ curso: string }>;
 
@@ -76,8 +77,9 @@ export default async function CursoPage({ params }: { params: Params }) {
   const exams = examsOf(course.slug);
   const lists = listsOf(course.slug);
   const cards = deckOf(course);
-  const [completed, dueCounts] = await Promise.all([
+  const [completed, withVideo, dueCounts] = await Promise.all([
     getCompletedLessons(user.id, course.slug),
+    lessonsWithVideo(course.slug),
     cards.length > 0
       ? getDueCounts(user.id, [{ slug: course.slug, cards }])
       : Promise.resolve(null),
@@ -200,6 +202,12 @@ export default async function CursoPage({ params }: { params: Params }) {
                           {number}. {lesson.title}
                           <span className="sr-only">{done ? " (feita)" : ""}</span>
                         </span>
+                        {withVideo.has(lesson.slug) ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-link-700">
+                            <PlayIcon className="size-3" />
+                            Vídeo
+                          </span>
+                        ) : null}
                         <ChevronIcon />
                       </summary>
 
@@ -244,5 +252,13 @@ export default async function CursoPage({ params }: { params: Params }) {
         ))}
       </div>
     </div>
+  );
+}
+
+function PlayIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.93-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+    </svg>
   );
 }

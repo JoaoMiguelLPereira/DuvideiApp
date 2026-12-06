@@ -45,7 +45,7 @@ const PERKS: { icon: React.ReactNode; title: string; free: string; premium: stri
   {
     icon: "🎨",
     title: "Temas do site",
-    free: "Cobalto e Noite",
+    free: "Claro e Escuro",
     premium: "Todos os temas",
   },
   {
