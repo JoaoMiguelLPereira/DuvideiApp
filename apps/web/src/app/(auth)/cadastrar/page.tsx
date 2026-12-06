@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   Card,
@@ -60,9 +61,15 @@ export default async function CadastrarPage({
         <RegisterForm redirectTo={redirectTo} />
 
         <p className="mt-6 text-xs leading-relaxed text-ink-400">
-          Ao criar a conta você concorda em compartilhar apenas material que tem
-          direito de divulgar. Conteúdo protegido por direitos autorais pode ser
-          removido após denúncia.
+          Ao criar a conta, inclusive com o Google, você concorda com os{" "}
+          <Link href="/termos" className="underline hover:text-ink-600">
+            Termos de Uso
+          </Link>{" "}
+          e a{" "}
+          <Link href="/privacidade" className="underline hover:text-ink-600">
+            Política de Privacidade
+          </Link>
+          , e em compartilhar apenas material que tem direito de divulgar.
         </p>
       </CardContent>
     </Card>

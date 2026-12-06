@@ -16,8 +16,10 @@ import {
   openPremiumPayment,
   type PremiumOffer,
 } from "@/server/premium-payments";
+import { PREMIUM_TRIAL_DAYS, premiumTrialEligible } from "@/server/premium-trial";
 
 import { PremiumCheckout, type PlanCard } from "./premium-checkout";
+import { PremiumTrial } from "./premium-trial";
 
 export const metadata: Metadata = { title: "Premium" };
 
@@ -125,11 +127,20 @@ export default async function PremiumPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const premium = await isPremium(user.id);
+  const [premium, trialEligible] = await Promise.all([
+    isPremium(user.id),
+    premiumTrialEligible(user.id),
+  ]);
   const row = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { premiumUntil: true, role: true },
+    select: { premiumUntil: true, premiumTrialUsedAt: true, role: true },
   });
+  // no teste grátis enquanto o premium não passa do fim do teste (nada pago depois)
+  const onTrial =
+    row?.premiumUntil != null &&
+    row.premiumTrialUsedAt != null &&
+    row.premiumUntil.getTime() - row.premiumTrialUsedAt.getTime() <=
+      PREMIUM_TRIAL_DAYS * 86_400_000;
   const offers = getPremiumOffers();
   // admins já têm tudo liberado; não faz sentido cobrar
   const canBuy = offers.length > 0 && row?.role !== "ADMIN";
@@ -155,7 +166,9 @@ export default async function PremiumPage() {
         <p className="mt-2 max-w-lg text-sm text-white/90">
           {premium
             ? row?.premiumUntil
-              ? `Seu premium vale até ${formatDate(row.premiumUntil)}.`
+              ? onTrial
+                ? `Seu teste grátis vale até ${formatDate(row.premiumUntil)}. Assine para não perder o acesso.`
+                : `Seu premium vale até ${formatDate(row.premiumUntil)}.`
               : "Tudo liberado na sua conta."
             : "Aulas gravadas, correção das provas, flashcards à vontade, todos os temas e o selo de verificado."}
         </p>
@@ -189,6 +202,8 @@ export default async function PremiumPage() {
           </ul>
         </CardContent>
       </Card>
+
+      {trialEligible && !premium ? <PremiumTrial days={PREMIUM_TRIAL_DAYS} /> : null}
 
       {canBuy && openPayment ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 px-5 py-4 text-sm ring-1 ring-inset ring-amber-200">
