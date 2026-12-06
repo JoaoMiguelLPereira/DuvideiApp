@@ -78,6 +78,7 @@ export function FeedCard({
             postId={item.id}
             data={{
               duration: formatDuration(item.session.durationSeconds),
+              durationSeconds: item.session.durationSeconds,
               subject: item.session.subject ?? "Estudo livre",
               date: formatDate(item.createdAt),
               handle: item.author.handle,

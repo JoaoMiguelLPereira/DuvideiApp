@@ -3,7 +3,7 @@ export const THEME_STORAGE_KEY = "tema";
 export const THEME_PREMIUM_KEY = "tema-premium";
 
 /** Temas do plano grátis; os demais são do premium. */
-export const FREE_THEMES: readonly ThemeId[] = ["solstice", "obsidian"];
+export const FREE_THEMES: readonly ThemeId[] = ["cobalt", "midnight"];
 
 export function isPremiumTheme(id: ThemeId): boolean {
   return !FREE_THEMES.includes(id);
@@ -31,6 +31,20 @@ export type ThemeOption = {
 
 export const THEMES: ThemeOption[] = [
   {
+    id: "cobalt",
+    label: "Cobalto",
+    description: "Claro clássico de estúdio acadêmico",
+    mode: "light",
+    swatches: ["#f5f7fa", "#2340ed", "#141a26"],
+  },
+  {
+    id: "midnight",
+    label: "Noite",
+    description: "Escuro azulado de alto contraste",
+    mode: "dark",
+    swatches: ["#0e131d", "#5d88fc", "#202a3c"],
+  },
+  {
     id: "solstice",
     label: "Solaris",
     description: "Claro quente com cobalto e coral",
@@ -57,20 +71,6 @@ export const THEMES: ThemeOption[] = [
     description: "Fundo roxo com azul e rosa claro",
     mode: "dark",
     swatches: ["#4b0090", "#cbe2fe", "#ffe8f0"],
-  },
-  {
-    id: "cobalt",
-    label: "Cobalto",
-    description: "Claro clássico de estúdio acadêmico",
-    mode: "light",
-    swatches: ["#f5f7fa", "#2340ed", "#141a26"],
-  },
-  {
-    id: "midnight",
-    label: "Noite",
-    description: "Escuro azulado de alto contraste",
-    mode: "dark",
-    swatches: ["#0e131d", "#5d88fc", "#202a3c"],
   },
   {
     id: "dusk",
@@ -119,11 +119,11 @@ export const THEME_SCRIPT = `(function () {
   var root = document.documentElement;
   var device = window.matchMedia("(prefers-color-scheme: dark)");
   function fallback() {
-    return device.matches ? "obsidian" : "solstice";
+    return device.matches ? "midnight" : "cobalt";
   }
   function normalize(value, premium) {
-    if (value === "light") return "solstice";
-    if (value === "dark") return "obsidian";
+    if (value === "light") return "cobalt";
+    if (value === "dark") return "midnight";
     if (value && Object.prototype.hasOwnProperty.call(modes, value)) {
       // tema do premium sem o premium: volta para um grátis
       return premium || free.indexOf(value) !== -1 ? value : fallback();

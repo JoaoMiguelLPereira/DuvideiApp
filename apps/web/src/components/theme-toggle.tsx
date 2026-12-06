@@ -14,9 +14,9 @@ import {
 import { cn } from "@/lib/utils";
 
 function readActiveTheme(): ThemeId {
-  if (typeof document === "undefined") return "solstice";
+  if (typeof document === "undefined") return "cobalt";
   const current = document.documentElement.dataset.theme as ThemeId | undefined;
-  return current && current in THEME_MODE_MAP ? current : "solstice";
+  return current && current in THEME_MODE_MAP ? current : "cobalt";
 }
 
 function readPremiumFlag(): boolean {
@@ -48,7 +48,7 @@ function applyTheme(next: ThemeId) {
 export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<ThemeId>("solstice");
+  const [active, setActive] = useState<ThemeId>("cobalt");
   const [unlocked, setUnlocked] = useState(premium ?? false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +67,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     let current = readActiveTheme();
     // o premium acabou: volta para um tema grátis
     if (!hasPremium && isPremiumTheme(current)) {
-      current = THEME_MODE_MAP[current] === "light" ? "solstice" : "obsidian";
+      current = THEME_MODE_MAP[current] === "light" ? "cobalt" : "midnight";
       applyTheme(current);
     }
     setActive(current);

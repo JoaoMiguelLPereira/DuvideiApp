@@ -14,15 +14,15 @@ export type ShareData = {
   questions: number;
 };
 
-const WIDTH = 1080;
+export const WIDTH = 1080;
 const STORY_HEIGHT = 1920; // formato de story (9:16)
 const STICKER_HEIGHT = 860;
 const MARGIN = 96;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
-const WORDMARK_FONT = `600 60px ${wordmarkFont.style.fontFamily}`;
+export const WORDMARK_FONT = `600 60px ${wordmarkFont.style.fontFamily}`;
 
-function font(size: number, weight = 600): string {
+export function font(size: number, weight = 600): string {
   return `${weight} ${size}px ${FONT}`;
 }
 
@@ -115,7 +115,7 @@ function drawPhoto(
   context.fillRect(0, 0, WIDTH, height);
 }
 
-function drawMark(
+export function drawMark(
   context: CanvasRenderingContext2D,
   x: number,
   y: number,
