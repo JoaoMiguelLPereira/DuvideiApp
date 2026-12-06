@@ -1,6 +1,24 @@
 /** Nome usado nos textos e nos títulos. Muda só aqui. */
 export const APP_NAME = "Fokar";
 
+/**
+ * Responsável pelo Fokar e pelos dados pessoais (controlador, na LGPD), como
+ * aparece nos Termos de Uso e na Política de Privacidade.
+ * PREENCHER ANTES DO LANÇAMENTO: nome completo (pessoa física) ou razão social
+ * e CNPJ (empresa/MEI).
+ */
+export const LEGAL_CONTROLLER = "[PREENCHER: nome completo ou razão social e CNPJ]";
+
+/**
+ * E-mail para pedidos de privacidade (LGPD), cancelamento, reembolso e
+ * remoção de conteúdo. PREENCHER ANTES DO LANÇAMENTO; enquanto não tiver "@",
+ * as páginas mostram o texto sem link.
+ */
+export const CONTACT_EMAIL = "[PREENCHER: e-mail de contato]";
+
+/** Data mostrada no topo dos Termos e da Política de Privacidade. */
+export const LEGAL_UPDATED_AT = "6 de dezembro de 2026";
+
 /** Nome como aparece ao lado do símbolo. */
 export const WORDMARK = "fokar";
 
