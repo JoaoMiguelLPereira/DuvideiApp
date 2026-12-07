@@ -5,13 +5,13 @@ import { redirect } from "next/navigation";
 import {
   dayKey,
   formatDuration,
-  MIN_FEED_SESSION_SECONDS,
   termOf,
 } from "@respondeaki/core";
 
 import { AgendaCard } from "@/components/agenda-card";
 import { GoalEditor } from "@/components/goal-editor";
 import { ScheduleGrid } from "@/components/schedule-grid";
+import { ShareButton } from "@/components/share-button";
 import { heatmapIntensity } from "@/components/heatmap";
 import { StudyTimer } from "@/components/study-timer";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
@@ -34,7 +34,6 @@ import { listEnrollments } from "@/server/enrollments";
 import { isPremium } from "@/server/premium";
 import { getGoals, getStudyOverview } from "@/server/study";
 
-import { ShareButton } from "../feed/share-button";
 import { DeleteSessionButton } from "./delete-session-button";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -159,39 +158,31 @@ export default async function PainelPage() {
             ) : (
               <ul className="divide-y divide-ink-100">
                 {overview.recent.map((session) => (
-                  <li
-                    key={session.id}
-                    className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink-800">
-                        {session.subject?.name ?? "Estudo livre"}
-                      </p>
-                      <p className="text-xs text-ink-400">
-                        {formatDateTime(session.startedAt)}
-                      </p>
+                  <li key={session.id} className="space-y-2 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink-800">
+                          {session.subject?.name ?? "Estudo livre"}
+                        </p>
+                        <p className="text-xs text-ink-400">
+                          {formatDateTime(session.startedAt)}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-sm font-medium tabular-nums text-ink-700">
+                        {formatDuration(session.durationSeconds ?? 0)}
+                      </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {session.feedPost ? (
                           <Badge variant="success">no feed</Badge>
-                        ) : session.status === "DONE" &&
-                          (session.durationSeconds ?? 0) >=
-                            MIN_FEED_SESSION_SECONDS ? (
+                        ) : session.status === "DONE" ? (
                           <Link
                             href={`/feed?sessao=${session.id}`}
                             className="text-xs font-medium text-link-700 hover:underline"
                           >
                             Publicar
                           </Link>
-                        ) : session.status === "DONE" ? (
-                          // sem isso o "Publicar" só some, sem explicar
-                          <span
-                            className="text-xs text-ink-400"
-                            title={`Só dá para publicar no feed sessões de ${MIN_FEED_SESSION_SECONDS / 60} minuto ou mais. Compartilhar no story vale para qualquer uma.`}
-                          >
-                            curta para o feed
-                          </span>
                         ) : null}
                         {session.visibility === "PUBLIC" ? (
                           <Badge variant="brand">público</Badge>
@@ -200,27 +191,20 @@ export default async function PainelPage() {
                           <Badge variant="warning">auto</Badge>
                         ) : null}
                       </div>
-                      <div className="ml-auto flex items-center gap-2 sm:ml-0">
-                        <span className="text-sm font-medium tabular-nums text-ink-700">
-                          {formatDuration(session.durationSeconds ?? 0)}
-                        </span>
-                        {session.status === "DONE" &&
-                        (session.durationSeconds ?? 0) > 0 ? (
-                          // story sem precisar publicar no feed
-                          <ShareButton
-                            postId={`sessao-${session.id}`}
-                            statsUrl={`/api/study-sessions/${session.id}/share`}
-                            size="xs"
-                            data={{
-                              duration: formatDuration(session.durationSeconds ?? 0),
-                              durationSeconds: session.durationSeconds ?? 0,
-                              subject: session.subject?.name ?? "Estudo livre",
-                              date: formatDate(session.startedAt),
-                              handle: user.handle,
-                              photoUrl: null,
-                            }}
-                          />
-                        ) : null}
+                      <div className="ml-auto flex items-center gap-2">
+                        <ShareButton
+                          source={{ kind: "session", id: session.id }}
+                          data={{
+                            duration: formatDuration(session.durationSeconds ?? 0),
+                            durationSeconds: session.durationSeconds ?? 0,
+                            subject: session.subject?.name ?? "Estudo livre",
+                            date: formatDate(session.startedAt),
+                            handle: user.handle,
+                            photoUrl: session.feedPost?.photo
+                              ? `/api/feed/${session.feedPost.id}/photo`
+                              : null,
+                          }}
+                        />
                         <DeleteSessionButton
                           sessionId={session.id}
                           label={`${session.subject?.name ?? "Estudo livre"}, ${formatDateTime(session.startedAt)}`}

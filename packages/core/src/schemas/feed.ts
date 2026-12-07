@@ -6,9 +6,6 @@ export const MAX_FEED_PHOTO_BYTES = 600 * 1024;
 export const MAX_FEED_TEXT = 500;
 export const MAX_FEED_COMMENT = 500;
 
-/** Sessões menores que isto não aparecem para publicar. */
-export const MIN_FEED_SESSION_SECONDS = 60;
-
 const photoSide = z.coerce.number().int().min(1).max(FEED_PHOTO_MAX_SIDE);
 
 /** Do que é o post, na ordem em que aparecem para escolher. */

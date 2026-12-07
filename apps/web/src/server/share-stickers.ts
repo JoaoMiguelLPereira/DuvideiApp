@@ -1,9 +1,4 @@
-import {
-  addDays,
-  computeStreak,
-  dayKey,
-  groupSecondsByDay,
-} from "@respondeaki/core";
+import { addDays, computeStreak, dayKey, groupSecondsByDay } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
 import { HttpError } from "@/lib/api-route";
@@ -40,20 +35,9 @@ export type StickerStats = {
   } | null;
 };
 
-const WEEKDAYS = [
-  "domingo",
-  "segunda",
-  "terça",
-  "quarta",
-  "quinta",
-  "sexta",
-  "sábado",
-];
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
-function hourMinute(
-  date: Date,
-  timeZone: string,
-): { text: string; hour: number } {
+function hourMinute(date: Date, timeZone: string): { text: string; hour: number } {
   const parts = new Intl.DateTimeFormat("pt-BR", {
     timeZone,
     hour: "2-digit",
@@ -66,50 +50,38 @@ function hourMinute(
 }
 
 /** Só quem publicou vê: os números saem da conta da própria pessoa. */
-export async function getStickerStats(
-  postId: string,
-  userId: string,
-): Promise<StickerStats> {
+export async function getStickerStats(postId: string, userId: string): Promise<StickerStats> {
   const post = await prisma.feedPost.findUnique({
     where: { id: postId },
-    select: { authorId: true, session: { select: { startedAt: true } } },
+    select: { authorId: true, sessionId: true },
   });
-  if (!post || post.authorId !== userId || !post.session) {
+  if (!post || post.authorId !== userId || !post.sessionId) {
     throw new HttpError("Publicação não encontrada.", 404);
   }
-  return buildStickerStats(userId, post.session.startedAt);
+  return getSessionStickerStats(post.sessionId, userId);
 }
 
-/**
- * As mesmas etiquetas para uma sessão que não foi para o feed: dá para
- * compartilhar no story sem publicar no site.
- */
+/** Mesmos números, a partir de uma sessão encerrada da própria pessoa (publicada ou não). */
 export async function getSessionStickerStats(
   sessionId: string,
   userId: string,
 ): Promise<StickerStats> {
-  const session = await prisma.studySession.findFirst({
-    where: { id: sessionId, userId, status: "DONE" },
-    select: { startedAt: true },
-  });
-  if (!session) throw new HttpError("Sessão não encontrada.", 404);
-  return buildStickerStats(userId, session.startedAt);
-}
-
-async function buildStickerStats(
-  userId: string,
-  startedAt: Date,
-): Promise<StickerStats> {
-  const owner = await prisma.user.findUnique({
-    where: { id: userId },
+  const target = await prisma.studySession.findFirst({
+    where: { id: sessionId, userId, status: { in: ["DONE", "ABANDONED"] } },
     select: {
-      timezone: true,
-      institution: { select: { slug: true, name: true } },
+      startedAt: true,
+      user: {
+        select: {
+          timezone: true,
+          institution: { select: { slug: true, name: true } },
+        },
+      },
     },
   });
+  if (!target) throw new HttpError("Sessão não encontrada.", 404);
 
-  const timeZone = owner?.timezone || "America/Sao_Paulo";
-  const sessionDay = dayKey(startedAt, timeZone);
+  const timeZone = target.user.timezone || "America/Sao_Paulo";
+  const sessionDay = dayKey(target.startedAt, timeZone);
   // folga de um dia nas pontas por causa do fuso; a conta usa o dia local
   const from = new Date(`${addDays(sessionDay, -60)}T00:00:00Z`);
   const to = new Date(`${addDays(sessionDay, 2)}T00:00:00Z`);
@@ -142,21 +114,14 @@ async function buildStickerStats(
     }),
   ]);
 
-  const upToDay = sessions.filter(
-    (session) => dayKey(session.startedAt, timeZone) <= sessionDay,
-  );
+  const upToDay = sessions.filter((session) => dayKey(session.startedAt, timeZone) <= sessionDay);
   const byDay = groupSecondsByDay(upToDay, timeZone);
 
-  const sameDay = upToDay.filter(
-    (session) => dayKey(session.startedAt, timeZone) === sessionDay,
-  );
+  const sameDay = upToDay.filter((session) => dayKey(session.startedAt, timeZone) === sessionDay);
   const subjects = new Map<string, number>();
   for (const session of sameDay) {
     const name = session.subject?.name ?? "Estudo livre";
-    subjects.set(
-      name,
-      (subjects.get(name) ?? 0) + (session.durationSeconds ?? 0),
-    );
+    subjects.set(name, (subjects.get(name) ?? 0) + (session.durationSeconds ?? 0));
   }
   const daySubjects = [...subjects]
     .map(([subject, seconds]) => ({ subject, seconds }))
@@ -173,8 +138,7 @@ async function buildStickerStats(
     const today = dayKey(new Date(), timeZone);
     const examDay = exam.date.toISOString().slice(0, 10);
     const daysLeft = Math.round(
-      (Date.parse(`${examDay}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
-        86_400_000,
+      (Date.parse(`${examDay}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000,
     );
     const weekStart = addDays(today, -6);
     const studiedSeconds = sessions
@@ -200,10 +164,10 @@ async function buildStickerStats(
     };
   }
 
-  const start = hourMinute(startedAt, timeZone);
+  const start = hourMinute(target.startedAt, timeZone);
   const [year, month, day] = sessionDay.split("-").map(Number);
   const localDate = new Date(Date.UTC(year, month - 1, day));
-  const institution = owner?.institution ?? null;
+  const institution = target.user.institution;
 
   return {
     premium,
@@ -215,9 +179,7 @@ async function buildStickerStats(
       day: "numeric",
       month: "short",
     }).format(localDate),
-    institution: institution
-      ? shortInstitution(institution.slug, institution.name)
-      : null,
+    institution: institution ? shortInstitution(institution.slug, institution.name) : null,
     daySubjects,
     daySeconds: daySubjects.reduce((total, item) => total + item.seconds, 0),
     daySessions: sameDay.length,

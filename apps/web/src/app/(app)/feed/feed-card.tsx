@@ -5,13 +5,13 @@ import { FEED_POST_KIND_LABEL, formatDuration } from "@respondeaki/core";
 import { AffinityBadge } from "@/components/affinity-badge";
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/ui/badge";
+import { ShareButton } from "@/components/share-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import type { FeedItem } from "@/server/feed";
 
 import { DeletePostButton } from "./delete-post-button";
 import { PostActions } from "./post-actions";
-import { ShareButton } from "./share-button";
 
 export function FeedCard({
   item,
@@ -75,7 +75,7 @@ export function FeedCard({
 
         {isOwn && item.session ? (
           <ShareButton
-            postId={item.id}
+            source={{ kind: "post", id: item.id }}
             data={{
               duration: formatDuration(item.session.durationSeconds),
               durationSeconds: item.session.durationSeconds,

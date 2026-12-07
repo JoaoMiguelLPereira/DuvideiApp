@@ -3,7 +3,7 @@ import { getSessionStickerStats } from "@/server/share-stickers";
 
 type Params = { params: Promise<{ id: string }> };
 
-/** Números das etiquetas de uma sessão, publicada ou não: só para o dono. */
+/** Números das etiquetas de compartilhar a partir de uma sessão da própria pessoa. */
 export async function GET(request: Request, { params }: Params) {
   const { id } = await params;
   return apiRoute(
