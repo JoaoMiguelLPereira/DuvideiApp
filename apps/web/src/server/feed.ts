@@ -159,6 +159,37 @@ export async function listFeed({
   };
 }
 
+/**
+ * Publicações de uma pessoa, das mais novas para as mais antigas, com o total
+ * de cada tipo (estudo, projeto, dúvida...) para os filtros do perfil.
+ */
+export async function listUserPosts({
+  authorId,
+  viewerId,
+  kind,
+  take = 30,
+}: {
+  authorId: string;
+  viewerId: string;
+  kind?: FeedPostKind;
+  take?: number;
+}): Promise<{ items: FeedItem[]; counts: Partial<Record<FeedPostKind, number>>; total: number }> {
+  const [posts, kinds] = await Promise.all([
+    prisma.feedPost.findMany({
+      where: kind ? { authorId, kind } : { authorId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take,
+      select: itemSelect(viewerId),
+    }),
+    prisma.feedPost.findMany({ where: { authorId }, select: { kind: true } }),
+  ]);
+
+  const counts: Partial<Record<FeedPostKind, number>> = {};
+  for (const post of kinds) counts[post.kind] = (counts[post.kind] ?? 0) + 1;
+
+  return { items: await toItems(posts, viewerId), counts, total: kinds.length };
+}
+
 export async function getFeedItem(
   postId: string,
   viewerId: string,

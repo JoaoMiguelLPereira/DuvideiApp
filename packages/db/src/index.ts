@@ -90,23 +90,94 @@ function matchCondition(actual: unknown, expected: unknown): boolean {
   return true;
 }
 
-function matchesWhere(row: Row, where?: Row): boolean {
+const RELATION_FILTERS = new Set(["is", "isNot", "some", "none", "every"]);
+
+function lowerFirst(name: string): string {
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}
+
+/**
+ * Linhas ligadas a `row` pela relação `field` do modelo, lidas do schema
+ * (dmmf): vale para os dois lados (com a chave aqui ou no outro modelo).
+ */
+function relatedRows(model: string, field: string, row: Row): { model: string; rows: Row[] } | null {
+  const models = Prisma.dmmf.datamodel.models;
+  const relation = models
+    .find((candidate) => lowerFirst(candidate.name) === model)
+    ?.fields.find((candidate) => candidate.name === field && candidate.kind === "object");
+  if (!relation) return null;
+
+  const target = lowerFirst(relation.type);
+  const targetRows = globalForMockDb.__mockPrismaStore?.get(target) ?? [];
+  const from = relation.relationFromFields ?? [];
+  if (from.length > 0) {
+    const to = relation.relationToFields ?? [];
+    return {
+      model: target,
+      rows: targetRows.filter((other) => from.every((key, i) => other[to[i] ?? "id"] === row[key])),
+    };
+  }
+
+  // a chave está do outro lado (ex.: FeedPost.sessionId aponta para a sessão)
+  const back = models
+    .find((candidate) => candidate.name === relation.type)
+    ?.fields.find(
+      (candidate) =>
+        candidate.relationName === relation.relationName &&
+        (candidate.relationFromFields?.length ?? 0) > 0,
+    );
+  if (!back) return null;
+  const backFrom = back.relationFromFields ?? [];
+  const backTo = back.relationToFields ?? [];
+  return {
+    model: target,
+    rows: targetRows.filter((other) =>
+      backFrom.every((key, i) => other[key] === row[backTo[i] ?? "id"]),
+    ),
+  };
+}
+
+/** Filtros de relação: { is: null }, { isNot: null }, { some: {...} }... */
+function matchesRelation(model: string, field: string, row: Row, filter: Row): boolean | null {
+  const related = relatedRows(model, field, row);
+  if (!related) return null;
+  const { rows } = related;
+  const match = (clause: unknown) =>
+    rows.some((other) => matchesWhere(other, clause as Row, related.model));
+
+  for (const [op, clause] of Object.entries(filter)) {
+    if (clause === undefined) continue;
+    if (op === "is" && !(clause === null ? rows.length === 0 : match(clause))) return false;
+    if (op === "isNot" && !(clause === null ? rows.length > 0 : !match(clause))) return false;
+    if (op === "some" && !match(clause)) return false;
+    if (op === "none" && match(clause)) return false;
+    if (
+      op === "every" &&
+      !rows.every((other) => matchesWhere(other, clause as Row, related.model))
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function matchesWhere(row: Row, where?: Row, model?: string): boolean {
   if (!where) return true;
   for (const [key, value] of Object.entries(where)) {
     if (value === undefined) continue;
     if (key === "AND") {
       const list = Array.isArray(value) ? value : [value];
-      if (!list.every((clause) => matchesWhere(row, clause as Row))) return false;
+      if (!list.every((clause) => matchesWhere(row, clause as Row, model))) return false;
       continue;
     }
     if (key === "OR") {
       const list = Array.isArray(value) ? value : [value];
-      if (!list.some((clause) => matchesWhere(row, clause as Row))) return false;
+      if (!list.some((clause) => matchesWhere(row, clause as Row, model))) return false;
       continue;
     }
     if (key === "NOT") {
       const list = Array.isArray(value) ? value : [value];
-      if (list.some((clause) => matchesWhere(row, clause as Row))) return false;
+      if (list.some((clause) => matchesWhere(row, clause as Row, model))) return false;
       continue;
     }
 
@@ -115,8 +186,14 @@ function matchesWhere(row: Row, where?: Row): boolean {
       !(key in row) &&
       !Object.keys(value).some((k) => PRISMA_OPS.has(k))
     ) {
+      const keys = Object.keys(value);
+      if (model && keys.length > 0 && keys.every((k) => RELATION_FILTERS.has(k))) {
+        const result = matchesRelation(model, key, row, value);
+        if (result === false) return false;
+        if (result === true) continue;
+      }
       // chave única composta (ex: institutionId_slug, userId_courseSlug_lessonSlug)
-      if (!matchesWhere(row, value)) return false;
+      if (!matchesWhere(row, value, model)) return false;
       continue;
     }
 
@@ -223,6 +300,19 @@ function projectRow(
       result._count = counts;
       continue;
     }
+    if (key === "enrollment" && "term" in row && "subjectId" in row) {
+      // ClassSlot → Enrollment usa chave composta (userId, term, subjectId)
+      const target =
+        getRows("enrollment").find(
+          (item) =>
+            item.userId === row.userId && item.term === row.term && item.subjectId === row.subjectId,
+        ) ?? null;
+      const nestedArgs = isPlainObject(spec)
+        ? (spec as { select?: Row; include?: Row })
+        : undefined;
+      result[key] = projectRow(target, nestedArgs, getRows);
+      continue;
+    }
     const rel = RELATION_TARGET[key];
     if (rel) {
       const fkValue = row[rel.fk];
@@ -268,7 +358,7 @@ function createMockPrisma(): PrismaClient {
         take?: number;
         skip?: number;
       }) => {
-        let rows = getRows(model).filter((row) => matchesWhere(row, args?.where));
+        let rows = getRows(model).filter((row) => matchesWhere(row, args?.where, model));
         if (args?.orderBy) {
           const orders = Array.isArray(args.orderBy) ? args.orderBy : [args.orderBy];
           rows = [...rows].sort((a, b) => {
@@ -289,11 +379,11 @@ function createMockPrisma(): PrismaClient {
         return rows.map((row) => projectRow(row, args, getRows));
       },
       findFirst: async (args?: { where?: Row; select?: Row; include?: Row }) => {
-        const match = getRows(model).find((row) => matchesWhere(row, args?.where)) ?? null;
+        const match = getRows(model).find((row) => matchesWhere(row, args?.where, model)) ?? null;
         return projectRow(match, args, getRows);
       },
       findUnique: async (args?: { where?: Row; select?: Row; include?: Row }) => {
-        const match = getRows(model).find((row) => matchesWhere(row, args?.where)) ?? null;
+        const match = getRows(model).find((row) => matchesWhere(row, args?.where, model)) ?? null;
         return projectRow(match, args, getRows);
       },
       create: async (args: { data: Row; select?: Row; include?: Row }) => {
@@ -309,7 +399,7 @@ function createMockPrisma(): PrismaClient {
       },
       update: async (args: { where: Row; data: Row; select?: Row; include?: Row }) => {
         const rows = getRows(model);
-        const idx = rows.findIndex((row) => matchesWhere(row, args.where));
+        const idx = rows.findIndex((row) => matchesWhere(row, args.where, model));
         if (idx === -1) {
           throw new Error(`Record not found in ${model}`);
         }
@@ -320,7 +410,7 @@ function createMockPrisma(): PrismaClient {
         const rows = getRows(model);
         let count = 0;
         for (let i = 0; i < rows.length; i += 1) {
-          if (matchesWhere(rows[i], args.where)) {
+          if (matchesWhere(rows[i], args.where, model)) {
             rows[i] = applyUpdate(rows[i], args.data ?? {});
             count += 1;
           }
@@ -329,7 +419,7 @@ function createMockPrisma(): PrismaClient {
       },
       upsert: async (args: { where: Row; create: Row; update: Row; select?: Row; include?: Row }) => {
         const rows = getRows(model);
-        const idx = rows.findIndex((row) => matchesWhere(row, args.where));
+        const idx = rows.findIndex((row) => matchesWhere(row, args.where, model));
         if (idx === -1) {
           const row = applyDefaults(model, args.create ?? {});
           rows.push(row);
@@ -340,7 +430,7 @@ function createMockPrisma(): PrismaClient {
       },
       delete: async (args: { where: Row; select?: Row; include?: Row }) => {
         const rows = getRows(model);
-        const idx = rows.findIndex((row) => matchesWhere(row, args.where));
+        const idx = rows.findIndex((row) => matchesWhere(row, args.where, model));
         if (idx === -1) {
           throw new Error(`Record not found in ${model}`);
         }
@@ -349,13 +439,13 @@ function createMockPrisma(): PrismaClient {
       },
       deleteMany: async (args?: { where?: Row }) => {
         const rows = getRows(model);
-        const kept = rows.filter((row) => !matchesWhere(row, args?.where));
+        const kept = rows.filter((row) => !matchesWhere(row, args?.where, model));
         const count = rows.length - kept.length;
         store.set(model, kept);
         return { count };
       },
       count: async (args?: { where?: Row }) => {
-        return getRows(model).filter((row) => matchesWhere(row, args?.where)).length;
+        return getRows(model).filter((row) => matchesWhere(row, args?.where, model)).length;
       },
       aggregate: async () => ({}),
       groupBy: async () => [],

@@ -14,11 +14,13 @@ import {
 import { deckOf } from "@/content/flashcards";
 import { listsOf } from "@/content/listas";
 import { examsOf } from "@/content/provas";
+import { simuladosOf, type Simulado } from "@/content/simulados";
 import {
   coursePath,
   flashcardsCoursePath,
   lessonPath,
   resolveCourseByToken,
+  simuladoPath,
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
@@ -77,6 +79,8 @@ export default async function CursoPage({ params }: { params: Params }) {
   const exams = examsOf(course.slug);
   const lists = listsOf(course.slug);
   const cards = deckOf(course);
+  const simulados = simuladosOf(course);
+  const finalSimulado = simulados.find((item) => item.slug === "final");
   const [completed, withVideo, dueCounts] = await Promise.all([
     getCompletedLessons(user.id, course.slug),
     lessonsWithVideo(course.slug),
@@ -163,7 +167,11 @@ export default async function CursoPage({ params }: { params: Params }) {
       ) : null}
 
       <div className="space-y-5">
-        {course.modules.map((module) => (
+        {course.modules.map((module, moduleIndex) => {
+          const blockSimulado = simulados.find(
+            (item) => item.slug === `bloco-${moduleIndex + 1}`,
+          );
+          return (
           <section key={module.title || "aulas"}>
             {module.title ? (
               <h2 className="mb-1 flex items-center gap-3 overflow-hidden rounded-lg bg-brand-600 pr-4 text-sm font-bold uppercase tracking-wide text-white">
@@ -248,10 +256,64 @@ export default async function CursoPage({ params }: { params: Params }) {
                 );
               })}
             </ol>
+            {blockSimulado ? (
+              <SimuladoLink
+                href={simuladoPath(user.id, course.slug, blockSimulado.slug)}
+                simulado={blockSimulado}
+                label="Simulado do bloco"
+              />
+            ) : null}
           </section>
-        ))}
+          );
+        })}
       </div>
+
+      {finalSimulado ? (
+        <SimuladoLink
+          href={simuladoPath(user.id, course.slug, finalSimulado.slug)}
+          simulado={finalSimulado}
+          label="Simulado final"
+          strong
+        />
+      ) : null}
     </div>
+  );
+}
+
+function SimuladoLink({
+  href,
+  simulado,
+  label,
+  strong = false,
+}: {
+  href: string;
+  simulado: Simulado;
+  label: string;
+  strong?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "mt-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset transition-colors",
+        strong
+          ? "bg-brand-600 text-white ring-brand-600 hover:bg-brand-700"
+          : "bg-brand-50 text-ink-800 ring-brand-100 hover:bg-brand-100",
+      )}
+    >
+      <span aria-hidden className="text-lg">
+        ⏱
+      </span>
+      <span className="flex-1">
+        <span className="block font-semibold">{label}</span>
+        <span className={cn("text-xs", strong ? "text-white/80" : "text-ink-500")}>
+          {simulado.questions.length} questões · {simulado.minutes} min · cai {simulado.scope}
+        </span>
+      </span>
+      <span aria-hidden className="font-semibold">
+        →
+      </span>
+    </Link>
   );
 }
 

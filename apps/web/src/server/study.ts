@@ -519,3 +519,40 @@ export const getPublicProfile = cache(async function getPublicProfile(
     publicSessionsCount: sessions.length,
   };
 });
+
+/**
+ * Os números do próprio usuário para a página "Perfil": aqui entram também as
+ * sessões privadas, porque só ele vê (a página pública continua só com as
+ * públicas).
+ */
+export async function getOwnProfileStats(userId: string, timeZone = "America/Sao_Paulo") {
+  const since = new Date(Date.now() - 17 * 7 * 24 * 60 * 60 * 1000);
+  const sessions = await prisma.studySession.findMany({
+    where: { userId, status: "DONE", startedAt: { gte: since } },
+    select: {
+      startedAt: true,
+      durationSeconds: true,
+      subjectId: true,
+      subject: { select: { name: true } },
+    },
+  });
+
+  const names: Record<string, string> = {};
+  for (const session of sessions) {
+    if (session.subjectId && session.subject) names[session.subjectId] = session.subject.name;
+  }
+
+  return {
+    summary: summarizeStudy(sessions, { timeZone }),
+    heatmap: buildHeatmapWeeks(sessions, { timeZone, weeks: 17 }),
+    topSubjects: topSubjectsByTime(sessions, names),
+    recentDays: studyBySubject(
+      sessions.map((session) => ({
+        startedAt: session.startedAt,
+        durationSeconds: session.durationSeconds,
+        subjectName: session.subject?.name,
+      })),
+      { timeZone },
+    ),
+  };
+}

@@ -356,6 +356,14 @@ import { calculo1aModules } from "./uff/calculo-1a";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
+import {
+  DUPLAS_PARTE_1_EXTRAS,
+  DUPLAS_PARTE_2_EXTRAS,
+  INTRO_DUPLAS_EXTRAS,
+  INTRO_TRIPLAS_EXTRAS,
+  METODOS_TRIPLAS_EXTRAS,
+  withExtras,
+} from "./exercicios-extras";
 import { part } from "./uff/partes";
 import { equacoesDiferenciaisModules } from "./uff/equacoes-diferenciais";
 import { fisica1Modules } from "./uff/fisica-1";
@@ -492,9 +500,10 @@ function calculo3Modules(): Module[] {
   /** um pedaço de aula antiga, com uma seção de explicação na frente */
   const withIntro = (
     lesson: Parameters<typeof part>[0],
-    intro?: Lesson["sections"][number],
+    intro: Lesson["sections"][number] | null,
+    extras: Parameters<typeof withExtras>[1],
   ): Lesson => {
-    const built = part(lesson);
+    const built = withExtras(part(lesson), extras);
     return intro ? { ...built, sections: [intro, ...built.sections] } : built;
   };
   const duplasFull = CALCULO_3_SOURCES["integrais-duplas"];
@@ -511,7 +520,7 @@ function calculo3Modules(): Module[] {
           goals: ["Entender a integral dupla como volume", "Calcular integrais iteradas em retângulos"],
           sections: [{ from: duplasFull, id: "fubini" }],
           exercises: [{ from: duplasFull, at: ["0.0", "0.3"] }],
-        }, ideiaDupla),
+        }, ideiaDupla, INTRO_DUPLAS_EXTRAS),
         withIntro({
           slug: "metodos-de-resolucao-de-integrais-duplas-parte-1",
           title: "Métodos de Resolução de Integrais Duplas - Parte I",
@@ -519,7 +528,7 @@ function calculo3Modules(): Module[] {
           goals: ["Montar os limites em regiões gerais", "Trocar a ordem de integração"],
           sections: [{ from: duplasFull, id: "regioes-gerais" }],
           exercises: [{ from: duplasFull, at: ["0.1", "1.0", "2.0", "3.2"] }],
-        }, tiposDeRegiao),
+        }, tiposDeRegiao, DUPLAS_PARTE_1_EXTRAS),
         withIntro({
           slug: "metodos-de-resolucao-de-integrais-duplas-parte-2",
           title: "Métodos de Resolução de Integrais Duplas - Parte II",
@@ -535,7 +544,7 @@ function calculo3Modules(): Module[] {
           exercises: [
             { from: duplasFull, at: ["0.2", "1.1", "1.2", "2.1", "2.2", "3.0", "3.1"] },
           ],
-        }),
+        }, null, DUPLAS_PARTE_2_EXTRAS),
       ],
     },
     {
@@ -549,7 +558,7 @@ function calculo3Modules(): Module[] {
           goals: ["Calcular integrais triplas iteradas", "Montar os limites de um sólido"],
           sections: [{ from: triplasFull, id: "triplas" }],
           exercises: [{ from: triplasFull, at: ["0.0", "0.1", "0.2", "1.2", "3.2"] }],
-        }, ideiaTripla),
+        }, ideiaTripla, INTRO_TRIPLAS_EXTRAS),
         withIntro({
           slug: "metodos-de-resolucao-de-integrais-triplas",
           title: "Métodos de Resolução de Integrais Triplas",
@@ -562,7 +571,7 @@ function calculo3Modules(): Module[] {
           exercises: [
             { from: triplasFull, at: ["0.3", "1.0", "1.1", "2.0", "2.1", "2.2", "3.0", "3.1"] },
           ],
-        }),
+        }, null, METODOS_TRIPLAS_EXTRAS),
       ],
     },
     {

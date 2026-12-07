@@ -6,7 +6,11 @@ import { PremiumLock } from "@/components/premium-lock";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
-import { drawShareCard, type ShareData, type ShareStyle } from "@/lib/share-card";
+import {
+  drawShareCard,
+  type ShareData,
+  type ShareStyle,
+} from "@/lib/share-card";
 import {
   drawPreviewMark,
   drawSticker,
@@ -59,21 +63,35 @@ function isSticker(choice: Choice): choice is StickerStyle {
 }
 
 function isLocked(choice: Choice, stats: StickerStats | null): boolean {
-  return isSticker(choice) && PREMIUM_STICKERS.includes(choice) && !stats?.premium;
+  return (
+    isSticker(choice) && PREMIUM_STICKERS.includes(choice) && !stats?.premium
+  );
 }
 
 /** Nome e tipo do arquivo conforme o que foi gerado (imagem ou vídeo). */
 function fileOf(blob: Blob): File {
-  const extension = blob.type.includes("mp4") ? "mp4" : blob.type.includes("webm") ? "webm" : "png";
-  return new File([blob], `fokar-estudo.${extension}`, { type: blob.type || "image/png" });
+  const extension = blob.type.includes("mp4")
+    ? "mp4"
+    : blob.type.includes("webm")
+      ? "webm"
+      : "png";
+  return new File([blob], `fokar-estudo.${extension}`, {
+    type: blob.type || "image/png",
+  });
 }
 
 export function ShareButton({
   postId,
   data,
+  statsUrl,
+  size = "sm",
 }: {
+  /** identifica o que está sendo compartilhado (publicação ou sessão) */
   postId: string;
   data: PostShareData;
+  /** de onde vêm os números das etiquetas; padrão: os da publicação */
+  statsUrl?: string;
+  size?: "xs" | "sm";
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -81,7 +99,7 @@ export function ShareButton({
   return (
     <>
       <Button
-        size="sm"
+        size={size}
         variant="secondary"
         onClick={() => {
           setOpen(true);
@@ -105,6 +123,7 @@ export function ShareButton({
           <ShareContent
             postId={postId}
             data={data}
+            statsUrl={statsUrl ?? `/api/feed/${postId}/share`}
             onClose={() => dialogRef.current?.close()}
           />
         ) : null}
@@ -116,10 +135,12 @@ export function ShareButton({
 function ShareContent({
   postId,
   data,
+  statsUrl,
   onClose,
 }: {
   postId: string;
   data: PostShareData;
+  statsUrl: string;
   onClose: () => void;
 }) {
   const styles: ShareStyle[] = data.photoUrl ? ["photo", "color"] : ["color"];
@@ -131,10 +152,11 @@ function ShareContent({
   // números das etiquetas (semana, matérias do dia, prova...): uma vez por abertura
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/feed/${postId}/share`)
+    fetch(statsUrl)
       .then(async (response) => {
         const body = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(body?.error ?? "Não consegui carregar seus números.");
+        if (!response.ok)
+          throw new Error(body?.error ?? "Não consegui carregar seus números.");
         return body as StickerStats;
       })
       .then((result) => {
@@ -142,13 +164,17 @@ function ShareContent({
       })
       .catch((fetchError: unknown) => {
         if (!cancelled) {
-          setStatsError(fetchError instanceof Error ? fetchError.message : "Erro inesperado.");
+          setStatsError(
+            fetchError instanceof Error
+              ? fetchError.message
+              : "Erro inesperado.",
+          );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [postId]);
+  }, [statsUrl]);
 
   const locked = isLocked(style, stats);
   const waitingStats = isSticker(style) && !stats;
@@ -174,7 +200,12 @@ function ShareContent({
     // etiqueta do premium para quem é grátis: só a prévia, sem arquivo
     if (locked && stats && isSticker(style)) {
       if (style === "replay") {
-        playReplay(canvas, { ...shared, stats }, () => cancelled, () => drawPreviewMark(canvas));
+        playReplay(
+          canvas,
+          { ...shared, stats },
+          () => cancelled,
+          () => drawPreviewMark(canvas),
+        );
       } else {
         drawSticker(canvas, style, { ...shared, stats })
           .then(() => {
@@ -182,7 +213,11 @@ function ShareContent({
           })
           .catch((drawError: unknown) => {
             if (!cancelled) {
-              setError(drawError instanceof Error ? drawError.message : "Erro inesperado.");
+              setError(
+                drawError instanceof Error
+                  ? drawError.message
+                  : "Erro inesperado.",
+              );
             }
           });
       }
@@ -191,21 +226,32 @@ function ShareContent({
       };
     }
     const toPng = () =>
-      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/png"),
+      );
 
     let job: Promise<Blob | null>;
     if (style === "replay" && stats) {
       job = recordReplay(canvas, { ...shared, stats }, () => cancelled);
     } else if (isSticker(style) && stats) {
-      job = drawSticker(canvas, style as Exclude<StickerStyle, "replay">, { ...shared, stats }).then(toPng);
+      job = drawSticker(canvas, style as Exclude<StickerStyle, "replay">, {
+        ...shared,
+        stats,
+      }).then(toPng);
     } else {
-      job = drawShareCard(canvas, style as ShareStyle, shared, () => cancelled).then(toPng);
+      job = drawShareCard(
+        canvas,
+        style as ShareStyle,
+        shared,
+        () => cancelled,
+      ).then(toPng);
     }
 
     job
       .then((result) => {
         if (cancelled) return;
-        if (!result || result.size === 0) throw new Error("Não consegui criar a imagem.");
+        if (!result || result.size === 0)
+          throw new Error("Não consegui criar a imagem.");
         setBlob(result);
       })
       .catch((drawError: unknown) => {
@@ -273,7 +319,9 @@ function ShareContent({
   async function copy() {
     if (!blob) return;
     try {
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
       setMessage("Imagem copiada. No story, toque na tela e escolha Colar.");
     } catch {
       setError("Não foi possível copiar. Baixe a imagem.");
@@ -307,7 +355,10 @@ function ShareContent({
       </div>
 
       <div className="flex items-center gap-3">
-        <Label htmlFor={`questions-${postId}`} className="mb-0 shrink-0 whitespace-nowrap">
+        <Label
+          htmlFor={`questions-${postId}`}
+          className="mb-0 shrink-0 whitespace-nowrap"
+        >
           Questões feitas
         </Label>
         <Input
@@ -321,66 +372,71 @@ function ShareContent({
       </div>
 
       <div className="relative flex h-72 items-center justify-center rounded-xl bg-[#646d82] p-3">
-          <canvas
-            ref={canvasRef}
-            role="img"
-            aria-label={`${data.duration} de ${data.subject}`}
-            className="max-h-full max-w-full rounded-lg"
-            // sem "salvar imagem como" na prévia do premium
-            onContextMenu={locked ? (event) => event.preventDefault() : undefined}
-          />
-          {waitingStats && !statsError ? (
-            <p className="absolute text-sm text-white">Carregando seus números…</p>
-          ) : null}
-          {style === "replay" && !locked && !blob && !error && stats ? (
-            <p className="absolute bottom-2 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
-              Gravando o vídeo…
-            </p>
-          ) : null}
-        </div>
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={`${data.duration} de ${data.subject}`}
+          className="max-h-full max-w-full rounded-lg"
+          // sem "salvar imagem como" na prévia do premium
+          onContextMenu={locked ? (event) => event.preventDefault() : undefined}
+        />
+        {waitingStats && !statsError ? (
+          <p className="absolute text-sm text-white">
+            Carregando seus números…
+          </p>
+        ) : null}
+        {style === "replay" && !locked && !blob && !error && stats ? (
+          <p className="absolute bottom-2 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
+            Gravando o vídeo…
+          </p>
+        ) : null}
+      </div>
 
       {locked ? (
         <PremiumLock title={`A etiqueta ${LABELS[style]} é do premium`}>
-          Essa é a prévia com os seus números. Assine para baixar e compartilhar a
-          semana em barras, a contagem para a prova e o replay do dia.
+          Essa é a prévia com os seus números. Assine para baixar e compartilhar
+          a semana em barras, a contagem para a prova e o replay do dia.
         </PremiumLock>
       ) : null}
 
-      {!locked && (style === "sticker" || (isSticker(style) && style !== "replay")) ? (
+      {!locked &&
+      (style === "sticker" || (isSticker(style) && style !== "replay")) ? (
         <p className="text-xs text-ink-500">
           Fundo transparente: cole por cima de uma foto sua no story.
         </p>
       ) : null}
-      {isSticker(style) && statsError ? <Alert tone="error">{statsError}</Alert> : null}
+      {isSticker(style) && statsError ? (
+        <Alert tone="error">{statsError}</Alert>
+      ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="success">{message}</Alert> : null}
 
       {locked ? null : (
-      <div className="flex flex-wrap gap-2">
-        {canShare ? (
-          <Button size="sm" disabled={!blob} onClick={() => void share()}>
-            Compartilhar
-          </Button>
-        ) : null}
-        <Button
-          size="sm"
-          variant={canShare ? "secondary" : "primary"}
-          disabled={!blob}
-          onClick={download}
-        >
-          {isVideo ? "Baixar vídeo" : "Baixar imagem"}
-        </Button>
-        {canCopy ? (
+        <div className="flex flex-wrap gap-2">
+          {canShare ? (
+            <Button size="sm" disabled={!blob} onClick={() => void share()}>
+              Compartilhar
+            </Button>
+          ) : null}
           <Button
             size="sm"
-            variant="secondary"
+            variant={canShare ? "secondary" : "primary"}
             disabled={!blob}
-            onClick={() => void copy()}
+            onClick={download}
           >
-            Copiar
+            {isVideo ? "Baixar vídeo" : "Baixar imagem"}
           </Button>
-        ) : null}
-      </div>
+          {canCopy ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={!blob}
+              onClick={() => void copy()}
+            >
+              Copiar
+            </Button>
+          ) : null}
+        </div>
       )}
     </div>
   );
@@ -404,7 +460,8 @@ function ChoiceRow({
       <p className="mb-1.5 text-xs font-medium text-ink-500">{label}</p>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
-          const premiumOnly = isSticker(option) && PREMIUM_STICKERS.includes(option);
+          const premiumOnly =
+            isSticker(option) && PREMIUM_STICKERS.includes(option);
           return (
             <button
               key={option}
@@ -420,7 +477,13 @@ function ChoiceRow({
             >
               {LABELS[option]}
               {premiumOnly ? (
-                <span aria-label={isLocked(option, stats) ? "do premium, bloqueada" : "do premium"}>
+                <span
+                  aria-label={
+                    isLocked(option, stats)
+                      ? "do premium, bloqueada"
+                      : "do premium"
+                  }
+                >
                   {isLocked(option, stats) ? "🔒" : "✨"}
                 </span>
               ) : null}
