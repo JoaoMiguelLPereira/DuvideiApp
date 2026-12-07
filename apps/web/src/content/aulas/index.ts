@@ -162,7 +162,22 @@ import {
 import { duplas } from "./calculo-3/duplas";
 import { gradiente } from "./calculo-3/gradiente";
 import { parciais } from "./calculo-3/parciais";
+import { ideiaDupla, ideiaTripla, tiposDeRegiao } from "./calculo-3/explicacoes-integrais";
 import { triplas } from "./calculo-3/triplas";
+import {
+  aplicacoesLinha,
+  conservativo,
+  green,
+  linhaEscalar,
+  linhaVetorial,
+  parametrizacaoCurvas,
+} from "./calculo-3/linha";
+import {
+  gauss,
+  integralSuperficie,
+  parametrizacaoSuperficies,
+  stokes,
+} from "./calculo-3/superficie";
 import { derivadas } from "./derivadas";
 import { integrais } from "./integrais";
 import { limites } from "./limites";
@@ -341,6 +356,7 @@ import { calculo1aModules } from "./uff/calculo-1a";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
+import { part } from "./uff/partes";
 import { equacoesDiferenciaisModules } from "./uff/equacoes-diferenciais";
 import { fisica1Modules } from "./uff/fisica-1";
 import { fisica2Modules } from "./uff/fisica-2";
@@ -458,6 +474,108 @@ function withExtra(lesson: Lesson, extra: Lesson["exercises"]): Lesson {
       ...extra[level],
     ]) as Lesson["exercises"],
   };
+}
+
+/**
+ * Aulas do Cálculo 3 da UFRJ que ficaram fora da divisão nova, mas que outras
+ * matérias (as da UFF) ainda montam a partir delas, já com as explicações.
+ */
+const CALCULO_3_SOURCES: Record<string, Lesson> = Object.fromEntries(
+  [parciais, gradiente, duplas, triplas].map((lesson) => [
+    lesson.slug,
+    withNotes("ufrj-calculo-3", lesson),
+  ]),
+);
+
+/** Cálculo 3 da UFRJ na divisão de aulas da UFRJ: 4 blocos e 15 aulas. */
+function calculo3Modules(): Module[] {
+  /** um pedaço de aula antiga, com uma seção de explicação na frente */
+  const withIntro = (
+    lesson: Parameters<typeof part>[0],
+    intro?: Lesson["sections"][number],
+  ): Lesson => {
+    const built = part(lesson);
+    return intro ? { ...built, sections: [intro, ...built.sections] } : built;
+  };
+  const duplasFull = CALCULO_3_SOURCES["integrais-duplas"];
+  const triplasFull = CALCULO_3_SOURCES["integrais-triplas"];
+  return [
+    {
+      title: "Integrais duplas",
+      symbol: "∬",
+      lessons: [
+        withIntro({
+          slug: "introducao-as-integrais-duplas",
+          title: "Introdução às Integrais Duplas",
+          summary: "A integral dupla como volume e o teorema de Fubini em retângulos.",
+          goals: ["Entender a integral dupla como volume", "Calcular integrais iteradas em retângulos"],
+          sections: [{ from: duplasFull, id: "fubini" }],
+          exercises: [{ from: duplasFull, at: ["0.0", "0.3"] }],
+        }, ideiaDupla),
+        withIntro({
+          slug: "metodos-de-resolucao-de-integrais-duplas-parte-1",
+          title: "Métodos de Resolução de Integrais Duplas - Parte I",
+          summary: "Regiões gerais e a troca da ordem de integração.",
+          goals: ["Montar os limites em regiões gerais", "Trocar a ordem de integração"],
+          sections: [{ from: duplasFull, id: "regioes-gerais" }],
+          exercises: [{ from: duplasFull, at: ["0.1", "1.0", "2.0", "3.2"] }],
+        }, tiposDeRegiao),
+        withIntro({
+          slug: "metodos-de-resolucao-de-integrais-duplas-parte-2",
+          title: "Métodos de Resolução de Integrais Duplas - Parte II",
+          summary: "Coordenadas polares e aplicações: área, volume, massa e centro de massa.",
+          goals: [
+            "Passar uma integral dupla para polares",
+            "Calcular área, volume, massa e centro de massa",
+          ],
+          sections: [
+            { from: duplasFull, id: "polares" },
+            { from: duplasFull, id: "aplicacoes" },
+          ],
+          exercises: [
+            { from: duplasFull, at: ["0.2", "1.1", "1.2", "2.1", "2.2", "3.0", "3.1"] },
+          ],
+        }),
+      ],
+    },
+    {
+      title: "Integrais triplas",
+      symbol: "∭",
+      lessons: [
+        withIntro({
+          slug: "introducao-as-integrais-triplas",
+          title: "Introdução às Integrais Triplas",
+          summary: "A integral tripla em caixas e em sólidos simples.",
+          goals: ["Calcular integrais triplas iteradas", "Montar os limites de um sólido"],
+          sections: [{ from: triplasFull, id: "triplas" }],
+          exercises: [{ from: triplasFull, at: ["0.0", "0.1", "0.2", "1.2", "3.2"] }],
+        }, ideiaTripla),
+        withIntro({
+          slug: "metodos-de-resolucao-de-integrais-triplas",
+          title: "Métodos de Resolução de Integrais Triplas",
+          summary: "Coordenadas cilíndricas e esféricas, com volumes e centro de massa.",
+          goals: ["Usar coordenadas cilíndricas", "Usar coordenadas esféricas"],
+          sections: [
+            { from: triplasFull, id: "cilindricas" },
+            { from: triplasFull, id: "esfericas" },
+          ],
+          exercises: [
+            { from: triplasFull, at: ["0.3", "1.0", "1.1", "2.0", "2.1", "2.2", "3.0", "3.1"] },
+          ],
+        }),
+      ],
+    },
+    {
+      title: "Integrais de linha",
+      symbol: "∮",
+      lessons: [parametrizacaoCurvas, linhaEscalar, linhaVetorial, green, conservativo, aplicacoesLinha],
+    },
+    {
+      title: "Integrais de superfície",
+      symbol: "∯",
+      lessons: [parametrizacaoSuperficies, integralSuperficie, stokes, gauss],
+    },
+  ];
 }
 
 /** Novas áreas entram aqui quando tiverem matérias. */
@@ -630,8 +748,9 @@ const ufrjCourses: Course[] = [
     area: "calculo",
     institution: UFRJ,
     title: "Cálculo 3",
-    summary: "Derivadas parciais, otimização, integrais duplas e triplas.",
-    lessons: [parciais, gradiente, duplas, triplas],
+    summary:
+      "Integrais duplas e triplas, integrais de linha (Green e campos conservativos) e integrais de superfície (Stokes e Gauss).",
+    modules: calculo3Modules(),
   }),
   course({
     slug: "ufrj-calculo-4",
@@ -1208,9 +1327,11 @@ const UFF = "emec-572";
 
 /** Uma aula de um curso da UFRJ, já com as explicações dos exercícios. */
 function ufrjLesson(courseSlug: string, lessonSlug: string): Lesson {
-  const lesson = ufrjCourses
-    .find((item) => item.slug === courseSlug)
-    ?.lessons.find((item) => item.slug === lessonSlug);
+  const lesson =
+    ufrjCourses
+      .find((item) => item.slug === courseSlug)
+      ?.lessons.find((item) => item.slug === lessonSlug) ??
+    (courseSlug === "ufrj-calculo-3" ? CALCULO_3_SOURCES[lessonSlug] : undefined);
   if (!lesson) throw new Error(`Aula ${courseSlug}/${lessonSlug} não existe.`);
   return lesson;
 }
