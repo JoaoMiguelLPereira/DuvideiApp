@@ -5,6 +5,7 @@ import type { Lesson } from "@/content/aulas/types";
 import { calculo1, type Topic } from "@/content/calculo-1";
 import { deckOf, type Flashcard } from "@/content/flashcards";
 import { examsOf, type Exam } from "@/content/provas";
+import { simuladosOf, type Simulado } from "@/content/simulados";
 
 export type MaterialKind =
   | "course"
@@ -12,7 +13,8 @@ export type MaterialKind =
   | "exam"
   | "flashcard-course"
   | "flashcard-lesson"
-  | "exercise-topic";
+  | "exercise-topic"
+  | "simulado";
 
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
 
@@ -84,6 +86,18 @@ export function examPath(
     userId,
     "exam",
     `${courseSlug}\0${examSlug}`,
+  )}`;
+}
+
+export function simuladoPath(
+  userId: string,
+  courseSlug: string,
+  simuladoSlug: string,
+): string {
+  return `/aulas/${materialToken(userId, "course", courseSlug)}/simulados/${materialToken(
+    userId,
+    "simulado",
+    `${courseSlug}\0${simuladoSlug}`,
   )}`;
 }
 
@@ -193,5 +207,19 @@ export function resolveExerciseTopicByToken(
   if (!SHA256_HEX_RE.test(token)) return undefined;
   return calculo1.find((topic) =>
     matchesToken(materialToken(userId, "exercise-topic", topic.slug), token),
+  );
+}
+
+export function resolveSimuladoByToken(
+  userId: string,
+  course: Course,
+  token: string,
+): Simulado | undefined {
+  if (!SHA256_HEX_RE.test(token)) return undefined;
+  return simuladosOf(course).find((simulado) =>
+    matchesToken(
+      materialToken(userId, "simulado", `${course.slug}\0${simulado.slug}`),
+      token,
+    ),
   );
 }

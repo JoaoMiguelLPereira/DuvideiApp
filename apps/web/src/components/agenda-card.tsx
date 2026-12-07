@@ -12,6 +12,7 @@ import {
   MAX_AGENDA_TITLE,
   monthWeeks,
   relativeDay,
+  termOf,
   type AgendaKindValue,
 } from "@respondeaki/core";
 
@@ -22,6 +23,8 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import type { AgendaEntry } from "@/server/agenda";
+import type { AttendanceEntry } from "@/server/attendance";
+import type { ClassSlotEntry } from "@/server/class-slots";
 
 const kindBadge: Record<AgendaKindValue, BadgeVariant> = {
   PROVA: "danger",
@@ -60,9 +63,10 @@ const premiumSkin: Record<AgendaKindValue, { card: string; icon: string }> = {
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 function formatDay(date: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  return new Intl.DateTimeFormat("pt-BR", {
+    ...options,
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 async function send(url: string, method: string, body?: unknown) {
@@ -88,12 +92,18 @@ export function AgendaCard({
   subjects,
   today,
   premium = false,
+  classes = [],
+  attendance = [],
 }: {
   items: AgendaEntry[];
   subjects: SubjectChoice[];
   today: string;
   /** lembretes com a skin premium */
   premium?: boolean;
+  /** aulas da grade do período, para marcar presença */
+  classes?: ClassSlotEntry[];
+  /** presenças marcadas no período */
+  attendance?: AttendanceEntry[];
 }) {
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -101,6 +111,9 @@ export function AgendaCard({
   const [editing, setEditing] = useState<AgendaEntry | "new" | null>(null);
 
   const pending = items.filter((item) => !item.done);
+  const absenceDays = new Set(
+    attendance.filter((entry) => !entry.present).map((entry) => entry.date),
+  );
   const groups = selectedDay
     ? [
         {
@@ -119,16 +132,25 @@ export function AgendaCard({
 
   return (
     <div className="grid gap-6 md:grid-cols-[17rem_1fr]">
-      <Calendar
-        month={month}
-        onMonthChange={setMonth}
-        today={today}
-        items={items}
-        selected={selectedDay}
-        onSelect={(day) =>
-          setSelectedDay((current) => (current === day ? null : day))
-        }
-      />
+      <div className="space-y-5">
+        <Calendar
+          month={month}
+          onMonthChange={setMonth}
+          today={today}
+          items={items}
+          selected={selectedDay}
+          onSelect={(day) =>
+            setSelectedDay((current) => (current === day ? null : day))
+          }
+          absenceDays={absenceDays}
+          hasClasses={classes.length > 0}
+        />
+        <AbsenceSummary
+          classes={classes}
+          attendance={attendance}
+          term={termOf(today)}
+        />
+      </div>
 
       <div className="min-w-0 space-y-4">
         {editing ? (
@@ -155,6 +177,13 @@ export function AgendaCard({
             ) : null}
           </div>
         )}
+
+        <DayClasses
+          day={selectedDay ?? today}
+          today={today}
+          classes={classes}
+          attendance={attendance}
+        />
 
         {groups.length === 0 ? (
           <p className="py-4 text-sm text-ink-500">
@@ -203,6 +232,8 @@ function Calendar({
   items,
   selected,
   onSelect,
+  absenceDays,
+  hasClasses,
 }: {
   month: string;
   onMonthChange: (month: string) => void;
@@ -210,6 +241,9 @@ function Calendar({
   items: AgendaEntry[];
   selected: string | null;
   onSelect: (day: string) => void;
+  /** dias em que faltou a alguma aula */
+  absenceDays: Set<string>;
+  hasClasses: boolean;
 }) {
   const byDay = new Map<string, AgendaEntry[]>();
   for (const item of items) {
@@ -250,7 +284,8 @@ function Calendar({
           .flat()
           .map((day) => {
             const marked = (byDay.get(day) ?? []).filter((item) => !item.done);
-            const label = formatDay(day, { day: "numeric", month: "long" });
+            const missed = absenceDays.has(day);
+            const label = `${formatDay(day, { day: "numeric", month: "long" })}${missed ? ", com falta" : ""}`;
 
             return (
               <button
@@ -265,6 +300,9 @@ function Calendar({
                 onClick={() => onSelect(day)}
                 className={cn(
                   "flex h-11 flex-col items-center justify-center rounded-lg text-xs transition-colors md:h-9",
+                  missed &&
+                    day !== selected &&
+                    "ring-1 ring-inset ring-red-400/70",
                   day === selected
                     ? "bg-ink-900 text-surface"
                     : day === today
@@ -279,7 +317,10 @@ function Calendar({
                   {marked.slice(0, 3).map((item) => (
                     <span
                       key={item.id}
-                      className={cn("size-1.5 rounded-full", kindDot[item.kind])}
+                      className={cn(
+                        "size-1.5 rounded-full",
+                        kindDot[item.kind],
+                      )}
                     />
                   ))}
                 </span>
@@ -301,6 +342,15 @@ function Calendar({
             {agendaKindLabels[kind]}
           </li>
         ))}
+        {hasClasses ? (
+          <li className="flex items-center gap-1.5 text-xs text-ink-500">
+            <span
+              aria-hidden
+              className="size-2.5 rounded-sm ring-1 ring-inset ring-red-400/70"
+            />
+            Dia com falta
+          </li>
+        ) : null}
       </ul>
     </div>
   );
@@ -342,7 +392,11 @@ function AgendaRow({
     <li
       className={cn(
         skin
-          ? cn("rounded-xl px-3 py-3 ring-1 ring-inset", skin.card, item.done && "opacity-60")
+          ? cn(
+              "rounded-xl px-3 py-3 ring-1 ring-inset",
+              skin.card,
+              item.done && "opacity-60",
+            )
           : "py-3",
       )}
     >
@@ -575,5 +629,233 @@ function AgendaForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Aulas da grade no dia escolhido (ou hoje), com "Fui" e "Faltei" para ir
+ * contando as faltas de cada matéria. Clicar de novo na opção marcada desmarca.
+ */
+function DayClasses({
+  day,
+  today,
+  classes,
+  attendance,
+}: {
+  day: string;
+  today: string;
+  classes: ClassSlotEntry[];
+  attendance: AttendanceEntry[];
+}) {
+  if (classes.length === 0) return null;
+  // a grade é a do período atual: outros períodos não têm aulas aqui
+  if (termOf(day) !== termOf(today)) return null;
+
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  // uma linha por matéria, mesmo com dois horários no dia
+  const bySubject = new Map<string, ClassSlotEntry[]>();
+  for (const slot of classes) {
+    if (slot.weekday !== weekday) continue;
+    bySubject.set(slot.subjectId, [
+      ...(bySubject.get(slot.subjectId) ?? []),
+      slot,
+    ]);
+  }
+  if (bySubject.size === 0) return null;
+
+  const future = day > today;
+  const title =
+    day === today
+      ? "Aulas de hoje"
+      : `Aulas de ${formatDay(day, { weekday: "long", day: "numeric", month: "long" })}`;
+
+  return (
+    <section aria-label={title}>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-ink-400">
+        {title}
+      </h3>
+      <ul className="mt-1 divide-y divide-ink-100">
+        {[...bySubject.entries()].map(([subjectId, slots]) => (
+          <AttendanceRow
+            key={`${day}-${subjectId}`}
+            subjectId={subjectId}
+            subjectName={slots[0]?.subjectName ?? ""}
+            times={slots
+              .map((slot) => `${slot.startTime}–${slot.endTime}`)
+              .join(", ")}
+            day={day}
+            future={future}
+            present={
+              attendance.find(
+                (entry) => entry.subjectId === subjectId && entry.date === day,
+              )?.present ?? null
+            }
+            absences={
+              attendance.filter(
+                (entry) => entry.subjectId === subjectId && !entry.present,
+              ).length
+            }
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function AttendanceRow({
+  subjectId,
+  subjectName,
+  times,
+  day,
+  future,
+  present,
+  absences,
+}: {
+  subjectId: string;
+  subjectName: string;
+  times: string;
+  day: string;
+  future: boolean;
+  present: boolean | null;
+  absences: number;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function mark(value: boolean) {
+    setPending(true);
+    setError(null);
+    try {
+      await send("/api/attendance", "PUT", {
+        subjectId,
+        date: day,
+        // clicar na opção já marcada desmarca
+        present: present === value ? null : value,
+      });
+      router.refresh();
+    } catch (requestError) {
+      setError(messageOf(requestError));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-sm font-medium text-ink-900">
+          {subjectName}
+        </p>
+        <p className="text-xs text-ink-500">
+          {times} ·{" "}
+          <span className={cn(absences > 0 && "font-medium text-danger-600")}>
+            {absences === 1 ? "1 falta" : `${absences} faltas`} no período
+          </span>
+        </p>
+        {error ? (
+          <p role="alert" className="mt-1 text-xs text-danger-600">
+            {error}
+          </p>
+        ) : null}
+      </div>
+      {future ? (
+        <span className="text-xs text-ink-400">Marque no dia</span>
+      ) : (
+        <div
+          className="flex shrink-0 gap-1"
+          role="group"
+          aria-label={`Presença em ${subjectName}`}
+        >
+          <button
+            type="button"
+            disabled={pending}
+            aria-pressed={present === true}
+            onClick={() => void mark(true)}
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-60",
+              present === true
+                ? "bg-emerald-600 text-white ring-emerald-600"
+                : "text-ink-600 ring-ink-200 hover:bg-emerald-50 hover:text-emerald-700",
+            )}
+          >
+            ✓ Fui
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            aria-pressed={present === false}
+            onClick={() => void mark(false)}
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-60",
+              present === false
+                ? "bg-red-600 text-white ring-red-600"
+                : "text-ink-600 ring-ink-200 hover:bg-red-50 hover:text-red-700",
+            )}
+          >
+            ✕ Faltei
+          </button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Faltas e presenças marcadas em cada matéria da grade, no período. */
+function AbsenceSummary({
+  classes,
+  attendance,
+  term,
+}: {
+  classes: ClassSlotEntry[];
+  attendance: AttendanceEntry[];
+  term: string;
+}) {
+  const subjects = new Map<string, string>();
+  for (const slot of classes) subjects.set(slot.subjectId, slot.subjectName);
+  if (subjects.size === 0) return null;
+
+  return (
+    <section className="rounded-xl bg-ink-50 p-3 ring-1 ring-ink-200/70">
+      <h3 className="text-xs font-medium uppercase tracking-wide text-ink-400">
+        Faltas em {term}
+      </h3>
+      <ul className="mt-2 space-y-1.5">
+        {[...subjects.entries()]
+          .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+          .map(([subjectId, name]) => {
+            const marks = attendance.filter(
+              (entry) => entry.subjectId === subjectId,
+            );
+            const absences = marks.filter((entry) => !entry.present).length;
+            const presences = marks.length - absences;
+            return (
+              <li
+                key={subjectId}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
+                <span className="min-w-0 truncate text-ink-700" title={name}>
+                  {name}
+                </span>
+                <span className="shrink-0 text-xs text-ink-500">
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      absences > 0 ? "text-danger-600" : "text-ink-700",
+                    )}
+                  >
+                    {absences}
+                  </span>{" "}
+                  {absences === 1 ? "falta" : "faltas"} ·{" "}
+                  {presences} {presences === 1 ? "presença" : "presenças"}
+                </span>
+              </li>
+            );
+          })}
+      </ul>
+      <p className="mt-2 text-[0.7rem] text-ink-400">
+        Clique num dia de aula no calendário para marcar se foi.
+      </p>
+    </section>
   );
 }

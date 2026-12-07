@@ -1,8 +1,9 @@
+import { LIMITES_EXTRAS, withExtras } from "./exercicios-extras";
 import type { Lesson } from "./types";
 
 const r = String.raw;
 
-export const limites: Lesson = {
+const base: Lesson = {
   slug: "limites",
   title: "Limites",
   summary: "Para onde a função vai quando x chega perto de um ponto.",
@@ -345,3 +346,6 @@ export const limites: Lesson = {
   ],
   moreTopics: ["limites", "continuidade"],
 };
+
+/** com os exercícios a mais, para o bloco de limites passar de 20 questões */
+export const limites: Lesson = withExtras(base, LIMITES_EXTRAS);

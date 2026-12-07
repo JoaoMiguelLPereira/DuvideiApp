@@ -6,11 +6,11 @@ import {
   dayKey,
   formatDuration,
   termOf,
-  WEEKDAY_NAMES,
 } from "@respondeaki/core";
 
 import { AgendaCard } from "@/components/agenda-card";
 import { GoalEditor } from "@/components/goal-editor";
+import { ScheduleGrid } from "@/components/schedule-grid";
 import { ShareButton } from "@/components/share-button";
 import { heatmapIntensity } from "@/components/heatmap";
 import { StudyTimer } from "@/components/study-timer";
@@ -27,7 +27,8 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { cn, formatDate, formatDateTime } from "@/lib/utils";
 import { listAgenda } from "@/server/agenda";
-import { listClassSlots } from "@/server/class-slots";
+import { listAttendance } from "@/server/attendance";
+import { listClassSlots, listScheduleActivities } from "@/server/class-slots";
 import { listSubjectsForSelect } from "@/server/documents";
 import { listEnrollments } from "@/server/enrollments";
 import { isPremium } from "@/server/premium";
@@ -43,7 +44,7 @@ export default async function PainelPage() {
 
   const today = dayKey(new Date());
   const term = termOf(today);
-  const [overview, subjects, goals, agenda, enrolled, slots] =
+  const [overview, subjects, goals, agenda, enrolled, slots, attendance, activities] =
     await Promise.all([
       getStudyOverview(user.id),
       listSubjectsForSelect(user.id),
@@ -51,13 +52,10 @@ export default async function PainelPage() {
       listAgenda(user.id, today),
       listEnrollments(user.id, term),
       listClassSlots(user.id, term),
+      listAttendance(user.id, term),
+      listScheduleActivities(user.id, term),
     ]);
 
-  // as aulas de hoje na grade, em ordem de horário
-  const weekday = new Date(`${today}T12:00:00`).getDay();
-  const todayClasses = slots
-    .filter((slot) => slot.weekday === weekday)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const globalGoal = goals.find((goal) => goal.subjectId === null);
 
@@ -222,83 +220,31 @@ export default async function PainelPage() {
         </Card>
       </div>
 
-      <Card id="materias" data-tour="materias" className="scroll-mt-20">
-        <CardHeader
-          className={cn(
-            "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
-            enrolled.length === 0 && "pb-4 sm:pb-5",
-          )}
-        >
+      <Card id="grade" data-tour="materias" className="scroll-mt-20">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle>Minhas matérias</CardTitle>
+            <CardTitle>Grade de horários</CardTitle>
             <CardDescription>
-              {enrolled.length === 0
-                ? `Nenhuma matéria em ${term} ainda. Adicione as do período e os horários das aulas.`
-                : `${enrolled.length} ${enrolled.length === 1 ? "matéria" : "matérias"} em ${term}`}
+              Aulas de {term} e as outras atividades fixas da semana. Clique num
+              horário para adicionar.
             </CardDescription>
           </div>
-          <div className="flex w-full gap-2 sm:w-auto">
-            <Link
-              href="/cronograma"
-              className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
-            >
-              Cronograma
-            </Link>
-            <Link
-              href="/materias"
-              className={buttonClass("primary", "sm", "flex-1 sm:flex-none")}
-            >
-              {enrolled.length === 0
-                ? "Adicionar matérias"
-                : "Editar matérias e grade"}
-            </Link>
-          </div>
+          <Link
+            href="/cronograma"
+            className={buttonClass("secondary", "sm", "w-full sm:w-auto")}
+          >
+            Cronograma de estudos
+          </Link>
         </CardHeader>
-        {enrolled.length > 0 ? (
-          <CardContent className="space-y-4">
-            <ul className="flex flex-wrap gap-2">
-              {enrolled.map((subject) => (
-                <li
-                  key={subject.id}
-                  className="rounded-full bg-ink-100 px-3 py-1 text-xs font-medium text-ink-700"
-                >
-                  {subject.name}
-                </li>
-              ))}
-            </ul>
-            <div>
-              <p className="text-sm font-medium text-ink-600">
-                Aulas de hoje ({WEEKDAY_NAMES[weekday]})
-              </p>
-              {todayClasses.length === 0 ? (
-                <p className="mt-1 text-sm text-ink-400">
-                  Nenhuma aula na grade hoje.
-                </p>
-              ) : (
-                <ul className="mt-2 divide-y divide-ink-100">
-                  {todayClasses.map((slot) => (
-                    <li
-                      key={slot.id}
-                      className="flex items-center justify-between gap-3 py-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate font-medium text-ink-800">
-                        {slot.subjectName}
-                        {slot.room ? (
-                          <span className="ml-2 font-normal text-ink-400">
-                            {slot.room}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-ink-500">
-                        {slot.startTime}–{slot.endTime}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </CardContent>
-        ) : null}
+        <CardContent>
+          <ScheduleGrid
+            term={term}
+            enrolled={enrolled}
+            slots={slots}
+            activities={activities}
+            subjects={subjects}
+          />
+        </CardContent>
       </Card>
 
       <Card id="agenda" data-tour="agenda" className="scroll-mt-20">
@@ -311,6 +257,8 @@ export default async function PainelPage() {
             subjects={subjects}
             today={today}
             premium={await isPremium(user.id)}
+            classes={slots}
+            attendance={attendance}
           />
         </CardContent>
       </Card>
@@ -381,7 +329,7 @@ export default async function PainelPage() {
           </div>
           <div className="flex w-full gap-2 sm:w-auto">
             <Link
-              href="/perfil"
+              href="/perfil/editar"
               className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
             >
               Editar perfil

@@ -132,6 +132,7 @@ export function middleware(request: NextRequest) {
     pathname === "/tutorial" ||
     pathname === "/enviar" ||
     pathname === "/perfil" ||
+    pathname.startsWith("/perfil/") ||
     pathname === "/premium" ||
     pathname === "/moderacao" ||
     pathname.startsWith("/moderacao/");

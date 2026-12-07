@@ -40,8 +40,8 @@ const STEPS: Step[] = [
   {
     href: "/painel",
     target: "materias",
-    title: "Suas matérias e a grade",
-    text: "Comece por aqui: em \"Editar matérias e grade\" você adiciona as matérias do período e os horários das aulas. Tudo no site fica organizado por elas.",
+    title: "Sua grade de horários",
+    text: "Comece por aqui: adicione as aulas do período (a matéria entra junto) e outras atividades fixas, como estágio ou academia. Tudo no site fica organizado por elas.",
   },
   {
     href: "/cronograma",

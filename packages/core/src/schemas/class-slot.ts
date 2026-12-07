@@ -88,3 +88,40 @@ export function gridHours(slots: Omit<TimeSlot, "weekday">[]): {
     ),
   };
 }
+
+export const MAX_ACTIVITY_TITLE = 60;
+
+const activityFields = {
+  title: z
+    .string()
+    .trim()
+    .min(2, "Dê um nome à atividade")
+    .max(MAX_ACTIVITY_TITLE, "Nome muito longo"),
+  startTime: timeSchema,
+  endTime: timeSchema,
+  place: z.string().trim().max(MAX_ROOM, "Nome do lugar muito longo").nullish(),
+};
+
+/** Atividade fora das aulas (estágio, academia...), em um ou mais dias. */
+export const createScheduleActivitySchema = z
+  .object({
+    ...activityFields,
+    term: termSchema,
+    weekdays: z
+      .array(weekdaySchema)
+      .min(1, "Escolha o dia da semana")
+      .max(7)
+      .transform((days) => [...new Set(days)]),
+  })
+  .refine(endsAfterStart, {
+    message: "A atividade precisa terminar depois de começar",
+    path: ["endTime"],
+  });
+
+export type CreateScheduleActivityInput = z.infer<typeof createScheduleActivitySchema>;
+
+export const updateScheduleActivitySchema = z
+  .object({ ...activityFields, weekday: weekdaySchema })
+  .refine(endsAfterStart, { message: "A atividade precisa terminar depois de começar", path: ["endTime"] });
+
+export type UpdateScheduleActivityInput = z.infer<typeof updateScheduleActivitySchema>;

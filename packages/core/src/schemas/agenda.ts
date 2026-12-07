@@ -93,3 +93,15 @@ export function addMonths(month: string, delta: number): string {
     .toISOString()
     .slice(0, 7);
 }
+
+/** Presença numa aula: fui (true), faltei (false) ou desmarcar (null). */
+export const classAttendanceSchema = z.object({
+  subjectId: z.string().min(1, "Escolha a matéria").max(64),
+  date: isoDate,
+  present: z.boolean().nullable(),
+});
+
+export type ClassAttendanceInput = z.infer<typeof classAttendanceSchema>;
+
+/** Quantos dias faltam para o compromisso entrar no aviso de "está chegando". */
+export const AGENDA_WARNING_DAYS = 7;

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { AGENDA_WARNING_DAYS, dayKey } from "@respondeaki/core";
+
 import { AccountMenu } from "@/components/account-menu";
 import { ActiveTimer } from "@/components/active-timer";
 import { AppTour } from "@/components/app-tour";
@@ -13,10 +15,12 @@ import { MessagesLink } from "@/components/messages-link";
 import { NotificationBell } from "@/components/notification-bell";
 import { SessionKeepalive } from "@/components/session-keepalive";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UpcomingAlert } from "@/components/upcoming-alert";
 import { buttonClass } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/brand";
 import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser, isAdmin, isModerator } from "@/lib/session";
+import { listUpcomingAgenda } from "@/server/agenda";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
 import { isPremium } from "@/server/premium";
@@ -49,14 +53,18 @@ export default async function AppLayout({
   if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
 
   const firstName = user.name.split(" ")[0] || user.name;
-  const premium = await isPremium(user.id);
+  const today = dayKey(new Date());
+  const [premium, upcoming] = await Promise.all([
+    isPremium(user.id),
+    // aviso ao entrar: o que cai em menos de uma semana
+    listUpcomingAgenda(user.id, today, AGENDA_WARNING_DAYS),
+  ]);
 
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
     // o cronograma mora dentro do painel
     { href: "/painel", label: "Painel", also: ["/cronograma"] },
-    { href: "/materias", label: "Matérias" },
     {
       href: "/estudar",
       label: "Estudar",
@@ -67,6 +75,8 @@ export default async function AppLayout({
       ],
     },
     { href: "/grupos", label: "Grupos" },
+    // o próprio perfil, dentro do app; editar fica em /perfil/editar
+    { href: "/perfil", label: "Perfil" },
     { href: "/cronometro", label: "Cronômetro", iconOnly: true },
   ];
 
@@ -136,6 +146,7 @@ export default async function AppLayout({
       <AuthSync userId={user.id} />
       <BottomNav items={navItems} />
       <AppTour userId={user.id} firstName={firstName} />
+      <UpcomingAlert userId={user.id} items={upcoming} today={today} />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-400 sm:px-6">

@@ -10,12 +10,12 @@ export const metadata: Metadata = { title: "Tutorial" };
 
 const SECTIONS: { title: string; href: string; action: string; steps: string[] }[] = [
   {
-    title: "1. Cadastre suas matérias e a grade",
-    href: "/materias",
-    action: "Abrir Matérias",
+    title: "1. Monte sua grade de horários",
+    href: "/painel#grade",
+    action: "Abrir a grade",
     steps: [
-      "Em Matérias, escolha as matérias que você está cursando no período (ou digite uma nova).",
-      "Na grade de horários, clique num horário para adicionar a aula. Dá para marcar vários dias de uma vez.",
+      "No Painel, em Grade de horários, clique num horário para adicionar a aula. Escolha a matéria (ou digite uma nova) e marque vários dias de uma vez.",
+      "Use \"+ Outra atividade\" para estágio, academia, curso de idioma: o cronograma de estudos desvia delas.",
       "Com as matérias cadastradas, elas aparecem primeiro no cronômetro, na agenda e no cronograma.",
     ],
   },
@@ -24,7 +24,7 @@ const SECTIONS: { title: string; href: string; action: string; steps: string[] }
     href: "/cronograma",
     action: "Abrir Cronograma",
     steps: [
-      "Em Matérias › Cronograma de estudos, use \"Gerar automaticamente\": diga quantas horas quer por semana, os dias e a janela em que está livre.",
+      "No Painel › Cronograma de estudos, use \"Gerar automaticamente\": diga quantas horas quer por semana, os dias e a janela em que está livre.",
       "O site divide o tempo entre as matérias, sem bater com as aulas, e dá mais tempo para quem tem prova ou trabalho perto na agenda.",
       "Ajuste à vontade: clique num bloco para mudar o horário, a matéria ou o assunto, ou num horário vazio para criar outro.",
       "Acompanhe em \"Planejado x estudado\": o tempo do cronômetro de cada matéria conta automaticamente.",

@@ -82,6 +82,9 @@ export function AccountMenu({
             <Link href="/perfil" role="menuitem" className={itemClass}>
               Meu perfil
             </Link>
+            <Link href="/perfil/editar" role="menuitem" className={itemClass}>
+              Editar perfil
+            </Link>
             {links.map((link) => (
               <Link
                 key={link.href}

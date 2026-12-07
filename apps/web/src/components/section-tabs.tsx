@@ -35,6 +35,6 @@ export function SectionTabs({
 }
 
 export const STUDY_TABS = [
-  { href: "/materias", label: "Matérias e grade" },
+  { href: "/painel#grade", label: "Grade de horários" },
   { href: "/cronograma", label: "Cronograma de estudos" },
 ];

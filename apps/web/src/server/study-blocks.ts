@@ -14,7 +14,7 @@ import {
 import { prisma } from "@respondeaki/db";
 
 import { HttpError } from "@/lib/api-route";
-import { listClassSlots } from "@/server/class-slots";
+import { listBusySlots } from "@/server/class-slots";
 import { listEnrollments } from "@/server/enrollments";
 
 export type StudyBlockEntry = {
@@ -54,7 +54,7 @@ async function assertFree(userId: string, slot: Slot, ignoreId?: string) {
   const term = termOf(dayKey(new Date()));
   const [blocks, classes] = await Promise.all([
     listStudyBlocks(userId),
-    listClassSlots(userId, term),
+    listBusySlots(userId, term),
   ]);
   const block = blocks.find((other) => other.id !== ignoreId && slotsOverlap(other, slot));
   if (block) {
@@ -66,7 +66,7 @@ async function assertFree(userId: string, slot: Slot, ignoreId?: string) {
   const lesson = classes.find((other) => slotsOverlap(other, slot));
   if (lesson) {
     throw new HttpError(
-      `Bate com a aula de ${lesson.subjectName} (${WEEKDAY_NAMES[lesson.weekday]}, ${lesson.startTime} às ${lesson.endTime}).`,
+      `Bate com ${lesson.subjectName} (${WEEKDAY_NAMES[lesson.weekday]}, ${lesson.startTime} às ${lesson.endTime}).`,
       409,
     );
   }
@@ -137,7 +137,7 @@ export async function generateStudyPlan(userId: string, input: GeneratePlanInput
   const term = termOf(today);
   const [subjects, classes, agenda] = await Promise.all([
     listEnrollments(userId, term),
-    listClassSlots(userId, term),
+    listBusySlots(userId, term),
     prisma.agendaItem.findMany({
       where: {
         userId,
@@ -154,7 +154,7 @@ export async function generateStudyPlan(userId: string, input: GeneratePlanInput
   ]);
 
   if (subjects.length === 0) {
-    throw new HttpError("Adicione as matérias do período em Matérias antes de gerar.", 422);
+    throw new HttpError("Monte a grade de horários no Painel antes de gerar.", 422);
   }
 
   const weights = new Map(subjects.map((subject) => [subject.id, 1]));

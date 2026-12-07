@@ -131,3 +131,37 @@ export async function deleteAgendaItem(
   });
   if (count === 0) throw new AgendaError("Compromisso não encontrado.", 404);
 }
+
+/** O que ainda não foi feito e cai de hoje até `days` dias à frente (sem incluir o último). */
+export async function listUpcomingAgenda(
+  userId: string,
+  today: string,
+  days: number,
+): Promise<AgendaEntry[]> {
+  const items = await prisma.agendaItem.findMany({
+    where: {
+      userId,
+      doneAt: null,
+      date: { gte: toDate(today), lt: toDate(addDays(today, days)) },
+    },
+    orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+    take: 20,
+    select: {
+      id: true,
+      kind: true,
+      title: true,
+      date: true,
+      time: true,
+      notes: true,
+      subject: { select: { id: true, name: true } },
+    },
+  });
+
+  return items
+    .map(({ date, ...item }) => ({
+      ...item,
+      date: date.toISOString().slice(0, 10),
+      done: false,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99").localeCompare(b.time ?? "99"));
+}

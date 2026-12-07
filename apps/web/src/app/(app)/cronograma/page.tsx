@@ -8,7 +8,7 @@ import { SectionTabs, STUDY_TABS } from "@/components/section-tabs";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
-import { listClassSlots } from "@/server/class-slots";
+import { listBusySlots } from "@/server/class-slots";
 import { listEnrollments } from "@/server/enrollments";
 import { getWeekProgress, listStudyBlocks } from "@/server/study-blocks";
 
@@ -25,7 +25,7 @@ export default async function CronogramaPage() {
   const term = termOf(dayKey(new Date()));
   const [blocks, classes, subjects] = await Promise.all([
     listStudyBlocks(user.id),
-    listClassSlots(user.id, term),
+    listBusySlots(user.id, term),
     listEnrollments(user.id, term),
   ]);
   const progress = await getWeekProgress(user.id, blocks);
@@ -33,7 +33,7 @@ export default async function CronogramaPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link
-        href="/painel#materias"
+        href="/painel#grade"
         className="text-sm font-medium text-link-700 hover:underline"
       >
         ← Painel
@@ -53,11 +53,11 @@ export default async function CronogramaPage() {
         <Card>
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-600">
-              Dica: adicione as matérias de {term} primeiro. Assim dá para escolher a matéria de cada bloco e gerar o
+              Dica: monte a grade de {term} no Painel primeiro. Assim dá para escolher a matéria de cada bloco e gerar o
               cronograma automático.
             </p>
-            <Link href="/materias" className={buttonClass("primary", "sm")}>
-              Adicionar matérias
+            <Link href="/painel#grade" className={buttonClass("primary", "sm")}>
+              Montar a grade
             </Link>
           </CardContent>
         </Card>
@@ -80,7 +80,7 @@ export default async function CronogramaPage() {
         <CardHeader>
           <CardTitle>Sua semana</CardTitle>
           <CardDescription>
-            Em cinza, as aulas da grade de {term}. Em cor, seus blocos de estudo. Clique num horário vazio para
+            Em cinza, as aulas e atividades da grade de {term}. Em cor, seus blocos de estudo. Clique num horário vazio para
             adicionar ou num bloco para editar.
           </CardDescription>
         </CardHeader>

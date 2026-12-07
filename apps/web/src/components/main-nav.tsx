@@ -36,10 +36,10 @@ const ICONS: Record<string, ReactNode> = {
       <rect x="4" y="13" width="7" height="7" rx="1.5" />
     </>
   ),
-  "/materias": (
+  "/perfil": (
     <>
-      <path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z" />
-      <path d="M5 16.5a3 3 0 0 1 3-3h11" />
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 19.5c.9-3.4 3.7-5.5 7-5.5s6.1 2.1 7 5.5" />
     </>
   ),
   "/aulas": (
