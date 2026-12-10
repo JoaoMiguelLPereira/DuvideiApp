@@ -27,4 +27,7 @@ export const WORDMARK = "fokar";
  * ponto é o foco. O mesmo desenho está em `app/icon.svg`.
  */
 export const LOGO_PATH = "M12 12H31V88H12Z M60 12H86L57 50L86 88H60L36 50Z";
-export const LOGO_DOT = { cx: 84, cy: 50, r: 10 };
+export const LOGO_DOT = { cx: 84, cy: 50, r: 11 };
+
+/** Cor do ponto do símbolo: o coral da marca, igual em todos os temas. */
+export const LOGO_DOT_COLOR = "#f2643b";
