@@ -10,7 +10,24 @@ import { HOME_PATH } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — estude com quem já passou por isso`,
+  // "absolute": sem o sufixo do template; o nome do app vem primeiro, como na
+  // tela de consentimento do OAuth do Google
+  title: { absolute: `${APP_NAME} — aplicativo de estudos para universitários` },
+  description: `${APP_NAME} é um aplicativo web gratuito de estudos para universitários: provas anteriores e resumos da sua faculdade, aulas, flashcards e cronômetro de estudo.`,
+};
+
+/** Dados estruturados: dizem ao Google o nome e a finalidade do app. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: APP_NAME,
+  url: process.env.NEXT_PUBLIC_APP_URL ?? "https://kfokar.com.br",
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Web",
+  inLanguage: "pt-BR",
+  description:
+    "Aplicativo web gratuito de estudos para universitários: provas anteriores e resumos, aulas, flashcards e cronômetro de estudo.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
 };
 
 const pillars = [
@@ -87,6 +104,10 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-ink-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
       <SiteHeader />
 
       <main className="flex-1">
@@ -105,7 +126,7 @@ export default async function HomePage() {
               </div>
 
               <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
-                Estude com o material de quem{" "}
+                {APP_NAME}: estude com o material de quem{" "}
                 <span className="text-brand-600 dark:text-brand-400">
                   já passou por isso
                 </span>
