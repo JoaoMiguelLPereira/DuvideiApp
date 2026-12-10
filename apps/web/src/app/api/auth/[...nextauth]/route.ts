@@ -15,6 +15,11 @@ import { handlers } from "@/lib/auth";
  * URL de retorno. Sem AUTH_URL, o Auth.js só lê `request.url`.
  */
 async function withPublicOrigin(request: NextRequest): Promise<NextRequest> {
+  // Com AUTH_URL (produção) o next-auth troca a origem sozinho e lê
+  // `request.nextUrl`, que um `Request` comum não tem: reescrever aqui quebra
+  // todas as rotas de auth com "Cannot destructure property 'href'".
+  if (process.env.AUTH_URL) return request;
+
   const host = (
     request.headers.get("x-forwarded-host") ?? request.headers.get("host")
   )

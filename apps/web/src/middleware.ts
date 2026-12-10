@@ -56,9 +56,28 @@ function loopbackRedirect(request: NextRequest): NextResponse | null {
   return NextResponse.redirect(`http://localhost${port}${pathname}${search}`, 307);
 }
 
+/**
+ * Em produção, www.<domínio> vai para o domínio oficial (308 mantém método e
+ * corpo). Cookie de login, callback do Google e CORS do storage só valem para
+ * NEXT_PUBLIC_APP_URL. Outros hosts (ex.: *.run.app, usado pelo cron) seguem.
+ */
+function wwwRedirect(request: NextRequest): NextResponse | null {
+  const appUrl = configuredOrigin();
+  if (!appUrl) return null;
+
+  const host = request.headers.get("host")?.toLowerCase();
+  if (host !== `www.${appUrl.host}`) return null;
+
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(`${appUrl.origin}${pathname}${search}`, 308);
+}
+
 export function middleware(request: NextRequest) {
   const loopback = loopbackRedirect(request);
   if (loopback) return loopback;
+
+  const www = wwwRedirect(request);
+  if (www) return www;
 
   const { pathname } = request.nextUrl;
   const ip = clientIp(request.headers);
@@ -145,6 +164,9 @@ export function middleware(request: NextRequest) {
     // endereço oficial do site: cabeçalho nenhum do pedido escolhe o destino
     url.protocol = appUrl.protocol;
     url.host = appUrl.host;
+    // `host` sem porta preserva a porta antiga (a interna do servidor, ex.:
+    // 8080 no Cloud Run) e o redirect iria para kfokar.com.br:8080
+    url.port = appUrl.port;
   } else {
     // dev (celular na rede, túnel ngrok/cloudflared) ou produção sem
     // NEXT_PUBLIC_APP_URL: atrás de proxy, nextUrl traz o endereço interno,

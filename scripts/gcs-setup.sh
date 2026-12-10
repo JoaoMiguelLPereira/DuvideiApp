@@ -16,6 +16,8 @@
 #                 5 GB; southamerica-east1 fica em São Paulo, mais perto dos
 #                 usuários, mas sai do nível grátis e consome os créditos)
 #   SA_NAME       nome da conta de serviço (padrão fokar-storage)
+#   GCS_ENV_OUT   arquivo onde gravar as variáveis (com o segredo) em vez de
+#                 imprimi-las, ex.: .env.production.local
 
 set -euo pipefail
 
@@ -109,16 +111,24 @@ gcloud storage hmac create "$SA_EMAIL" --format=json >"$tmp/hmac.json"
 access_id="$(sed -n 's/.*"accessId": *"\([^"]*\)".*/\1/p' "$tmp/hmac.json" | head -n1)"
 secret="$(sed -n 's/.*"secret": *"\([^"]*\)".*/\1/p' "$tmp/hmac.json" | head -n1)"
 
-cat <<EOF
+vars="S3_ENDPOINT=\"https://storage.googleapis.com\"
+S3_REGION=\"auto\"
+S3_BUCKET=\"$GCS_BUCKET\"
+S3_ACCESS_KEY=\"$access_id\"
+S3_SECRET_KEY=\"$secret\"
+S3_FORCE_PATH_STYLE=\"true\"
+S3_MANAGE_BUCKET=\"false\""
 
-Pronto. Coloque no ambiente de produção (e no build, por causa da CSP).
-O segredo não é mostrado de novo: guarde agora.
-
-S3_ENDPOINT="https://storage.googleapis.com"
-S3_REGION="auto"
-S3_BUCKET="$GCS_BUCKET"
-S3_ACCESS_KEY="$access_id"
-S3_SECRET_KEY="$secret"
-S3_FORCE_PATH_STYLE="true"
-S3_MANAGE_BUCKET="false"
-EOF
+if [[ -n "${GCS_ENV_OUT:-}" ]]; then
+  # grava num arquivo só do dono em vez de mostrar o segredo no terminal
+  (umask 077 && printf '%s\n' "$vars" >"$GCS_ENV_OUT")
+  echo
+  echo "Pronto. Variáveis de produção salvas em $GCS_ENV_OUT (permissão 600)."
+  echo "O segredo não pode ser recuperado depois: guarde esse arquivo."
+else
+  echo
+  echo "Pronto. Coloque no ambiente de produção (e no build, por causa da CSP)."
+  echo "O segredo não é mostrado de novo: guarde agora."
+  echo
+  printf '%s\n' "$vars"
+fi

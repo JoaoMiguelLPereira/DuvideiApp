@@ -19,7 +19,14 @@ const globalForS3 = globalThis as unknown as { s3?: S3Client };
 
 const accessKeyId = process.env.S3_ACCESS_KEY;
 const secretAccessKey = process.env.S3_SECRET_KEY;
-if (process.env.NODE_ENV === "production" && (!accessKeyId || !secretAccessKey)) {
+// no `next build` os módulos são avaliados sem os segredos (que só existem no
+// runtime); a checagem vale para o servidor rodando
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+if (
+  process.env.NODE_ENV === "production" &&
+  !isBuildPhase &&
+  (!accessKeyId || !secretAccessKey)
+) {
   // sem credencial explícita, o código abaixo cairia nas de dev silenciosamente
   throw new Error(
     "S3_ACCESS_KEY e S3_SECRET_KEY são obrigatórias em produção.",
