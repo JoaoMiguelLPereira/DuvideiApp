@@ -32,6 +32,11 @@ export const s3 =
     endpoint,
     region: process.env.S3_REGION ?? "us-east-1",
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
+    // o SDK passou a pôr checksum CRC32 em toda requisição, inclusive na URL
+    // assinada; o PUT do browser não manda esse checksum e R2/RustFS recusam.
+    // Só calcula quando a operação exige.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     credentials: {
       accessKeyId: accessKeyId ?? "respondeaki",
       secretAccessKey: secretAccessKey ?? "respondeaki123",
@@ -50,6 +55,13 @@ if (process.env.NODE_ENV !== "production") {
 let bucketReady: Promise<void> | null = null;
 
 export function ensureBucket(): Promise<void> {
+  // Google Cloud Storage não aceita CORS/lifecycle no formato S3 e a chave de
+  // produção não tem permissão de admin: lá o bucket é configurado pelo
+  // scripts/gcs-setup.sh e isto é desligado com S3_MANAGE_BUCKET="false".
+  if (process.env.S3_MANAGE_BUCKET === "false") {
+    return Promise.resolve();
+  }
+
   bucketReady ??= (async () => {
     try {
       await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));

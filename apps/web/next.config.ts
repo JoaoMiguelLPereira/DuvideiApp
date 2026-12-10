@@ -28,13 +28,22 @@ const nextConfig: NextConfig = {
     // precisa. 'unsafe-inline' fica pelos scripts inline do Next e do tema —
     // tirá-lo exige nonces (CSP montada no middleware).
     const isDev = process.env.NODE_ENV !== "production";
+    // o browser envia o PDF direto ao storage (URL assinada); sem a origem dele
+    // aqui, o PUT é bloqueado. Lida no build: S3_ENDPOINT precisa estar definido.
+    const storageOrigin = (() => {
+      try {
+        return new URL(process.env.S3_ENDPOINT ?? "http://localhost:9000").origin;
+      } catch {
+        return "";
+      }
+    })();
     const contentSecurityPolicy = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      `connect-src 'self'${storageOrigin ? ` ${storageOrigin}` : ""}`,
       "object-src 'none'",
       // aulas gravadas (premium): vídeos incorporados do YouTube ou do Vimeo
       // 'self': o leitor de PDF da biblioteca é um iframe de /api/documents/:id/file
