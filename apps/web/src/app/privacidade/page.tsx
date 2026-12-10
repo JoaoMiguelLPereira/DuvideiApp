@@ -318,8 +318,8 @@ export default function PrivacidadePage() {
           </li>
         </LegalList>
         <p>
-          Boa parte você já faz sozinho, na página{" "}
-          <InlineLink href="/perfil">Perfil</InlineLink>: editar ou apagar foto,
+          Boa parte você já faz sozinho, depois de entrar, na página{" "}
+          <strong className="text-ink-900">Perfil</strong>: editar ou apagar foto,
           bio, faculdade e curso. Suas publicações no feed e sessões de estudo
           você apaga direto nelas. Para o resto, inclusive retirar um material
           da biblioteca, escreva para <ContactEmail /> a partir do
