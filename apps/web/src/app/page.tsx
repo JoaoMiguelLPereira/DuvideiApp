@@ -244,6 +244,57 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Sobre o app: finalidade e uso de dados, visível sem login */}
+        <section
+          id="sobre"
+          className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6"
+        >
+          <div className="grid gap-8 md:grid-cols-2">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
+                O que é o {APP_NAME}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                O {APP_NAME} (kfokar.com.br) é uma plataforma de estudos para
+                estudantes universitários brasileiros. Nele você organiza suas
+                matérias e horários, compartilha e encontra provas anteriores,
+                listas e resumos em PDF, estuda com aulas e flashcards, mede seu
+                tempo de estudo com um cronômetro e tira dúvidas com colegas da
+                sua faculdade.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                O {APP_NAME} não gera imagens nem outros conteúdos com
+                inteligência artificial. Conteúdo íntimo, sexual ou que
+                desrespeite outras pessoas é proibido pelos{" "}
+                <Link href="/termos" className="text-brand-600 underline">
+                  Termos de Uso
+                </Link>{" "}
+                e removido pela moderação.
+              </p>
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
+                Login com Google
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                Você pode criar sua conta com e-mail e senha ou com o botão
+                “Continuar com Google”. No login com Google, o {APP_NAME} recebe
+                apenas seu nome, seu endereço de e-mail e a confirmação de que
+                ele foi verificado. Usamos esses dados só para criar e
+                identificar sua conta. Não acessamos Gmail, Drive, agenda ou
+                contatos, e não vendemos nem repassamos seus dados.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                Os detalhes estão na{" "}
+                <Link href="/privacidade" className="text-brand-600 underline">
+                  Política de Privacidade
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-ink-200/70 bg-surface">

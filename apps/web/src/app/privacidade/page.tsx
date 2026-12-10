@@ -29,9 +29,9 @@ export default function PrivacidadePage() {
         </p>
       }
     >
-      <LegalSection title="1. Quem é o responsável pelos seus dados">
+      <LegalSection title="1. Quem são os responsáveis pelos seus dados">
         <p>
-          O controlador dos dados pessoais tratados no {APP_NAME} é{" "}
+          Os controladores dos dados pessoais tratados no {APP_NAME} são{" "}
           <strong className="text-ink-900">{LEGAL_CONTROLLER}</strong>. O canal
           para qualquer assunto de privacidade, incluindo pedidos de titulares
           e contato com o encarregado de dados, é <ContactEmail />.
@@ -126,6 +126,36 @@ export default function PrivacidadePage() {
         <p>
           Não vendemos dados pessoais, não os usamos para publicidade e não os
           compartilhamos com anunciantes.
+        </p>
+        <p>
+          <strong className="text-ink-900">Dados recebidos do Google.</strong>{" "}
+          Quando você entra com “Continuar com Google”, o {APP_NAME} recebe
+          apenas seu nome, seu e-mail e a confirmação de que o e-mail foi
+          verificado. Esses dados servem só para criar sua conta, identificar
+          você nos próximos logins e enviar as comunicações da conta. Eles não
+          são vendidos, não são usados para publicidade, não são repassados a
+          terceiros (exceto quando a lei exigir) e não são usados para treinar
+          modelos de inteligência artificial. O uso e a transferência de
+          informações recebidas das APIs do Google seguem a{" "}
+          <a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            className="font-medium text-link-700 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Política de Dados do Usuário dos Serviços de API do Google
+          </a>
+          , incluindo os requisitos de Uso Limitado. Você pode desvincular o{" "}
+          {APP_NAME} da sua Conta do Google a qualquer momento em{" "}
+          <a
+            href="https://myaccount.google.com/connections"
+            className="font-medium text-link-700 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            myaccount.google.com/connections
+          </a>{" "}
+          e pedir a exclusão da sua conta pelo canal da seção 1.
         </p>
       </LegalSection>
 
