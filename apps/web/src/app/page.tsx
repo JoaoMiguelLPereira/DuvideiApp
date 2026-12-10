@@ -99,9 +99,9 @@ export default async function HomePage() {
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:py-20">
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-600">
-                <span>Feito para a vida universitária</span>
+                <span>{APP_NAME}</span>
                 <span aria-hidden>·</span>
-                <span>Aulas, provas e cronômetro</span>
+                <span>Aplicativo de estudos para universitários</span>
               </div>
 
               <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
@@ -113,9 +113,10 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-600 sm:text-lg">
-                O {APP_NAME} reúne provas anteriores e resumos da sua faculdade,
-                aulas interativas, flashcards e um cronômetro que transforma seu
-                ritmo diário em progresso visível.
+                O {APP_NAME} é um aplicativo web gratuito de estudos para
+                estudantes universitários. Ele reúne provas anteriores e resumos
+                da sua faculdade, aulas interativas, flashcards e um cronômetro
+                que transforma seu ritmo diário em progresso visível.
               </p>
 
               <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -149,7 +150,10 @@ export default async function HomePage() {
 
               <p className="mt-4 text-sm text-ink-500">
                 Grátis para estudantes · Você mantém os créditos do material que
-                envia.
+                envia ·{" "}
+                <a href="#sobre" className="underline hover:text-ink-700">
+                  Saiba o que é o {APP_NAME}
+                </a>
               </p>
             </div>
 
@@ -159,6 +163,86 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* Sobre o app: finalidade e uso de dados, visível sem login */}
+        <section
+          id="sobre"
+          className="scroll-mt-20 border-b border-ink-200/70 bg-surface"
+        >
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
+                  O que é o {APP_NAME}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                  O {APP_NAME} (kfokar.com.br) é uma plataforma de estudos para
+                  estudantes universitários brasileiros. Nele você organiza suas
+                  matérias e horários, compartilha e encontra provas anteriores,
+                  listas e resumos em PDF, estuda com aulas e flashcards, mede
+                  seu tempo de estudo com um cronômetro e tira dúvidas com
+                  colegas da sua faculdade.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                  O {APP_NAME} não gera imagens nem outros conteúdos com
+                  inteligência artificial. Conteúdo íntimo, sexual ou que
+                  desrespeite outras pessoas é proibido pelos{" "}
+                  <Link href="/termos" className="text-brand-600 underline">
+                    Termos de Uso
+                  </Link>{" "}
+                  e removido pela moderação.
+                </p>
+              </div>
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
+                  Login com Google
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                  Você pode criar sua conta com e-mail e senha ou com o botão
+                  “Continuar com Google”. No login com Google, o {APP_NAME}{" "}
+                  recebe apenas seu nome, seu endereço de e-mail e a confirmação
+                  de que ele foi verificado. Usamos esses dados só para criar e
+                  identificar sua conta. Não acessamos Gmail, Drive, agenda ou
+                  contatos, e não vendemos nem repassamos seus dados.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                  Os detalhes estão na{" "}
+                  <Link
+                    href="/privacidade"
+                    className="text-brand-600 underline"
+                  >
+                    Política de Privacidade
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+            <div
+              lang="en"
+              className="mt-10 rounded-2xl border border-ink-200/80 p-5 text-sm leading-relaxed text-ink-600"
+            >
+              <h2 className="font-semibold text-ink-900">About {APP_NAME}</h2>
+              <p className="mt-2">
+                {APP_NAME} (kfokar.com.br) is a free web study app for Brazilian
+                university students: a shared library of past exams and study
+                notes, interactive lessons, flashcards, a study timer and study
+                groups. Signing in with Google is optional and only gives us
+                your name, email address and whether that email is verified,
+                which we use solely to create and identify your account. We do
+                not access Gmail, Drive, Calendar or Contacts, we do not sell or
+                share Google user data, and {APP_NAME} does not generate images
+                or any other content with AI. See our{" "}
+                <Link href="/privacidade" className="text-brand-600 underline">
+                  Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link href="/termos" className="text-brand-600 underline">
+                  Terms of Service
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </section>
         {/* Pilares em bento limpo sem poluição visual */}
         <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -244,57 +328,6 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* Sobre o app: finalidade e uso de dados, visível sem login */}
-        <section
-          id="sobre"
-          className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6"
-        >
-          <div className="grid gap-8 md:grid-cols-2">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
-                O que é o {APP_NAME}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">
-                O {APP_NAME} (kfokar.com.br) é uma plataforma de estudos para
-                estudantes universitários brasileiros. Nele você organiza suas
-                matérias e horários, compartilha e encontra provas anteriores,
-                listas e resumos em PDF, estuda com aulas e flashcards, mede seu
-                tempo de estudo com um cronômetro e tira dúvidas com colegas da
-                sua faculdade.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">
-                O {APP_NAME} não gera imagens nem outros conteúdos com
-                inteligência artificial. Conteúdo íntimo, sexual ou que
-                desrespeite outras pessoas é proibido pelos{" "}
-                <Link href="/termos" className="text-brand-600 underline">
-                  Termos de Uso
-                </Link>{" "}
-                e removido pela moderação.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-ink-900">
-                Login com Google
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">
-                Você pode criar sua conta com e-mail e senha ou com o botão
-                “Continuar com Google”. No login com Google, o {APP_NAME} recebe
-                apenas seu nome, seu endereço de e-mail e a confirmação de que
-                ele foi verificado. Usamos esses dados só para criar e
-                identificar sua conta. Não acessamos Gmail, Drive, agenda ou
-                contatos, e não vendemos nem repassamos seus dados.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-ink-600">
-                Os detalhes estão na{" "}
-                <Link href="/privacidade" className="text-brand-600 underline">
-                  Política de Privacidade
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-ink-200/70 bg-surface">
@@ -313,7 +346,10 @@ export default async function HomePage() {
               >
                 Privacidade
               </Link>
-              <Link href="/termos" className="hover:text-ink-700 hover:underline">
+              <Link
+                href="/termos"
+                className="hover:text-ink-700 hover:underline"
+              >
                 Termos de Uso
               </Link>
             </nav>
