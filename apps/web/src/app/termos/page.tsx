@@ -68,8 +68,8 @@ export default function TermosPage() {
             avise.
           </li>
           <li>
-            Você pode parar de usar o serviço quando quiser e pedir a exclusão
-            da conta pelo contato acima (veja a{" "}
+            Você pode parar de usar o serviço quando quiser e excluir a conta
+            na página Perfil, ou pedir a exclusão pelo contato acima (veja a{" "}
             <InlineLink href="/privacidade#direitos">Política de Privacidade</InlineLink>
             ).
           </li>

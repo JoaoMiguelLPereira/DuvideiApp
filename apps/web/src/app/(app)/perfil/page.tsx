@@ -10,9 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
+import { getAccountDeletionInfo } from "@/server/account-data";
 import { getAvatarUrl } from "@/server/avatars";
 import { getUserProfileData } from "@/server/users";
 
+import { AccountData } from "./account-data";
 import { AvatarEditor } from "./avatar-editor";
 import { ProfileForm } from "./profile-form";
 
@@ -22,9 +24,10 @@ export default async function PerfilPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [profileData, avatarUrl] = await Promise.all([
+  const [profileData, avatarUrl, deletionInfo] = await Promise.all([
     getUserProfileData(user.id),
     getAvatarUrl(user.id),
+    getAccountDeletionInfo(user.id),
   ]);
 
   return (
@@ -78,6 +81,18 @@ export default async function PerfilPage() {
               course: profileData?.course ?? null,
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card id="dados">
+        <CardHeader>
+          <CardTitle>Seus dados</CardTitle>
+          <CardDescription>
+            Baixe uma cópia de tudo o que o Fokar guarda sobre você, ou exclua sua conta.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AccountData handle={user.handle} info={deletionInfo} />
         </CardContent>
       </Card>
     </div>

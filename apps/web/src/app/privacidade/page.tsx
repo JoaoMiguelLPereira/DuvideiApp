@@ -155,7 +155,7 @@ export default function PrivacidadePage() {
           >
             myaccount.google.com/connections
           </a>{" "}
-          e pedir a exclusão da sua conta pelo canal da seção 1.
+          e excluir sua conta na página Perfil (ou pedir pelo canal da seção 1).
         </p>
       </LegalSection>
 
@@ -320,8 +320,10 @@ export default function PrivacidadePage() {
         <p>
           Boa parte você já faz sozinho, depois de entrar, na página{" "}
           <strong className="text-ink-900">Perfil</strong>: editar ou apagar foto,
-          bio, faculdade e curso. Suas publicações no feed e sessões de estudo
-          você apaga direto nelas. Para o resto, inclusive retirar um material
+          bio, faculdade e curso; baixar uma cópia dos seus dados (arquivo
+          JSON); e excluir a conta, com tudo o que é dela. Suas publicações no
+          feed e sessões de estudo você apaga direto nelas. Para o resto,
+          inclusive retirar um material
           da biblioteca, escreva para <ContactEmail /> a partir do
           e-mail da sua conta (para confirmarmos que é você). Respondemos em até
           15 dias.
