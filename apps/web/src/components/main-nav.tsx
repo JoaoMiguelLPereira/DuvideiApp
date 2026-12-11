@@ -13,6 +13,8 @@ export type NavItem = {
   also?: string[];
   /** Na barra do topo, mostra só o ícone (o nome fica para leitores de tela). */
   iconOnly?: boolean;
+  /** Na barra de baixo (celular), destaca como ação principal no centro. */
+  featured?: boolean;
   /** Vira um grupo: abre um menu com estas abas em vez de navegar. */
   children?: NavItem[];
 };
@@ -296,6 +298,24 @@ const bottomTabClass = (active: boolean) =>
   );
 
 function BottomTabContent({ item, active }: { item: NavItem; active: boolean }) {
+  if (item.featured) {
+    return (
+      <>
+        <span
+          className={cn(
+            "fokar-primary grid size-13 -translate-y-2.5 place-items-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition-[transform,box-shadow,filter] hover:brightness-110",
+            active
+              ? "ring-2 ring-brand-500 ring-offset-2 ring-offset-surface"
+              : "ring-4 ring-surface",
+          )}
+        >
+          <NavIcon href={item.href} className="size-6" />
+        </span>
+        <span className="sr-only">{item.label}</span>
+      </>
+    );
+  }
+
   return (
     <>
       <span

@@ -64,24 +64,35 @@ export default async function AppLayout({
     listUpcomingAgenda(user.id, today, AGENDA_WARNING_DAYS),
   ]);
 
+  const estudarItem: NavItem = {
+    href: "/estudar",
+    label: "Estudar",
+    children: [
+      { href: "/aulas", label: "Aulas" },
+      { href: "/flashcards", label: "Flashcards" },
+      { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
+    ],
+  };
+
   const navItems: NavItem[] = [
     // a busca de pessoas sai da lupa do feed
     { href: "/feed", label: "Feed", also: ["/pessoas"] },
     // o cronograma mora dentro do painel
     { href: "/painel", label: "Painel", also: ["/cronograma"] },
-    {
-      href: "/estudar",
-      label: "Estudar",
-      children: [
-        { href: "/aulas", label: "Aulas" },
-        { href: "/flashcards", label: "Flashcards" },
-        { href: "/biblioteca", label: "Biblioteca", also: ["/enviar"] },
-      ],
-    },
+    estudarItem,
     { href: "/grupos", label: "Grupos" },
     // o próprio perfil, dentro do app; editar fica em /perfil/editar
     { href: "/perfil", label: "Perfil" },
     { href: "/cronometro", label: "Cronômetro", iconOnly: true },
+  ];
+
+  // no celular, 5 abas com o cronômetro no centro em destaque (perfil fica no avatar do topo)
+  const bottomNavItems: NavItem[] = [
+    { href: "/feed", label: "Feed", also: ["/pessoas"] },
+    { href: "/painel", label: "Painel", also: ["/cronograma"] },
+    { href: "/cronometro", label: "Cronômetro", featured: true },
+    estudarItem,
+    { href: "/grupos", label: "Grupos" },
   ];
 
   // moderação e admin ficam no menu da conta: na barra, não cabiam
@@ -160,7 +171,7 @@ export default async function AppLayout({
       <ActiveTimer userId={user.id} />
       <SessionKeepalive />
       <AuthSync userId={user.id} />
-      <BottomNav items={navItems} />
+      <BottomNav items={bottomNavItems} />
       <AppTour userId={user.id} firstName={firstName} />
       <UpcomingAlert userId={user.id} items={upcoming} today={today} />
 
