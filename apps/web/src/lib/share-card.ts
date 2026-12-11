@@ -1,4 +1,4 @@
-import { LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { LOGO_DOT, LOGO_DOT_COLOR, LOGO_PATH, WORDMARK } from "@/lib/brand";
 import { wordmarkFont } from "@/lib/fonts";
 
 /** Desenha no browser a imagem de um tempo de estudo para redes sociais. */
@@ -122,13 +122,15 @@ export function drawMark(
   size: number,
 ) {
   const mark = new Path2D(LOGO_PATH);
-  mark.moveTo(LOGO_DOT.cx + LOGO_DOT.r, LOGO_DOT.cy);
-  mark.arc(LOGO_DOT.cx, LOGO_DOT.cy, LOGO_DOT.r, 0, Math.PI * 2);
+  const dot = new Path2D();
+  dot.arc(LOGO_DOT.cx, LOGO_DOT.cy, LOGO_DOT.r, 0, Math.PI * 2);
 
   context.save();
   context.translate(x - size * 0.12, y);
   context.scale(size / 100, size / 100);
   context.fill(mark);
+  context.fillStyle = LOGO_DOT_COLOR;
+  context.fill(dot);
   context.restore();
 }
 

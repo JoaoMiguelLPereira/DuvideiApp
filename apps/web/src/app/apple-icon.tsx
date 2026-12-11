@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { LOGO_DOT, LOGO_PATH } from "@/lib/brand";
+import { LOGO_DOT, LOGO_DOT_COLOR, LOGO_PATH } from "@/lib/brand";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -20,7 +20,7 @@ export default function AppleIcon() {
     >
       <svg width="116" height="116" viewBox="0 0 100 100" fill="#ffffff">
         <path d={LOGO_PATH} />
-        <circle {...LOGO_DOT} />
+        <circle {...LOGO_DOT} fill={LOGO_DOT_COLOR} />
       </svg>
     </div>,
     { ...size },

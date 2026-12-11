@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
 
 import { hash } from "bcryptjs";
-import { cache } from "react";
 
 import type { RegisterInput, UpdateProfileInput } from "@respondeaki/core";
 import { findCourse, findInstitution } from "@respondeaki/core/engineering";
 import { prisma, type Prisma } from "@respondeaki/db";
+
+import { getAccountState } from "@/server/account-state";
 
 export class EmailAlreadyInUseError extends Error {
   constructor() {
@@ -190,15 +191,10 @@ export async function findOrCreateOAuthUser(input: {
  * Contas criadas pelo Google nascem com um @ provisório (`handleChosenAt` null)
  * e o layout manda a pessoa para /boas-vindas até ela escolher o definitivo.
  */
-export const hasChosenHandle = cache(async function hasChosenHandle(
-  userId: string,
-): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { handleChosenAt: true },
-  });
+export async function hasChosenHandle(userId: string): Promise<boolean> {
+  const user = await getAccountState(userId);
   return Boolean(user?.handleChosenAt);
-});
+}
 
 /** O onboarding só troca o @, então o resto do perfil fica como está. */
 export async function setHandle(userId: string, handle: string) {

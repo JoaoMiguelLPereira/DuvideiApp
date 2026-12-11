@@ -7,6 +7,7 @@ import { loginSchema } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { getAccountState } from "@/server/account-state";
 import { findOrCreateOAuthUser } from "@/server/users";
 
 /** Tentativas demais: o formulário mostra uma mensagem própria (code). */
@@ -172,10 +173,8 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       // revogação de sessão: o epoch muda quando a senha é redefinida (ou a
       // conta é apagada), então um token antigo deixa de valer na próxima ida.
       if (typeof token.id === "string" && token.id) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.id },
-          select: { sessionEpoch: true, role: true, handle: true },
-        });
+        // a mesma consulta serve layout e página (e-mail, @, premium)
+        const dbUser = await getAccountState(token.id);
         if (!dbUser) {
           // conta apagada: derruba a sessão
           return { name: token.name, email: token.email };

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 
-import { LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { LOGO_DOT, LOGO_DOT_COLOR, LOGO_PATH, WORDMARK } from "@/lib/brand";
 import { wordmarkFont } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
@@ -225,7 +225,7 @@ export function LapRing({
             aria-hidden
           >
             <path d={LOGO_PATH} />
-            <circle {...LOGO_DOT} />
+            <circle {...LOGO_DOT} fill={LOGO_DOT_COLOR} />
           </svg>
           <span
             className={cn(

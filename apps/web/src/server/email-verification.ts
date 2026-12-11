@@ -1,11 +1,11 @@
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 
-import { cache } from "react";
 
 import { prisma } from "@respondeaki/db";
 
 import { APP_NAME } from "@/lib/brand";
 import { sendMail } from "@/lib/mailer";
+import { getAccountState } from "@/server/account-state";
 
 /** Validade do código. */
 const CODE_TTL_MS = 15 * 60 * 1000;
@@ -23,16 +23,11 @@ function hashCode(userId: string, code: string): string {
     .digest("hex");
 }
 
-/** Uma consulta por página, mesmo chamada várias vezes. */
-export const isEmailVerified = cache(async function isEmailVerified(
-  userId: string,
-): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { emailVerified: true },
-  });
+/** Uma consulta por página, junto com sessão, @ e premium. */
+export async function isEmailVerified(userId: string): Promise<boolean> {
+  const user = await getAccountState(userId);
   return Boolean(user?.emailVerified);
-});
+}
 
 /** Quando o último código foi enviado e se ainda vale. */
 export async function getCodeStatus(

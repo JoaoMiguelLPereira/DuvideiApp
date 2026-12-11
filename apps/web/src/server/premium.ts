@@ -1,6 +1,4 @@
-import { cache } from "react";
-
-import { prisma } from "@respondeaki/db";
+import { getAccountState } from "@/server/account-state";
 
 /** Flashcards por dia no plano grátis (cartões diferentes respondidos no dia). */
 export const FREE_FLASHCARDS_PER_DAY = 10;
@@ -33,14 +31,11 @@ export function premiumUntilAfter(
  * cookie da sessão), para valer na hora em que o admin ativa ou tira.
  * Admins têm tudo liberado, para conseguir testar.
  */
-export const isPremium = cache(async (userId: string): Promise<boolean> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { premiumUntil: true, role: true },
-  });
+export async function isPremium(userId: string): Promise<boolean> {
+  const user = await getAccountState(userId);
   if (!user) return false;
   return user.role === "ADMIN" || premiumActive(user.premiumUntil);
-});
+}
 
 /** Meia-noite de hoje no fuso de São Paulo, para contar o limite diário. */
 export function startOfTodaySaoPaulo(now = new Date()): Date {

@@ -27,6 +27,24 @@
         "cd apps/web && PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npx next dev -p 3001 -H 0.0.0.0"
       ],
       "port": 3001
+    },
+    {
+      "name": "web-prod",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run build && PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-start",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run start"
+      ],
+      "port": 3000
     }
   ]
 }

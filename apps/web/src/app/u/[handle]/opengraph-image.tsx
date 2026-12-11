@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import { formatHours } from "@respondeaki/core";
 
-import { APP_NAME, LOGO_DOT, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { APP_NAME, LOGO_DOT, LOGO_DOT_COLOR, LOGO_PATH, WORDMARK } from "@/lib/brand";
 import { getPublicProfile } from "@/server/study";
 
 export const size = { width: 1200, height: 630 };
@@ -65,7 +65,7 @@ export default async function Image({ params }: Params) {
           style={{ marginRight: 12 }}
         >
           <path d={LOGO_PATH} />
-          <circle {...LOGO_DOT} />
+          <circle {...LOGO_DOT} fill={LOGO_DOT_COLOR} />
         </svg>
         <div style={{ display: "flex", fontSize: 36, color: "#ffffff", fontWeight: 600 }}>
           {WORDMARK}
