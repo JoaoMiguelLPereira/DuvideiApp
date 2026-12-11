@@ -26,7 +26,11 @@ export type ThemeId =
   | "midnight"
   | "dusk"
   | "dawn"
-  | "marigold";
+  | "marigold"
+  | "sakura"
+  | "amethyst"
+  | "cloud"
+  | "matcha";
 
 export type ThemeOption = {
   id: ThemeId;
@@ -99,6 +103,34 @@ export const THEMES: ThemeOption[] = [
     mode: "light",
     swatches: ["#fbebd3", "#2f4366", "#e59e2c"],
   },
+  {
+    id: "sakura",
+    label: "Sakura",
+    description: "Claro rosado com ameixa e pétala",
+    mode: "light",
+    swatches: ["#fdf6f8", "#c44569", "#f3a6b8"],
+  },
+  {
+    id: "matcha",
+    label: "Matcha",
+    description: "Claro botânico com verde-chá e pêssego",
+    mode: "light",
+    swatches: ["#f3f6f1", "#3d6b4f", "#d98a5f"],
+  },
+  {
+    id: "cloud",
+    label: "Nuvem",
+    description: "Claro monocromático minimalista",
+    mode: "light",
+    swatches: ["#f6f7f8", "#18181b", "#71717a"],
+  },
+  {
+    id: "amethyst",
+    label: "Ametista",
+    description: "Escuro índigo com roxo vibrante e ciano",
+    mode: "dark",
+    swatches: ["#13101d", "#8b5cf6", "#38bdf8"],
+  },
 ];
 
 export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
@@ -110,6 +142,10 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
   dusk: "dark",
   dawn: "dark",
   marigold: "light",
+  sakura: "light",
+  amethyst: "dark",
+  cloud: "light",
+  matcha: "light",
 };
 
 /**
