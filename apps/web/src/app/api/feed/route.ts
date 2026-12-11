@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createFeedPostSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
 
+import { rateLimit } from "@/lib/rate-limit";
 import { requireVerifiedUser } from "@/lib/session";
 import { createFeedPost, FeedError } from "@/server/feed";
 import { publishBlockMessage } from "@/server/publish-guard";
@@ -24,6 +25,17 @@ export async function POST(request: Request) {
 
   const blocked = await publishBlockMessage(user.id);
   if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
+
+  const limiter = rateLimit(`feed-post:${user.id}`, {
+    limit: 15,
+    windowMs: 10 * 60_000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: `Calma! Tente de novo em ${limiter.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
+  }
 
   // recusa antes de ler o corpo (folga para o texto e os campos)
   const length = Number(request.headers.get("content-length") ?? 0);
