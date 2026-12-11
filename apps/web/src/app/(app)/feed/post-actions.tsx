@@ -11,6 +11,7 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { FieldError, Input } from "@/components/ui/form";
 import type { FeedCommentItem } from "@/lib/social";
 import { formatDateTime } from "@/lib/utils";
+import { ReportButton } from "@/components/report-button";
 
 type Props = {
   postId: string;
@@ -199,6 +200,9 @@ export function PostActions({
                     <p className="whitespace-pre-line break-words text-sm text-ink-700">
                       {comment.text}
                     </p>
+                    {comment.isOwn ? null : (
+                      <ReportButton targetType="FEED_COMMENT" targetId={comment.id} className="mt-0.5" />
+                    )}
                   </div>
                   {comment.canDelete ? (
                     <ConfirmButton

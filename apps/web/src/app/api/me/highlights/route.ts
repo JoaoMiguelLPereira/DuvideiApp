@@ -4,6 +4,7 @@ import { createHighlightSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
 
 import { getCurrentUser } from "@/lib/session";
 import { createHighlight, HighlightError } from "@/server/highlights";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 /** multipart/form-data: photo, photoWidth, photoHeight, kind?, caption? */
 export async function POST(request: Request) {
@@ -11,6 +12,9 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
   }
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
   // recusa antes de ler o corpo (folga para a legenda e os campos)
   const length = Number(request.headers.get("content-length") ?? 0);

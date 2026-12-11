@@ -543,7 +543,9 @@ export function Select({
 
               </div>
             </div>,
-            document.body,
+            // dentro de um <dialog> modal a lista precisa morar nele: o modal fica
+            // numa camada acima de tudo e esconderia uma lista solta no body
+            triggerRef.current?.closest("dialog") ?? document.body,
           )
         : null}
     </>

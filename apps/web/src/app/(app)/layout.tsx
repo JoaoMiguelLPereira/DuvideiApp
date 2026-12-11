@@ -20,6 +20,7 @@ import { getCurrentUser, isAdmin, isModerator } from "@/lib/session";
 import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
 import { isPremium } from "@/server/premium";
+import { formatSanctionUntil, getSanctionState } from "@/server/publish-guard";
 import { hasChosenHandle } from "@/server/users";
 
 async function HeaderAvatar({
@@ -47,6 +48,9 @@ export default async function AppLayout({
   if (!(await isEmailVerified(user.id))) redirect("/verificar-email");
   // quem veio do Google escolhe o @ antes de entrar no site
   if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
+  // conta restrita pela moderação não usa o site até o prazo acabar
+  const sanction = await getSanctionState(user.id);
+  if (sanction.restrictedUntil) redirect("/conta-restrita");
 
   const firstName = user.name.split(" ")[0] || user.name;
   const premium = await isPremium(user.id);
@@ -73,6 +77,7 @@ export default async function AppLayout({
   // moderação e admin ficam no menu da conta: na barra, não cabiam
   const accountLinks = [
     { href: "/premium", label: premium ? "Seu premium" : "Seja premium" },
+    { href: "/denunciar", label: "Denunciar" },
     ...(isModerator(user) ? [{ href: "/moderacao", label: "Moderação" }] : []),
     ...(isAdmin(user) ? [{ href: "/admin", label: "Administração" }] : []),
   ];
@@ -127,6 +132,17 @@ export default async function AppLayout({
         </div>
       </header>
 
+      {sanction.mutedUntil ? (
+        <div role="status" className="border-b border-amber-200 bg-amber-50 text-amber-900">
+          <p className="mx-auto w-full max-w-6xl px-4 py-2.5 text-sm sm:px-6">
+            <strong className="font-semibold">Você foi silenciado pela moderação</strong>{" "}
+            {formatSanctionUntil(sanction.mutedUntil)}: dá para estudar e ler, mas não
+            publicar, comentar ou mandar mensagens.
+            {sanction.reason ? ` Motivo: ${sanction.reason}` : ""}
+          </p>
+        </div>
+      ) : null}
+
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
         {children}
       </main>
@@ -146,6 +162,9 @@ export default async function AppLayout({
             </Link>
             <Link href="/avaliar" className="hover:text-ink-700 hover:underline">
               O que pode melhorar?
+            </Link>
+            <Link href="/denunciar" className="hover:text-ink-700 hover:underline">
+              Denunciar
             </Link>
           </nav>
         </div>

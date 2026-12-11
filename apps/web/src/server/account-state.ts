@@ -23,6 +23,9 @@ export const getAccountState = cache(async function getAccountState(
       emailVerified: true,
       handleChosenAt: true,
       premiumUntil: true,
+      mutedUntil: true,
+      restrictedUntil: true,
+      sanctionReason: true,
     },
   });
 });

@@ -12,6 +12,8 @@ export type FeedCommentItem = {
   createdAt: string;
   author: PersonRef;
   canDelete: boolean;
+  /** escrito por quem está vendo (não aparece "Denunciar") */
+  isOwn: boolean;
 };
 
 export type NotificationType = "LIKE" | "COMMENT" | "FOLLOW";

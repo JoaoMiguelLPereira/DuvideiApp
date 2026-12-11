@@ -10,6 +10,7 @@ import {
   MessageError,
   sendMessage,
 } from "@/server/messages";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 type Params = { params: Promise<{ handle: string }> };
 
@@ -97,6 +98,9 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
   const user = auth.user;
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
   // conversa rápida passa; disparo em massa, não
   const limit = rateLimit(`messages:${user.id}`, { limit: 30, windowMs: 60_000 });

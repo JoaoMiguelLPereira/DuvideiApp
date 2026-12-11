@@ -105,7 +105,7 @@ export default async function DocumentPage({ params }: { params: Params }) {
       </Card>
 
       <div>
-        <ReportButton documentId={document.id} />
+        <ReportButton targetType="DOCUMENT" targetId={document.id} />
       </div>
     </div>
   );

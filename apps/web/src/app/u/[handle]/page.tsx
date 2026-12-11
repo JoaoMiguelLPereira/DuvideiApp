@@ -23,6 +23,10 @@ import { affinityOf, getAffiliation } from "@/server/affinity";
 import { getFollowState } from "@/server/follows";
 import { listHighlights } from "@/server/highlights";
 import { getPublicProfile } from "@/server/study";
+import { ModerationPanel } from "@/components/moderation-panel";
+import { ReportButton } from "@/components/report-button";
+import { findUserIdByHandle } from "@/server/reports";
+import { getModerationPanel } from "@/server/sanctions";
 
 type Params = Promise<{ handle: string }>;
 
@@ -73,7 +77,11 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   // o @ da sessão é relido do banco a cada pedido (lib/auth.ts), então vale
   // como identidade aqui
   const isOwn = viewer?.handle === user.handle;
-  const highlights = await listHighlights(user.handle);
+  const [highlights, moderation, reportTargetId] = await Promise.all([
+    listHighlights(user.handle),
+    getModerationPanel(viewer, user.handle),
+    viewer && !isOwn ? findUserIdByHandle(user.handle) : null,
+  ]);
   const affinity = viewer
     ? affinityOf(await getAffiliation(viewer.id), user.affiliation, isOwn)
     : null;
@@ -218,7 +226,14 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
               </Link>
             )}
           </CardContent>
+          {reportTargetId ? (
+            <div className="flex justify-end px-5 pb-3 sm:px-6">
+              <ReportButton targetType="USER" targetId={reportTargetId} />
+            </div>
+          ) : null}
         </Card>
+
+        {moderation ? <ModerationPanel panel={moderation} /> : null}
 
         <ProfileHighlights
           items={highlights}

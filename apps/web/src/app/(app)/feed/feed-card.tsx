@@ -12,6 +12,7 @@ import type { FeedItem } from "@/server/feed";
 
 import { DeletePostButton } from "./delete-post-button";
 import { PostActions } from "./post-actions";
+import { ReportButton } from "@/components/report-button";
 
 export function FeedCard({
   item,
@@ -49,6 +50,9 @@ export function FeedCard({
               {formatDateTime(item.createdAt)}
             </p>
           </div>
+          {isOwn ? null : (
+            <ReportButton targetType="FEED_POST" targetId={item.id} className="shrink-0" />
+          )}
           {canDelete ? (
             <DeletePostButton
               postId={item.id}

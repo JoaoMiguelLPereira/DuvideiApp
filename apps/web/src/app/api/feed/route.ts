@@ -4,6 +4,7 @@ import { createFeedPostSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
 
 import { requireVerifiedUser } from "@/lib/session";
 import { createFeedPost, FeedError } from "@/server/feed";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 /** multipart/form-data: sessionId?, text?, photo?, photoWidth?, photoHeight? */
 export async function POST(request: Request) {
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
     );
   }
   const user = auth.user;
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
   // recusa antes de ler o corpo (folga para o texto e os campos)
   const length = Number(request.headers.get("content-length") ?? 0);
