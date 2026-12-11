@@ -22,6 +22,13 @@ export class HandleTakenError extends Error {
   }
 }
 
+export class HandleAlreadyChosenError extends Error {
+  constructor() {
+    super("Seu @ já foi definido.");
+    this.name = "HandleAlreadyChosenError";
+  }
+}
+
 export class ProfileError extends Error {
   constructor(
     message: string,
@@ -196,7 +203,7 @@ export async function hasChosenHandle(userId: string): Promise<boolean> {
   return Boolean(user?.handleChosenAt);
 }
 
-/** O onboarding só troca o @, então o resto do perfil fica como está. */
+/** O onboarding só troca o @ uma única vez (enquanto `handleChosenAt` for null). */
 export async function setHandle(userId: string, handle: string) {
   const value = handle.trim().toLowerCase();
 
@@ -207,11 +214,12 @@ export async function setHandle(userId: string, handle: string) {
   if (taken && taken.id !== userId) throw new HandleTakenError();
 
   try {
-    return await prisma.user.update({
-      where: { id: userId },
+    const { count } = await prisma.user.updateMany({
+      where: { id: userId, handleChosenAt: null },
       data: { handle: value, handleChosenAt: new Date() },
-      select: { handle: true },
     });
+    if (count === 0) throw new HandleAlreadyChosenError();
+    return { handle: value };
   } catch (error) {
     // corrida: alguém pode ter pegado o @ entre a checagem e o update
     if (isUniqueConstraintError(error)) throw new HandleTakenError();

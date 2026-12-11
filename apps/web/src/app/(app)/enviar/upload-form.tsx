@@ -117,6 +117,8 @@ export function UploadForm({
         if (thumbnail) {
           const thumbResponse = await fetch("/api/documents/thumbnail-url", {
             method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ size: thumbnail.size }),
           });
           const thumb = (await thumbResponse.json().catch(() => null)) as {
             uploadUrl?: string;

@@ -3,14 +3,35 @@ import { NextResponse } from "next/server";
 
 import { createSubjectSchema } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { requireVerifiedUser } from "@/lib/session";
 import { CATALOG_TAG } from "@/server/documents";
 import { createSubject } from "@/server/subjects";
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
+  }
+  const user = auth.user;
+
+  const limiter = rateLimit(`subjects:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60_000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: `Calma! Tente de novo em ${limiter.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
   }
 
   const body = await request.json().catch(() => null);

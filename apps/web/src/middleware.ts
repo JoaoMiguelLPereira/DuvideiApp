@@ -152,6 +152,12 @@ export function middleware(request: NextRequest) {
     pathname === "/enviar" ||
     pathname === "/perfil" ||
     pathname === "/premium" ||
+    pathname === "/cronometro" ||
+    pathname.startsWith("/cronometro/") ||
+    pathname === "/mensagens" ||
+    pathname.startsWith("/mensagens/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
     pathname === "/moderacao" ||
     pathname.startsWith("/moderacao/");
 
@@ -203,7 +209,10 @@ function configuredOrigin(): URL | null {
 }
 
 export const config = {
-  // todas as páginas e APIs (o redirecionamento de localhost vale para qualquer
-  // rota); ficam de fora só os arquivos estáticos
-  matcher: ["/((?!_next/static|_next/image|.*\\.[a-z0-9]+$).*)"],
+  // todas as APIs (mesmo com ponto no @handle) e páginas; ficam de fora só
+  // arquivos estáticos com extensões conhecidas
+  matcher: [
+    "/api/:path*",
+    "/((?!api/|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|webp|gif|ico|css|js|mjs|map|woff|woff2|ttf|otf|txt|xml|webmanifest)$).*)",
+  ],
 };

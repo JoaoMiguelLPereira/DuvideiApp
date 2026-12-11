@@ -14,11 +14,12 @@ import {
   updateSession,
 } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { HOME_PATH } from "@/lib/routes";
-import { getCurrentUser } from "@/lib/session";
+import { HOME_PATH, safeInternalPath } from "@/lib/routes";
+import { requireVerifiedUser } from "@/lib/session";
 import {
   createUser,
   EmailAlreadyInUseError,
+  HandleAlreadyChosenError,
   HandleTakenError,
   isHandleAvailable,
   setHandle,
@@ -31,9 +32,7 @@ export type AuthFormState = {
 
 /** Evita open redirect: só aceita caminhos internos. */
 function safeRedirect(value: FormDataEntryValue | null): string {
-  if (typeof value !== "string") return HOME_PATH;
-  if (!value.startsWith("/") || value.startsWith("//")) return HOME_PATH;
-  return value;
+  return safeInternalPath(value, HOME_PATH);
 }
 
 export async function registerAction(
@@ -171,8 +170,21 @@ export async function chooseHandleAction(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const user = await getCurrentUser();
-  if (!user) redirect("/entrar");
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    redirect(auth.reason === "unverified" ? "/verificar-email" : "/entrar");
+  }
+  const user = auth.user;
+
+  const limiter = rateLimit(`choose-handle:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return {
+      error: `Muitas tentativas. Tente de novo em ${limiter.retryAfterSeconds}s.`,
+    };
+  }
 
   // o formulário pode mandar maiúsculas: normaliza antes de validar
   const raw = String(formData.get("handle") ?? "")
@@ -191,6 +203,9 @@ export async function chooseHandleAction(
   try {
     await setHandle(user.id, parsed.data);
   } catch (error) {
+    if (error instanceof HandleAlreadyChosenError) {
+      redirect(HOME_PATH);
+    }
     if (error instanceof HandleTakenError) {
       return {
         error: "Esse @ já está em uso.",
@@ -209,6 +224,12 @@ export async function chooseHandleAction(
 
 /** Checagem ao vivo do onboarding ("@livre" enquanto a pessoa digita). */
 export async function checkHandleAction(handle: string): Promise<boolean> {
+  const limiter = rateLimit(`check-handle:${clientIp(await headers())}`, {
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (!limiter.allowed) return false;
+
   const value = String(handle ?? "")
     .trim()
     .toLowerCase();

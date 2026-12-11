@@ -67,10 +67,12 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   key="${line%%=*}"; key="${key//[[:space:]]/}"
   value="${line#*=}"
   value="${value%"${value##*[![:space:]]}"}"
-  if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then
+  if [[ "$value" =~ ^\"([^\"]*)\"([[:space:]]+#.*)?$ ]]; then
+    value="${BASH_REMATCH[1]}"
+  elif [[ "$value" =~ ^\'([^\']*)\'([[:space:]]+#.*)?$ ]]; then
     value="${BASH_REMATCH[1]}"
   elif [[ "$value" =~ ^([^#]*[^[:space:]#])[[:space:]]+#.*$ ]]; then
-    # comentário no fim da linha (só fora de aspas): ASAAS_ENV=sandbox  # ...
+    # comentário no fim da linha (fora de aspas): ASAAS_ENV=sandbox  # ...
     value="${BASH_REMATCH[1]}"
   fi
   [[ "$key" =~ ^[A-Z0-9_]+$ ]] && ENV["$key"]="$value"
@@ -81,6 +83,10 @@ for key in "${REQUIRED_KEYS[@]}"; do
   [[ -n "${ENV[$key]:-}" ]] || missing+=("$key")
 done
 ((${#missing[@]} == 0)) || die "faltam em $ENV_FILE: ${missing[*]}"
+
+if [[ -n "${ENV[ASAAS_ENV]:-}" && "${ENV[ASAAS_ENV]}" != "sandbox" && "${ENV[ASAAS_ENV]}" != "production" ]]; then
+  die "ASAAS_ENV inválido em $ENV_FILE: '${ENV[ASAAS_ENV]}' (use 'sandbox' ou 'production')"
+fi
 
 is_secret() { local k; for k in "${SECRET_KEYS[@]}"; do [[ "$k" == "$1" ]] && return 0; done; return 1; }
 is_local() { local k; for k in "${LOCAL_ONLY_KEYS[@]}"; do [[ "$k" == "$1" ]] && return 0; done; return 1; }

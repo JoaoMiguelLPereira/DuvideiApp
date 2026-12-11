@@ -15,6 +15,12 @@ function now(): number {
   return Date.now();
 }
 
+const PROTECTED_PREFIXES = ["login:", "verify-code:", "verify:", "forgot:", "register:"];
+
+function isProtectedBucket(key: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 /** Descarta janelas vencidas para o mapa não crescer sem limite. */
 function prune(): void {
   if (buckets.size <= MAX_BUCKETS) return;
@@ -24,10 +30,24 @@ function prune(): void {
     if (bucket.resetAt <= t) buckets.delete(key);
   }
 
-  // Ainda acima do teto (todas ativas): descarta a metade mais antiga.
+  // Ainda acima do teto (todas ativas): descarta primeiro chaves não críticas
+  // de autenticação para evitar que encher o mapa limpe bloqueios de login.
   if (buckets.size > MAX_BUCKETS) {
-    const keys = [...buckets.keys()].slice(0, Math.floor(MAX_BUCKETS / 2));
-    for (const key of keys) buckets.delete(key);
+    const target = Math.floor(MAX_BUCKETS / 2);
+    let removed = 0;
+    for (const key of buckets.keys()) {
+      if (removed >= target) break;
+      if (!isProtectedBucket(key)) {
+        buckets.delete(key);
+        removed += 1;
+      }
+    }
+    if (buckets.size > MAX_BUCKETS) {
+      for (const key of buckets.keys()) {
+        if (buckets.size <= target) break;
+        buckets.delete(key);
+      }
+    }
   }
 }
 

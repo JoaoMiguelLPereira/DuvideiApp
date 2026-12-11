@@ -342,19 +342,8 @@ export async function getAccountDeletionInfo(userId: string) {
 export type DeleteAccountInput = { password?: string; handle?: string };
 
 /**
- * Apaga a conta e tudo o que é dela. Ordem:
- *
- * 1. confirma que é a própria pessoa (senha, ou o @ para quem entrou pelo Google);
- * 2. cancela no Asaas a assinatura ativa e as cobranças em aberto — se isso
- *    falhar, nada é apagado, senão a pessoa seguiria sendo cobrada sem conta;
- * 3. numa transação: passa os grupos com outros membros para o membro mais
- *    antigo, apaga os materiais (o `Document.author` não tem cascade) e a
- *    conta — o resto vai junto pelo `onDelete: Cascade` do schema;
- * 4. só depois do commit apaga os PDFs e miniaturas do storage.
- *
- * Os registros de pagamento continuam no Asaas, pelo prazo da lei (ver a
- * política de privacidade, seção 7). A sessão cai sozinha: o callback `jwt`
- * derruba o token quando a conta não existe mais.
+ * A própria pessoa apaga a conta: confirma com a senha (ou o @, para quem
+ * entrou pelo Google) e segue para `purgeAccount`.
  */
 export async function deleteAccount(
   userId: string,
@@ -362,9 +351,16 @@ export async function deleteAccount(
 ): Promise<void> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { handle: true, passwordHash: true },
+    select: { handle: true, passwordHash: true, role: true },
   });
   if (!user) throw new HttpError("Conta não encontrada.", 404);
+
+  if (user.role === "ADMIN") {
+    const admins = await prisma.user.count({ where: { role: "ADMIN" } });
+    if (admins <= 1) {
+      throw new HttpError("O site precisa de pelo menos um administrador.", 409);
+    }
+  }
 
   if (user.passwordHash) {
     const ok = input.password ? await compare(input.password, user.passwordHash) : false;
@@ -376,6 +372,24 @@ export async function deleteAccount(
     }
   }
 
+  await purgeAccount(userId);
+}
+
+/**
+ * Apaga a conta e tudo o que é dela — pela própria pessoa ou por um admin.
+ *
+ * 1. cancela no Asaas a assinatura ativa e as cobranças em aberto — se isso
+ *    falhar, nada é apagado, senão a pessoa seguiria sendo cobrada sem conta;
+ * 2. numa transação: passa os grupos com outros membros para o membro mais
+ *    antigo, apaga os materiais (o `Document.author` não tem cascade) e a
+ *    conta — o resto vai junto pelo `onDelete: Cascade` do schema;
+ * 3. só depois do commit apaga os PDFs e miniaturas do storage.
+ *
+ * Os registros de pagamento continuam no Asaas, pelo prazo da lei (ver a
+ * política de privacidade, seção 7). A sessão cai sozinha: o callback `jwt`
+ * derruba o token quando a conta não existe mais.
+ */
+export async function purgeAccount(userId: string): Promise<void> {
   await cancelOpenCharges(userId);
 
   const documents = await prisma.document.findMany({
@@ -421,7 +435,7 @@ export async function deleteAccount(
 }
 
 /** Cancela no Asaas o que ainda geraria cobrança. 404 = já não existe lá. */
-async function cancelOpenCharges(userId: string): Promise<void> {
+export async function cancelOpenCharges(userId: string): Promise<void> {
   const [subscriptions, payments] = await Promise.all([
     prisma.premiumSubscription.findMany({
       where: { userId, status: "ACTIVE" },

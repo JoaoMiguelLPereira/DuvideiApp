@@ -36,6 +36,7 @@ Thumbs.db
 
 # segredos locais: nunca versionar
 Backup-codes-*.txt
+/divulgacao/
 
 # ambientes Python e saídas de render
 /kfokar/

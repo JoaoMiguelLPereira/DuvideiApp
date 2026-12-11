@@ -146,7 +146,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
       if (account?.provider !== "google") return true;
 
       // identidade cujo e-mail o próprio Google não validou não entra
-      if (profile?.email_verified === false) return false;
+      if (profile?.email_verified !== true) return false;
       if (!user.email) return false;
 
       // sem adapter: a conta é criada/amarrada aqui, já com e-mail confirmado
@@ -172,40 +172,29 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
 
       // revogação de sessão: o epoch muda quando a senha é redefinida (ou a
       // conta é apagada), então um token antigo deixa de valer na próxima ida.
-      if (typeof token.id === "string" && token.id) {
-        // a mesma consulta serve layout e página (e-mail, @, premium)
-        const dbUser = await getAccountState(token.id);
-        if (!dbUser) {
-          // conta apagada: derruba a sessão
-          return { name: token.name, email: token.email };
-        }
-        if (token.epoch !== undefined && token.epoch !== dbUser.sessionEpoch) {
-          // senha redefinida depois deste login: derruba a sessão
-          return { name: token.name, email: token.email };
-        }
-        // mantém o epoch em dia (cobre tokens emitidos antes deste recurso)
-        token.epoch = dbUser.sessionEpoch;
-        // o papel acompanha o banco: promover ou rebaixar vale sem novo login
-        token.role = dbUser.role;
-        // o @ também vem do banco, nunca do pedido: `update()` da sessão aceita
-        // dados do navegador e deixaria alguém se passar pelo @ de outra pessoa.
-        // Depois do onboarding do @, `updateSession` só força esta releitura.
-        token.handle = dbUser.handle;
+      if (typeof token.id !== "string" || !token.id) {
+        return null;
       }
 
-      // rede de segurança: se o id do banco não veio no login, resolve pelo e-mail
-      if (!token.id && typeof token.email === "string" && token.email) {
-        const dbUser = await prisma.user.findUnique({
-          where: { email: token.email.toLowerCase() },
-          select: { id: true, handle: true, role: true, sessionEpoch: true },
-        });
-        if (dbUser) {
-          token.id = dbUser.id;
-          token.handle = dbUser.handle;
-          token.role = dbUser.role;
-          token.epoch = dbUser.sessionEpoch;
-        }
+      // a mesma consulta serve layout e página (e-mail, @, premium)
+      const dbUser = await getAccountState(token.id);
+      if (!dbUser) {
+        // conta apagada: derruba a sessão e limpa o cookie
+        return null;
       }
+      if (token.epoch !== undefined && token.epoch !== dbUser.sessionEpoch) {
+        // senha redefinida ou sessões revogadas: derruba a sessão e limpa o cookie
+        return null;
+      }
+      // mantém o epoch em dia (cobre tokens emitidos antes deste recurso)
+      token.epoch = dbUser.sessionEpoch;
+      // o papel acompanha o banco: promover ou rebaixar vale sem novo login
+      token.role = dbUser.role;
+      // o @ também vem do banco, nunca do pedido: `update()` da sessão aceita
+      // dados do navegador e deixaria alguém se passar pelo @ de outra pessoa.
+      // Depois do onboarding do @, `updateSession` só força esta releitura.
+      token.handle = dbUser.handle;
+
       return token;
     },
     session({ session, token }) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { HttpError } from "@/lib/api-route";
 import { getCurrentUser, isAdmin, type SessionUser } from "@/lib/session";
 import { AdminError } from "@/server/admin";
 
@@ -18,7 +19,7 @@ export async function requireAdmin(): Promise<
 }
 
 export function adminErrorResponse(scope: string, error: unknown) {
-  if (error instanceof AdminError) {
+  if (error instanceof AdminError || error instanceof HttpError) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
   console.error(`[${scope}]`, error);

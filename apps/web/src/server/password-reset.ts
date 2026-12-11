@@ -9,6 +9,8 @@ import { sendMail } from "@/lib/mailer";
 
 /** Validade do link de redefinição. */
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+/** Espera mínima entre dois envios para o mesmo e-mail. */
+const RESET_COOLDOWN_MS = 60 * 1000;
 /** Mesmo custo do cadastro (`server/users.ts`). */
 const BCRYPT_ROUNDS = 12;
 
@@ -43,6 +45,18 @@ export async function requestPasswordReset(email: string): Promise<void> {
     select: { id: true, name: true, email: true },
   });
   if (!user) return;
+
+  const existing = await prisma.passwordReset.findUnique({
+    where: { userId: user.id },
+    select: { createdAt: true },
+  });
+  if (
+    existing &&
+    existing.createdAt.getTime() + RESET_COOLDOWN_MS > Date.now()
+  ) {
+    // evita spam de e-mail para a mesma conta sem revelar se ela existe
+    return;
+  }
 
   const token = randomBytes(32).toString("base64url");
   const data = {

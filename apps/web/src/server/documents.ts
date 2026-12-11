@@ -32,6 +32,22 @@ export class DocumentError extends Error {
   }
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Só aceita chaves geradas pelo servidor para este usuário (sem `..` nem outro prefixo). */
+function isUserUploadKey(
+  userId: string,
+  key: string,
+  ext: "pdf" | "webp",
+): boolean {
+  const prefix = `uploads/${userId}/`;
+  const suffix = `.${ext}`;
+  if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false;
+  const name = key.slice(prefix.length, -suffix.length);
+  return UUID_RE.test(name);
+}
+
 /**
  * Valida o arquivo que o browser mandou direto para o storage e cria o registro
  * em `Document`. O sha256 e o número de páginas são calculados no servidor —
@@ -41,7 +57,7 @@ export async function registerDocument(
   userId: string,
   input: CreateDocumentInput,
 ) {
-  if (!input.fileKey.startsWith(`uploads/${userId}/`)) {
+  if (!isUserUploadKey(userId, input.fileKey, "pdf")) {
     throw new DocumentError("Arquivo não pertence a este usuário.", 403);
   }
 
@@ -64,7 +80,13 @@ export async function registerDocument(
   });
   if (!subject) throw new DocumentError("Matéria inválida.", 404);
 
-  const buffer = await readObject(input.fileKey);
+  let buffer: Buffer;
+  try {
+    buffer = await readObject(input.fileKey, MAX_PDF_BYTES);
+  } catch {
+    await deleteObject(input.fileKey);
+    throw new DocumentError("O PDF deve ter no máximo 25 MB.", 413);
+  }
 
   const signature = buffer.subarray(0, 5).toString("latin1");
   if (signature !== "%PDF-") {
@@ -118,19 +140,17 @@ export async function registerDocument(
 
   // Thumbnail opcional gerada no browser (1ª página em webp)
   let thumbnailKey: string | null = null;
-  if (input.thumbnailKey) {
+  if (input.thumbnailKey && isUserUploadKey(userId, input.thumbnailKey, "webp")) {
     try {
-      if (input.thumbnailKey.startsWith(`uploads/${userId}/`)) {
-        const thumbHead = await objectExists(input.thumbnailKey);
-        if (thumbHead && thumbHead.size > 0 && thumbHead.size <= MAX_THUMBNAIL_BYTES) {
-          // não confia no Content-Type: só aceita se a assinatura for imagem
-          const thumbBytes = await readObject(input.thumbnailKey);
-          const thumbType = detectImageType(thumbBytes);
-          if (thumbType) {
-            thumbnailKey = `documents/${input.subjectId}/${sha256}.webp`;
-            if (input.thumbnailKey !== thumbnailKey) {
-              await copyObject(input.thumbnailKey, thumbnailKey, thumbType);
-            }
+      const thumbHead = await objectExists(input.thumbnailKey);
+      if (thumbHead && thumbHead.size > 0 && thumbHead.size <= MAX_THUMBNAIL_BYTES) {
+        // não confia no Content-Type: só aceita se a assinatura for imagem
+        const thumbBytes = await readObject(input.thumbnailKey, MAX_THUMBNAIL_BYTES);
+        const thumbType = detectImageType(thumbBytes);
+        if (thumbType) {
+          thumbnailKey = `documents/${input.subjectId}/${sha256}.webp`;
+          if (input.thumbnailKey !== thumbnailKey) {
+            await copyObject(input.thumbnailKey, thumbnailKey, thumbType);
           }
         }
       }
@@ -174,9 +194,22 @@ const documentInclude = {
   author: { select: { id: true, name: true, handle: true } },
 } satisfies Prisma.DocumentInclude;
 
-export type DocumentWithRelations = Prisma.DocumentGetPayload<{
+type DocumentRowWithRelations = Prisma.DocumentGetPayload<{
   include: typeof documentInclude;
 }>;
+
+/** Versão pública/segura do documento: nunca expõe chaves internas do storage nem sha256. */
+export type DocumentWithRelations = Omit<
+  DocumentRowWithRelations,
+  "fileKey" | "thumbnailKey" | "sha256"
+> & {
+  hasThumbnail: boolean;
+};
+
+function toPublicDocument(row: DocumentRowWithRelations): DocumentWithRelations {
+  const { fileKey: _f, thumbnailKey, sha256: _s, ...rest } = row;
+  return { ...rest, hasThumbnail: Boolean(thumbnailKey) };
+}
 
 export type DocumentFilters = {
   q?: string;
@@ -260,15 +293,15 @@ export async function listDocuments(
   const last = page[page.length - 1];
 
   return {
-    documents: page,
+    documents: page.map(toPublicDocument),
     nextCursor: hasMore && last ? encodeCursor(last) : null,
   };
 }
 
-export async function getDocumentForViewer(
+async function getDocumentRowForViewer(
   documentId: string,
   viewerId: string,
-): Promise<DocumentWithRelations | null> {
+): Promise<DocumentRowWithRelations | null> {
   return prisma.document.findFirst({
     where: {
       id: documentId,
@@ -277,6 +310,14 @@ export async function getDocumentForViewer(
     },
     include: documentInclude,
   });
+}
+
+export async function getDocumentForViewer(
+  documentId: string,
+  viewerId: string,
+): Promise<DocumentWithRelations | null> {
+  const row = await getDocumentRowForViewer(documentId, viewerId);
+  return row ? toPublicDocument(row) : null;
 }
 
 export type ViewerFlags = { liked: boolean; saved: boolean };
@@ -304,7 +345,11 @@ export async function toggleDocumentLike(
   documentId: string,
 ): Promise<{ liked: boolean; likesCount: number }> {
   const document = await prisma.document.findFirst({
-    where: { id: documentId, deletedAt: null },
+    where: {
+      id: documentId,
+      deletedAt: null,
+      OR: [{ status: "APPROVED" }, { authorId: userId }],
+    },
     select: { id: true },
   });
   if (!document) throw new DocumentError("Documento não encontrado.", 404);
@@ -347,7 +392,11 @@ export async function toggleDocumentSave(
   documentId: string,
 ): Promise<{ saved: boolean }> {
   const document = await prisma.document.findFirst({
-    where: { id: documentId, deletedAt: null },
+    where: {
+      id: documentId,
+      deletedAt: null,
+      OR: [{ status: "APPROVED" }, { authorId: userId }],
+    },
     select: { id: true },
   });
   if (!document) throw new DocumentError("Documento não encontrado.", 404);
@@ -373,10 +422,10 @@ export async function getDocumentFile(
   viewerId: string,
   options: { download: boolean },
 ) {
-  const document = await getDocumentForViewer(documentId, viewerId);
+  const document = await getDocumentRowForViewer(documentId, viewerId);
   if (!document) return null;
 
-  const buffer = await readObject(document.fileKey);
+  const buffer = await readObject(document.fileKey, MAX_PDF_BYTES);
 
   await prisma.document
     .update({
@@ -387,13 +436,13 @@ export async function getDocumentFile(
     })
     .catch(() => undefined);
 
-  return { document, buffer };
+  return { document: toPublicDocument(document), buffer };
 }
 
 export async function listSavedDocuments(
   viewerId: string,
 ): Promise<DocumentWithRelations[]> {
-  return prisma.document.findMany({
+  const rows = await prisma.document.findMany({
     where: {
       deletedAt: null,
       OR: [{ status: "APPROVED" }, { authorId: viewerId }],
@@ -402,6 +451,7 @@ export async function listSavedDocuments(
     include: documentInclude,
     orderBy: { createdAt: "desc" },
   });
+  return rows.map(toPublicDocument);
 }
 
 export async function reportDocument(
@@ -409,7 +459,11 @@ export async function reportDocument(
   input: CreateReportInput,
 ) {
   const document = await prisma.document.findFirst({
-    where: { id: input.targetId, deletedAt: null },
+    where: {
+      id: input.targetId,
+      deletedAt: null,
+      OR: [{ status: "APPROVED" }, { authorId: reporterId }],
+    },
     select: { id: true },
   });
   if (!document) throw new DocumentError("Documento não encontrado.", 404);
@@ -497,11 +551,11 @@ export async function getDocumentThumbnail(
   documentId: string,
   viewerId: string,
 ) {
-  const document = await getDocumentForViewer(documentId, viewerId);
+  const document = await getDocumentRowForViewer(documentId, viewerId);
   if (!document?.thumbnailKey) return null;
 
-  const buffer = await readObject(document.thumbnailKey);
-  return { document, buffer };
+  const buffer = await readObject(document.thumbnailKey, MAX_THUMBNAIL_BYTES);
+  return { document: toPublicDocument(document), buffer };
 }
 
 /** Tag do catálogo: quem cria matéria deve invalidá-la. */
@@ -557,12 +611,13 @@ export async function listSubjectsForSelect(
 export async function listPublicDocuments(
   authorId: string,
 ): Promise<DocumentWithRelations[]> {
-  return prisma.document.findMany({
+  const rows = await prisma.document.findMany({
     where: { authorId, status: "APPROVED", deletedAt: null },
     include: documentInclude,
     orderBy: { createdAt: "desc" },
     take: 12,
   });
+  return rows.map(toPublicDocument);
 }
 
 /** Instituição interna que guarda matérias de quem não informou o curso. */

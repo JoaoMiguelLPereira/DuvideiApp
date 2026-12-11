@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { safeInternalPath } from "@/lib/routes";
 import { getCurrentUser } from "@/lib/session";
 
 import { FeedbackForm } from "./feedback-form";
@@ -23,7 +24,7 @@ export default async function AvaliarPage({ searchParams }: { searchParams: Prom
       </div>
       <Card>
         <CardContent>
-          <FeedbackForm page={typeof de === "string" && de.startsWith("/") ? de.slice(0, 200) : null} />
+          <FeedbackForm page={typeof de === "string" ? safeInternalPath(de.slice(0, 200), "") || null : null} />
         </CardContent>
       </Card>
     </div>

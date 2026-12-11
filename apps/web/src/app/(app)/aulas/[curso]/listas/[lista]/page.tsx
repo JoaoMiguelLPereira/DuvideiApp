@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { ExamQuestions } from "@/components/exam-questions";
+import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { findInstitution } from "@/content/aulas";
 import { findList } from "@/content/listas";
 import { coursePath, resolveCourseByToken } from "@/lib/content-paths";
+import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 
 type Params = Promise<{ curso: string; lista: string }>;
@@ -27,6 +29,11 @@ export async function generateMetadata({
 export default async function ListaPage({ params }: { params: Params }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  const limit = await checkMaterialRateLimit(user.id);
+  if (!limit.allowed) {
+    return <RateLimitNotice retryAfterSeconds={limit.retryAfterSeconds} />;
+  }
 
   const { curso, lista } = await params;
   const course = resolveCourseByToken(user.id, curso);
