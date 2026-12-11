@@ -4,17 +4,15 @@ export const APP_NAME = "Fokar";
 /**
  * Responsável pelo Fokar e pelos dados pessoais (controlador, na LGPD), como
  * aparece nos Termos de Uso e na Política de Privacidade.
- * PREENCHER ANTES DO LANÇAMENTO: nome completo (pessoa física) ou razão social
- * e CNPJ (empresa/MEI).
+ * São duas pessoas físicas (controladores conjuntos): os textos usam plural.
  */
-export const LEGAL_CONTROLLER = "[PREENCHER: nome completo ou razão social e CNPJ]";
+export const LEGAL_CONTROLLER = "João Miguel Lopes Pereira e Bernardo Pereira Costa";
 
 /**
  * E-mail para pedidos de privacidade (LGPD), cancelamento, reembolso e
- * remoção de conteúdo. PREENCHER ANTES DO LANÇAMENTO; enquanto não tiver "@",
- * as páginas mostram o texto sem link.
+ * remoção de conteúdo.
  */
-export const CONTACT_EMAIL = "[PREENCHER: e-mail de contato]";
+export const CONTACT_EMAIL = "appkfokar@gmail.com";
 
 /** Data mostrada no topo dos Termos e da Política de Privacidade. */
 export const LEGAL_UPDATED_AT = "6 de dezembro de 2026";

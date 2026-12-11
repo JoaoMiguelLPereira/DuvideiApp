@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: Params) {
   const { id } = await params;
   return apiRoute(
     request,
-    { scope: "groups-message", schema: groupMessageSchema, limit: { limit: 20, windowMs: 60_000 } },
+    { publishes: true, scope: "groups-message", schema: groupMessageSchema, limit: { limit: 20, windowMs: 60_000 } },
     (user, body) => postGroupMessage(user.id, id, body.text),
   );
 }

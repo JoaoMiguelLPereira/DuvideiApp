@@ -130,6 +130,16 @@ export function createSubscription(input: {
   });
 }
 
+/** Remove a assinatura: o Asaas para de gerar mensalidades novas. */
+export async function deleteSubscription(id: string): Promise<void> {
+  await asaasFetch(`/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Remove uma cobrança ainda não paga. */
+export async function deletePayment(id: string): Promise<void> {
+  await asaasFetch(`/payments/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
 /** Mensalidades já geradas de uma assinatura (as futuras ainda não existem). */
 export async function listSubscriptionPayments(id: string): Promise<AsaasPayment[]> {
   const page = await asaasFetch<{ data: AsaasPayment[] }>(

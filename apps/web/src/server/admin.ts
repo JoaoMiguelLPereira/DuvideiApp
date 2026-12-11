@@ -1,6 +1,6 @@
 import { prisma, type Prisma } from "@respondeaki/db";
 
-import { deleteObject } from "@/lib/storage";
+import { purgeAccount } from "@/server/account-data";
 import { premiumUntilAfter } from "@/server/premium";
 
 export type AppRole = "USER" | "MODERATOR" | "ADMIN";
@@ -316,23 +316,7 @@ export async function deleteUserAsAdmin(actorId: string, targetId: string) {
   }
   const target = await getTarget(targetId);
   await assertNotLastAdmin(target);
-
-  const documents = await prisma.document.findMany({
-    where: { authorId: targetId },
-    select: { fileKey: true, thumbnailKey: true },
-  });
-
-  // os materiais não caem em cascata com a conta: saem antes, na mesma transação
-  await prisma.$transaction([
-    prisma.document.deleteMany({ where: { authorId: targetId } }),
-    prisma.user.delete({ where: { id: targetId } }),
-  ]);
-
-  await Promise.all(
-    documents.flatMap((document) =>
-      [document.fileKey, document.thumbnailKey]
-        .filter((key): key is string => Boolean(key))
-        .map((key) => deleteObject(key)),
-    ),
-  );
+  // mesmo caminho da exclusão pelo perfil: cancela o Asaas, repassa os grupos
+  // e apaga os arquivos
+  await purgeAccount(targetId);
 }

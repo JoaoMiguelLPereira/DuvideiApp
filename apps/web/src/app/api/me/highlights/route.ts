@@ -2,14 +2,39 @@ import { NextResponse } from "next/server";
 
 import { createHighlightSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { requireVerifiedUser } from "@/lib/session";
 import { createHighlight, HighlightError } from "@/server/highlights";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 /** multipart/form-data: photo, photoWidth, photoHeight, kind?, caption? */
 export async function POST(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes de publicar.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
+  }
+  const user = auth.user;
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
+
+  const limiter = rateLimit(`highlights:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60_000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: `Calma! Tente de novo em ${limiter.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
   }
 
   // recusa antes de ler o corpo (folga para a legenda e os campos)

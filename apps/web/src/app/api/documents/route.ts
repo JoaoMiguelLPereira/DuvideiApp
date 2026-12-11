@@ -3,18 +3,28 @@ import { z } from "zod";
 
 import { DOCUMENT_TYPES, type DocumentTypeValue, createDocumentSchema } from "@respondeaki/core";
 
-import { getCurrentUser, requireVerifiedUser } from "@/lib/session";
+import { requireVerifiedUser } from "@/lib/session";
 import {
   DocumentError,
   listDocuments,
   registerDocument,
 } from "@/server/documents";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 export async function GET(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   const params = new URL(request.url).searchParams;
   const typeParam = params.get("type");
@@ -54,6 +64,9 @@ export async function POST(request: Request) {
     );
   }
   const user = auth.user;
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
   const body = await request.json().catch(() => null);
   const parsed = createDocumentSchema.safeParse(body);

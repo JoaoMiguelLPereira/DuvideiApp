@@ -1,0 +1,14 @@
+# só o que o build do app precisa (allowlist)
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/web
+!packages
+
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/vercel.json

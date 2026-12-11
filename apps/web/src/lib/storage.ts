@@ -19,7 +19,14 @@ const globalForS3 = globalThis as unknown as { s3?: S3Client };
 
 const accessKeyId = process.env.S3_ACCESS_KEY;
 const secretAccessKey = process.env.S3_SECRET_KEY;
-if (process.env.NODE_ENV === "production" && (!accessKeyId || !secretAccessKey)) {
+// no `next build` os módulos são avaliados sem os segredos (que só existem no
+// runtime); a checagem vale para o servidor rodando
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+if (
+  process.env.NODE_ENV === "production" &&
+  !isBuildPhase &&
+  (!accessKeyId || !secretAccessKey)
+) {
   // sem credencial explícita, o código abaixo cairia nas de dev silenciosamente
   throw new Error(
     "S3_ACCESS_KEY e S3_SECRET_KEY são obrigatórias em produção.",
@@ -32,6 +39,11 @@ export const s3 =
     endpoint,
     region: process.env.S3_REGION ?? "us-east-1",
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
+    // o SDK passou a pôr checksum CRC32 em toda requisição, inclusive na URL
+    // assinada; o PUT do browser não manda esse checksum e R2/RustFS recusam.
+    // Só calcula quando a operação exige.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     credentials: {
       accessKeyId: accessKeyId ?? "respondeaki",
       secretAccessKey: secretAccessKey ?? "respondeaki123",
@@ -50,6 +62,13 @@ if (process.env.NODE_ENV !== "production") {
 let bucketReady: Promise<void> | null = null;
 
 export function ensureBucket(): Promise<void> {
+  // Google Cloud Storage não aceita CORS/lifecycle no formato S3 e a chave de
+  // produção não tem permissão de admin: lá o bucket é configurado pelo
+  // scripts/gcs-setup.sh e isto é desligado com S3_MANAGE_BUCKET="false".
+  if (process.env.S3_MANAGE_BUCKET === "false") {
+    return Promise.resolve();
+  }
+
   bucketReady ??= (async () => {
     try {
       await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
@@ -116,10 +135,11 @@ export function ensureBucket(): Promise<void> {
   return bucketReady;
 }
 
-/** URL temporária para o browser enviar o PDF direto ao storage. */
+/** URL temporária para o browser enviar o PDF/capa direto ao storage. */
 export async function createUploadUrl(
   key: string,
   contentType = "application/pdf",
+  contentLength?: number,
 ): Promise<string> {
   await ensureBucket();
 
@@ -129,6 +149,7 @@ export async function createUploadUrl(
       Bucket: BUCKET,
       Key: key,
       ContentType: contentType,
+      ...(contentLength !== undefined ? { ContentLength: contentLength } : {}),
     }),
     { expiresIn: 600 },
   );
@@ -147,15 +168,46 @@ export async function objectExists(
   }
 }
 
-export async function readObject(key: string): Promise<Buffer> {
+export async function readObject(
+  key: string,
+  maxBytes?: number,
+): Promise<Buffer> {
   const result = await s3.send(
     new GetObjectCommand({ Bucket: BUCKET, Key: key }),
   );
 
-  const bytes = await result.Body?.transformToByteArray();
-  if (!bytes) throw new Error(`Objeto vazio: ${key}`);
+  if (
+    maxBytes !== undefined &&
+    result.ContentLength !== undefined &&
+    result.ContentLength > maxBytes
+  ) {
+    throw new Error(`Objeto excede o limite permitido: ${key}`);
+  }
 
-  return Buffer.from(bytes);
+  const stream = result.Body?.transformToWebStream();
+  if (!stream) throw new Error(`Objeto vazio: ${key}`);
+
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (maxBytes !== undefined && total > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Objeto excede o limite permitido: ${key}`);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  return Buffer.concat(chunks, total);
 }
 
 export async function copyObject(
@@ -163,10 +215,15 @@ export async function copyObject(
   targetKey: string,
   contentType = "application/pdf",
 ): Promise<void> {
+  const encodedSource = sourceKey
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+
   await s3.send(
     new CopyObjectCommand({
       Bucket: BUCKET,
-      CopySource: `${BUCKET}/${sourceKey}`,
+      CopySource: `${BUCKET}/${encodedSource}`,
       Key: targetKey,
       ContentType: contentType,
       MetadataDirective: "REPLACE",

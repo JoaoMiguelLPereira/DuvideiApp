@@ -56,9 +56,28 @@ function loopbackRedirect(request: NextRequest): NextResponse | null {
   return NextResponse.redirect(`http://localhost${port}${pathname}${search}`, 307);
 }
 
+/**
+ * Em produção, www.<domínio> vai para o domínio oficial (308 mantém método e
+ * corpo). Cookie de login, callback do Google e CORS do storage só valem para
+ * NEXT_PUBLIC_APP_URL. Outros hosts (ex.: *.run.app, usado pelo cron) seguem.
+ */
+function wwwRedirect(request: NextRequest): NextResponse | null {
+  const appUrl = configuredOrigin();
+  if (!appUrl) return null;
+
+  const host = request.headers.get("host")?.toLowerCase();
+  if (host !== `www.${appUrl.host}`) return null;
+
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(`${appUrl.origin}${pathname}${search}`, 308);
+}
+
 export function middleware(request: NextRequest) {
   const loopback = loopbackRedirect(request);
   if (loopback) return loopback;
+
+  const www = wwwRedirect(request);
+  if (www) return www;
 
   const { pathname } = request.nextUrl;
   const ip = clientIp(request.headers);
@@ -134,6 +153,12 @@ export function middleware(request: NextRequest) {
     pathname === "/perfil" ||
     pathname.startsWith("/perfil/") ||
     pathname === "/premium" ||
+    pathname === "/cronometro" ||
+    pathname.startsWith("/cronometro/") ||
+    pathname === "/mensagens" ||
+    pathname.startsWith("/mensagens/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
     pathname === "/moderacao" ||
     pathname.startsWith("/moderacao/");
 
@@ -146,6 +171,9 @@ export function middleware(request: NextRequest) {
     // endereço oficial do site: cabeçalho nenhum do pedido escolhe o destino
     url.protocol = appUrl.protocol;
     url.host = appUrl.host;
+    // `host` sem porta preserva a porta antiga (a interna do servidor, ex.:
+    // 8080 no Cloud Run) e o redirect iria para kfokar.com.br:8080
+    url.port = appUrl.port;
   } else {
     // dev (celular na rede, túnel ngrok/cloudflared) ou produção sem
     // NEXT_PUBLIC_APP_URL: atrás de proxy, nextUrl traz o endereço interno,
@@ -182,7 +210,10 @@ function configuredOrigin(): URL | null {
 }
 
 export const config = {
-  // todas as páginas e APIs (o redirecionamento de localhost vale para qualquer
-  // rota); ficam de fora só os arquivos estáticos
-  matcher: ["/((?!_next/static|_next/image|.*\\.[a-z0-9]+$).*)"],
+  // todas as APIs (mesmo com ponto no @handle) e páginas; ficam de fora só
+  // arquivos estáticos com extensões conhecidas
+  matcher: [
+    "/api/:path*",
+    "/((?!api/|_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|webp|gif|ico|css|js|mjs|map|woff|woff2|ttf|otf|txt|xml|webmanifest)$).*)",
+  ],
 };

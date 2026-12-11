@@ -14,7 +14,7 @@ export function DocumentCard({
 }) {
   return (
     <Card className="overflow-hidden transition-shadow hover:shadow-md">
-      {document.thumbnailKey ? (
+      {document.hasThumbnail ? (
         <Link href={`/biblioteca/${document.id}`} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

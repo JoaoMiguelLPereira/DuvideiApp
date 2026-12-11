@@ -23,6 +23,7 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import type { AgendaEntry } from "@/server/agenda";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/ui/icons";
 import type { AttendanceEntry } from "@/server/attendance";
 import type { ClassSlotEntry } from "@/server/class-slots";
 
@@ -259,7 +260,7 @@ function Calendar({
           aria-label="Mês anterior"
           onClick={() => onMonthChange(addMonths(month, -1))}
         >
-          ‹
+          <ChevronLeftIcon className="size-4" />
         </Button>
         <p className="text-sm font-medium text-ink-800">
           {formatDay(`${month}-01`, { month: "long", year: "numeric" })}
@@ -270,7 +271,7 @@ function Calendar({
           aria-label="Próximo mês"
           onClick={() => onMonthChange(addMonths(month, 1))}
         >
-          ›
+          <ChevronRightIcon className="size-4" />
         </Button>
       </div>
 
@@ -481,7 +482,7 @@ function AgendaRow({
               void run(() => send(`/api/agenda/${item.id}`, "DELETE"))
             }
           >
-            ×
+            <XIcon className="size-4" />
           </ConfirmButton>
         </div>
       </div>

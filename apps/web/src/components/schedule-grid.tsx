@@ -22,6 +22,7 @@ import type {
   ScheduleActivityEntry,
 } from "@/server/class-slots";
 import type { EnrolledSubject } from "@/server/enrollments";
+import { XIcon } from "@/components/ui/icons";
 
 /** Cor da borda de cada matéria; o nome aparece sempre, a cor só ajuda. */
 const COLORS = [
@@ -475,7 +476,7 @@ export function ScheduleGrid({
                         confirmLabel="Apagar?"
                         onConfirm={() => void remove(item)}
                       >
-                        ×
+                        <XIcon className="size-3.5" />
                       </ConfirmButton>
                     </div>
                   ))}

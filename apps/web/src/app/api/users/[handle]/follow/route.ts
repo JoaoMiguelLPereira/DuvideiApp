@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getCurrentUser } from "@/lib/session";
+import { requireVerifiedUser } from "@/lib/session";
 import { FollowError, followUser, unfollowUser } from "@/server/follows";
 
 type Params = { params: Promise<{ handle: string }> };
@@ -9,10 +9,19 @@ async function change(
   { params }: Params,
   action: (userId: string, handle: string) => Promise<void>,
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   const { handle } = await params;
 

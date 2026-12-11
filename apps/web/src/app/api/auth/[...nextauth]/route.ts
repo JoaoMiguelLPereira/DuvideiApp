@@ -15,6 +15,12 @@ import { handlers } from "@/lib/auth";
  * URL de retorno. Sem AUTH_URL, o Auth.js só lê `request.url`.
  */
 async function withPublicOrigin(request: NextRequest): Promise<NextRequest> {
+  // Em produção nunca confia em Host/X-Forwarded-Host para montar callbacks:
+  // AUTH_URL define a origem oficial (e `nextUrl` não pode ser perdido).
+  if (process.env.AUTH_URL || process.env.NODE_ENV === "production") {
+    return request;
+  }
+
   const host = (
     request.headers.get("x-forwarded-host") ?? request.headers.get("host")
   )

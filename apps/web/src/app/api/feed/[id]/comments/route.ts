@@ -5,6 +5,7 @@ import { createFeedCommentSchema } from "@respondeaki/core";
 import { getCurrentUser, isModerator, requireVerifiedUser } from "@/lib/session";
 import { FeedError } from "@/server/feed";
 import { createComment, listComments } from "@/server/feed-social";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -57,6 +58,9 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
   const user = auth.user;
+
+  const blocked = await publishBlockMessage(user.id);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
 
   const { id } = await params;
   const body = await request.json().catch(() => null);

@@ -2,15 +2,36 @@ import { NextResponse } from "next/server";
 
 import { MAX_AVATAR_BYTES } from "@respondeaki/core";
 
-import { getCurrentUser } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
+import { requireVerifiedUser } from "@/lib/session";
 import { removeAvatar, setAvatar } from "@/server/avatars";
 import { ProfileError } from "@/server/users";
 
 /** Recebe a imagem crua no corpo (já recortada e reduzida pelo browser). */
 export async function PUT(request: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
+  }
+  const user = auth.user;
+
+  const limiter = rateLimit(`avatar:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60_000,
+  });
+  if (!limiter.allowed) {
+    return NextResponse.json(
+      { error: `Calma! Tente de novo em ${limiter.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(limiter.retryAfterSeconds) } },
+    );
   }
 
   // recusa antes de ler o corpo inteiro na memória
@@ -41,10 +62,19 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   try {
     await removeAvatar(user.id);

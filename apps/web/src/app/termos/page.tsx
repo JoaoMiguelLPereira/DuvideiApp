@@ -68,8 +68,8 @@ export default function TermosPage() {
             avise.
           </li>
           <li>
-            Você pode parar de usar o serviço quando quiser e pedir a exclusão
-            da conta pelo contato acima (veja a{" "}
+            Você pode parar de usar o serviço quando quiser e excluir a conta
+            na página Perfil, ou pedir a exclusão pelo contato acima (veja a{" "}
             <InlineLink href="/privacidade#direitos">Política de Privacidade</InlineLink>
             ).
           </li>
@@ -80,7 +80,8 @@ export default function TermosPage() {
         <p>
           A maior parte do {APP_NAME} é gratuita. O plano premium libera
           recursos pagos, descritos na página{" "}
-          <InlineLink href="/premium">Premium</InlineLink>. Os recursos de cada
+          <strong className="text-ink-900">Premium</strong> (disponível
+          depois de entrar). Os recursos de cada
           plano podem mudar com o tempo; o que você já pagou continua valendo
           até o fim do período contratado.
         </p>
@@ -265,7 +266,8 @@ export default function TermosPage() {
           O {APP_NAME} é uma ferramenta de apoio e não substitui as aulas, os
           professores nem o material oficial da sua instituição. Revisamos o
           conteúdo com cuidado, mas pode haver erros: se encontrar algum, use{" "}
-          <InlineLink href="/avaliar">Avaliar</InlineLink> para nos avisar. Não
+          a página <strong className="text-ink-900">Avaliar</strong> (depois
+          de entrar) ou escreva para <ContactEmail /> para nos avisar. Não
           garantimos resultado em provas.
         </p>
         <p>

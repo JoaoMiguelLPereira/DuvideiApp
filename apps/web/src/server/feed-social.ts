@@ -81,6 +81,7 @@ export async function listComments(
       viewer.moderator ||
       viewer.id === authorId ||
       viewer.id === row.author.id,
+    isOwn: viewer.id === row.author.id,
   }));
 }
 

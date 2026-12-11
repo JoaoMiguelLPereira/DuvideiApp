@@ -3,6 +3,7 @@ import type { z } from "zod";
 
 import { rateLimit } from "@/lib/rate-limit";
 import { requireVerifiedUser, type SessionUser } from "@/lib/session";
+import { publishBlockMessage } from "@/server/publish-guard";
 
 /** Erro com status HTTP: a mensagem vai direto para quem usa o site. */
 export class HttpError extends Error {
@@ -22,6 +23,8 @@ type Options<T> = {
   scope: string;
   /** limite por usuário: { limit, windowMs } */
   limit?: { limit: number; windowMs: number };
+  /** a rota publica algo visível a outras pessoas: barra contas silenciadas ou restritas */
+  publishes?: boolean;
 };
 
 /**
@@ -49,6 +52,11 @@ export async function apiRoute<T>(
         { status: 429, headers: { "Retry-After": String(result.retryAfterSeconds) } },
       );
     }
+  }
+
+  if (options.publishes) {
+    const blocked = await publishBlockMessage(auth.user.id);
+    if (blocked) return NextResponse.json({ error: blocked }, { status: 403 });
   }
 
   let body = undefined as T;

@@ -20,6 +20,7 @@ import { createPortal } from "react-dom";
 import { normalizeSearch, searchLabels } from "@respondeaki/core/engineering";
 
 import { cn } from "@/lib/utils";
+import { PlusIcon } from "@/components/ui/icons";
 
 /** Mesmo formato do evento do <select>: quem usa só lê `event.target.value`. */
 export type SelectChangeEvent = {
@@ -488,9 +489,7 @@ export function Select({
                           active && "bg-brand-50",
                         )}
                       >
-                        <span aria-hidden className="grid size-4 place-items-center text-base leading-none">
-                          +
-                        </span>
+                        <PlusIcon className="size-4 shrink-0" />
                         <span className="truncate">{action?.label(query.trim())}</span>
                       </div>
                     );
@@ -544,7 +543,9 @@ export function Select({
 
               </div>
             </div>,
-            document.body,
+            // dentro de um <dialog> modal a lista precisa morar nele: o modal fica
+            // numa camada acima de tudo e esconderia uma lista solta no body
+            triggerRef.current?.closest("dialog") ?? document.body,
           )
         : null}
     </>

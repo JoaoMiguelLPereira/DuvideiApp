@@ -66,6 +66,8 @@ enum ReportTarget {
   ANSWER
   COMMENT
   USER
+  FEED_POST
+  FEED_COMMENT
 }
 
 enum ReportStatus {
@@ -174,6 +176,13 @@ model User {
   premiumTrialUsedAt DateTime?
   /// cliente no Asaas, criado no primeiro pagamento
   asaasCustomerId String?   @unique
+  /// silenciada pela moderação até esta data: não publica nada (feed,
+  /// comentários, mensagens, grupos, materiais)
+  mutedUntil      DateTime?
+  /// restrita pela moderação até esta data: não entra no site
+  restrictedUntil DateTime?
+  /// motivo da sanção ativa, mostrado para a própria pessoa
+  sanctionReason  String?
   institutionId   String?
   courseId        String?
   createdAt       DateTime  @default(now())
@@ -220,6 +229,12 @@ model User {
   receivedMessages Message[]             @relation("MessageRecipient")
   premiumPayments  PremiumPayment[]
   premiumSubs      PremiumSubscription[]
+  tasksCreated     ModerationTask[]      @relation("ModerationTaskCreator")
+  tasksDone        ModerationTask[]      @relation("ModerationTaskDoneBy")
+  deletionRequests AccountDeletionRequest[] @relation("DeletionTarget")
+  deletionsAsked   AccountDeletionRequest[] @relation("DeletionRequester")
+  deletionsDecided AccountDeletionRequest[] @relation("DeletionResolver")
+  moderationLogs   ModerationLog[]       @relation("ModerationActor")
 
   @@index([institutionId, courseId])
 }
@@ -802,6 +817,68 @@ model Notification {
   @@index([actorId])
   @@index([feedPostId])
   @@index([feedCommentId])
+}
+
+/// Pendência da equipe no painel de moderação: algo que falta fazer no site.
+/// `doneAt` preenchido = resolvida.
+model ModerationTask {
+  id          String    @id @default(cuid())
+  title       String
+  notes       String?
+  createdById String?
+  doneAt      DateTime?
+  doneById    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User? @relation("ModerationTaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  doneBy    User? @relation("ModerationTaskDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([doneAt, createdAt])
+}
+
+enum DeletionRequestStatus {
+  OPEN
+  APPROVED
+  REJECTED
+}
+
+/// Pedido de um moderador para um admin excluir uma conta.
+model AccountDeletionRequest {
+  id            String                @id @default(cuid())
+  targetId      String
+  requestedById String?
+  reason        String
+  status        DeletionRequestStatus @default(OPEN)
+  resolvedById  String?
+  resolvedAt    DateTime?
+  createdAt     DateTime              @default(now())
+
+  target      User  @relation("DeletionTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  requestedBy User? @relation("DeletionRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  resolvedBy  User? @relation("DeletionResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetId])
+}
+
+/// Histórico das ações da moderação sobre contas. O alvo fica por id e @
+/// (sem FK) para o registro sobreviver à exclusão da conta.
+model ModerationLog {
+  id           String    @id @default(cuid())
+  actorId      String?
+  targetId     String?
+  targetHandle String
+  /// MUTE, UNMUTE, RESTRICT, UNRESTRICT, DELETE, DELETE_REQUEST, DELETE_REJECT
+  action       String
+  until        DateTime?
+  reason       String?
+  createdAt    DateTime  @default(now())
+
+  actor User? @relation("ModerationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetId, createdAt])
 }
 
 // ---------------------------------------------------------------------------

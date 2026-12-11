@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   description:
     "Biblioteca colaborativa de provas e resumos, cronômetro de estudo e um espaço para tirar dúvidas com a sua turma.",
   applicationName: APP_NAME,
+  openGraph: { siteName: APP_NAME, type: "website", locale: "pt_BR" },
   // abre em tela cheia quando adicionado à tela inicial do iPhone
   appleWebApp: {
     capable: true,

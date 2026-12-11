@@ -156,7 +156,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
           <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-400">
             Aparência
           </p>
-          <div className="space-y-0.5">
+          <div className="max-h-[min(70vh,28rem)] space-y-0.5 overflow-y-auto overscroll-contain">
             {THEMES.map((theme) => {
               const selected = theme.id === active;
               const locked = !unlocked && isPremiumTheme(theme.id);

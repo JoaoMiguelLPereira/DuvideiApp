@@ -22,8 +22,9 @@ export async function SiteHeader() {
             aria-label={APP_NAME}
             className="flex shrink-0 items-center gap-2"
           >
-            {/* no celular, sem login, o espaço vai para "Criar conta" */}
-            <Logo wordmarkClassName={user ? undefined : "max-sm:hidden"} />
+            {/* o nome aparece sempre: a revisão do OAuth do Google compara o
+                nome da página com o da tela de consentimento */}
+            <Logo />
           </Link>
 
           <nav className="flex items-center gap-1 sm:gap-2">

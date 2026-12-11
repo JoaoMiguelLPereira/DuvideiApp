@@ -6,6 +6,7 @@ import { normalizeSearch, searchLabels } from "@respondeaki/core/engineering";
 
 import { Input } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
+import { XIcon } from "@/components/ui/icons";
 
 export type ComboboxOption = { value: string; label: string };
 
@@ -129,7 +130,7 @@ export function Combobox({
           onClick={() => choose("")}
           className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-900"
         >
-          ×
+          <XIcon className="size-4" />
         </button>
       ) : null}
 

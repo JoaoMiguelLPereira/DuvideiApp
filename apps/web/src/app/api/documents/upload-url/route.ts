@@ -54,7 +54,11 @@ export async function POST(request: Request) {
   }
 
   const fileKey = `uploads/${user.id}/${randomUUID()}.pdf`;
-  const uploadUrl = await createUploadUrl(fileKey);
+  const uploadUrl = await createUploadUrl(
+    fileKey,
+    "application/pdf",
+    parsed.data.size,
+  );
 
   return NextResponse.json({ uploadUrl, fileKey, expiresInSeconds: 600 });
 }

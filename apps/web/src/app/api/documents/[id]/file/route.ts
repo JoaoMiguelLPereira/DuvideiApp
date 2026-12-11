@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { getCurrentUser } from "@/lib/session";
+import { requireVerifiedUser } from "@/lib/session";
 import { getDocumentFile } from "@/server/documents";
 
 type Params = { params: Promise<{ id: string }> };
@@ -12,10 +12,19 @@ type Params = { params: Promise<{ id: string }> };
  * de passar o binário pelo servidor.
  */
 export async function GET(request: Request, { params }: Params) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          auth.reason === "unauthenticated"
+            ? "Não autenticado."
+            : "Confirme seu e-mail antes.",
+      },
+      { status: auth.reason === "unauthenticated" ? 401 : 403 },
+    );
   }
+  const user = auth.user;
 
   const ip = clientIp(request.headers);
   const userLimit = rateLimit(`doc-file:user:${user.id}`, {
@@ -55,15 +64,11 @@ export async function GET(request: Request, { params }: Params) {
   }
 
   const bytes = result.buffer;
-  const body = bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
 
   const filename = encodeURIComponent(`${result.document.title}.pdf`);
   const disposition = download ? "attachment" : "inline";
 
-  return new Response(body, {
+  return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Length": String(bytes.byteLength),
