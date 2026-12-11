@@ -217,6 +217,8 @@ model User {
   receivedMessages Message[]             @relation("MessageRecipient")
   premiumPayments  PremiumPayment[]
   premiumSubs      PremiumSubscription[]
+  tasksCreated     ModerationTask[]      @relation("ModerationTaskCreator")
+  tasksDone        ModerationTask[]      @relation("ModerationTaskDoneBy")
 
   @@index([institutionId, courseId])
 }
@@ -763,6 +765,24 @@ model Notification {
   @@index([actorId])
   @@index([feedPostId])
   @@index([feedCommentId])
+}
+
+/// Pendência da equipe no painel de moderação: algo que falta fazer no site.
+/// `doneAt` preenchido = resolvida.
+model ModerationTask {
+  id          String    @id @default(cuid())
+  title       String
+  notes       String?
+  createdById String?
+  doneAt      DateTime?
+  doneById    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User? @relation("ModerationTaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  doneBy    User? @relation("ModerationTaskDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([doneAt, createdAt])
 }
 
 // ---------------------------------------------------------------------------
