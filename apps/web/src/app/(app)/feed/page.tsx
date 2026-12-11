@@ -14,6 +14,7 @@ import { listFeed, listShareableSessions } from "@/server/feed";
 import { FeedCard } from "./feed-card";
 import { FeedComposer } from "./feed-composer";
 import { PeopleSearch } from "./people-search";
+import { PlusIcon } from "@/components/ui/icons";
 
 export const metadata: Metadata = { title: "Feed" };
 
@@ -112,9 +113,9 @@ export default async function FeedPage({
               </span>
               <span
                 aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xl leading-none text-white transition-transform group-open:rotate-45"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-white transition-transform group-open:rotate-45"
               >
-                +
+                <PlusIcon className="size-5" />
               </span>
             </summary>
             <div className="px-5 pb-5">
