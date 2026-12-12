@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PremiumLock } from "@/components/premium-lock";
@@ -183,6 +184,7 @@ function ShareContent({
 
   const locked = isLocked(style, stats);
   const waitingStats = isSticker(style) && !stats;
+  const missingExam = style === "countdown" && stats !== null && !stats.nextExam;
   const [questions, setQuestions] = useState(() => readQuestions(source));
   const [blob, setBlob] = useState<Blob | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -195,10 +197,12 @@ function ShareContent({
     if (!canvas) return;
 
     let cancelled = false;
+    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     setBlob(null);
     setError(null);
     setMessage(null);
     if (isSticker(style) && !stats) return;
+    if (missingExam) return;
 
     const shared = { ...data, questions: Number(questions) || 0 };
 
@@ -269,7 +273,7 @@ function ShareContent({
     return () => {
       cancelled = true;
     };
-  }, [style, data, questions, stats, locked]);
+  }, [style, data, questions, stats, locked, missingExam]);
 
   const file = blob ? fileOf(blob) : null;
   const isVideo = file !== null && !file.type.startsWith("image/");
@@ -378,10 +382,29 @@ function ShareContent({
           ref={canvasRef}
           role="img"
           aria-label={`${data.duration} de ${data.subject}`}
-          className="max-h-full max-w-full rounded-lg"
+          className={cn(
+            "max-h-full max-w-full rounded-lg",
+            (missingExam || Boolean(error)) && "hidden",
+          )}
           // sem "salvar imagem como" na prévia do premium
           onContextMenu={locked ? (event) => event.preventDefault() : undefined}
         />
+        {missingExam ? (
+          <div className="flex max-w-xs flex-col items-center gap-2 text-center text-white">
+            <p className="text-sm font-semibold">Nenhuma prova futura na agenda</p>
+            <p className="text-xs text-white/80">
+              Marque um compromisso do tipo Prova com data de hoje em diante na
+              agenda do painel para usar esta etiqueta.
+            </p>
+            <Link
+              href="/painel"
+              onClick={onClose}
+              className="mt-1 inline-flex items-center rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/25"
+            >
+              Abrir agenda no painel
+            </Link>
+          </div>
+        ) : null}
         {waitingStats && !statsError ? (
           <p className="absolute text-sm text-white">
             Carregando seus números…
@@ -402,6 +425,7 @@ function ShareContent({
       ) : null}
 
       {!locked &&
+      !missingExam &&
       (style === "sticker" || (isSticker(style) && style !== "replay")) ? (
         <p className="text-xs text-ink-500">
           Fundo transparente: cole por cima de uma foto sua no story.

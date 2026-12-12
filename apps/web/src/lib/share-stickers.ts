@@ -385,6 +385,7 @@ function drawChips(canvas: HTMLCanvasElement, data: StickerData) {
 function drawCountdown(canvas: HTMLCanvasElement, data: StickerData) {
   const exam = data.stats.nextExam;
   if (!exam) {
+    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     throw new Error("Marque uma prova na agenda do painel para usar esta etiqueta.");
   }
   const height = 760;
