@@ -15,6 +15,7 @@ import { Heatmap } from "@/components/heatmap";
 import { VerifiedBadge } from "@/components/premium-lock";
 import { ProfileHighlights } from "@/components/profile-highlights";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
+import { RankBadge } from "@/components/rank-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import {
@@ -121,6 +122,7 @@ export default async function MeuPerfilPage({
               {user.reputation > 0 ? (
                 <Badge variant="brand">★ {user.reputation}</Badge>
               ) : null}
+              <RankBadge points={user.points} showPoints />
             </div>
 
             {user.institution || user.course ? (

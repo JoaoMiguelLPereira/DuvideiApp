@@ -132,7 +132,7 @@ model Subject {
   period    Int?
   createdAt DateTime @default(now())
 
-  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course        Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
   documents     Document[]
   studySessions StudySession[]
   studyGoals    StudyGoal[]
@@ -153,40 +153,43 @@ model Subject {
 // ---------------------------------------------------------------------------
 
 model User {
-  id              String    @id @default(cuid())
-  handle          String    @unique
+  id                 String    @id @default(cuid())
+  handle             String    @unique
   /// quando a pessoa escolheu o @; null = onboarding pendente (conta criada pelo Google)
-  handleChosenAt  DateTime?
-  name            String
-  email           String    @unique
-  emailVerified   DateTime?
-  passwordHash    String?
+  handleChosenAt     DateTime?
+  name               String
+  email              String    @unique
+  emailVerified      DateTime?
+  passwordHash       String?
   /// incrementado a cada troca de senha para derrubar sessões antigas
-  sessionEpoch    Int       @default(0)
-  image           String?
-  bio             String?
+  sessionEpoch       Int       @default(0)
+  image              String?
+  bio                String?
   /// usuário do Instagram, sem @
-  instagram       String?
-  timezone        String    @default("America/Sao_Paulo")
-  role            Role      @default(USER)
-  reputation      Int       @default(0)
+  instagram          String?
+  timezone           String    @default("America/Sao_Paulo")
+  role               Role      @default(USER)
+  reputation         Int       @default(0)
+  /// pontos das perguntas: cada resposta escolhida como a melhor rende pontos
+  /// e define o cargo (decorativo) da pessoa
+  points             Int       @default(0)
   /// até quando a pessoa é premium; null ou no passado = plano grátis
-  premiumUntil    DateTime?
+  premiumUntil       DateTime?
   /// quando a pessoa ativou o teste grátis do premium; só pode uma vez
   premiumTrialUsedAt DateTime?
   /// cliente no Asaas, criado no primeiro pagamento
-  asaasCustomerId String?   @unique
+  asaasCustomerId    String?   @unique
   /// silenciada pela moderação até esta data: não publica nada (feed,
   /// comentários, mensagens, grupos, materiais)
-  mutedUntil      DateTime?
+  mutedUntil         DateTime?
   /// restrita pela moderação até esta data: não entra no site
-  restrictedUntil DateTime?
+  restrictedUntil    DateTime?
   /// motivo da sanção ativa, mostrado para a própria pessoa
-  sanctionReason  String?
-  institutionId   String?
-  courseId        String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  sanctionReason     String?
+  institutionId      String?
+  courseId           String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
   course      Course?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
@@ -205,13 +208,13 @@ model User {
   answers          Answer[]
   votes            Vote[]
   comments         Comment[]
-  reports          Report[]              @relation("ReportReporter")
-  notifications    Notification[]        @relation("NotificationUser")
-  notified         Notification[]        @relation("NotificationActor")
+  reports          Report[]                 @relation("ReportReporter")
+  notifications    Notification[]           @relation("NotificationUser")
+  notified         Notification[]           @relation("NotificationActor")
   feedLikes        FeedLike[]
   feedComments     FeedComment[]
-  following        Follow[]              @relation("FollowFollower")
-  followers        Follow[]              @relation("FollowFollowing")
+  following        Follow[]                 @relation("FollowFollower")
+  followers        Follow[]                 @relation("FollowFollowing")
   emailCode        EmailCode?
   passwordReset    PasswordReset?
   lessonProgress   LessonProgress[]
@@ -219,22 +222,22 @@ model User {
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
   studyBlocks      StudyBlock[]
-  groupsOwned      StudyGroup[]          @relation("StudyGroupOwner")
+  groupsOwned      StudyGroup[]             @relation("StudyGroupOwner")
   groupMembers     StudyGroupMember[]
   groupMessages    StudyGroupMessage[]
   feedbacks        Feedback[]
-  conversationsA   Conversation[]        @relation("ConversationUserA")
-  conversationsB   Conversation[]        @relation("ConversationUserB")
-  sentMessages     Message[]             @relation("MessageSender")
-  receivedMessages Message[]             @relation("MessageRecipient")
+  conversationsA   Conversation[]           @relation("ConversationUserA")
+  conversationsB   Conversation[]           @relation("ConversationUserB")
+  sentMessages     Message[]                @relation("MessageSender")
+  receivedMessages Message[]                @relation("MessageRecipient")
   premiumPayments  PremiumPayment[]
   premiumSubs      PremiumSubscription[]
-  tasksCreated     ModerationTask[]      @relation("ModerationTaskCreator")
-  tasksDone        ModerationTask[]      @relation("ModerationTaskDoneBy")
+  tasksCreated     ModerationTask[]         @relation("ModerationTaskCreator")
+  tasksDone        ModerationTask[]         @relation("ModerationTaskDoneBy")
   deletionRequests AccountDeletionRequest[] @relation("DeletionTarget")
   deletionsAsked   AccountDeletionRequest[] @relation("DeletionRequester")
   deletionsDecided AccountDeletionRequest[] @relation("DeletionResolver")
-  moderationLogs   ModerationLog[]       @relation("ModerationActor")
+  moderationLogs   ModerationLog[]          @relation("ModerationActor")
 
   @@index([institutionId, courseId])
 }
@@ -631,17 +634,22 @@ model FeedPhoto {
 // Dúvidas (rede social)
 // ---------------------------------------------------------------------------
 
+/// Pergunta. Com `contextKey` ela fica na aba de perguntas de uma aula
+/// ("aula:<curso>/<aula>") ou de um tema de exercícios ("exercicios:<tema>").
 model Post {
-  id         String     @id @default(cuid())
-  authorId   String
-  subjectId  String?
-  title      String
-  body       String
-  status     PostStatus @default(OPEN)
-  views      Int        @default(0)
-  votesCount Int        @default(0)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id          String     @id @default(cuid())
+  authorId    String
+  subjectId   String?
+  contextKey  String?
+  /// número do exercício da página a que a pergunta se refere, se houver
+  exerciseRef Int?
+  title       String
+  body        String
+  status      PostStatus @default(OPEN)
+  views       Int        @default(0)
+  votesCount  Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   author  User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
@@ -649,6 +657,7 @@ model Post {
 
   @@index([subjectId, createdAt])
   @@index([status, createdAt])
+  @@index([contextKey, createdAt])
 }
 
 model Answer {
@@ -665,6 +674,7 @@ model Answer {
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([postId, isAccepted])
+  @@index([authorId])
 }
 
 model Comment {

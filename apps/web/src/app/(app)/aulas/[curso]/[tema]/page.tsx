@@ -10,6 +10,7 @@ import { LessonDoneButton } from "@/components/lesson-done-button";
 import { LessonVideoForm } from "@/components/lesson-video-form";
 import { MathText } from "@/components/math-text";
 import { PremiumLock } from "@/components/premium-lock";
+import { QuestionsPanel } from "@/components/questions-panel";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { ScrollToHash } from "@/components/scroll-to-hash";
 import { Reveal, Solution } from "@/components/solution";
@@ -33,6 +34,7 @@ import { getCurrentUser, isAdmin } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
 import { resolveLessonVideo } from "@/server/lesson-videos";
 import { isPremium } from "@/server/premium";
+import { loadQuestionsPanel } from "@/server/questions";
 
 type Params = Promise<{ curso: string; tema: string }>;
 
@@ -79,9 +81,10 @@ export default async function AulaPage({ params }: { params: Params }) {
   const previous = course.lessons[index - 1];
   const next = course.lessons[index + 1];
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
-  const [done, video] = await Promise.all([
+  const [done, video, questions] = await Promise.all([
     isLessonDone(user.id, course.slug, lesson.slug),
     resolveLessonVideo(course.slug, lesson),
+    loadQuestionsPanel(user, { kind: "aula", curso, tema }),
   ]);
   const admin = isAdmin(user);
   const canWatch = video ? video.free || (await isPremium(user.id)) : false;
@@ -178,6 +181,17 @@ export default async function AulaPage({ params }: { params: Params }) {
                   className="font-medium text-link-700 hover:underline"
                 >
                   Ir para os exercícios
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#perguntas"
+                  className="font-medium text-link-700 hover:underline"
+                >
+                  Perguntas
+                  {questions.initialQuestions.length
+                    ? ` (${questions.initialQuestions.length})`
+                    : ""}
                 </a>
               </li>
             </ol>
@@ -282,6 +296,8 @@ export default async function AulaPage({ params }: { params: Params }) {
           );
         })}
       </section>
+
+      <QuestionsPanel {...questions} />
 
       {more.length > 0 ? (
         <Card>

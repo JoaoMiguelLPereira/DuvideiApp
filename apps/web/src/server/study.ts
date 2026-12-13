@@ -414,6 +414,8 @@ export type PublicProfile = {
     image: string | null;
     createdAt: Date;
     reputation: number;
+    /** pontos das perguntas, que definem o cargo decorativo */
+    points: number;
     /** selo de verificado: conta premium */
     verified: boolean;
     institution: string | null;
@@ -447,6 +449,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       instagram: true,
       createdAt: true,
       reputation: true,
+      points: true,
       premiumUntil: true,
       timezone: true,
       institutionId: true,
@@ -496,6 +499,7 @@ export const getPublicProfile = cache(async function getPublicProfile(
       image: avatarUrl,
       createdAt: user.createdAt,
       reputation: user.reputation,
+      points: user.points,
       verified: premiumActive(user.premiumUntil),
       institution: user.institution?.name ?? null,
       course: user.course?.name ?? null,

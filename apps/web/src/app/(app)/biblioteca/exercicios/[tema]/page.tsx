@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { MathText } from "@/components/math-text";
+import { QuestionsPanel } from "@/components/questions-panel";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { Reveal, Solution } from "@/components/solution";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
+import { loadQuestionsPanel } from "@/server/questions";
 
 type Params = Promise<{ tema: string }>;
 
@@ -52,8 +54,10 @@ export default async function TemaPage({ params }: { params: Params }) {
     );
   }
 
-  const topic = resolveExerciseTopicByToken(user.id, (await params).tema);
+  const { tema } = await params;
+  const topic = resolveExerciseTopicByToken(user.id, tema);
   if (!topic) notFound();
+  const questions = await loadQuestionsPanel(user, { kind: "exercicios", tema });
 
   const index = calculo1.indexOf(topic);
   const previous = calculo1[index - 1];
@@ -96,6 +100,8 @@ export default async function TemaPage({ params }: { params: Params }) {
           </CardContent>
         </Card>
       ))}
+
+      <QuestionsPanel {...questions} />
 
       <nav className="flex flex-wrap justify-between gap-2" aria-label="Temas">
         {previous ? (

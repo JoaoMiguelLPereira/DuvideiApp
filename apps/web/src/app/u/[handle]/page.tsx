@@ -12,6 +12,7 @@ import { Heatmap } from "@/components/heatmap";
 import { ProfileHighlights } from "@/components/profile-highlights";
 import { SiteHeader } from "@/components/site-header";
 import { SubjectDaysChart } from "@/components/subject-days-chart";
+import { RankBadge } from "@/components/rank-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { VerifiedBadge } from "@/components/premium-lock";
@@ -132,6 +133,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 {user.reputation > 0 ? (
                   <Badge variant="brand">★ {user.reputation}</Badge>
                 ) : null}
+                <RankBadge points={user.points} showPoints />
               </div>
 
               {(user.institution || user.course) && (
