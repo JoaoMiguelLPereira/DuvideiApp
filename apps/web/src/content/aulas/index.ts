@@ -209,6 +209,18 @@ import {
 import { linguagemC, linguagemPython } from "./programacao/c-python";
 import { linguagemCpp, linguagemMatlab } from "./programacao/matlab-cpp";
 import {
+  fbMovimentoUniforme,
+  fbMuvQuedaLivre,
+  fbUnidadesNotacao,
+  fbVetoresBasico,
+} from "./fisica/fb-fundamentos-cinematica";
+import {
+  fbLeisNewtonBasico,
+  fbOndasEletricidadeBasica,
+  fbTermologiaBasica,
+  fbTrabalhoEnergiaPotencia,
+} from "./fisica/fb-dinamica-termo-eletricidade";
+import {
   f1CircularAcelerado,
   f1Lancamento,
   f1MCU,
@@ -1106,6 +1118,36 @@ const ufrjCourses: Course[] = [
     lessons: [linguagemC, linguagemPython, linguagemMatlab, linguagemCpp],
   }),
   course({
+    slug: "ufrj-fisica-basica",
+    area: "fisica",
+    institution: UFRJ,
+    title: "Física Básica",
+    summary:
+      "Base essencial antes de Física 1: unidades, vetores, cinemática, leis de Newton, energia, termologia, ondas e eletricidade.",
+    modules: [
+      {
+        title: "Medidas e Ferramentas",
+        symbol: "SI",
+        lessons: [fbUnidadesNotacao, fbVetoresBasico],
+      },
+      {
+        title: "Cinemática Básica",
+        symbol: "v",
+        lessons: [fbMovimentoUniforme, fbMuvQuedaLivre],
+      },
+      {
+        title: "Forças e Energia",
+        symbol: "F",
+        lessons: [fbLeisNewtonBasico, fbTrabalhoEnergiaPotencia],
+      },
+      {
+        title: "Calor, Ondas e Eletricidade",
+        symbol: "⚡",
+        lessons: [fbTermologiaBasica, fbOndasEletricidadeBasica],
+      },
+    ],
+  }),
+  course({
     slug: "ufrj-fisica-1",
     area: "fisica",
     institution: UFRJ,
@@ -1410,6 +1452,36 @@ const uffCourses: Course[] = [
     summary:
       "Sequências e séries, séries de potência, transformada de Laplace e sistemas de EDO, na ordem da UFF.",
     modules: equacoesDiferenciaisModules({ ufrj: ufrjLesson }),
+  }),
+  course({
+    slug: "uff-fisica-basica",
+    area: "fisica",
+    institution: UFF,
+    title: "Física Básica",
+    summary:
+      "Base essencial antes de Física 1: unidades, vetores, cinemática, leis de Newton, energia, termologia, ondas e eletricidade.",
+    modules: [
+      {
+        title: "Medidas e Ferramentas",
+        symbol: "SI",
+        lessons: [fbUnidadesNotacao, fbVetoresBasico],
+      },
+      {
+        title: "Cinemática Básica",
+        symbol: "v",
+        lessons: [fbMovimentoUniforme, fbMuvQuedaLivre],
+      },
+      {
+        title: "Forças e Energia",
+        symbol: "F",
+        lessons: [fbLeisNewtonBasico, fbTrabalhoEnergiaPotencia],
+      },
+      {
+        title: "Calor, Ondas e Eletricidade",
+        symbol: "⚡",
+        lessons: [fbTermologiaBasica, fbOndasEletricidadeBasica],
+      },
+    ],
   }),
   course({
     slug: "uff-fisica-1",
