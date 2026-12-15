@@ -664,7 +664,15 @@ import {
   fisicaOndulatoriaUfcModules,
   matematicaAplicadaUfcModules,
 } from "./ufc/cursos";
-import { eletromagnetismoUfuModules, fisica1UfuModules, fisica2UfuModules, fisica3UfuModules } from "./ufu/cursos";
+import {
+  calculo1UfuModules,
+  calculo2UfuModules,
+  calculo3UfuModules,
+  eletromagnetismoUfuModules,
+  fisica1UfuModules,
+  fisica2UfuModules,
+  fisica3UfuModules,
+} from "./ufu/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4350,6 +4358,33 @@ const ufcCourses: Course[] = [
 const UFU = "emec-17";
 
 const ufuCourses: Course[] = [
+  course({
+    slug: "ufu-calculo-1",
+    area: "calculo",
+    institution: UFU,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e integrais, na ordem da UFU.",
+    modules: calculo1UfuModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufu-calculo-2",
+    area: "calculo",
+    institution: UFU,
+    title: "Cálculo 2",
+    summary:
+      "Integrais e aplicações, várias variáveis, integrais duplas e triplas e curvas, na ordem da UFU.",
+    modules: calculo2UfuModules(anyLesson),
+  }),
+  course({
+    slug: "ufu-calculo-3",
+    area: "calculo",
+    institution: UFU,
+    title: "Cálculo 3",
+    summary:
+      "Funções vetoriais, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFU.",
+    modules: calculo3UfuModules(anyLesson),
+  }),
   course({
     slug: "ufu-fisica-1",
     area: "fisica",
