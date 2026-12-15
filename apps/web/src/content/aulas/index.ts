@@ -631,7 +631,22 @@ import {
   fisica3dUfrgsModules,
   type UfrgsOptica,
 } from "./ufrgs/cursos";
-import { fisica1UfscModules, fisica2UfscModules, fisica3UfscModules, fisica4UfscModules } from "./ufsc/cursos";
+import {
+  calculo1UfscModules,
+  calculo2UfscModules,
+  calculo3UfscModules,
+  calculoAUfscModules,
+  calculoBUfscModules,
+  calculoCUfscModules,
+  calculoDUfscModules,
+  fisica1UfscModules,
+  fisica2UfscModules,
+  fisica3UfscModules,
+  fisica4UfscModules,
+  preCalculoUfscModules,
+  seriesEdUfscModules,
+  type UfscExtras,
+} from "./ufsc/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4062,7 +4077,90 @@ const ufrgsCourses: Course[] = [
 
 const UFSC = "emec-585";
 
+const ufscExtras: UfscExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
+
 const ufscCourses: Course[] = [
+  course({
+    slug: "ufsc-pre-calculo",
+    area: "calculo",
+    institution: UFSC,
+    title: "Pré-Cálculo",
+    summary:
+      "Conjuntos, polinômios, trigonometria, equações, funções e inequações, na ordem da UFSC.",
+    modules: preCalculoUfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-calculo-a",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo A",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e introdução à integral, na ordem da UFSC.",
+    modules: calculoAUfscModules(anyLesson, ufscExtras),
+  }),
+  course({
+    slug: "ufsc-calculo-b",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo B",
+    summary:
+      "Integrais e aplicações, funções de várias variáveis e integrais duplas e triplas, na ordem da UFSC.",
+    modules: calculoBUfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-calculo-c",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo C",
+    summary:
+      "Funções vetoriais, curvas, integrais de linha e de superfície, EDOs e Laplace, na ordem da UFSC.",
+    modules: calculoCUfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-calculo-d",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo D",
+    summary:
+      "Sequências e séries, séries de potência, série de Fourier e EDPs, na ordem da UFSC.",
+    modules: calculoDUfscModules(anyLesson, ufscExtras),
+  }),
+  course({
+    slug: "ufsc-calculo-1",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo 1",
+    summary:
+      "Funções, limites, derivadas e aplicações, Taylor e integrais, na ordem da UFSC.",
+    modules: calculo1UfscModules(anyLesson, ufscExtras),
+  }),
+  course({
+    slug: "ufsc-calculo-2",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo 2",
+    summary:
+      "Aplicações de integrais, várias variáveis, EDOs e Transformada de Laplace, na ordem da UFSC.",
+    modules: calculo2UfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-calculo-3",
+    area: "calculo",
+    institution: UFSC,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas e triplas, várias variáveis, funções vetoriais, curvas e integrais de linha e de superfície, na ordem da UFSC.",
+    modules: calculo3UfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-series-e-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFSC,
+    title: "Séries e Equações Diferenciais",
+    summary:
+      "Sequências e séries, EDOs, séries de potência, sistemas de EDO e Laplace, na ordem da UFSC.",
+    modules: seriesEdUfscModules(anyLesson),
+  }),
   course({
     slug: "ufsc-fisica-1",
     area: "fisica",
