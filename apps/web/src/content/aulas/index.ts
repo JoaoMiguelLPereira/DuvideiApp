@@ -710,7 +710,16 @@ import {
   fisica1UfcgModules,
   fisica2UfcgModules,
 } from "./ufcg/cursos";
-import { calculo1UfmtModules, calculo2UfmtModules, calculo3UfmtModules, calculo4UfmtModules } from "./ufmt/cursos";
+import {
+  calculo1UfmtModules,
+  calculo2UfmtModules,
+  calculo3UfmtModules,
+  calculo4UfmtModules,
+  fisica1UfmtModules,
+  fisica2UfmtModules,
+  fisica3UfmtModules,
+  fisica4UfmtModules,
+} from "./ufmt/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4771,6 +4780,42 @@ const ufmtCourses: Course[] = [
     summary:
       "Integrais de linha, EDOs de 1ª e 2ª ordem, série de Fourier e Transformada de Laplace, na ordem da UFMT.",
     modules: calculo4UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-fisica-1",
+    area: "fisica",
+    institution: UFMT,
+    title: "Física I",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFMT.",
+    modules: fisica1UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-fisica-2",
+    area: "fisica",
+    institution: UFMT,
+    title: "Física II",
+    summary:
+      "Gravitação, MHS, ondas e termodinâmica, na ordem da UFMT.",
+    modules: fisica2UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-fisica-3",
+    area: "fisica",
+    institution: UFMT,
+    title: "Física III",
+    summary:
+      "Eletricidade e magnetismo, na ordem da UFMT.",
+    modules: fisica3UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-fisica-4",
+    area: "fisica",
+    institution: UFMT,
+    title: "Física IV",
+    summary:
+      "Ondas eletromagnéticas, fenômenos da luz e óptica geométrica e física, na ordem da UFMT.",
+    modules: fisica4UfmtModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
   }),
 ];
 
