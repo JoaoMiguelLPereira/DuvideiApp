@@ -702,6 +702,7 @@ import {
   fisicaFundamental1UfpaModules,
   fisicaFundamental2UfpaModules,
 } from "./ufpa/cursos";
+import { fisica1UfcgModules, fisica2UfcgModules } from "./ufcg/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1042,6 +1043,7 @@ export const institutions: Institution[] = [
   { slug: "emec-576", short: "UFJF" },
   { slug: "emec-694", short: "UFMS" },
   { slug: "emec-569", short: "UFPA" },
+  { slug: "emec-2564", short: "UFCG" },
 ];
 
 const UFRJ = "emec-586";
@@ -4663,6 +4665,29 @@ const ufpaCourses: Course[] = [
   }),
 ];
 
+const UFCG = "emec-2564";
+
+const ufcgCourses: Course[] = [
+  course({
+    slug: "ufcg-fisica-1",
+    area: "fisica",
+    institution: UFCG,
+    title: "Física I",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFCG.",
+    modules: fisica1UfcgModules(anyLesson),
+  }),
+  course({
+    slug: "ufcg-fisica-2",
+    area: "fisica",
+    institution: UFCG,
+    title: "Física II",
+    summary:
+      "Fluidos, MHS, ondas e termodinâmica, na ordem da UFCG.",
+    modules: fisica2UfcgModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4701,6 +4726,7 @@ export const courses: Course[] = [
   ...ufjfCourses,
   ...ufmsCourses,
   ...ufpaCourses,
+  ...ufcgCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
