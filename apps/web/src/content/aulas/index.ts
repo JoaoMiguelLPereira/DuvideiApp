@@ -685,6 +685,7 @@ import {
   fisica4UfjfModules,
   type UfjfExtras,
 } from "./ufjf/cursos";
+import { fisica1UfmsModules, fisica2UfmsModules, fisica3UfmsModules } from "./ufms/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1023,6 +1024,7 @@ export const institutions: Institution[] = [
   { slug: "emec-583", short: "UFC" },
   { slug: "emec-17", short: "UFU" },
   { slug: "emec-576", short: "UFJF" },
+  { slug: "emec-694", short: "UFMS" },
 ];
 
 const UFRJ = "emec-586";
@@ -4524,6 +4526,38 @@ const ufjfCourses: Course[] = [
   }),
 ];
 
+const UFMS = "emec-694";
+
+const ufmsCourses: Course[] = [
+  course({
+    slug: "ufms-fisica-1",
+    area: "fisica",
+    institution: UFMS,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, partículas, rotação e estática, na ordem da UFMS.",
+    modules: fisica1UfmsModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "ufms-fisica-2",
+    area: "fisica",
+    institution: UFMS,
+    title: "Física II",
+    summary:
+      "Gravitação, MHS, ondas, fluidos e termodinâmica, na ordem da UFMS.",
+    modules: fisica2UfmsModules(anyLesson),
+  }),
+  course({
+    slug: "ufms-fisica-3",
+    area: "fisica",
+    institution: UFMS,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFMS.",
+    modules: fisica3UfmsModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4560,6 +4594,7 @@ export const courses: Course[] = [
   ...ufcCourses,
   ...ufuCourses,
   ...ufjfCourses,
+  ...ufmsCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
