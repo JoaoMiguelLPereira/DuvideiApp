@@ -695,6 +695,7 @@ import {
   fisica3UfmsModules,
   type UfmsExtras,
 } from "./ufms/cursos";
+import { calculo1UfpaModules, calculo2UfpaModules, calculo3UfpaModules } from "./ufpa/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1034,6 +1035,7 @@ export const institutions: Institution[] = [
   { slug: "emec-17", short: "UFU" },
   { slug: "emec-576", short: "UFJF" },
   { slug: "emec-694", short: "UFMS" },
+  { slug: "emec-569", short: "UFPA" },
 ];
 
 const UFRJ = "emec-586";
@@ -4605,6 +4607,38 @@ const ufmsCourses: Course[] = [
   }),
 ];
 
+const UFPA = "emec-569";
+
+const ufpaCourses: Course[] = [
+  course({
+    slug: "ufpa-calculo-1",
+    area: "calculo",
+    institution: UFPA,
+    title: "Cálculo I",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações, na ordem da UFPA.",
+    modules: calculo1UfpaModules(anyLesson),
+  }),
+  course({
+    slug: "ufpa-calculo-2",
+    area: "calculo",
+    institution: UFPA,
+    title: "Cálculo II",
+    summary:
+      "Curvas e superfícies, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFPA.",
+    modules: calculo2UfpaModules(anyLesson),
+  }),
+  course({
+    slug: "ufpa-calculo-3",
+    area: "calculo",
+    institution: UFPA,
+    title: "Cálculo III",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO e Transformada de Laplace, na ordem da UFPA.",
+    modules: calculo3UfpaModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4642,6 +4676,7 @@ export const courses: Course[] = [
   ...ufuCourses,
   ...ufjfCourses,
   ...ufmsCourses,
+  ...ufpaCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
