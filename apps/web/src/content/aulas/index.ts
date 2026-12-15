@@ -620,7 +620,17 @@ import {
   fisica3UfpeModules,
   fisica4UfpeModules,
 } from "./ufpe/cursos";
-import { calculo2aUfrgsModules, cga1UfrgsModules, cga2UfrgsModules, edoUfrgsModules } from "./ufrgs/cursos";
+import {
+  calculo2aUfrgsModules,
+  cga1UfrgsModules,
+  cga2UfrgsModules,
+  edoUfrgsModules,
+  eletromagnetismoUfrgsModules,
+  fisica1cUfrgsModules,
+  fisica3cUfrgsModules,
+  fisica3dUfrgsModules,
+  type UfrgsOptica,
+} from "./ufrgs/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3967,6 +3977,12 @@ const ufpeCourses: Course[] = [
 
 const UFRGS = "emec-581";
 
+const ufrgsOptica: UfrgsOptica = {
+  equilibrio2D3D: equilibrioEmCorpos2D3D,
+  espelhos: espelhosELentes,
+  refracao: refracaoEmSuperficiesEsfericas,
+};
+
 const ufrgsCourses: Course[] = [
   course({
     slug: "ufrgs-calculo-e-geometria-analitica-1",
@@ -4003,6 +4019,42 @@ const ufrgsCourses: Course[] = [
     summary:
       "Curvas, várias variáveis, integrais duplas, triplas e de linha, séries e séries de potência, na ordem da UFRGS.",
     modules: calculo2aUfrgsModules(anyLesson),
+  }),
+  course({
+    slug: "ufrgs-fisica-1c",
+    area: "fisica",
+    institution: UFRGS,
+    title: "Física 1C",
+    summary:
+      "Grandezas físicas, cinemática, Newton, gravitação, energia, partículas, rotação, estática e MHS, na ordem da UFRGS.",
+    modules: fisica1cUfrgsModules(anyLesson, ufrgsOptica),
+  }),
+  course({
+    slug: "ufrgs-fisica-3c",
+    area: "fisica",
+    institution: UFRGS,
+    title: "Física 3C",
+    summary:
+      "Termodinâmica, ondas eletromagnéticas, ondas, MHS e óptica geométrica, na ordem da UFRGS.",
+    modules: fisica3cUfrgsModules(anyLesson, ufrgsOptica),
+  }),
+  course({
+    slug: "ufrgs-fisica-geral-eletromagnetismo",
+    area: "fisica",
+    institution: UFRGS,
+    title: "Física Geral - Eletromagnetismo",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFRGS.",
+    modules: eletromagnetismoUfrgsModules(anyLesson),
+  }),
+  course({
+    slug: "ufrgs-fisica-3d",
+    area: "fisica",
+    institution: UFRGS,
+    title: "Física 3D",
+    summary:
+      "Ondas, ondas eletromagnéticas, óptica geométrica e física e relatividade, na ordem da UFRGS.",
+    modules: fisica3dUfrgsModules(anyLesson, ufrgsOptica),
   }),
 ];
 
