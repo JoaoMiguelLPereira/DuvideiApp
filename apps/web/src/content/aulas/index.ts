@@ -546,7 +546,15 @@ import {
   fisicaGeral3UfpbModules,
   seriesEdoUfpbModules,
 } from "./ufpb/cursos";
-import { calculo1UfpiModules, calculo2UfpiModules, calculo3UfpiModules, edoUfpiModules } from "./ufpi/cursos";
+import {
+  calculo1UfpiModules,
+  calculo2UfpiModules,
+  calculo3UfpiModules,
+  edoUfpiModules,
+  fisica1UfpiModules,
+  fisica2UfpiModules,
+  fisica3UfpiModules,
+} from "./ufpi/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3369,6 +3377,33 @@ const ufpiCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO, Transformada de Laplace e soluções por séries, na ordem da UFPI.",
     modules: edoUfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-fisica-1",
+    area: "fisica",
+    institution: UFPI,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, leis de Newton, energia, sistemas de partículas, rotação, gravitação e fluidos, na ordem da UFPI.",
+    modules: fisica1UfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-fisica-2",
+    area: "fisica",
+    institution: UFPI,
+    title: "Física II",
+    summary:
+      "MHS, ondas e termodinâmica, na ordem da UFPI.",
+    modules: fisica2UfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-fisica-3",
+    area: "fisica",
+    institution: UFPI,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFPI.",
+    modules: fisica3UfpiModules(anyLesson),
   }),
 ];
 
