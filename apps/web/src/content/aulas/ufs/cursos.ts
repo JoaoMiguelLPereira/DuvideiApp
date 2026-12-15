@@ -223,3 +223,140 @@ export function edoUfsModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------- Física
+
+export type UfsFisicaExtras = { equilibrio2D3D: Lesson; espelhos: Lesson; refracao: Lesson };
+
+export function fisicaAUfsModules(find: FindLesson, extras: UfsFisicaExtras): Module[] {
+  const f1 = f(find, "ufrj-fisica-1");
+  const est = f(find, "puc-rio-fisica-b-fis1026");
+  return [
+    {
+      title: "Cinemática Retilínea",
+      symbol: "g",
+      lessons: [
+        "velocidade-e-aceleracao",
+        "movimento-retilineo-uniformemente-variado",
+        "movimento-em-duas-ou-tres-dimensoes",
+        "lancamento-horizontal-e-obliquo",
+        "movimento-relativo",
+      ].map(f1),
+    },
+    { title: "Cinemática Angular", symbol: "ω", lessons: [f1("movimento-circular-uniforme")] },
+    {
+      title: "Leis de Newton",
+      symbol: "F",
+      lessons: ["leis-de-newton", "forcas-peso-normal-e-tracao", "atrito", "forcas-elastica-centripeta-e-de-arraste"].map(f1),
+    },
+    {
+      title: "Energia",
+      symbol: "K",
+      lessons: [
+        "energia-cinetica-e-potencial",
+        "conservacao-de-energia",
+        "trabalho",
+        "forcas-conservativas-e-nao-conservativas",
+        "relacionando-energia-potencial-e-forca",
+      ].map(f1),
+    },
+    {
+      title: "Sistemas de Partículas",
+      symbol: "p",
+      lessons: ["momento-linear-e-impulso", "conservacao-do-momento-linear", "colisoes", "centro-de-massa"].map(f1),
+    },
+    { title: "Dinâmica de Rotação", symbol: "I", lessons: ["momento-de-inercia", "torque", "momento-angular"].map(f1) },
+    {
+      title: "Estática",
+      symbol: "τ",
+      lessons: [est("introducao-ao-equilibrio-estatico"), est("equilibrio-estatico-em-cordas-e-barras"), extras.equilibrio2D3D, est("elasticidade")],
+    },
+    { title: "MHS e MHA", symbol: "k", lessons: ["introducao-ao-mhs", "oscilador-massa-mola"].map((slug) => find("ufrj-fisica-2", slug)) },
+  ];
+}
+
+export function fisicaBUfsModules(find: FindLesson): Module[] {
+  const f3 = f(find, "ufrrj-fisica-3");
+  return [
+    {
+      title: "Relatividade",
+      symbol: "γ",
+      lessons: ["relatividade-do-tempo-e-das-distancias", "transformacao-de-lorentz"].map((slug) => find("ufrj-fisica-4", slug)),
+    },
+    {
+      title: "Gravitação",
+      symbol: "G",
+      lessons: ["forca-e-campo-gravitacional", "orbitas-circulares", "energia-em-orbitas-circulares"].map((slug) => find("ufrrj-fisica-2", slug)),
+    },
+    {
+      title: "Eletricidade",
+      symbol: "E",
+      lessons: [
+        "cargas-eletricas",
+        "campo-eletrico-e-cargas-pontuais",
+        "campo-eletrico-e-corpos-extensos",
+        "lei-de-gauss",
+        "potencial-eletrico",
+        "capacitores",
+      ].map(f3),
+    },
+    { title: "Circuitos Elétricos", symbol: "i", lessons: ["corrente-eletrica", "resistencia-e-lei-de-ohm"].map(f3) },
+    {
+      title: "Magnetismo",
+      symbol: "B",
+      lessons: [
+        "campo-e-forca-magnetica",
+        "lei-de-biot-savart",
+        "lei-de-ampere",
+        "lei-de-faraday-e-lei-de-lenz",
+        "inducao",
+        "circuitos-com-indutores",
+        "circuitos-ca",
+      ].map(f3),
+    },
+    { title: "Ondas Eletromagnéticas e Luz", symbol: "c", lessons: [f3("introducao-a-ondas-eletromagneticas")] },
+  ];
+}
+
+export function fisicaCUfsModules(find: FindLesson, extras: UfsFisicaExtras): Module[] {
+  const f2 = f(find, "ufrj-fisica-2");
+  const f4 = f(find, "ufrj-fisica-4");
+  return [
+    {
+      title: "MHS e MHA",
+      symbol: "k",
+      lessons: ["introducao-ao-mhs", "oscilador-massa-mola", "energia-no-mhs", "pendulos", "mha-e-oscilacoes-forcadas"].map(f2),
+    },
+    {
+      title: "Ondas",
+      symbol: "λ",
+      lessons: [
+        "introducao-a-ondas",
+        "ondas-e-pulsos-na-corda",
+        "interferencia-de-ondas-transversais",
+        "ondas-sonoras",
+        "tubos-sonoros-e-batimentos",
+        "efeito-doppler",
+      ].map(f2),
+    },
+    {
+      title: "Ondas Eletromagnéticas e Luz",
+      symbol: "c",
+      lessons: [
+        "introducao-a-ondas-eletromagneticas",
+        "energia-da-luz-e-vetor-de-poynting",
+        "momento-linear-pressao-e-forca-da-luz",
+        "polarizacao-da-luz",
+      ].map(f4),
+    },
+    { title: "Óptica Geométrica", symbol: "n", lessons: [extras.espelhos, extras.refracao] },
+    { title: "Óptica Física", symbol: "a", lessons: ["interferencia", "difracao", "difracao-por-multiplas-fendas", "redes-de-difracao"].map(f4) },
+    { title: "Fenômenos da Luz", symbol: "θ", lessons: [f4("refracao-e-reflexao")] },
+    { title: "Relatividade", symbol: "γ", lessons: [f4("efeito-doppler-relativistico")] },
+    {
+      title: "Quântica",
+      symbol: "ψ",
+      lessons: ["propriedades-dos-fotons", "radiacao-do-corpo-negro-e-espalhamento-compton", "dualidade-onda-particula-e-a-funcao-de-onda"].map(f4),
+    },
+  ];
+}

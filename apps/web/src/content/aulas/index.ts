@@ -726,7 +726,11 @@ import {
   calculo3UfsModules,
   calculo4UfsModules,
   edoUfsModules,
+  fisicaAUfsModules,
+  fisicaBUfsModules,
+  fisicaCUfsModules,
   type UfsExtras,
+  type UfsFisicaExtras,
 } from "./ufs/cursos";
 import {
   fisica1UnicampModules,
@@ -4832,6 +4836,12 @@ const UFS = "emec-3";
 
 const ufsExtras: UfsExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
 
+const ufsFisica: UfsFisicaExtras = {
+  equilibrio2D3D: equilibrioEmCorpos2D3D,
+  espelhos: espelhosELentes,
+  refracao: refracaoEmSuperficiesEsfericas,
+};
+
 const ufsCourses: Course[] = [
   course({
     slug: "ufs-calculo-1",
@@ -4877,6 +4887,33 @@ const ufsCourses: Course[] = [
     summary:
       "EDOs de 1ª ordem, Transformada de Laplace e sistemas de EDO, na ordem da UFS.",
     modules: edoUfsModules(anyLesson),
+  }),
+  course({
+    slug: "ufs-fisica-a",
+    area: "fisica",
+    institution: UFS,
+    title: "Física A",
+    summary:
+      "Cinemática, leis de Newton, energia, partículas, rotação, estática e MHS, na ordem da UFS.",
+    modules: fisicaAUfsModules(anyLesson, ufsFisica),
+  }),
+  course({
+    slug: "ufs-fisica-b",
+    area: "fisica",
+    institution: UFS,
+    title: "Física B",
+    summary:
+      "Relatividade, gravitação, eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da UFS.",
+    modules: fisicaBUfsModules(anyLesson),
+  }),
+  course({
+    slug: "ufs-fisica-c",
+    area: "fisica",
+    institution: UFS,
+    title: "Física C",
+    summary:
+      "MHS, ondas, ondas eletromagnéticas, óptica, relatividade e quântica, na ordem da UFS.",
+    modules: fisicaCUfsModules(anyLesson, ufsFisica),
   }),
 ];
 
