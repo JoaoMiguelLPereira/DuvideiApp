@@ -368,6 +368,7 @@ import { calculo1aModules } from "./uff/calculo-1a";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
+import { equacoesDiferenciaisUerjModules } from "./uerj/equacoes-diferenciais";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
@@ -1558,6 +1559,15 @@ const uerjCourses: Course[] = [
     summary:
       "Curvas, funções vetoriais, integrais duplas e triplas e integrais de linha e de superfície, na ordem da UERJ.",
     modules: calculo3UerjModules({ uff: uffLesson, ufrj: ufrjLesson }),
+  }),
+  course({
+    slug: "uerj-equacoes-diferenciais",
+    area: "calculo",
+    institution: UERJ,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, equações de diferença e Transformada de Laplace, na ordem da UERJ.",
+    modules: equacoesDiferenciaisUerjModules({ uff: uffLesson, ufrj: ufrjLesson }),
   }),
 ];
 
