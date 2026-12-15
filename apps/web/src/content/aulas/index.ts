@@ -421,6 +421,12 @@ import {
   fte2Modules,
   fte3Modules,
 } from "./estacio/fisica";
+import {
+  calculo1UspModules,
+  calculo2UspModules,
+  calculo3UspModules,
+  calculo4UspModules,
+} from "./usp/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -726,6 +732,7 @@ export const institutions: Institution[] = [
   { slug: "emec-593", short: "CEFET/RJ" },
   { slug: "emec-528", short: "PUC-Rio" },
   { slug: "emec-163", short: "Estácio" },
+  { slug: "usp", short: "USP" },
 ];
 
 const UFRJ = "emec-586";
@@ -2090,6 +2097,48 @@ const estacioCourses: Course[] = [
   }),
 ];
 
+const USP = "usp";
+
+/** Matérias da USP, na divisão de aulas da USP, com o conteúdo que já existe. */
+const uspCourses: Course[] = [
+  course({
+    slug: "usp-calculo-1",
+    area: "calculo",
+    institution: USP,
+    title: "Cálculo 1",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações, Taylor e EDOs de 1ª ordem, na ordem da USP.",
+    modules: calculo1UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-calculo-2",
+    area: "calculo",
+    institution: USP,
+    title: "Cálculo 2",
+    summary:
+      "Curvas e superfícies, funções de várias variáveis e polinômio de Taylor, na ordem da USP.",
+    modules: calculo2UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-calculo-3",
+    area: "calculo",
+    institution: USP,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas e triplas e integrais de linha e de superfície, na ordem da USP.",
+    modules: calculo3UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-calculo-4",
+    area: "calculo",
+    institution: USP,
+    title: "Cálculo 4",
+    summary:
+      "EDOs, sequências e séries, séries de potência e série de Fourier, na ordem da USP.",
+    modules: calculo4UspModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2099,6 +2148,7 @@ export const courses: Course[] = [
   ...cefetRjCourses,
   ...pucRioCourses,
   ...estacioCourses,
+  ...uspCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
