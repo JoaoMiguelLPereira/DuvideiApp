@@ -749,6 +749,13 @@ import {
   type UemFisicaExtras,
 } from "./uem/cursos";
 import {
+  calculo1PucMinasModules,
+  calculo2PucMinasModules,
+  calculo3PucMinasModules,
+  calculo4PucMinasModules,
+  edoPucMinasModules,
+} from "./puc-minas/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -1093,6 +1100,7 @@ export const institutions: Institution[] = [
   { slug: "emec-3", short: "UFS" },
   { slug: "emec-548", short: "UFMA" },
   { slug: "emec-57", short: "UEM" },
+  { slug: "emec-338", short: "PUC Minas" },
 ];
 
 const UFRJ = "emec-586";
@@ -5050,6 +5058,56 @@ const uemCourses: Course[] = [
   }),
 ];
 
+const PUC_MINAS = "emec-338";
+
+const pucMinasCourses: Course[] = [
+  course({
+    slug: "puc-minas-calculo-1",
+    area: "calculo",
+    institution: PUC_MINAS,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites e derivadas, na ordem da PUC Minas.",
+    modules: calculo1PucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-calculo-2",
+    area: "calculo",
+    institution: PUC_MINAS,
+    title: "Cálculo II",
+    summary:
+      "Aplicações de derivadas, Taylor, integrais e aplicações, na ordem da PUC Minas.",
+    modules: calculo2PucMinasModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "puc-minas-calculo-3",
+    area: "calculo",
+    institution: PUC_MINAS,
+    title: "Cálculo III",
+    summary:
+      "Curvas e superfícies, várias variáveis e integrais duplas e triplas, na ordem da PUC Minas.",
+    modules: calculo3PucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-calculo-4",
+    area: "calculo",
+    institution: PUC_MINAS,
+    title: "Cálculo IV",
+    summary:
+      "Curvas e superfícies e integrais de linha e de superfície, na ordem da PUC Minas.",
+    modules: calculo4PucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-equacoes-diferenciais",
+    area: "calculo",
+    institution: PUC_MINAS,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, série de Fourier, EDPs e Laplace, na ordem da PUC Minas.",
+    modules: edoPucMinasModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -5093,6 +5151,7 @@ export const courses: Course[] = [
   ...ufsCourses,
   ...ufmaCourses,
   ...uemCourses,
+  ...pucMinasCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
