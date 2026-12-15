@@ -366,6 +366,7 @@ import { funcoesUfrj, inequacoes, polinomios } from "./ufrj/pre-calculo-p2";
 import { triangulos } from "./ufrj/triangulos";
 import { calculo1aModules } from "./uff/calculo-1a";
 import { calculo1UerjModules } from "./uerj/calculo-1";
+import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
@@ -1509,15 +1510,41 @@ const uffCourses: Course[] = [
 const UERJ = "emec-547";
 
 /** Matérias da UERJ, na divisão de aulas da UERJ, com o conteúdo que já existe. */
+const uerjCalculo1 = course({
+  slug: "uerj-calculo-1",
+  area: "calculo",
+  institution: UERJ,
+  title: "Cálculo I",
+  summary:
+    "Pré-Cálculo, limites, derivadas e suas aplicações e integrais, na ordem da UERJ.",
+  modules: calculo1UerjModules({ ufrj: ufrjLesson, derivadas, integrais }),
+});
+
+function findLesson(item: Course, lessonSlug: string): Lesson {
+  const lesson = item.lessons.find((entry) => entry.slug === lessonSlug);
+  if (!lesson) throw new Error(`Aula ${item.slug}/${lessonSlug} não existe.`);
+  return lesson;
+}
+
+/** Matérias da UERJ, na divisão de aulas da UERJ, com o conteúdo que já existe. */
 const uerjCourses: Course[] = [
+  uerjCalculo1,
   course({
-    slug: "uerj-calculo-1",
+    slug: "uerj-calculo-2",
     area: "calculo",
     institution: UERJ,
-    title: "Cálculo I",
+    title: "Cálculo II",
     summary:
-      "Pré-Cálculo, limites, derivadas e suas aplicações e integrais, na ordem da UERJ.",
-    modules: calculo1UerjModules({ ufrj: ufrjLesson, derivadas, integrais }),
+      "Integrais e aplicações, funções de várias variáveis, integrais duplas e triplas e funções vetoriais, na ordem da UERJ.",
+    modules: calculo2UerjModules({
+      uerj1: (lessonSlug) => findLesson(uerjCalculo1, lessonSlug),
+      uff: (courseSlug, lessonSlug) => {
+        const item = uffCourses.find((entry) => entry.slug === courseSlug);
+        if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
+        return findLesson(item, lessonSlug);
+      },
+      ufrj: ufrjLesson,
+    }),
   }),
 ];
 
