@@ -573,6 +573,7 @@ import {
   fisica2UnbModules,
   fisica3UnbModules,
 } from "./unb/cursos";
+import { calculo1UfalModules, calculo2UfalModules, calculo3UfalModules, calculo4UfalModules } from "./ufal/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -900,6 +901,7 @@ export const institutions: Institution[] = [
   { slug: "emec-5", short: "UFPI" },
   { slug: "emec-584", short: "UFG" },
   { slug: "emec-2", short: "UnB" },
+  { slug: "emec-577", short: "Ufal" },
 ];
 
 const UFRJ = "emec-586";
@@ -3563,6 +3565,47 @@ const unbCourses: Course[] = [
   }),
 ];
 
+const UFAL = "emec-577";
+
+const ufalCourses: Course[] = [
+  course({
+    slug: "ufal-calculo-1",
+    area: "calculo",
+    institution: UFAL,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e introdução à integral, na ordem da Ufal.",
+    modules: calculo1UfalModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufal-calculo-2",
+    area: "calculo",
+    institution: UFAL,
+    title: "Cálculo II",
+    summary:
+      "Integrais e aplicações, sequências e séries e séries de potência, na ordem da Ufal.",
+    modules: calculo2UfalModules(anyLesson),
+  }),
+  course({
+    slug: "ufal-calculo-3",
+    area: "calculo",
+    institution: UFAL,
+    title: "Cálculo III",
+    summary:
+      "Curvas e superfícies e funções de várias variáveis, na ordem da Ufal.",
+    modules: calculo3UfalModules(anyLesson),
+  }),
+  course({
+    slug: "ufal-calculo-4",
+    area: "calculo",
+    institution: UFAL,
+    title: "Cálculo IV",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície e EDOs de 1ª e 2ª ordem, na ordem da Ufal.",
+    modules: calculo4UfalModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3588,6 +3631,7 @@ export const courses: Course[] = [
   ...ufpiCourses,
   ...ufgCourses,
   ...unbCourses,
+  ...ufalCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
