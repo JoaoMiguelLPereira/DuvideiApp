@@ -2,14 +2,16 @@ import type { Module } from "../index";
 import type { Lesson } from "../types";
 import { calculo1aModules } from "../uff/calculo-1a";
 
+import { conjuntos } from "./conjuntos";
+import { integraisEPvi } from "./integrais-e-pvi";
+import { somaDeRiemann } from "./soma-de-riemann";
+import { teoremaDoValorMedio } from "./teorema-do-valor-medio";
+
 /**
- * Cálculo I da UERJ, na divisão de aulas da UERJ (31 aulas em 5 blocos),
- * montado com o conteúdo que já existe: a maior parte vem das aulas da UFF
- * (que seguem quase a mesma divisão) e o resto, da UFRJ.
- *
- * Aulas da UERJ ainda sem conteúdo aqui ficam de fora até serem escritas:
- * 1. Conjuntos, 23. Teorema do Valor Médio, 30. Soma de Riemann e
- * 31. Integrais e Problema do Valor Inicial.
+ * Cálculo I da UERJ, na divisão de aulas da UERJ (31 aulas em 5 blocos).
+ * A maior parte vem das aulas da UFF (que seguem quase a mesma divisão) e
+ * da UFRJ; Conjuntos, Teorema do Valor Médio, Soma de Riemann e Integrais e
+ * Problema do Valor Inicial foram escritas para a UERJ (pasta uerj/).
  */
 export function calculo1UerjModules(lessons: {
   /** aulas da UFRJ já com as explicações dos exercícios */
@@ -33,6 +35,7 @@ export function calculo1UerjModules(lessons: {
       title: "Pré-Cálculo",
       symbol: "f(x)",
       lessons: [
+        conjuntos,
         from("polinomios"),
         from("trigonometria"),
         from("equacoes"),
@@ -72,6 +75,7 @@ export function calculo1UerjModules(lessons: {
         from("crescimento-e-decrescimento"),
         from("esboco-de-grafico"),
         from("otimizacao"),
+        teoremaDoValorMedio,
         // aproximar uma função perto de um ponto pelo seu polinômio de Taylor
         from("serie-de-taylor-e-de-maclaurin", "Aproximação de Funções"),
       ],
@@ -85,6 +89,8 @@ export function calculo1UerjModules(lessons: {
         from("metodos-de-integracao-parte-1", "Métodos de Integração - Parte I"),
         c1("tecnicas-de-integracao", "Métodos de Integração - Parte II"),
         c1("integrais-improprias", "Integrais Impróprias"),
+        somaDeRiemann,
+        integraisEPvi,
       ],
     },
   ];
