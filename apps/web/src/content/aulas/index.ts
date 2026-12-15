@@ -565,6 +565,7 @@ import {
   fisica2UfgModules,
   fisica3UfgModules,
 } from "./ufg/cursos";
+import { calculo1UnbModules, calculo2UnbModules, calculo3UnbModules } from "./unb/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -891,6 +892,7 @@ export const institutions: Institution[] = [
   { slug: "emec-579", short: "UFPB" },
   { slug: "emec-5", short: "UFPI" },
   { slug: "emec-584", short: "UFG" },
+  { slug: "emec-2", short: "UnB" },
 ];
 
 const UFRJ = "emec-586";
@@ -3495,6 +3497,38 @@ const ufgCourses: Course[] = [
   }),
 ];
 
+const UNB = "emec-2";
+
+const unbCourses: Course[] = [
+  course({
+    slug: "unb-calculo-1",
+    area: "calculo",
+    institution: UNB,
+    title: "Cálculo 1",
+    summary:
+      "Funções, limites, derivadas e aplicações, integrais e aplicações, na ordem da UnB.",
+    modules: calculo1UnbModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "unb-calculo-2",
+    area: "calculo",
+    institution: UNB,
+    title: "Cálculo 2",
+    summary:
+      "Séries, séries de potência, EDOs de 1ª e 2ª ordem, Laplace e sistemas de EDO, na ordem da UnB.",
+    modules: calculo2UnbModules(anyLesson),
+  }),
+  course({
+    slug: "unb-calculo-3",
+    area: "calculo",
+    institution: UNB,
+    title: "Cálculo 3",
+    summary:
+      "Várias variáveis, funções vetoriais e integrais duplas, triplas, de linha e de superfície, na ordem da UnB.",
+    modules: calculo3UnbModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3519,6 +3553,7 @@ export const courses: Course[] = [
   ...ufpbCourses,
   ...ufpiCourses,
   ...ufgCourses,
+  ...unbCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
