@@ -375,6 +375,13 @@ import {
   fisica2UfrrjModules,
   fisica3UfrrjModules,
 } from "./ufrrj/fisica";
+import {
+  calculoUmaVariavelModules,
+  calculoVariasVariaveisModules,
+  calculoVetorialModules,
+  edoModules,
+  edpESeriesModules,
+} from "./cefet-rj/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -677,6 +684,7 @@ export const institutions: Institution[] = [
   { slug: "emec-572", short: "UFF" },
   { slug: "emec-547", short: "UERJ" },
   { slug: "emec-574", short: "UFRRJ" },
+  { slug: "emec-593", short: "CEFET/RJ" },
 ];
 
 const UFRJ = "emec-586";
@@ -1684,12 +1692,72 @@ const ufrrjCourses: Course[] = [
   }),
 ];
 
+const CEFET_RJ = "emec-593";
+
+/** Uma aula de qualquer curso da UFRJ, UFF, UERJ ou UFRRJ. */
+function anyLesson(courseSlug: string, lessonSlug: string): Lesson {
+  if (courseSlug.startsWith("ufrj-")) return ufrjLesson(courseSlug, lessonSlug);
+  const item = [...uffCourses, ...uerjCourses, ...ufrrjCourses].find(
+    (entry) => entry.slug === courseSlug,
+  );
+  if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
+  return findLesson(item, lessonSlug);
+}
+
+/** Matérias do CEFET/RJ, na divisão de aulas do CEFET/RJ, com o conteúdo que já existe. */
+const cefetRjCourses: Course[] = [
+  course({
+    slug: "cefet-rj-calculo-a-uma-variavel",
+    area: "calculo",
+    institution: CEFET_RJ,
+    title: "Cálculo a Uma Variável",
+    summary:
+      "Lógica, Pré-Cálculo, limites, derivadas e aplicações, integrais e suas aplicações, na ordem do CEFET/RJ.",
+    modules: calculoUmaVariavelModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-calculo-a-varias-variaveis",
+    area: "calculo",
+    institution: CEFET_RJ,
+    title: "Cálculo a Várias Variáveis",
+    summary:
+      "Curvas e superfícies, funções de várias variáveis e integrais duplas e triplas, na ordem do CEFET/RJ.",
+    modules: calculoVariasVariaveisModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-calculo-vetorial",
+    area: "calculo",
+    institution: CEFET_RJ,
+    title: "Cálculo Vetorial",
+    summary: "Integrais de linha e de superfície, Green, Stokes e Gauss, na ordem do CEFET/RJ.",
+    modules: calculoVetorialModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: CEFET_RJ,
+    title: "Equações Diferenciais Ordinárias (EDO)",
+    summary:
+      "EDOs de 1ª e 2ª ordem, Transformada de Laplace e sistemas de EDO, na ordem do CEFET/RJ.",
+    modules: edoModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-equacoes-diferenciais-parciais-e-series",
+    area: "calculo",
+    institution: CEFET_RJ,
+    title: "Equações Diferenciais Parciais e Séries",
+    summary: "Séries, séries de potência, série de Fourier e EDPs, na ordem do CEFET/RJ.",
+    modules: edpESeriesModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
   ...uffCourses,
   ...uerjCourses,
   ...ufrrjCourses,
+  ...cefetRjCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
