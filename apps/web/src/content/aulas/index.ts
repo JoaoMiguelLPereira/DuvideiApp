@@ -439,6 +439,14 @@ import {
   calculo3UnicampModules,
 } from "./unicamp/cursos";
 import {
+  calculo1UfmgModules,
+  calculo2UfmgModules,
+  calculo3UfmgModules,
+  calculoVariasVariaveisUfmgModules,
+  equacoesDiferenciaisBUfmgModules,
+  equacoesDiferenciaisUfmgModules,
+} from "./ufmg/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -752,6 +760,7 @@ export const institutions: Institution[] = [
   { slug: "usp", short: "USP" },
   { slug: "emec-165", short: "UVA" },
   { slug: "unicamp", short: "Unicamp" },
+  { slug: "emec-575", short: "UFMG" },
 ];
 
 const UFRJ = "emec-586";
@@ -2426,6 +2435,65 @@ const unicampCourses: Course[] = [
   }),
 ];
 
+const UFMG = "emec-575";
+
+const ufmgCourses: Course[] = [
+  course({
+    slug: "ufmg-calculo-1",
+    area: "calculo",
+    institution: UFMG,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFMG.",
+    modules: calculo1UfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-calculo-2",
+    area: "calculo",
+    institution: UFMG,
+    title: "Cálculo 2",
+    summary:
+      "Sequências e séries, séries de potência, curvas e superfícies e funções de várias variáveis, na ordem da UFMG.",
+    modules: calculo2UfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-calculo-3",
+    area: "calculo",
+    institution: UFMG,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas e triplas, curvas, integrais de linha e integrais de superfície, na ordem da UFMG.",
+    modules: calculo3UfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFMG,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs de 1ª e 2ª ordem, soluções por séries e Transformada de Laplace, na ordem da UFMG.",
+    modules: equacoesDiferenciaisUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-equacoes-diferenciais-b",
+    area: "calculo",
+    institution: UFMG,
+    title: "Equações Diferenciais B",
+    summary:
+      "Série de Fourier, problema de valor de contorno e as EDPs do calor, da onda e de Laplace, na ordem da UFMG.",
+    modules: equacoesDiferenciaisBUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-calculo-de-varias-variaveis",
+    area: "calculo",
+    institution: UFMG,
+    title: "Cálculo de Várias Variáveis",
+    summary:
+      "Sequências e séries, funções de várias variáveis e integrais duplas e triplas, na ordem da UFMG.",
+    modules: calculoVariasVariaveisUfmgModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2438,6 +2506,7 @@ export const courses: Course[] = [
   ...uspCourses,
   ...uvaCourses,
   ...unicampCourses,
+  ...ufmgCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
