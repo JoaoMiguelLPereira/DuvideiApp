@@ -610,6 +610,7 @@ import {
   preCalculoUfrnModules,
   type UfrnExtras,
 } from "./ufrn/cursos";
+import { calculo1UfpeModules, calculo2UfpeModules, calculo3UfpeModules, calculo4UfpeModules } from "./ufpe/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -941,6 +942,7 @@ export const institutions: Institution[] = [
   { slug: "emec-8", short: "UFV" },
   { slug: "emec-578", short: "UFBA" },
   { slug: "emec-570", short: "UFRN" },
+  { slug: "emec-580", short: "UFPE" },
 ];
 
 const UFRJ = "emec-586";
@@ -3875,6 +3877,47 @@ const ufrnCourses: Course[] = [
   }),
 ];
 
+const UFPE = "emec-580";
+
+const ufpeCourses: Course[] = [
+  course({
+    slug: "ufpe-calculo-1",
+    area: "calculo",
+    institution: UFPE,
+    title: "Cálculo 1",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações, na ordem da UFPE.",
+    modules: calculo1UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-calculo-2",
+    area: "calculo",
+    institution: UFPE,
+    title: "Cálculo 2",
+    summary:
+      "Cônicas e superfícies, funções de várias variáveis e integrais duplas e triplas, na ordem da UFPE.",
+    modules: calculo2UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-calculo-3",
+    area: "calculo",
+    institution: UFPE,
+    title: "Cálculo 3",
+    summary:
+      "Curvas, funções vetoriais, integrais de linha e de superfície, séries e séries de potência, na ordem da UFPE.",
+    modules: calculo3UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-calculo-4",
+    area: "calculo",
+    institution: UFPE,
+    title: "Cálculo 4",
+    summary:
+      "EDOs de 1ª e 2ª ordem, Transformada de Laplace, série de Fourier e EDPs, na ordem da UFPE.",
+    modules: calculo4UfpeModules(anyLesson, fourierTopicosAvancados),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3904,6 +3947,7 @@ export const courses: Course[] = [
   ...ufvCourses,
   ...ufbaCourses,
   ...ufrnCourses,
+  ...ufpeCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
