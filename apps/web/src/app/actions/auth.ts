@@ -17,9 +17,11 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { HOME_PATH, safeInternalPath } from "@/lib/routes";
 import { requireVerifiedUser } from "@/lib/session";
 import {
+  changeHandle,
   createUser,
   EmailAlreadyInUseError,
   HandleAlreadyChosenError,
+  HandleCooldownError,
   HandleTakenError,
   isHandleAvailable,
   setHandle,
@@ -220,6 +222,66 @@ export async function chooseHandleAction(
 
   // fora do try: o redirect do Next usa exceção por dentro
   redirect(HOME_PATH);
+}
+
+export type ChangeHandleState = {
+  error?: string;
+  fieldErrors?: Record<string, string[] | undefined>;
+  /** o @ novo, quando a troca deu certo */
+  saved?: string;
+} | null;
+
+/** Troca do @ na página de editar perfil (3 meses no grátis, 7 dias no premium). */
+export async function changeHandleAction(
+  _state: ChangeHandleState,
+  formData: FormData,
+): Promise<ChangeHandleState> {
+  const auth = await requireVerifiedUser();
+  if (!auth.ok) {
+    redirect(auth.reason === "unverified" ? "/verificar-email" : "/entrar");
+  }
+  const user = auth.user;
+
+  const limiter = rateLimit(`change-handle:${user.id}`, {
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limiter.allowed) {
+    return {
+      error: `Muitas tentativas. Tente de novo em ${limiter.retryAfterSeconds}s.`,
+    };
+  }
+
+  const raw = String(formData.get("handle") ?? "")
+    .trim()
+    .toLowerCase();
+  const parsed = handleSchema.safeParse(raw);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Informe um @ válido.";
+    return { error: "Confira o @ escolhido.", fieldErrors: { handle: [message] } };
+  }
+
+  try {
+    await changeHandle(user.id, parsed.data);
+  } catch (error) {
+    if (error instanceof HandleTakenError) {
+      return {
+        error: "Esse @ já está em uso.",
+        fieldErrors: { handle: ["Esse @ já está em uso. Tente outro."] },
+      };
+    }
+    if (error instanceof HandleCooldownError) {
+      const when = error.availableAt.toLocaleDateString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+      });
+      return { error: `Você só pode trocar o @ de novo a partir de ${when}.` };
+    }
+    console.error("[trocar-usuario]", error);
+    return { error: "Não foi possível salvar seu @ agora. Tente novamente." };
+  }
+
+  await updateSession({ user: { handle: parsed.data } });
+  return { saved: parsed.data };
 }
 
 /** Checagem ao vivo do onboarding ("@livre" enquanto a pessoa digita). */

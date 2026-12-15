@@ -12,10 +12,11 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { getAccountDeletionInfo } from "@/server/account-data";
 import { getAvatarUrl } from "@/server/avatars";
-import { getUserProfileData } from "@/server/users";
+import { getHandleChangeInfo, getUserProfileData } from "@/server/users";
 
 import { AccountData } from "../account-data";
 import { AvatarEditor } from "./avatar-editor";
+import { HandleChangeForm } from "./handle-change-form";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Editar perfil" };
@@ -24,10 +25,11 @@ export default async function PerfilPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [profileData, avatarUrl, deletionInfo] = await Promise.all([
+  const [profileData, avatarUrl, deletionInfo, handleInfo] = await Promise.all([
     getUserProfileData(user.id),
     getAvatarUrl(user.id),
     getAccountDeletionInfo(user.id),
+    getHandleChangeInfo(user.id),
   ]);
 
   return (
@@ -67,6 +69,24 @@ export default async function PerfilPage() {
           <AvatarEditor name={user.name} avatarUrl={avatarUrl} />
         </CardContent>
       </Card>
+
+      {handleInfo ? (
+        <Card id="usuario" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle>Nome de usuário</CardTitle>
+            <CardDescription>
+              Seu @ aparece no feed, nos grupos e no link do seu perfil.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <HandleChangeForm
+              current={handleInfo.handle}
+              premium={handleInfo.premium}
+              availableAt={handleInfo.availableAt}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>

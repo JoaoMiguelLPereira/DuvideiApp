@@ -7,6 +7,7 @@ import { findCourse, findInstitution } from "@respondeaki/core/engineering";
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import { getAccountState } from "@/server/account-state";
+import { premiumActive } from "@/server/premium";
 
 export class EmailAlreadyInUseError extends Error {
   constructor() {
@@ -19,6 +20,14 @@ export class HandleTakenError extends Error {
   constructor() {
     super("@ já em uso");
     this.name = "HandleTakenError";
+  }
+}
+
+/** Trocou o @ há pouco: só pode de novo a partir de `availableAt`. */
+export class HandleCooldownError extends Error {
+  constructor(readonly availableAt: Date) {
+    super("Ainda não dá para trocar o @.");
+    this.name = "HandleCooldownError";
   }
 }
 
@@ -225,6 +234,90 @@ export async function setHandle(userId: string, handle: string) {
     if (isUniqueConstraintError(error)) throw new HandleTakenError();
     throw error;
   }
+}
+
+/** Intervalo entre trocas do @: 3 meses no grátis, 7 dias no premium. */
+export const HANDLE_CHANGE_FREE_MONTHS = 3;
+export const HANDLE_CHANGE_PREMIUM_DAYS = 7;
+
+/** A partir de quando a pessoa pode trocar o @ de novo; null = já pode. */
+export function nextHandleChangeAt(
+  lastChange: Date | null,
+  premium: boolean,
+  now = new Date(),
+): Date | null {
+  if (!lastChange) return null;
+  const next = new Date(lastChange);
+  if (premium) next.setDate(next.getDate() + HANDLE_CHANGE_PREMIUM_DAYS);
+  else next.setMonth(next.getMonth() + HANDLE_CHANGE_FREE_MONTHS);
+  return next > now ? next : null;
+}
+
+async function handleChangeState(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { handle: true, handleChangedAt: true, premiumUntil: true, role: true },
+  });
+  if (!user) return null;
+  const premium = user.role === "ADMIN" || premiumActive(user.premiumUntil);
+  return {
+    user,
+    premium,
+    availableAt: nextHandleChangeAt(user.handleChangedAt, premium),
+  };
+}
+
+/** Para a página de editar perfil: o @ atual e quando dá para trocar. */
+export async function getHandleChangeInfo(userId: string) {
+  const state = await handleChangeState(userId);
+  if (!state) return null;
+  return {
+    handle: state.user.handle,
+    premium: state.premium,
+    availableAt: state.availableAt?.toISOString() ?? null,
+  };
+}
+
+/**
+ * Troca o @ depois do onboarding, respeitando o intervalo do plano. O update
+ * confere `handleChangedAt` de novo, para duas trocas ao mesmo tempo não
+ * passarem as duas.
+ */
+export async function changeHandle(userId: string, handle: string) {
+  const value = handle.trim().toLowerCase();
+  const state = await handleChangeState(userId);
+  if (!state) throw new Error("Conta não encontrada.");
+  if (state.user.handle === value) return { handle: value };
+  if (state.availableAt) throw new HandleCooldownError(state.availableAt);
+
+  const taken = await prisma.user.findUnique({
+    where: { handle: value },
+    select: { id: true },
+  });
+  if (taken && taken.id !== userId) throw new HandleTakenError();
+
+  try {
+    const { count } = await prisma.user.updateMany({
+      where: { id: userId, handleChangedAt: state.user.handleChangedAt },
+      data: { handle: value, handleChangedAt: new Date() },
+    });
+    if (count === 0) {
+      const again = await handleChangeState(userId);
+      throw new HandleCooldownError(again?.availableAt ?? new Date());
+    }
+    return { handle: value };
+  } catch (error) {
+    if (isUniqueConstraintError(error)) throw new HandleTakenError();
+    throw error;
+  }
+}
+
+/** Tutorial concluído ou pulado: não abre mais sozinho em nenhum aparelho. */
+export async function markTourCompleted(userId: string): Promise<void> {
+  await prisma.user.updateMany({
+    where: { id: userId, tourCompletedAt: null },
+    data: { tourCompletedAt: new Date() },
+  });
 }
 
 /**

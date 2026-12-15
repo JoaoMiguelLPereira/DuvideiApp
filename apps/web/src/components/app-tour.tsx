@@ -108,7 +108,21 @@ function findTarget(name: string): HTMLElement | null {
 
 type Rect = { top: number; left: number; width: number; height: number };
 
-export function AppTour({ userId, firstName }: { userId: string; firstName: string }) {
+/** Salva na conta que o tutorial foi visto (vale para todos os aparelhos). */
+function saveCompleted() {
+  void fetch("/api/me/tour", { method: "POST" }).catch(() => undefined);
+}
+
+export function AppTour({
+  userId,
+  firstName,
+  completed = false,
+}: {
+  userId: string;
+  firstName: string;
+  /** a conta já concluiu ou pulou o tutorial: não abre sozinho */
+  completed?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [step, setStep] = useState<number | null>(null);
@@ -119,16 +133,21 @@ export function AppTour({ userId, firstName }: { userId: string; firstName: stri
   // primeira vez neste aparelho: abre sozinho; e escuta o botão "refazer"
   useEffect(() => {
     const saved = window.localStorage.getItem(storageKey(userId));
-    if (saved === null) setStep(0);
-    else if (saved !== "done" && Number.isInteger(Number(saved))) setStep(Number(saved));
+    if (completed) {
+      // conta antiga ou já viu em outro aparelho: não abre sozinho
+      if (saved !== "done") window.localStorage.setItem(storageKey(userId), "done");
+    } else if (saved === null) setStep(0);
+    else if (saved === "done") saveCompleted();
+    else if (Number.isInteger(Number(saved))) setStep(Number(saved));
 
     const start = () => setStep(0);
     window.addEventListener(START_EVENT, start);
     return () => window.removeEventListener(START_EVENT, start);
-  }, [userId]);
+  }, [userId, completed]);
 
   const finish = useCallback(() => {
     window.localStorage.setItem(storageKey(userId), "done");
+    saveCompleted();
     setStep(null);
     setRect(null);
   }, [userId]);
