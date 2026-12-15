@@ -246,3 +246,172 @@ export function calculoVariasVariaveisUfmgModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------- Física
+
+const OEM = [
+  "introducao-a-ondas-eletromagneticas",
+  "energia-da-luz-e-vetor-de-poynting",
+  "momento-linear-pressao-e-forca-da-luz",
+  "polarizacao-da-luz",
+];
+
+const MHS = ["introducao-ao-mhs", "oscilador-massa-mola", "energia-no-mhs", "pendulos", "mha-e-oscilacoes-forcadas"];
+
+const ONDAS = [
+  "introducao-a-ondas",
+  "ondas-e-pulsos-na-corda",
+  "interferencia-de-ondas-transversais",
+  "ondas-sonoras",
+  "tubos-sonoros-e-batimentos",
+  "efeito-doppler",
+];
+
+const OPTICA_FISICA = ["interferencia", "interferencia-em-filmes-finos", "difracao", "difracao-por-multiplas-fendas", "redes-de-difracao"];
+
+export function eletromagnetismoUfmgModules(find: FindLesson): Module[] {
+  const f3 = f(find, "ufrrj-fisica-3");
+  const f4 = f(find, "ufrj-fisica-4");
+  return [
+    {
+      title: "Eletricidade",
+      symbol: "E",
+      lessons: [
+        "cargas-eletricas",
+        "campo-eletrico-e-cargas-pontuais",
+        "campo-eletrico-e-corpos-extensos",
+        "lei-de-gauss",
+        "potencial-eletrico",
+        "capacitores",
+      ].map(f3),
+    },
+    {
+      title: "Circuitos Elétricos",
+      symbol: "i",
+      lessons: ["corrente-eletrica", "resistencia-e-lei-de-ohm", "potencia-e-forca-eletromotriz", "circuitos-i", "circuitos-ii"].map(f3),
+    },
+    {
+      title: "Magnetismo",
+      symbol: "B",
+      lessons: [
+        "campo-e-forca-magnetica",
+        "lei-de-biot-savart",
+        "lei-de-ampere",
+        "lei-de-faraday-e-lei-de-lenz",
+        "inducao",
+        "circuitos-com-indutores",
+        "circuitos-ca",
+      ].map(f3),
+    },
+    { title: "Ondas Eletromagnéticas e Luz", symbol: "c", lessons: OEM.map(f4) },
+  ];
+}
+
+export function termodinamicaUfmgModules(find: FindLesson): Module[] {
+  const f2 = f(find, "ufrj-fisica-2");
+  return [
+    { title: "Fluidos", symbol: "ρ", lessons: ["introducao-aos-fluidos", "pressao-hidrostatica-e-empuxo", "hidrodinamica"].map(f2) },
+    {
+      title: "Termodinâmica",
+      symbol: "T",
+      lessons: [
+        "escalas-de-temperatura-e-dilatacao-termica",
+        "transferencia-de-calor",
+        "gases-ideais",
+        "primeira-lei-da-termodinamica",
+        "maquinas-termicas",
+        "segunda-lei-da-termodinamica",
+      ].map(f2),
+    },
+  ];
+}
+
+export function opticaUfmgModules(find: FindLesson): Module[] {
+  const f2 = f(find, "ufrj-fisica-2");
+  const f4 = f(find, "ufrj-fisica-4");
+  return [
+    { title: "MHS e MHA", symbol: "k", lessons: MHS.map(f2) },
+    { title: "Ondas", symbol: "λ", lessons: ONDAS.map(f2) },
+    { title: "Ondas Eletromagnéticas e Luz", symbol: "c", lessons: OEM.map(f4) },
+    { title: "Óptica Física", symbol: "a", lessons: OPTICA_FISICA.map(f4) },
+  ];
+}
+
+export function quanticaUfmgModules(find: FindLesson): Module[] {
+  const f4 = f(find, "ufrj-fisica-4");
+  return [
+    {
+      title: "Quântica",
+      symbol: "ψ",
+      lessons: [
+        "propriedades-dos-fotons",
+        "radiacao-do-corpo-negro-e-espalhamento-compton",
+        "espectros-atomicos-e-atomo-de-bohr",
+        "dualidade-onda-particula-e-a-funcao-de-onda",
+        "equacao-de-schrodinger-independente-do-tempo",
+      ].map(f4),
+    },
+  ];
+}
+
+export function mecanicaUfmgModules(find: FindLesson): Module[] {
+  const f1 = f(find, "ufrj-fisica-1");
+  const g = f(find, "ufrrj-fisica-2");
+  return [
+    {
+      title: "Cinemática Retilínea",
+      symbol: "g",
+      lessons: [
+        "velocidade-e-aceleracao",
+        "movimento-retilineo-uniformemente-variado",
+        "movimento-em-duas-ou-tres-dimensoes",
+        "lancamento-horizontal-e-obliquo",
+        "movimento-relativo",
+      ].map(f1),
+    },
+    { title: "Cinemática Angular", symbol: "ω", lessons: ["movimento-circular-uniforme", "movimento-circular-acelerado"].map(f1) },
+    {
+      title: "Leis de Newton",
+      symbol: "F",
+      lessons: ["leis-de-newton", "forcas-peso-normal-e-tracao", "atrito", "forcas-elastica-centripeta-e-de-arraste"].map(f1),
+    },
+    {
+      title: "Energia",
+      symbol: "K",
+      lessons: [
+        "energia-cinetica-e-potencial",
+        "conservacao-de-energia",
+        "trabalho",
+        "forcas-conservativas-e-nao-conservativas",
+        "relacionando-energia-potencial-e-forca",
+      ].map(f1),
+    },
+    {
+      title: "Sistemas de Partículas",
+      symbol: "p",
+      lessons: ["momento-linear-e-impulso", "conservacao-do-momento-linear", "colisoes", "centro-de-massa"].map(f1),
+    },
+    { title: "Dinâmica de Rotação", symbol: "I", lessons: ["momento-de-inercia", "torque", "momento-angular"].map(f1) },
+    {
+      title: "Gravitação",
+      symbol: "G",
+      lessons: ["forca-e-campo-gravitacional", "orbitas-circulares", "energia-em-orbitas-circulares"].map(g),
+    },
+  ];
+}
+
+export function oscilacoesEOndasUfmgModules(find: FindLesson, optica: { espelhos: Lesson; refracao: Lesson }): Module[] {
+  const f2 = f(find, "ufrj-fisica-2");
+  const f4 = f(find, "ufrj-fisica-4");
+  return [
+    { title: "MHS e MHA", symbol: "k", lessons: MHS.map(f2) },
+    { title: "Ondas", symbol: "λ", lessons: ONDAS.map(f2) },
+    {
+      title: "Ondas Eletromagnéticas e Luz",
+      symbol: "c",
+      lessons: ["introducao-a-ondas-eletromagneticas", "polarizacao-da-luz"].map(f4),
+    },
+    { title: "Óptica Geométrica", symbol: "n", lessons: [optica.espelhos, optica.refracao] },
+    { title: "Óptica Física", symbol: "a", lessons: OPTICA_FISICA.map(f4) },
+  ];
+}

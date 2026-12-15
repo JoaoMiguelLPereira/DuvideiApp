@@ -444,8 +444,15 @@ import {
   calculo3UfmgModules,
   calculoVariasVariaveisUfmgModules,
   equacoesDiferenciaisBUfmgModules,
+  eletromagnetismoUfmgModules,
   equacoesDiferenciaisUfmgModules,
+  mecanicaUfmgModules,
+  opticaUfmgModules,
+  oscilacoesEOndasUfmgModules,
+  quanticaUfmgModules,
+  termodinamicaUfmgModules,
 } from "./ufmg/cursos";
+import { espelhosELentes, refracaoEmSuperficiesEsfericas } from "./ufmg/optica-geometrica";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -2491,6 +2498,60 @@ const ufmgCourses: Course[] = [
     summary:
       "Sequências e séries, funções de várias variáveis e integrais duplas e triplas, na ordem da UFMG.",
     modules: calculoVariasVariaveisUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-fundamentos-de-eletromagnetismo",
+    area: "fisica",
+    institution: UFMG,
+    title: "Fundamentos de Eletromagnetismo",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFMG.",
+    modules: eletromagnetismoUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-fundamentos-de-termodinamica",
+    area: "fisica",
+    institution: UFMG,
+    title: "Fundamentos de Termodinâmica",
+    summary:
+      "Fluidos e termodinâmica, na ordem da UFMG.",
+    modules: termodinamicaUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-fundamentos-de-optica",
+    area: "fisica",
+    institution: UFMG,
+    title: "Fundamentos de Óptica",
+    summary:
+      "MHS, ondas, ondas eletromagnéticas e óptica física, na ordem da UFMG.",
+    modules: opticaUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-introducao-a-fisica-quantica",
+    area: "fisica",
+    institution: UFMG,
+    title: "Introdução à Física Quântica",
+    summary:
+      "Fótons, corpo negro, átomo de Bohr, dualidade onda-partícula e equação de Schrödinger, na ordem da UFMG.",
+    modules: quanticaUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-fundamentos-de-mecanica",
+    area: "fisica",
+    institution: UFMG,
+    title: "Fundamentos de Mecânica",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas, rotação e gravitação, na ordem da UFMG.",
+    modules: mecanicaUfmgModules(anyLesson),
+  }),
+  course({
+    slug: "ufmg-fundamentos-de-oscilacoes-e-ondas",
+    area: "fisica",
+    institution: UFMG,
+    title: "Fundamentos de Oscilações e Ondas",
+    summary:
+      "MHS, ondas, ondas eletromagnéticas, óptica geométrica e óptica física, na ordem da UFMG.",
+    modules: oscilacoesEOndasUfmgModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
   }),
 ];
 
