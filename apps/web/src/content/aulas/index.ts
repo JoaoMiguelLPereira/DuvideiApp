@@ -500,7 +500,16 @@ import {
   fisica3UfprModules,
   type UfprExtras,
 } from "./ufpr/cursos";
-import { calculo1UfesModules, calculo2UfesModules, calculo3aUfesModules, calculo3bUfesModules } from "./ufes/cursos";
+import {
+  calculo1UfesModules,
+  calculo2UfesModules,
+  calculo3aUfesModules,
+  calculo3bUfesModules,
+  fisica1UfesModules,
+  fisica2UfesModules,
+  fisica3UfesModules,
+  mecanicaClassicaUfesModules,
+} from "./ufes/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -2985,6 +2994,42 @@ const ufesCourses: Course[] = [
     summary:
       "EDOs, Laplace, sistemas de EDO, séries, séries de potência e série de Fourier, na ordem da UFES.",
     modules: calculo3bUfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-fisica-1",
+    area: "fisica",
+    institution: UFES,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFES.",
+    modules: fisica1UfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-fisica-2",
+    area: "fisica",
+    institution: UFES,
+    title: "Física II",
+    summary:
+      "Gravitação, fluidos, MHS, ondas e termodinâmica, na ordem da UFES.",
+    modules: fisica2UfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-fisica-3",
+    area: "fisica",
+    institution: UFES,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFES.",
+    modules: fisica3UfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-introducao-a-mecanica-classica",
+    area: "fisica",
+    institution: UFES,
+    title: "Introdução à Mecânica Clássica",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas, rotação, gravitação e MHS, na ordem da UFES.",
+    modules: mecanicaClassicaUfesModules(anyLesson),
   }),
 ];
 
