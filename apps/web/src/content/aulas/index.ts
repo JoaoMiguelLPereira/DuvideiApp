@@ -478,6 +478,12 @@ import {
   type UfscarExtras,
 } from "./ufscar/cursos";
 import {
+  basesMatematicasUfabcModules,
+  funcoesDeUmaVariavelUfabcModules,
+  funcoesDeVariasVariaveisUfabcModules,
+  introducaoEdoUfabcModules,
+} from "./ufabc/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -794,6 +800,7 @@ export const institutions: Institution[] = [
   { slug: "emec-575", short: "UFMG" },
   { slug: "emec-594", short: "CEFET/MG" },
   { slug: "emec-7", short: "UFSCar" },
+  { slug: "emec-4925", short: "UFABC" },
 ];
 
 const UFRJ = "emec-586";
@@ -2746,6 +2753,47 @@ const ufscarCourses: Course[] = [
   }),
 ];
 
+const UFABC = "emec-4925";
+
+const ufabcCourses: Course[] = [
+  course({
+    slug: "ufabc-bases-matematicas",
+    area: "calculo",
+    institution: UFABC,
+    title: "Bases Matemáticas",
+    summary:
+      "Lógica, conjuntos, polinômios, equações, funções, inequações e limites, na ordem da UFABC.",
+    modules: basesMatematicasUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-funcoes-de-uma-variavel",
+    area: "calculo",
+    institution: UFABC,
+    title: "Funções de uma Variável",
+    summary:
+      "Derivadas e aplicações, polinômio de Taylor, integrais e aplicações, na ordem da UFABC.",
+    modules: funcoesDeUmaVariavelUfabcModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufabc-funcoes-de-varias-variaveis",
+    area: "calculo",
+    institution: UFABC,
+    title: "Funções de Várias Variáveis",
+    summary:
+      "Curvas e superfícies, funções de várias variáveis e integrais duplas e triplas, na ordem da UFABC.",
+    modules: funcoesDeVariasVariaveisUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-introducao-as-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFABC,
+    title: "Introdução às Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem e sistemas de EDO, na ordem da UFABC.",
+    modules: introducaoEdoUfabcModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2761,6 +2809,7 @@ export const courses: Course[] = [
   ...ufmgCourses,
   ...cefetMgCourses,
   ...ufscarCourses,
+  ...ufabcCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
