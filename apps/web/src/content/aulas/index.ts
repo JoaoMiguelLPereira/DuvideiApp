@@ -400,6 +400,18 @@ import {
   fisicaBModules,
   mecanicaNewtonianaAModules,
 } from "./puc-rio/fisica";
+import {
+  analiseDasVariacoesModules,
+  basesMatematicasModules,
+  cdi1Modules,
+  cdi2Modules,
+  cdi3Modules,
+  edoELaplaceModules,
+  funcoesVetoriaisEIntegraisMultiplasModules,
+  limitesDerivadasIntegraisModules,
+  matematicaBasicaModules,
+  preCalculoModules,
+} from "./estacio/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -704,6 +716,7 @@ export const institutions: Institution[] = [
   { slug: "emec-574", short: "UFRRJ" },
   { slug: "emec-593", short: "CEFET/RJ" },
   { slug: "emec-528", short: "PUC-Rio" },
+  { slug: "emec-163", short: "Estácio" },
 ];
 
 const UFRJ = "emec-586";
@@ -1909,6 +1922,102 @@ const pucRioCourses: Course[] = [
   }),
 ];
 
+const ESTACIO = "emec-163";
+
+/** Matérias da Estácio (UNESA), na divisão de aulas da Estácio, com o conteúdo que já existe. */
+const estacioCourses: Course[] = [
+  course({
+    slug: "estacio-matematica-basica",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Matemática Básica",
+    summary:
+      "Frações, potências, razão e proporção, porcentagem, vetores, triângulos e funções, na ordem da Estácio.",
+    modules: matematicaBasicaModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-pre-calculo",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Pré-Cálculo",
+    summary:
+      "Polinômios, trigonometria, equações, funções e inequações, na ordem da Estácio.",
+    modules: preCalculoModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-limites-derivadas-e-integrais",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Limites, Derivadas e Integrais",
+    summary:
+      "Semana do Cálculo: limites, derivadas e integrais em 7 aulas, na ordem da Estácio.",
+    modules: limitesDerivadasIntegraisModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-edo-e-transformada-de-laplace",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "EDO e Transformada de Laplace",
+    summary:
+      "Semana do Cálculo: EDOs de 1ª e 2ª ordem e Transformada de Laplace, na ordem da Estácio.",
+    modules: edoELaplaceModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-funcoes-vetoriais-varias-variaveis-e-integrais-multiplas",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Funções Vetoriais, de Várias Variáveis e Integrais Múltiplas",
+    summary:
+      "Semana do Cálculo: funções vetoriais, várias variáveis, integrais múltiplas e cálculo vetorial, na ordem da Estácio.",
+    modules: funcoesVetoriaisEIntegraisMultiplasModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-bases-matematicas-para-engenharia",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Bases Matemáticas para Engenharia",
+    summary:
+      "Pré-Cálculo e limites, na ordem da Estácio.",
+    modules: basesMatematicasModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-analise-das-variacoes",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Análise das Variações",
+    summary:
+      "Polinômios, trigonometria, equações e funções, na ordem da Estácio.",
+    modules: analiseDasVariacoesModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Derivadas e aplicações, integrais e aplicações, na ordem da Estácio.",
+    modules: cdi1Modules(anyLesson),
+  }),
+  course({
+    slug: "estacio-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Curvas, várias variáveis, integrais duplas, triplas e de linha, na ordem da Estácio.",
+    modules: cdi2Modules(anyLesson),
+  }),
+  course({
+    slug: "estacio-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: ESTACIO,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "EDOs, Transformada de Laplace, séries e série de Fourier, na ordem da Estácio.",
+    modules: cdi3Modules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -1917,6 +2026,7 @@ export const courses: Course[] = [
   ...ufrrjCourses,
   ...cefetRjCourses,
   ...pucRioCourses,
+  ...estacioCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
