@@ -537,6 +537,7 @@ import {
   fisicaGeral1UfamModules,
   fisicaGeral2UfamModules,
 } from "./ufam/cursos";
+import { fisicaGeral1UfpbModules, fisicaGeral2UfpbModules, fisicaGeral3UfpbModules } from "./ufpb/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -860,6 +861,7 @@ export const institutions: Institution[] = [
   { slug: "emec-6", short: "UFOP" },
   { slug: "emec-56", short: "UNESP" },
   { slug: "emec-4", short: "UFAM" },
+  { slug: "emec-579", short: "UFPB" },
 ];
 
 const UFRJ = "emec-586";
@@ -3251,6 +3253,38 @@ const ufamCourses: Course[] = [
   }),
 ];
 
+const UFPB = "emec-579";
+
+const ufpbCourses: Course[] = [
+  course({
+    slug: "ufpb-fisica-geral-1",
+    area: "fisica",
+    institution: UFPB,
+    title: "Física Geral I",
+    summary:
+      "Vetores, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFPB.",
+    modules: fisicaGeral1UfpbModules(anyLesson),
+  }),
+  course({
+    slug: "ufpb-fisica-geral-2",
+    area: "fisica",
+    institution: UFPB,
+    title: "Física Geral II",
+    summary:
+      "Gravitação, estática, MHS, ondas, fluidos e termodinâmica, na ordem da UFPB.",
+    modules: fisicaGeral2UfpbModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "ufpb-fisica-geral-3",
+    area: "fisica",
+    institution: UFPB,
+    title: "Física Geral III",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFPB.",
+    modules: fisicaGeral3UfpbModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3272,6 +3306,7 @@ export const courses: Course[] = [
   ...ufopCourses,
   ...unespCourses,
   ...ufamCourses,
+  ...ufpbCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
