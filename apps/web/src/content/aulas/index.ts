@@ -656,7 +656,14 @@ import {
   fisica2UtfprModules,
   fisica3UtfprModules,
 } from "./utfpr/cursos";
-import { calculoFundamentalUfcModules, calculoVetorialUfcModules, matematicaAplicadaUfcModules } from "./ufc/cursos";
+import {
+  calculoFundamentalUfcModules,
+  calculoVetorialUfcModules,
+  eletromagnetismoUfcModules,
+  fisicaFundamentalUfcModules,
+  fisicaOndulatoriaUfcModules,
+  matematicaAplicadaUfcModules,
+} from "./ufc/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4308,6 +4315,33 @@ const ufcCourses: Course[] = [
     summary:
       "Funções vetoriais, Taylor, Fourier e integrais duplas, triplas, de linha e de superfície, na ordem da UFC.",
     modules: calculoVetorialUfcModules(anyLesson, taylorTresVariaveis),
+  }),
+  course({
+    slug: "ufc-fisica-fundamental",
+    area: "fisica",
+    institution: UFC,
+    title: "Física Fundamental",
+    summary:
+      "Grandezas físicas, cinemática, Newton, energia, partículas, MHS, gravitação, fluidos e termodinâmica, na ordem da UFC.",
+    modules: fisicaFundamentalUfcModules(anyLesson),
+  }),
+  course({
+    slug: "ufc-fisica-ondulatoria-e-de-particulas",
+    area: "fisica",
+    institution: UFC,
+    title: "Física Ondulatória e de Partículas",
+    summary:
+      "Ondas eletromagnéticas, fenômenos da luz, óptica física, relatividade e quântica, na ordem da UFC.",
+    modules: fisicaOndulatoriaUfcModules(anyLesson),
+  }),
+  course({
+    slug: "ufc-eletromagnetismo",
+    area: "fisica",
+    institution: UFC,
+    title: "Eletromagnetismo",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFC.",
+    modules: eletromagnetismoUfcModules(anyLesson),
   }),
 ];
 
