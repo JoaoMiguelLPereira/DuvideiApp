@@ -647,6 +647,7 @@ import {
   seriesEdUfscModules,
   type UfscExtras,
 } from "./ufsc/cursos";
+import { calculo1UtfprModules, calculo2UtfprModules, calculo3UtfprModules, edoUtfprModules } from "./utfpr/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -981,6 +982,7 @@ export const institutions: Institution[] = [
   { slug: "emec-580", short: "UFPE" },
   { slug: "emec-581", short: "UFRGS" },
   { slug: "emec-585", short: "UFSC" },
+  { slug: "emec-588", short: "UTFPR" },
 ];
 
 const UFRJ = "emec-586";
@@ -4199,6 +4201,47 @@ const ufscCourses: Course[] = [
   }),
 ];
 
+const UTFPR = "emec-588";
+
+const utfprCourses: Course[] = [
+  course({
+    slug: "utfpr-calculo-1",
+    area: "calculo",
+    institution: UTFPR,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UTFPR.",
+    modules: calculo1UtfprModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "utfpr-calculo-2",
+    area: "calculo",
+    institution: UTFPR,
+    title: "Cálculo II",
+    summary:
+      "Funções de várias variáveis e integrais duplas e triplas, na ordem da UTFPR.",
+    modules: calculo2UtfprModules(anyLesson),
+  }),
+  course({
+    slug: "utfpr-calculo-3",
+    area: "calculo",
+    institution: UTFPR,
+    title: "Cálculo III",
+    summary:
+      "Integrais de linha e de superfície, sequências e séries e séries de potência, na ordem da UTFPR.",
+    modules: calculo3UtfprModules(anyLesson),
+  }),
+  course({
+    slug: "utfpr-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UTFPR,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, soluções por séries, série de Fourier e EDPs, na ordem da UTFPR.",
+    modules: edoUtfprModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4231,6 +4274,7 @@ export const courses: Course[] = [
   ...ufpeCourses,
   ...ufrgsCourses,
   ...ufscCourses,
+  ...utfprCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
