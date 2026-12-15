@@ -125,11 +125,11 @@ export function HandleChangeForm({
             : `${rule} O link antigo do seu perfil para de funcionar.`}
         </FieldHint>
         {locked && !premium ? (
-          <FieldHint>
+          <p className="mt-1.5 text-xs">
             <Link href="/premium" className="font-medium text-link-700 hover:underline">
               Com o premium, dá para trocar toda semana →
             </Link>
-          </FieldHint>
+          </p>
         ) : null}
       </div>
 
