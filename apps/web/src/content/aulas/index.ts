@@ -710,6 +710,7 @@ import {
   fisica1UfcgModules,
   fisica2UfcgModules,
 } from "./ufcg/cursos";
+import { calculo1UfmtModules, calculo2UfmtModules, calculo3UfmtModules, calculo4UfmtModules } from "./ufmt/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1051,6 +1052,7 @@ export const institutions: Institution[] = [
   { slug: "emec-694", short: "UFMS" },
   { slug: "emec-569", short: "UFPA" },
   { slug: "emec-2564", short: "UFCG" },
+  { slug: "emec-1", short: "UFMT" },
 ];
 
 const UFRJ = "emec-586";
@@ -4731,6 +4733,47 @@ const ufcgCourses: Course[] = [
   }),
 ];
 
+const UFMT = "emec-1";
+
+const ufmtCourses: Course[] = [
+  course({
+    slug: "ufmt-calculo-1",
+    area: "calculo",
+    institution: UFMT,
+    title: "Cálculo I",
+    summary:
+      "Limites, derivadas e aplicações e integrais, na ordem da UFMT.",
+    modules: calculo1UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-calculo-2",
+    area: "calculo",
+    institution: UFMT,
+    title: "Cálculo II",
+    summary:
+      "Integrais, sequências e séries e séries de potência, na ordem da UFMT.",
+    modules: calculo2UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-calculo-3",
+    area: "calculo",
+    institution: UFMT,
+    title: "Cálculo III",
+    summary:
+      "Funções de várias variáveis e integrais duplas e triplas, na ordem da UFMT.",
+    modules: calculo3UfmtModules(anyLesson),
+  }),
+  course({
+    slug: "ufmt-calculo-4",
+    area: "calculo",
+    institution: UFMT,
+    title: "Cálculo IV",
+    summary:
+      "Integrais de linha, EDOs de 1ª e 2ª ordem, série de Fourier e Transformada de Laplace, na ordem da UFMT.",
+    modules: calculo4UfmtModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4770,6 +4813,7 @@ export const courses: Course[] = [
   ...ufmsCourses,
   ...ufpaCourses,
   ...ufcgCourses,
+  ...ufmtCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
