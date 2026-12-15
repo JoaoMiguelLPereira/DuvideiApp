@@ -656,6 +656,7 @@ import {
   fisica2UtfprModules,
   fisica3UtfprModules,
 } from "./utfpr/cursos";
+import { calculoFundamentalUfcModules, calculoVetorialUfcModules, matematicaAplicadaUfcModules } from "./ufc/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -991,6 +992,7 @@ export const institutions: Institution[] = [
   { slug: "emec-581", short: "UFRGS" },
   { slug: "emec-585", short: "UFSC" },
   { slug: "emec-588", short: "UTFPR" },
+  { slug: "emec-583", short: "UFC" },
 ];
 
 const UFRJ = "emec-586";
@@ -4277,6 +4279,38 @@ const utfprCourses: Course[] = [
   }),
 ];
 
+const UFC = "emec-583";
+
+const ufcCourses: Course[] = [
+  course({
+    slug: "ufc-matematica-aplicada",
+    area: "calculo",
+    institution: UFC,
+    title: "Matemática Aplicada",
+    summary:
+      "EDOs, sistemas de EDO, Laplace, séries, séries de potência, série de Fourier e EDPs, na ordem da UFC.",
+    modules: matematicaAplicadaUfcModules(anyLesson),
+  }),
+  course({
+    slug: "ufc-calculo-fundamental",
+    area: "calculo",
+    institution: UFC,
+    title: "Cálculo Fundamental",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações e curvas e superfícies, na ordem da UFC.",
+    modules: calculoFundamentalUfcModules(anyLesson),
+  }),
+  course({
+    slug: "ufc-calculo-vetorial-aplicado",
+    area: "calculo",
+    institution: UFC,
+    title: "Cálculo Vetorial Aplicado",
+    summary:
+      "Funções vetoriais, Taylor, Fourier e integrais duplas, triplas, de linha e de superfície, na ordem da UFC.",
+    modules: calculoVetorialUfcModules(anyLesson, taylorTresVariaveis),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4310,6 +4344,7 @@ export const courses: Course[] = [
   ...ufrgsCourses,
   ...ufscCourses,
   ...utfprCourses,
+  ...ufcCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
