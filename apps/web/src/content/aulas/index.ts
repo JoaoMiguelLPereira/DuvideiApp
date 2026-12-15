@@ -537,7 +537,15 @@ import {
   fisicaGeral1UfamModules,
   fisicaGeral2UfamModules,
 } from "./ufam/cursos";
-import { fisicaGeral1UfpbModules, fisicaGeral2UfpbModules, fisicaGeral3UfpbModules } from "./ufpb/cursos";
+import {
+  cdi1UfpbModules,
+  cdi2UfpbModules,
+  cdi3UfpbModules,
+  fisicaGeral1UfpbModules,
+  fisicaGeral2UfpbModules,
+  fisicaGeral3UfpbModules,
+  seriesEdoUfpbModules,
+} from "./ufpb/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3256,6 +3264,42 @@ const ufamCourses: Course[] = [
 const UFPB = "emec-579";
 
 const ufpbCourses: Course[] = [
+  course({
+    slug: "ufpb-series-e-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFPB,
+    title: "Séries e Equações Diferenciais Ordinárias",
+    summary:
+      "Sequências e séries, séries de potência, série de Fourier e EDOs de 1ª e 2ª ordem, na ordem da UFPB.",
+    modules: seriesEdoUfpbModules(anyLesson),
+  }),
+  course({
+    slug: "ufpb-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UFPB,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações de derivadas, na ordem da UFPB.",
+    modules: cdi1UfpbModules(anyLesson),
+  }),
+  course({
+    slug: "ufpb-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UFPB,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Integrais e aplicações, funções de várias variáveis, funções vetoriais e polinômio de Taylor, na ordem da UFPB.",
+    modules: cdi2UfpbModules(anyLesson, taylorTresVariaveis),
+  }),
+  course({
+    slug: "ufpb-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UFPB,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície, na ordem da UFPB.",
+    modules: cdi3UfpbModules(anyLesson),
+  }),
   course({
     slug: "ufpb-fisica-geral-1",
     area: "fisica",

@@ -126,3 +126,153 @@ export function fisicaGeral3UfpbModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------- Cálculo
+
+export function seriesEdoUfpbModules(find: FindLesson): Module[] {
+  const c4 = f(find, "ufrj-calculo-4");
+  const edo = f(find, "uerj-equacoes-diferenciais");
+  return [
+    {
+      title: "Sequências e Séries",
+      symbol: "aₙ",
+      lessons: [
+        "calculo-do-limite-de-uma-sequencia",
+        "introducao-as-series",
+        "criterios-para-convergencia-de-series-parte-1",
+        "criterios-para-convergencia-de-series-parte-2",
+      ].map(c4),
+    },
+    { title: "Série de Potência", symbol: "Σ", lessons: ["series-de-potencia", "serie-de-taylor-e-de-maclaurin"].map(c4) },
+    { title: "Série de Fourier e EDP", symbol: "uₓₓ", lessons: [c4("serie-de-fourier")] },
+    {
+      title: "EDO de 1ª Ordem",
+      symbol: "y'",
+      lessons: ["introducao-as-edos-de-1a-ordem", "edos-de-1a-ordem-classicas", "outras-edos-de-1a-ordem"].map(edo),
+    },
+    {
+      title: "EDO de 2ª Ordem",
+      symbol: "y''",
+      lessons: [
+        "edo-de-2a-ordem-homogenea",
+        "edo-de-2a-ordem-nao-homogenea",
+        "edo-de-2a-ordem-conceitos-adicionais",
+        "edo-de-ordem-superior",
+        "aplicacao-de-edo-de-segunda-ordem",
+      ].map(edo),
+    },
+  ];
+}
+
+export function cdi1UfpbModules(find: FindLesson): Module[] {
+  const c1 = f(find, "uerj-calculo-1");
+  return [
+    { title: "Pré-Cálculo", symbol: "f(x)", lessons: ["conjuntos", "equacoes", "funcoes"].map(c1) },
+    {
+      title: "Limites",
+      symbol: "∞",
+      lessons: ["introducao-aos-limites", "como-sair-de-indeterminacoes", "continuidade", "assintotas"].map(c1),
+    },
+    { title: "Derivadas", symbol: "x'", lessons: ["introducao-as-derivadas", "derivadas-de-funcoes", "tecnicas-de-derivacao"].map(c1) },
+    {
+      title: "Aplicação de Derivadas",
+      symbol: "dx",
+      lessons: [
+        "regra-de-lhopital",
+        "taxa-de-variacao-e-taxas-relacionadas",
+        "crescimento-e-decrescimento",
+        "esboco-de-grafico",
+        "otimizacao",
+        "teorema-do-valor-medio",
+      ].map(c1),
+    },
+  ];
+}
+
+export function cdi2UfpbModules(find: FindLesson, taylorTresVariaveis: Lesson): Module[] {
+  const c1 = f(find, "uerj-calculo-1");
+  const c2 = f(find, "uerj-calculo-2");
+  const c3 = f(find, "uerj-calculo-3");
+  return [
+    {
+      title: "Integrais",
+      symbol: "∫",
+      lessons: [
+        "introducao-a-integral",
+        "teorema-fundamental-do-calculo",
+        "metodos-de-integracao-parte-1",
+        "tecnicas-de-integracao",
+        "integrais-improprias",
+      ].map(c1),
+    },
+    { title: "Aplicação de Integrais", symbol: "∫dV", lessons: ["calculo-de-areas", "calculo-de-volumes", "comprimento-de-arco"].map(c2) },
+    {
+      title: "Funções de Várias Variáveis",
+      symbol: "(x,y)",
+      lessons: [
+        "introducao-as-funcoes-de-varias-variaveis",
+        "funcoes-de-duas-variaveis",
+        "funcoes-de-tres-variaveis",
+        "limite-de-funcoes-de-varias-variaveis",
+        "limites-tecnicas-de-resolucao",
+        "continuidade-de-funcoes-de-varias-variaveis",
+        "derivadas-parciais-e-vetor-gradiente",
+        "diferenciabilidade",
+        "regra-da-cadeia",
+        "plano-tangente",
+        "reta-normal",
+        "derivadas-direcionais",
+        "pontos-criticos-de-funcoes-de-varias-variaveis",
+        "maximo-e-minimo-globais-de-funcoes-de-varias-variaveis",
+        "multiplicadores-de-lagrange",
+      ].map(c2),
+    },
+    { title: "Funções Vetoriais", symbol: "F", lessons: ["teorema-da-funcao-inversa", "teorema-da-funcao-implicita"].map(c3) },
+    {
+      title: "Polinômio de Taylor",
+      symbol: "Pₙ",
+      lessons: [
+        { ...c1("serie-de-taylor-e-de-maclaurin"), title: "Polinômio de Taylor de Uma Variável" },
+        { ...c2("aproximacao-de-funcoes-de-varias-variaveis"), title: "Polinômio de Taylor de Duas Variáveis" },
+        taylorTresVariaveis,
+      ],
+    },
+  ];
+}
+
+export function cdi3UfpbModules(find: FindLesson): Module[] {
+  const c3 = f(find, "uerj-calculo-3");
+  return [
+    {
+      title: "Integrais Duplas",
+      symbol: "∬",
+      lessons: [
+        "introducao-as-integrais-duplas",
+        "metodos-de-resolucao-de-integrais-duplas-parte-1",
+        "metodos-de-resolucao-de-integrais-duplas-parte-2",
+        "aplicacoes-de-integrais-duplas",
+      ].map(c3),
+    },
+    {
+      title: "Integrais Triplas",
+      symbol: "∭",
+      lessons: ["introducao-as-integrais-triplas", "metodos-de-resolucao-de-integrais-triplas", "aplicacao-de-integrais-triplas"].map(c3),
+    },
+    {
+      title: "Integrais de Linha",
+      symbol: "∮",
+      lessons: [
+        "parametrizacao-de-curvas-para-integrais-de-linha",
+        "integral-de-linha-caso-escalar",
+        "integral-de-linha-caso-vetorial",
+        "teorema-de-green",
+        "campo-conservativo",
+      ].map(c3),
+    },
+    {
+      title: "Integrais de Superfície",
+      symbol: "∯",
+      lessons: ["parametrizacao-de-superficies", "integral-de-superficie-metodo-direto", "teorema-de-stokes", "teorema-de-gauss"].map(c3),
+    },
+  ];
+}
