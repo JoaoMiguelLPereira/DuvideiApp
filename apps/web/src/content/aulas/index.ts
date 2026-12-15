@@ -546,6 +546,7 @@ import {
   fisicaGeral3UfpbModules,
   seriesEdoUfpbModules,
 } from "./ufpb/cursos";
+import { calculo1UfpiModules, calculo2UfpiModules, calculo3UfpiModules, edoUfpiModules } from "./ufpi/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -870,6 +871,7 @@ export const institutions: Institution[] = [
   { slug: "emec-56", short: "UNESP" },
   { slug: "emec-4", short: "UFAM" },
   { slug: "emec-579", short: "UFPB" },
+  { slug: "emec-5", short: "UFPI" },
 ];
 
 const UFRJ = "emec-586";
@@ -3329,6 +3331,47 @@ const ufpbCourses: Course[] = [
   }),
 ];
 
+const UFPI = "emec-5";
+
+const ufpiCourses: Course[] = [
+  course({
+    slug: "ufpi-calculo-1",
+    area: "calculo",
+    institution: UFPI,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFPI.",
+    modules: calculo1UfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-calculo-2",
+    area: "calculo",
+    institution: UFPI,
+    title: "Cálculo II",
+    summary:
+      "Curvas, funções de várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFPI.",
+    modules: calculo2UfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-calculo-3",
+    area: "calculo",
+    institution: UFPI,
+    title: "Cálculo III",
+    summary:
+      "Sequências e séries, séries de potência e série de Fourier, na ordem da UFPI.",
+    modules: calculo3UfpiModules(anyLesson),
+  }),
+  course({
+    slug: "ufpi-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFPI,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, Transformada de Laplace e soluções por séries, na ordem da UFPI.",
+    modules: edoUfpiModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3351,6 +3394,7 @@ export const courses: Course[] = [
   ...unespCourses,
   ...ufamCourses,
   ...ufpbCourses,
+  ...ufpiCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
