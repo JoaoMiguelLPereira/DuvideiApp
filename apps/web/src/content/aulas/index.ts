@@ -599,6 +599,7 @@ import {
   fisica2UfbaModules,
   fisica3UfbaModules,
 } from "./ufba/cursos";
+import { fisicaClassica1UfrnModules, fisicaClassica2UfrnModules, fisicaClassica3UfrnModules } from "./ufrn/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -929,6 +930,7 @@ export const institutions: Institution[] = [
   { slug: "emec-577", short: "Ufal" },
   { slug: "emec-8", short: "UFV" },
   { slug: "emec-578", short: "UFBA" },
+  { slug: "emec-570", short: "UFRN" },
 ];
 
 const UFRJ = "emec-586";
@@ -3784,6 +3786,38 @@ const ufbaCourses: Course[] = [
   }),
 ];
 
+const UFRN = "emec-570";
+
+const ufrnCourses: Course[] = [
+  course({
+    slug: "ufrn-introducao-a-fisica-classica-1",
+    area: "fisica",
+    institution: UFRN,
+    title: "Introdução à Física Clássica I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas, rotação e MHS, na ordem da UFRN.",
+    modules: fisicaClassica1UfrnModules(anyLesson),
+  }),
+  course({
+    slug: "ufrn-introducao-a-fisica-classica-2",
+    area: "fisica",
+    institution: UFRN,
+    title: "Introdução à Física Clássica II",
+    summary:
+      "Fluidos, MHS, ondas e termodinâmica, na ordem da UFRN.",
+    modules: fisicaClassica2UfrnModules(anyLesson),
+  }),
+  course({
+    slug: "ufrn-introducao-a-fisica-classica-3",
+    area: "fisica",
+    institution: UFRN,
+    title: "Introdução à Física Clássica III",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFRN.",
+    modules: fisicaClassica3UfrnModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3812,6 +3846,7 @@ export const courses: Course[] = [
   ...ufalCourses,
   ...ufvCourses,
   ...ufbaCourses,
+  ...ufrnCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
