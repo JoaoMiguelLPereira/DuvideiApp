@@ -6,6 +6,7 @@ import { formatDuration, MAX_MESSAGE_NOTE } from "@respondeaki/core";
 
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
+import { DUEL_QUESTIONS, DUEL_SECONDS, formatDuelSeconds, type DuelCourse } from "@/lib/duels";
 import { cn } from "@/lib/utils";
 import type { ShareableSession } from "@/server/messages";
 
@@ -15,7 +16,7 @@ export type StudyPayload =
   | { kind: "SESSION"; sessionId: string; text: string }
   | { kind: "INVITE"; subjectId: string | null; at: string | null; text: string };
 
-type Panel = "menu" | "session" | "invite" | null;
+type Panel = "menu" | "session" | "invite" | "duel" | null;
 
 /** "2026-12-04T15:30" no fuso do aparelho, para o <input type="datetime-local">. */
 function toLocalInput(date: Date): string {
@@ -33,19 +34,25 @@ function nextFullHour(): Date {
 
 /**
  * Botão "+" ao lado da caixa de texto: compartilhar uma sessão de estudo
- * concluída ou chamar a pessoa para estudar.
+ * concluída, chamar a pessoa para estudar ou desafiar para um duelo.
  */
 export function StudyAttach({
   otherFirstName,
   subjects,
   disabled,
   onSend,
+  duelCourses = [],
+  onDuel,
 }: {
   otherFirstName: string;
   subjects: SubjectOption[];
   disabled: boolean;
   /** devolve o erro, ou null quando enviou */
   onSend: (payload: StudyPayload) => Promise<string | null>;
+  /** matérias com questões para duelo */
+  duelCourses?: DuelCourse[];
+  /** desafia para um duelo; devolve o erro, ou null quando enviou */
+  onDuel?: (course: string, seconds: number) => Promise<string | null>;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -63,6 +70,23 @@ export function StudyAttach({
   const [when, setWhen] = useState(() => toLocalInput(nextFullHour()));
 
   const [note, setNote] = useState("");
+
+  // duelo
+  const [duelCourse, setDuelCourse] = useState(duelCourses[0]?.slug ?? "");
+  const [duelSeconds, setDuelSeconds] = useState<number>(DUEL_SECONDS[0]);
+
+  async function submitDuel() {
+    if (!onDuel || !duelCourse) return;
+    setSending(true);
+    setError(null);
+    const failure = await onDuel(duelCourse, duelSeconds);
+    setSending(false);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    setPanel(null);
+  }
 
   useEffect(() => {
     if (!panel) return;
@@ -195,7 +219,100 @@ export function StudyAttach({
               </>
             }
           />
+          {onDuel && duelCourses.length > 0 ? (
+            <MenuItem
+              title="Duelo de questões"
+              hint={`Desafie ${otherFirstName}: quem acertar mais vence`}
+              onClick={() => open("duel")}
+              icon={
+                <>
+                  <path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" />
+                  <path d="M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" />
+                </>
+              }
+            />
+          ) : null}
         </div>
+      ) : null}
+
+      {panel === "duel" ? (
+        <section
+          aria-label="Desafiar para um duelo"
+          className="absolute bottom-full left-0 z-30 mb-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface p-4 shadow-xl ring-1 ring-ink-200"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink-900">
+              Desafiar {otherFirstName}
+            </h2>
+            <button
+              type="button"
+              className="text-xs font-medium text-link-700 hover:underline"
+              onClick={() => open("menu")}
+            >
+              Voltar
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            <label className="block text-xs font-medium text-ink-600">
+              Matéria
+              <Select
+                className="mt-1 h-10"
+                value={duelCourse}
+                onChange={(event) => setDuelCourse(event.target.value)}
+              >
+                {duelCourses.map((course) => (
+                  <option key={course.slug} value={course.slug}>
+                    {course.title}
+                  </option>
+                ))}
+              </Select>
+            </label>
+
+            <fieldset>
+              <legend className="text-xs font-medium text-ink-600">Tempo por questão</legend>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                {DUEL_SECONDS.map((seconds) => (
+                  <button
+                    key={seconds}
+                    type="button"
+                    aria-pressed={duelSeconds === seconds}
+                    onClick={() => setDuelSeconds(seconds)}
+                    className={cn(
+                      "h-9 rounded-xl text-sm font-medium ring-1 ring-inset transition-colors",
+                      duelSeconds === seconds
+                        ? "bg-ink-900 text-ink-50 ring-ink-900"
+                        : "text-ink-700 ring-ink-200 hover:bg-ink-50",
+                    )}
+                  >
+                    {formatDuelSeconds(seconds)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <p className="text-xs text-ink-500">
+              {DUEL_QUESTIONS} questões iguais para os dois. Cada questão fecha quando os
+              dois respondem ou o tempo acaba. Empatou? Morte súbita: quem errar sozinho
+              perde. O convite vale 10 minutos.
+            </p>
+          </div>
+
+          {error ? (
+            <p role="alert" className="mt-2 text-xs text-red-700">
+              {error}
+            </p>
+          ) : null}
+
+          <Button
+            className="mt-3 w-full"
+            size="sm"
+            disabled={sending || !duelCourse}
+            onClick={() => void submitDuel()}
+          >
+            {sending ? "Enviando..." : "Mandar desafio ⚔️"}
+          </Button>
+        </section>
       ) : null}
 
       {panel === "session" || panel === "invite" ? (

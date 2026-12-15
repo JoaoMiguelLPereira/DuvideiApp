@@ -29,7 +29,7 @@ export type NotificationItem = {
   href: string;
 };
 
-export type MessageKind = "TEXT" | "SESSION" | "INVITE" | "INVITE_REPLY";
+export type MessageKind = "TEXT" | "SESSION" | "INVITE" | "INVITE_REPLY" | "DUEL";
 export type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED";
 
 /** Sessão de estudo compartilhada na conversa. */
@@ -60,6 +60,8 @@ export type MessageItem = {
     /** depois disso o convite não pode mais ser respondido */
     expiresAt: string;
   };
+  /** DUEL: null se o duelo foi apagado */
+  duel?: { id: string } | null;
   /** INVITE_REPLY */
   reply?: { inviteId: string | null; accepted: boolean };
 };

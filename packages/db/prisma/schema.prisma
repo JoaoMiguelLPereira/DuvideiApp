@@ -236,6 +236,8 @@ model User {
   sentMessages     Message[]                @relation("MessageSender")
   receivedMessages Message[]                @relation("MessageRecipient")
   premiumPayments  PremiumPayment[]
+  duelsChallenged  Duel[]                   @relation("DuelChallenger")
+  duelsReceived    Duel[]                   @relation("DuelOpponent")
   premiumSubs      PremiumSubscription[]
   tasksCreated     ModerationTask[]         @relation("ModerationTaskCreator")
   tasksDone        ModerationTask[]         @relation("ModerationTaskDoneBy")
@@ -739,6 +741,8 @@ enum MessageKind {
   INVITE
   /// resposta a um convite: aceito ou recusado
   INVITE_REPLY
+  /// desafio para um duelo de questões (o estado fica em Duel)
+  DUEL
 }
 
 enum InviteStatus {
@@ -767,11 +771,14 @@ model Message {
   inviteStatus InviteStatus?
   /// INVITE_REPLY: o convite respondido
   replyToId    String?
+  /// DUEL: o duelo desafiado nesta mensagem
+  duelId       String?       @unique
 
   conversation Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
   recipient    User          @relation("MessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   session      StudySession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  duel         Duel?         @relation(fields: [duelId], references: [id], onDelete: SetNull)
   subject      Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   replyTo      Message?      @relation("InviteReply", fields: [replyToId], references: [id], onDelete: SetNull)
   replies      Message[]     @relation("InviteReply")
@@ -1070,4 +1077,68 @@ model PremiumPayment {
 
   @@index([userId, status])
   @@index([subscriptionId])
+}
+
+// ---------------------------------------------------------------------------
+// Duelos de questões (chamados pelo chat)
+// ---------------------------------------------------------------------------
+
+enum DuelStatus {
+  /// esperando o outro aceitar (vale 10 minutos)
+  PENDING
+  ACTIVE
+  FINISHED
+  DECLINED
+  EXPIRED
+  CANCELED
+}
+
+/// Duelo entre duas pessoas: 5 questões de múltipla escolha da mesma matéria;
+/// empate vai para morte súbita. As questões vêm das provas anteriores
+/// (`content/provas`), guardadas pela chave "slugDaProva:posição".
+model Duel {
+  id                 String     @id @default(cuid())
+  challengerId       String
+  opponentId         String
+  /// slug do curso das provas, ex.: "ufrj-calculo-1"
+  courseSlug         String
+  /// 60, 180 ou 300
+  secondsPerQuestion Int
+  status             DuelStatus @default(PENDING)
+  challengerScore    Int        @default(0)
+  opponentScore      Int        @default(0)
+  /// null com o duelo acabado = empate
+  winnerId           String?
+  createdAt          DateTime   @default(now())
+  /// até quando o convite pode ser aceito
+  expiresAt          DateTime
+  startedAt          DateTime?
+  finishedAt         DateTime?
+
+  challenger User        @relation("DuelChallenger", fields: [challengerId], references: [id], onDelete: Cascade)
+  opponent   User        @relation("DuelOpponent", fields: [opponentId], references: [id], onDelete: Cascade)
+  rounds     DuelRound[]
+  message    Message?
+
+  @@index([challengerId, opponentId, status])
+  @@index([opponentId, challengerId, status])
+}
+
+/// Uma questão do duelo. Fecha quando os dois respondem ou o tempo acaba
+/// (quem não respondeu, errou).
+model DuelRound {
+  duelId               String
+  number               Int
+  questionKey          String
+  startedAt            DateTime
+  deadline             DateTime
+  challengerAnswer     Int?
+  challengerAnsweredAt DateTime?
+  opponentAnswer       Int?
+  opponentAnsweredAt   DateTime?
+  closedAt             DateTime?
+
+  duel Duel @relation(fields: [duelId], references: [id], onDelete: Cascade)
+
+  @@id([duelId, number])
 }
