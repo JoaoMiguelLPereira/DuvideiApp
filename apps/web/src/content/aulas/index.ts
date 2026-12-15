@@ -758,7 +758,12 @@ import {
   fisicaGeral2PucMinasModules,
   fisicaGeral3PucMinasModules,
 } from "./puc-minas/cursos";
-import { eletricidadePucprModules, fisicaDoMovimentoPucprModules } from "./pucpr/cursos";
+import {
+  eletricidadePucprModules,
+  fisicaDoMovimentoPucprModules,
+  modelagemAvancadaPucprModules,
+  modelagemPucprModules,
+} from "./pucpr/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -5143,6 +5148,24 @@ const pucMinasCourses: Course[] = [
 const PUCPR = "emec-10";
 
 const pucprCourses: Course[] = [
+  course({
+    slug: "pucpr-modelagem-de-sistemas",
+    area: "calculo",
+    institution: PUCPR,
+    title: "Modelagem de Sistemas",
+    summary:
+      "Integrais, soma de Riemann, PVI e aplicações de integrais, na ordem da PUCPR.",
+    modules: modelagemPucprModules(anyLesson),
+  }),
+  course({
+    slug: "pucpr-modelagem-avancada-de-sistemas",
+    area: "calculo",
+    institution: PUCPR,
+    title: "Modelagem Avançada de Sistemas",
+    summary:
+      "Quádricas, várias variáveis, integrais duplas e triplas, EDOs e Laplace, na ordem da PUCPR.",
+    modules: modelagemAvancadaPucprModules(anyLesson),
+  }),
   course({
     slug: "pucpr-fisica-do-movimento",
     area: "fisica",
