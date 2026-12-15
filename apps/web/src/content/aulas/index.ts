@@ -764,7 +764,13 @@ import {
   modelagemAvancadaPucprModules,
   modelagemPucprModules,
 } from "./pucpr/cursos";
-import { fisica1ImeModules, fisica2ImeModules } from "./ime/cursos";
+import {
+  calculo1ImeModules,
+  calculo2ImeModules,
+  calculo3ImeModules,
+  fisica1ImeModules,
+  fisica2ImeModules,
+} from "./ime/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -5191,6 +5197,33 @@ const pucprCourses: Course[] = [
 const IME = "emec-633";
 
 const imeCourses: Course[] = [
+  course({
+    slug: "ime-calculo-1",
+    area: "calculo",
+    institution: IME,
+    title: "Cálculo 1",
+    summary:
+      "Limites, derivadas e aplicações, integrais, séries, Taylor e aplicações de integrais, na ordem do IME.",
+    modules: calculo1ImeModules(anyLesson),
+  }),
+  course({
+    slug: "ime-calculo-2",
+    area: "calculo",
+    institution: IME,
+    title: "Cálculo 2",
+    summary:
+      "Várias variáveis, integrais duplas e triplas, curvas, funções vetoriais e integrais de linha e de superfície, na ordem do IME.",
+    modules: calculo2ImeModules(anyLesson),
+  }),
+  course({
+    slug: "ime-calculo-3",
+    area: "calculo",
+    institution: IME,
+    title: "Cálculo 3",
+    summary:
+      "Séries, séries de potência, EDOs, sistemas de EDO, Laplace, série de Fourier e EDPs, na ordem do IME.",
+    modules: calculo3ImeModules(anyLesson, fourierTopicosAvancados),
+  }),
   course({
     slug: "ime-fisica-1",
     area: "fisica",
