@@ -739,7 +739,15 @@ import {
   fenomenosMecanicosUfmaModules,
   oscilatoriosUfmaModules,
 } from "./ufma/cursos";
-import { cdi1UemModules, cdi2UemModules, cdi3UemModules } from "./uem/cursos";
+import {
+  cdi1UemModules,
+  cdi2UemModules,
+  cdi3UemModules,
+  fisica1UemModules,
+  fisica2UemModules,
+  fisica3UemModules,
+  type UemFisicaExtras,
+} from "./uem/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4979,6 +4987,12 @@ const ufmaCourses: Course[] = [
 
 const UEM = "emec-57";
 
+const uemFisica: UemFisicaExtras = {
+  equilibrio2D3D: equilibrioEmCorpos2D3D,
+  espelhos: espelhosELentes,
+  refracao: refracaoEmSuperficiesEsfericas,
+};
+
 const uemCourses: Course[] = [
   course({
     slug: "uem-calculo-diferencial-e-integral-1",
@@ -5006,6 +5020,33 @@ const uemCourses: Course[] = [
     summary:
       "EDOs, sistemas de EDO, Laplace, séries, séries de potência, série de Fourier e EDPs, na ordem da UEM.",
     modules: cdi3UemModules(anyLesson),
+  }),
+  course({
+    slug: "uem-fisica-1",
+    area: "fisica",
+    institution: UEM,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UEM.",
+    modules: fisica1UemModules(anyLesson),
+  }),
+  course({
+    slug: "uem-fisica-2",
+    area: "fisica",
+    institution: UEM,
+    title: "Física 2",
+    summary:
+      "Estática, MHS, gravitação, fluidos, termodinâmica, ondas e óptica, na ordem da UEM.",
+    modules: fisica2UemModules(anyLesson, uemFisica),
+  }),
+  course({
+    slug: "uem-fisica-3",
+    area: "fisica",
+    institution: UEM,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UEM.",
+    modules: fisica3UemModules(anyLesson),
   }),
 ];
 
