@@ -520,7 +520,16 @@ import {
   introducaoEdoUfopModules,
 } from "./ufop/cursos";
 import { equilibrioEmCorpos2D3D } from "./unicamp/equilibrio-2d-3d";
-import { cdi1UnespModules, cdi2UnespModules, cdi3UnespModules, cdi4UnespModules, type UnespExtras } from "./unesp/cursos";
+import {
+  cdi1UnespModules,
+  cdi2UnespModules,
+  cdi3UnespModules,
+  cdi4UnespModules,
+  fisica1UnespModules,
+  fisica2UnespModules,
+  fisica3UnespModules,
+  type UnespExtras,
+} from "./unesp/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3154,6 +3163,33 @@ const unespCourses: Course[] = [
     summary:
       "Integrais duplas e triplas, funções vetoriais e integrais de linha e de superfície, na ordem da UNESP.",
     modules: cdi4UnespModules(anyLesson),
+  }),
+  course({
+    slug: "unesp-fisica-1",
+    area: "fisica",
+    institution: UNESP,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia e sistemas de partículas, na ordem da UNESP.",
+    modules: fisica1UnespModules(anyLesson),
+  }),
+  course({
+    slug: "unesp-fisica-2",
+    area: "fisica",
+    institution: UNESP,
+    title: "Física II",
+    summary:
+      "Movimento circular, rotação, MHS, fluidos e termodinâmica, na ordem da UNESP.",
+    modules: fisica2UnespModules(anyLesson),
+  }),
+  course({
+    slug: "unesp-fisica-3",
+    area: "fisica",
+    institution: UNESP,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos, magnetismo, ondas eletromagnéticas e óptica geométrica e física, na ordem da UNESP.",
+    modules: fisica3UnespModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
   }),
 ];
 
