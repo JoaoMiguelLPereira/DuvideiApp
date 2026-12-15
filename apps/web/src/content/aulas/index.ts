@@ -647,7 +647,15 @@ import {
   seriesEdUfscModules,
   type UfscExtras,
 } from "./ufsc/cursos";
-import { calculo1UtfprModules, calculo2UtfprModules, calculo3UtfprModules, edoUtfprModules } from "./utfpr/cursos";
+import {
+  calculo1UtfprModules,
+  calculo2UtfprModules,
+  calculo3UtfprModules,
+  edoUtfprModules,
+  fisica1UtfprModules,
+  fisica2UtfprModules,
+  fisica3UtfprModules,
+} from "./utfpr/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4239,6 +4247,33 @@ const utfprCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO, soluções por séries, série de Fourier e EDPs, na ordem da UTFPR.",
     modules: edoUtfprModules(anyLesson),
+  }),
+  course({
+    slug: "utfpr-fisica-1",
+    area: "fisica",
+    institution: UTFPR,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UTFPR.",
+    modules: fisica1UtfprModules(anyLesson),
+  }),
+  course({
+    slug: "utfpr-fisica-2",
+    area: "fisica",
+    institution: UTFPR,
+    title: "Física II",
+    summary:
+      "Gravitação, MHS, ondas, óptica geométrica, fluidos e termodinâmica, na ordem da UTFPR.",
+    modules: fisica2UtfprModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
+  }),
+  course({
+    slug: "utfpr-fisica-3",
+    area: "fisica",
+    institution: UTFPR,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UTFPR.",
+    modules: fisica3UtfprModules(anyLesson),
   }),
 ];
 
