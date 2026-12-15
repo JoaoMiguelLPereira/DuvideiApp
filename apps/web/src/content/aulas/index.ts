@@ -555,7 +555,16 @@ import {
   fisica2UfpiModules,
   fisica3UfpiModules,
 } from "./ufpi/cursos";
-import { fisica1UfgModules, fisica2UfgModules, fisica3UfgModules } from "./ufg/cursos";
+import {
+  calculo1aUfgModules,
+  calculo2aUfgModules,
+  calculo2bUfgModules,
+  calculo3aUfgModules,
+  edoUfgModules,
+  fisica1UfgModules,
+  fisica2UfgModules,
+  fisica3UfgModules,
+} from "./ufg/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3412,6 +3421,51 @@ const ufpiCourses: Course[] = [
 const UFG = "emec-584";
 
 const ufgCourses: Course[] = [
+  course({
+    slug: "ufg-calculo-1a",
+    area: "calculo",
+    institution: UFG,
+    title: "Cálculo 1A",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, séries de potência, integrais e aplicações, na ordem da UFG.",
+    modules: calculo1aUfgModules(anyLesson),
+  }),
+  course({
+    slug: "ufg-calculo-2a",
+    area: "calculo",
+    institution: UFG,
+    title: "Cálculo 2A",
+    summary:
+      "Séries, séries de potência, curvas e superfícies, várias variáveis e integrais duplas e triplas, na ordem da UFG.",
+    modules: calculo2aUfgModules(anyLesson),
+  }),
+  course({
+    slug: "ufg-calculo-2b",
+    area: "calculo",
+    institution: UFG,
+    title: "Cálculo 2B",
+    summary:
+      "Integrais, soma de Riemann, cálculo de áreas e limites, na ordem da UFG.",
+    modules: calculo2bUfgModules(anyLesson),
+  }),
+  course({
+    slug: "ufg-calculo-3a",
+    area: "calculo",
+    institution: UFG,
+    title: "Cálculo 3A",
+    summary:
+      "Integrais de linha e de superfície e sequências e séries, na ordem da UFG.",
+    modules: calculo3aUfgModules(anyLesson),
+  }),
+  course({
+    slug: "ufg-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFG,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, soluções por séries e Transformada de Laplace, na ordem da UFG.",
+    modules: edoUfgModules(anyLesson),
+  }),
   course({
     slug: "ufg-fisica-1",
     area: "fisica",
