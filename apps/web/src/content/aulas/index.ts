@@ -495,6 +495,9 @@ import {
   cdi1UfprModules,
   cdi2UfprModules,
   cdi3UfprModules,
+  fisica1UfprModules,
+  fisica2UfprModules,
+  fisica3UfprModules,
   type UfprExtras,
 } from "./ufpr/cursos";
 import {
@@ -2912,6 +2915,33 @@ const ufprCourses: Course[] = [
     summary:
       "Soluções por séries, Transformada de Laplace, série de Fourier e EDPs, na ordem da UFPR.",
     modules: cdi3UfprModules(anyLesson, ufprExtras),
+  }),
+  course({
+    slug: "ufpr-fisica-1",
+    area: "fisica",
+    institution: UFPR,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFPR.",
+    modules: fisica1UfprModules(anyLesson),
+  }),
+  course({
+    slug: "ufpr-fisica-2",
+    area: "fisica",
+    institution: UFPR,
+    title: "Física II",
+    summary:
+      "Gravitação, fluidos, MHS, ondas e termodinâmica, na ordem da UFPR.",
+    modules: fisica2UfprModules(anyLesson),
+  }),
+  course({
+    slug: "ufpr-fisica-3",
+    area: "fisica",
+    institution: UFPR,
+    title: "Física III",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFPR.",
+    modules: fisica3UfprModules(anyLesson),
   }),
 ];
 
