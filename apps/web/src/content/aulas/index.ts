@@ -393,6 +393,13 @@ import {
   calculoBModules,
   calculoUmaVariavelAModules,
 } from "./puc-rio/cursos";
+import {
+  fisica1Modules as fisica1PucModules,
+  fisica2Modules as fisica2PucModules,
+  fisica4Modules as fisica4PucModules,
+  fisicaBModules,
+  mecanicaNewtonianaAModules,
+} from "./puc-rio/fisica";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -1845,6 +1852,60 @@ const pucRioCourses: Course[] = [
     summary:
       "Funções, derivadas e aplicações de derivadas, na ordem da PUC-Rio.",
     modules: calculoUmaVariavelAModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-fisica-b-fis1026",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Física B (FIS1026)",
+    summary:
+      "Cinemática, energia, sistemas de partículas, estática, leis de Newton e rotação, na ordem da PUC-Rio.",
+    modules: fisicaBModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-fisica-1-fis1033",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Física 1 (FIS1033)",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da PUC-Rio.",
+    modules: fisica1PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-fisica-2-fis1041",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Física 2 (FIS1041)",
+    summary:
+      "Fluidos, MHS, ondas e termodinâmica, na ordem da PUC-Rio.",
+    modules: fisica2PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-fisica-3-fis1051",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Física 3 (FIS1051)",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da PUC-Rio.",
+    modules: uerjCourse("uerj-fisica-3").modules,
+  }),
+  course({
+    slug: "puc-rio-fisica-4-fis1061",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Física 4 (FIS1061)",
+    summary:
+      "Óptica, ondas eletromagnéticas, relatividade e física quântica, na ordem da PUC-Rio.",
+    modules: fisica4PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-mecanica-newtoniana-a-fis1025",
+    area: "fisica",
+    institution: PUC_RIO,
+    title: "Mecânica Newtoniana A (FIS1025)",
+    summary:
+      "Grandezas físicas, cinemática retilínea e cinemática angular, na ordem da PUC-Rio.",
+    modules: mecanicaNewtonianaAModules(anyLesson),
   }),
 ];
 
