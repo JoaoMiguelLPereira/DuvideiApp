@@ -412,6 +412,15 @@ import {
   matematicaBasicaModules,
   preCalculoModules,
 } from "./estacio/cursos";
+import {
+  basesFisicasModules,
+  cinematicaNewtonEnergiaModules,
+  eletrostaticaCircuitosEletromagnetismoModules,
+  fluidosETermodinamicaModules,
+  fte1Modules,
+  fte2Modules,
+  fte3Modules,
+} from "./estacio/fisica";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -2015,6 +2024,69 @@ const estacioCourses: Course[] = [
     summary:
       "EDOs, Transformada de Laplace, séries e série de Fourier, na ordem da Estácio.",
     modules: cdi3Modules(anyLesson),
+  }),
+  course({
+    slug: "estacio-cinematica-leis-de-newton-e-energia",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Cinemática, Leis de Newton e Energia",
+    summary:
+      "Semana do Cálculo: cinemática, leis de Newton e energia, na ordem da Estácio.",
+    modules: cinematicaNewtonEnergiaModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-fluidos-e-termodinamica",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Fluidos e Termodinâmica",
+    summary:
+      "Semana do Cálculo: fluidos, temperatura, calor e termodinâmica, na ordem da Estácio.",
+    modules: fluidosETermodinamicaModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-eletrostatica-circuitos-e-eletromagnetismo",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Eletrostática, Circuitos e Eletromagnetismo",
+    summary:
+      "Semana do Cálculo: eletrostática, circuitos e eletromagnetismo, na ordem da Estácio.",
+    modules: eletrostaticaCircuitosEletromagnetismoModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-bases-fisicas-para-engenharia",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Bases Físicas para Engenharia",
+    summary:
+      "Grandezas, cinemática, Newton, energia, fluidos, calor, eletricidade e circuitos, na ordem da Estácio.",
+    modules: basesFisicasModules(anyLesson),
+  }),
+  course({
+    slug: "estacio-fisica-teorica-experimental-1",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Física Teórica Experimental I",
+    summary:
+      "Vetores, cinemática, leis de Newton, energia e sistemas de partículas, na ordem da Estácio.",
+    modules: fte1Modules(anyLesson),
+  }),
+  course({
+    slug: "estacio-fisica-teorica-experimental-2",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Física Teórica Experimental II",
+    summary:
+      "Fluidos, MHS, ondas, termodinâmica e óptica física, na ordem da Estácio.",
+    modules: fte2Modules(anyLesson),
+  }),
+  course({
+    slug: "estacio-fisica-teorica-experimental-3",
+    area: "fisica",
+    institution: ESTACIO,
+    title: "Física Teórica Experimental III",
+    summary:
+      "Eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da Estácio.",
+    modules: fte3Modules(anyLesson),
   }),
 ];
 

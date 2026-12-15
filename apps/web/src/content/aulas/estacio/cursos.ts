@@ -12,7 +12,7 @@ import { razaoEProporcao } from "./razao-e-proporcao";
 type FindLesson = (courseSlug: string, lessonSlug: string) => Lesson;
 
 /** Junta aulas numa só: seções em sequência e exercícios somados por nível. */
-function merge(slug: string, title: string, summary: string, parts: Lesson[]): Lesson {
+export function merge(slug: string, title: string, summary: string, parts: Lesson[]): Lesson {
   const levels = [0, 1, 2, 3].map((level) =>
     parts.flatMap((part) => part.exercises[level] ?? []),
   ) as [LessonExercise[], LessonExercise[], LessonExercise[], LessonExercise[]];
