@@ -530,6 +530,7 @@ import {
   fisica3UnespModules,
   type UnespExtras,
 } from "./unesp/cursos";
+import { calculo1UfamModules, calculo2UfamModules, edoUfamModules } from "./ufam/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -852,6 +853,7 @@ export const institutions: Institution[] = [
   { slug: "emec-573", short: "UFES" },
   { slug: "emec-6", short: "UFOP" },
   { slug: "emec-56", short: "UNESP" },
+  { slug: "emec-4", short: "UFAM" },
 ];
 
 const UFRJ = "emec-586";
@@ -3193,6 +3195,38 @@ const unespCourses: Course[] = [
   }),
 ];
 
+const UFAM = "emec-4";
+
+const ufamCourses: Course[] = [
+  course({
+    slug: "ufam-calculo-1",
+    area: "calculo",
+    institution: UFAM,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFAM.",
+    modules: calculo1UfamModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufam-calculo-2",
+    area: "calculo",
+    institution: UFAM,
+    title: "Cálculo 2",
+    summary:
+      "Várias variáveis, curvas e superfícies, funções vetoriais e integrais de superfície e de linha, na ordem da UFAM.",
+    modules: calculo2UfamModules(anyLesson),
+  }),
+  course({
+    slug: "ufam-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFAM,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, integrais, séries, séries de potência, Laplace e sistemas de EDO, na ordem da UFAM.",
+    modules: edoUfamModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3213,6 +3247,7 @@ export const courses: Course[] = [
   ...ufesCourses,
   ...ufopCourses,
   ...unespCourses,
+  ...ufamCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
