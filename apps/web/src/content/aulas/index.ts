@@ -433,6 +433,11 @@ import {
   fisica3UspModules,
   fisica4UspModules,
 } from "./usp/fisica";
+import {
+  calculo1UnicampModules,
+  calculo2UnicampModules,
+  calculo3UnicampModules,
+} from "./unicamp/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -740,6 +745,7 @@ export const institutions: Institution[] = [
   { slug: "emec-163", short: "Estácio" },
   { slug: "usp", short: "USP" },
   { slug: "emec-165", short: "UVA" },
+  { slug: "unicamp", short: "Unicamp" },
 ];
 
 const UFRJ = "emec-586";
@@ -2345,6 +2351,39 @@ const uvaCourses: Course[] = [
   }),
 ];
 
+const UNICAMP = "unicamp";
+
+/** Matérias da Unicamp, na divisão de aulas da Unicamp, com o conteúdo que já existe. */
+const unicampCourses: Course[] = [
+  course({
+    slug: "unicamp-calculo-1",
+    area: "calculo",
+    institution: UNICAMP,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, Taylor, integrais e aplicações, na ordem da Unicamp.",
+    modules: calculo1UnicampModules(anyLesson),
+  }),
+  course({
+    slug: "unicamp-calculo-2",
+    area: "calculo",
+    institution: UNICAMP,
+    title: "Cálculo 2",
+    summary:
+      "Funções de várias variáveis, integrais duplas e triplas e integrais de linha e de superfície, na ordem da Unicamp.",
+    modules: calculo2UnicampModules(anyLesson),
+  }),
+  course({
+    slug: "unicamp-calculo-3",
+    area: "calculo",
+    institution: UNICAMP,
+    title: "Cálculo 3",
+    summary:
+      "EDOs, Transformada de Laplace, séries, sistemas de EDO, série de Fourier e EDPs, na ordem da Unicamp.",
+    modules: calculo3UnicampModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2356,6 +2395,7 @@ export const courses: Course[] = [
   ...estacioCourses,
   ...uspCourses,
   ...uvaCourses,
+  ...unicampCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
