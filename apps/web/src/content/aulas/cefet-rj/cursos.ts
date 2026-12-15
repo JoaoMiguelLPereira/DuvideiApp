@@ -247,3 +247,143 @@ export function edpESeriesModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+export function mecanicaBasicaModules(find: FindLesson): Module[] {
+  const f1 = (slug: string) => find("uerj-fisica-1", slug);
+  const grav = (slug: string) => find("ufrrj-fisica-2", slug);
+  return [
+    {
+      title: "Grandezas Físicas",
+      symbol: "m",
+      lessons: [f1("dimensoes-e-unidades"), f1("algarismos-significativos")],
+    },
+    {
+      title: "Cinemática Retilínea",
+      symbol: "g",
+      lessons: [
+        f1("velocidade-e-aceleracao"),
+        f1("movimento-retilineo-uniformemente-variado"),
+        f1("movimento-em-duas-ou-tres-dimensoes"),
+        f1("lancamento-horizontal-e-obliquo"),
+        find("ufrrj-fisica-1", "movimento-relativo"),
+      ],
+    },
+    {
+      title: "Cinemática Angular",
+      symbol: "ω",
+      lessons: [f1("movimento-circular-uniforme"), f1("movimento-circular-acelerado")],
+    },
+    {
+      title: "Leis de Newton",
+      symbol: "F⃗",
+      lessons: [
+        f1("leis-de-newton"),
+        f1("forcas-peso-normal-e-tracao"),
+        f1("atrito"),
+        f1("forcas-elastica-centripeta-e-de-arraste"),
+      ],
+    },
+    {
+      title: "Energia",
+      symbol: "K",
+      lessons: [
+        f1("energia-cinetica-e-potencial"),
+        f1("conservacao-de-energia"),
+        f1("trabalho"),
+        f1("forcas-conservativas-e-nao-conservativas"),
+      ],
+    },
+    {
+      title: "Sistemas de Partículas",
+      symbol: "p⃗",
+      lessons: [
+        f1("momento-linear-e-impulso"),
+        f1("conservacao-do-momento-linear"),
+        f1("colisoes"),
+        f1("centro-de-massa"),
+      ],
+    },
+    {
+      title: "Dinâmica de Rotação",
+      symbol: "I",
+      lessons: [f1("momento-de-inercia"), f1("torque"), f1("momento-angular")],
+    },
+    {
+      title: "Gravitação",
+      symbol: "G",
+      lessons: [
+        grav("forca-e-campo-gravitacional"),
+        grav("energia-em-orbitas-circulares"),
+        grav("leis-de-kepler"),
+      ],
+    },
+    {
+      title: "MHS e MHA",
+      symbol: "x(t)",
+      lessons: [
+        grav("introducao-ao-mhs"),
+        grav("oscilador-massa-mola"),
+        grav("energia-no-mhs"),
+        grav("mha-e-oscilacoes-forcadas"),
+      ],
+    },
+  ];
+}
+
+export function fisicaTermicaModules(find: FindLesson): Module[] {
+  const f2 = (slug: string) => find("ufrrj-fisica-2", slug);
+  return [
+    {
+      title: "Fluidos",
+      symbol: "ρ",
+      lessons: [
+        f2("introducao-aos-fluidos"),
+        f2("pressao-hidrostatica-e-empuxo"),
+        f2("hidrodinamica"),
+      ],
+    },
+    {
+      title: "Termodinâmica",
+      symbol: "T",
+      lessons: [
+        f2("escalas-de-temperatura-e-dilatacao-termica"),
+        f2("transferencia-de-calor"),
+        f2("gases-ideais"),
+        f2("primeira-lei-da-termodinamica"),
+        f2("maquinas-termicas"),
+        f2("segunda-lei-da-termodinamica"),
+      ],
+    },
+  ];
+}
+
+export function eletricidadeBasicaModules(find: FindLesson): Module[] {
+  const f3 = (slug: string) => find("uerj-fisica-3", slug);
+  return [
+    {
+      title: "Eletricidade",
+      symbol: "E⃗",
+      lessons: [
+        f3("cargas-eletricas"),
+        f3("campo-eletrico-e-cargas-pontuais"),
+        f3("campo-eletrico-e-corpos-extensos"),
+        f3("lei-de-gauss"),
+        f3("potencial-eletrico"),
+        f3("capacitores"),
+      ],
+    },
+    {
+      title: "Magnetismo",
+      symbol: "B⃗",
+      lessons: [
+        f3("campo-e-forca-magnetica"),
+        f3("lei-de-biot-savart"),
+        f3("lei-de-ampere"),
+        f3("lei-de-faraday-e-lei-de-lenz"),
+        f3("inducao"),
+        f3("circuitos-com-indutores"),
+        f3("circuitos-ca"),
+      ],
+    },
+  ];
+}

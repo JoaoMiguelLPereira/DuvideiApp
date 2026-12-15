@@ -381,6 +381,9 @@ import {
   calculoVetorialModules,
   edoModules,
   edpESeriesModules,
+  eletricidadeBasicaModules,
+  fisicaTermicaModules,
+  mecanicaBasicaModules,
 } from "./cefet-rj/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
@@ -1748,6 +1751,31 @@ const cefetRjCourses: Course[] = [
     title: "Equações Diferenciais Parciais e Séries",
     summary: "Séries, séries de potência, série de Fourier e EDPs, na ordem do CEFET/RJ.",
     modules: edpESeriesModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-mecanica-basica",
+    area: "fisica",
+    institution: CEFET_RJ,
+    title: "Mecânica Básica",
+    summary:
+      "Grandezas, cinemática, leis de Newton, energia, sistemas de partículas, rotação, gravitação e MHS, na ordem do CEFET/RJ.",
+    modules: mecanicaBasicaModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-fisica-termica",
+    area: "fisica",
+    institution: CEFET_RJ,
+    title: "Física Térmica",
+    summary: "Fluidos e termodinâmica, na ordem do CEFET/RJ.",
+    modules: fisicaTermicaModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-rj-eletricidade-basica",
+    area: "fisica",
+    institution: CEFET_RJ,
+    title: "Eletricidade Básica",
+    summary: "Eletricidade e magnetismo, na ordem do CEFET/RJ.",
+    modules: eletricidadeBasicaModules(anyLesson),
   }),
 ];
 
