@@ -500,6 +500,7 @@ import {
   fisica3UfprModules,
   type UfprExtras,
 } from "./ufpr/cursos";
+import { calculo1UfesModules, calculo2UfesModules, calculo3aUfesModules, calculo3bUfesModules } from "./ufes/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -819,6 +820,7 @@ export const institutions: Institution[] = [
   { slug: "emec-7", short: "UFSCar" },
   { slug: "emec-4925", short: "UFABC" },
   { slug: "emec-571", short: "UFPR" },
+  { slug: "emec-573", short: "UFES" },
 ];
 
 const UFRJ = "emec-586";
@@ -2945,6 +2947,47 @@ const ufprCourses: Course[] = [
   }),
 ];
 
+const UFES = "emec-573";
+
+const ufesCourses: Course[] = [
+  course({
+    slug: "ufes-calculo-1",
+    area: "calculo",
+    institution: UFES,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFES.",
+    modules: calculo1UfesModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufes-calculo-2",
+    area: "calculo",
+    institution: UFES,
+    title: "Cálculo 2",
+    summary:
+      "Integrais, curvas e superfícies, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFES.",
+    modules: calculo2UfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-calculo-3a",
+    area: "calculo",
+    institution: UFES,
+    title: "Cálculo IIIA",
+    summary:
+      "Integrais de linha e de superfície, EDOs, sistemas, Laplace, séries e série de Fourier, na ordem da UFES.",
+    modules: calculo3aUfesModules(anyLesson),
+  }),
+  course({
+    slug: "ufes-calculo-3b",
+    area: "calculo",
+    institution: UFES,
+    title: "Cálculo IIIB",
+    summary:
+      "EDOs, Laplace, sistemas de EDO, séries, séries de potência e série de Fourier, na ordem da UFES.",
+    modules: calculo3bUfesModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2962,6 +3005,7 @@ export const courses: Course[] = [
   ...ufscarCourses,
   ...ufabcCourses,
   ...ufprCourses,
+  ...ufesCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
