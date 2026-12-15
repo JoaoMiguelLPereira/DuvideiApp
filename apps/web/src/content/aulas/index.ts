@@ -582,6 +582,7 @@ import {
   fisica2UfalModules,
   fisica3UfalModules,
 } from "./ufal/cursos";
+import { fisica1UfvModules, fisica2UfvModules, fisica3UfvModules, type UfvExtras } from "./ufv/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -910,6 +911,7 @@ export const institutions: Institution[] = [
   { slug: "emec-584", short: "UFG" },
   { slug: "emec-2", short: "UnB" },
   { slug: "emec-577", short: "Ufal" },
+  { slug: "emec-8", short: "UFV" },
 ];
 
 const UFRJ = "emec-586";
@@ -3641,6 +3643,44 @@ const ufalCourses: Course[] = [
   }),
 ];
 
+const UFV = "emec-8";
+
+const ufvExtras: UfvExtras = {
+  equilibrio2D3D: equilibrioEmCorpos2D3D,
+  espelhos: espelhosELentes,
+  refracao: refracaoEmSuperficiesEsfericas,
+};
+
+const ufvCourses: Course[] = [
+  course({
+    slug: "ufv-fisica-1",
+    area: "fisica",
+    institution: UFV,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, partículas, rotação, estática, MHS e gravitação, na ordem da UFV.",
+    modules: fisica1UfvModules(anyLesson, ufvExtras),
+  }),
+  course({
+    slug: "ufv-fisica-2",
+    area: "fisica",
+    institution: UFV,
+    title: "Física 2",
+    summary:
+      "Fluidos, ondas, ondas eletromagnéticas, óptica geométrica e física e termodinâmica, na ordem da UFV.",
+    modules: fisica2UfvModules(anyLesson, ufvExtras),
+  }),
+  course({
+    slug: "ufv-fisica-3",
+    area: "fisica",
+    institution: UFV,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFV.",
+    modules: fisica3UfvModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3667,6 +3707,7 @@ export const courses: Course[] = [
   ...ufgCourses,
   ...unbCourses,
   ...ufalCourses,
+  ...ufvCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
