@@ -758,6 +758,7 @@ import {
   fisicaGeral2PucMinasModules,
   fisicaGeral3PucMinasModules,
 } from "./puc-minas/cursos";
+import { eletricidadePucprModules, fisicaDoMovimentoPucprModules } from "./pucpr/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1104,6 +1105,7 @@ export const institutions: Institution[] = [
   { slug: "emec-548", short: "UFMA" },
   { slug: "emec-57", short: "UEM" },
   { slug: "emec-338", short: "PUC Minas" },
+  { slug: "emec-10", short: "PUCPR" },
 ];
 
 const UFRJ = "emec-586";
@@ -5138,6 +5140,29 @@ const pucMinasCourses: Course[] = [
   }),
 ];
 
+const PUCPR = "emec-10";
+
+const pucprCourses: Course[] = [
+  course({
+    slug: "pucpr-fisica-do-movimento",
+    area: "fisica",
+    institution: PUCPR,
+    title: "Física do Movimento",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, partículas, energia, rotação e MHS, na ordem da PUCPR.",
+    modules: fisicaDoMovimentoPucprModules(anyLesson),
+  }),
+  course({
+    slug: "pucpr-eletricidade-e-aplicacoes",
+    area: "fisica",
+    institution: PUCPR,
+    title: "Eletricidade e Aplicações",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da PUCPR.",
+    modules: eletricidadePucprModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -5182,6 +5207,7 @@ export const courses: Course[] = [
   ...ufmaCourses,
   ...uemCourses,
   ...pucMinasCourses,
+  ...pucprCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
