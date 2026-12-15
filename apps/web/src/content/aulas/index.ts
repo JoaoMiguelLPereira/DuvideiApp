@@ -427,6 +427,12 @@ import {
   calculo3UspModules,
   calculo4UspModules,
 } from "./usp/cursos";
+import {
+  fisica1UspModules,
+  fisica2UspModules,
+  fisica3UspModules,
+  fisica4UspModules,
+} from "./usp/fisica";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -1742,10 +1748,14 @@ const ufrrjCourses: Course[] = [
 
 const CEFET_RJ = "emec-593";
 
-/** Uma aula de qualquer curso da UFRJ, UFF, UERJ ou UFRRJ. */
+/** Uma aula de qualquer curso da UFRJ, UFF, UERJ, UFRRJ ou PUC-Rio. */
 function anyLesson(courseSlug: string, lessonSlug: string): Lesson {
   if (courseSlug.startsWith("ufrj-")) return ufrjLesson(courseSlug, lessonSlug);
-  const item = [...uffCourses, ...uerjCourses, ...ufrrjCourses].find(
+  // a PUC-Rio é definida mais abaixo: só é consultada por quem vem depois dela
+  const pool = courseSlug.startsWith("puc-rio-")
+    ? pucRioCourses
+    : [...uffCourses, ...uerjCourses, ...ufrrjCourses];
+  const item = pool.find(
     (entry) => entry.slug === courseSlug,
   );
   if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
@@ -2136,6 +2146,42 @@ const uspCourses: Course[] = [
     summary:
       "EDOs, sequências e séries, séries de potência e série de Fourier, na ordem da USP.",
     modules: calculo4UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-fisica-1",
+    area: "fisica",
+    institution: USP,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas, rotação e gravitação, na ordem da USP.",
+    modules: fisica1UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-fisica-2",
+    area: "fisica",
+    institution: USP,
+    title: "Física 2",
+    summary:
+      "Energia, MHS, ondas e óptica física, na ordem da USP.",
+    modules: fisica2UspModules(anyLesson),
+  }),
+  course({
+    slug: "usp-fisica-3",
+    area: "fisica",
+    institution: USP,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da USP.",
+    modules: fisica3UspModules(uerjCourse("uerj-fisica-3"), anyLesson),
+  }),
+  course({
+    slug: "usp-fisica-4",
+    area: "fisica",
+    institution: USP,
+    title: "Física 4",
+    summary:
+      "Óptica, relatividade e física quântica, na ordem da USP.",
+    modules: fisica4UspModules(anyLesson),
   }),
 ];
 
