@@ -438,6 +438,12 @@ import {
   calculo2UnicampModules,
   calculo3UnicampModules,
 } from "./unicamp/cursos";
+import {
+  fisica1UnicampModules,
+  fisica2UnicampModules,
+  fisica3UnicampModules,
+  fisica4UnicampModules,
+} from "./unicamp/fisica";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -2381,6 +2387,42 @@ const unicampCourses: Course[] = [
     summary:
       "EDOs, Transformada de Laplace, séries, sistemas de EDO, série de Fourier e EDPs, na ordem da Unicamp.",
     modules: calculo3UnicampModules(anyLesson),
+  }),
+  course({
+    slug: "unicamp-fisica-1",
+    area: "fisica",
+    institution: UNICAMP,
+    title: "Física 1",
+    summary:
+      "Grandezas, cinemática, sistemas de partículas, energia, relatividade, leis de Newton e rotação, na ordem da Unicamp.",
+    modules: fisica1UnicampModules(anyLesson),
+  }),
+  course({
+    slug: "unicamp-fisica-2",
+    area: "fisica",
+    institution: UNICAMP,
+    title: "Física 2",
+    summary:
+      "Gravitação, estática, fluidos, MHS, ondas e termodinâmica, na ordem da Unicamp.",
+    modules: fisica2UnicampModules(anyLesson),
+  }),
+  course({
+    slug: "unicamp-fisica-3",
+    area: "fisica",
+    institution: UNICAMP,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da Unicamp.",
+    modules: fisica3UnicampModules(ufrrjCourses.find((entry) => entry.slug === "ufrrj-fisica-3")!),
+  }),
+  course({
+    slug: "unicamp-fisica-4",
+    area: "fisica",
+    institution: UNICAMP,
+    title: "Física 4",
+    summary:
+      "Ondas eletromagnéticas, óptica física, relatividade e física quântica, na ordem da Unicamp.",
+    modules: fisica4UnicampModules(anyLesson),
   }),
 ];
 
