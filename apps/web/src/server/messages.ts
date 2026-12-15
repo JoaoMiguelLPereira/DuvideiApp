@@ -73,6 +73,7 @@ const MESSAGE_SELECT = {
   inviteAt: true,
   inviteStatus: true,
   replyToId: true,
+  duelId: true,
   subject: { select: { id: true, name: true } },
   session: {
     select: {
@@ -124,6 +125,10 @@ function toItem(row: MessageRow, viewerId: string): MessageItem {
     };
   }
 
+  if (row.kind === "DUEL") {
+    item.duel = row.duelId ? { id: row.duelId } : null;
+  }
+
   if (row.kind === "INVITE_REPLY") {
     item.reply = {
       inviteId: row.replyToId,
@@ -147,6 +152,8 @@ function describe(row: {
       return `📚 Sessão de estudo${row.session?.subject ? `: ${row.session.subject.name}` : ""}`;
     case "INVITE":
       return `📅 Convite para estudar${row.subject ? `: ${row.subject.name}` : ""}`;
+    case "DUEL":
+      return "⚔️ Desafio para um duelo de questões";
     case "INVITE_REPLY":
       return row.inviteStatus === "ACCEPTED"
         ? "✅ Aceitou o convite para estudar"
@@ -393,6 +400,21 @@ async function insertMessage(
     },
     select: MESSAGE_SELECT,
   });
+}
+
+/** O convite para um duelo, criado junto com o duelo (mesma transação). */
+export async function insertDuelMessage(
+  tx: Prisma.TransactionClient,
+  senderId: string,
+  recipientId: string,
+  duelId: string,
+): Promise<MessageItem> {
+  const row = await insertMessage(tx, senderId, recipientId, {
+    kind: "DUEL",
+    text: "",
+    duelId,
+  });
+  return toItem(row, senderId);
 }
 
 /** Só sessões concluídas de quem manda podem ser compartilhadas. */

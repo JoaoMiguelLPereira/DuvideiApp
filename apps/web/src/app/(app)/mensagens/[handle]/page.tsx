@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 import { safeDecode } from "@/lib/utils";
 import { getAvatarUrl } from "@/server/avatars";
 import { listSubjectsForSelect } from "@/server/documents";
+import { listDuelCourses } from "@/server/duels";
 
 import { ChatThread } from "./chat-thread";
 
@@ -47,6 +48,7 @@ export default async function ThreadPage({ params }: { params: Params }) {
       key={person.handle}
       other={{ name: person.name, handle: person.handle, avatarUrl }}
       subjects={subjects}
+      duelCourses={listDuelCourses()}
     />
   );
 }

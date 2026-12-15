@@ -16,6 +16,7 @@ import { MAX_MESSAGE } from "@respondeaki/core";
 
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
+import type { DuelCourse, DuelRecord } from "@/lib/duels";
 import { announceMessagesChanged, formatDayLabel } from "@/lib/messages";
 import type {
   MessageItem,
@@ -25,6 +26,7 @@ import type {
 } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
+import { DuelCard } from "./duel-card";
 import { InviteCard, InviteReplyNotice, SessionCard } from "./message-cards";
 import {
   StudyAttach,
@@ -90,9 +92,12 @@ function timeOf(iso: string): string {
 export function ChatThread({
   other,
   subjects,
+  duelCourses = [],
 }: {
   other: PersonRef;
   subjects: SubjectOption[];
+  /** matérias com questões para duelo */
+  duelCourses?: DuelCourse[];
 }) {
   const otherFirstName = other.name.split(" ")[0] || other.name;
   const base = `/api/messages/${encodeURIComponent(other.handle)}`;
@@ -105,6 +110,26 @@ export function ChatThread({
   const [error, setError] = useState<string | null>(null);
   /** convite sendo respondido agora */
   const [responding, setResponding] = useState<string | null>(null);
+  /** placar dos duelos já terminados da dupla */
+  const [duelRecord, setDuelRecord] = useState<DuelRecord | null>(null);
+
+  const loadDuelRecord = useCallback(async () => {
+    try {
+      const response = await fetch(
+        `/api/duels?com=${encodeURIComponent(other.handle)}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) return;
+      const data = (await response.json()) as { record: DuelRecord };
+      setDuelRecord(data.record);
+    } catch {
+      // sem placar: só não aparece
+    }
+  }, [other.handle]);
+
+  useEffect(() => {
+    void loadDuelRecord();
+  }, [loadDuelRecord]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -356,6 +381,27 @@ export function ChatThread({
     }
   }
 
+  async function sendDuel(course: string, seconds: number): Promise<string | null> {
+    try {
+      const response = await fetch("/api/duels", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: other.handle, course, seconds }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        message?: MessageItem;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.message) {
+        return data?.error ?? "Não foi possível mandar o desafio.";
+      }
+      addConfirmed([data.message]);
+      return null;
+    } catch {
+      return "Sem conexão. Tente de novo.";
+    }
+  }
+
   async function respond(invite: MessageItem, accept: boolean) {
     setResponding(invite.id);
     setError(null);
@@ -461,6 +507,23 @@ export function ChatThread({
             <p className="truncate text-xs text-ink-500">@{other.handle}</p>
           </div>
         </Link>
+        {duelRecord && duelRecord.me + duelRecord.other + duelRecord.draws > 0 ? (
+          <div
+            className="ml-auto shrink-0 rounded-xl bg-ink-50 px-2.5 py-1 text-center ring-1 ring-inset ring-ink-100"
+            title={
+              duelRecord.draws > 0
+                ? `Duelos: você ${duelRecord.me}, ${otherFirstName} ${duelRecord.other}, ${duelRecord.draws} empate(s)`
+                : `Duelos: você ${duelRecord.me}, ${otherFirstName} ${duelRecord.other}`
+            }
+          >
+            <p className="text-[10px] font-medium uppercase tracking-wide text-ink-400">
+              ⚔️ Duelos
+            </p>
+            <p className="text-sm font-semibold tabular-nums text-ink-900">
+              {duelRecord.me} <span className="text-ink-400">-</span> {duelRecord.other}
+            </p>
+          </div>
+        ) : null}
       </header>
 
       <div
@@ -534,6 +597,26 @@ export function ChatThread({
                         otherFirstName={otherFirstName}
                         time={timeOf(message.createdAt)}
                       />
+                    </li>
+                  ) : message.kind === "DUEL" ? (
+                    <li
+                      className={cn(
+                        "flex flex-col",
+                        message.fromMe ? "items-end" : "items-start",
+                        !newDay && "mt-2",
+                      )}
+                    >
+                      {message.duel ? (
+                        <DuelCard
+                          duelId={message.duel.id}
+                          fromMe={message.fromMe}
+                          otherFirstName={otherFirstName}
+                          time={timeOf(message.createdAt)}
+                          onFinished={() => void loadDuelRecord()}
+                        />
+                      ) : (
+                        <p className="text-xs text-ink-400">Duelo apagado.</p>
+                      )}
                     </li>
                   ) : message.kind === "SESSION" || message.kind === "INVITE" ? (
                     <li
@@ -623,6 +706,8 @@ export function ChatThread({
             subjects={subjects}
             disabled={status !== "ready"}
             onSend={sendStudy}
+            duelCourses={duelCourses}
+            onDuel={sendDuel}
           />
           <label htmlFor="message-text" className="sr-only">
             Mensagem para {other.name}
