@@ -732,6 +732,7 @@ import {
   type UfsExtras,
   type UfsFisicaExtras,
 } from "./ufs/cursos";
+import { fenomenosMecanicosUfmaModules, oscilatoriosUfmaModules } from "./ufma/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1075,6 +1076,7 @@ export const institutions: Institution[] = [
   { slug: "emec-2564", short: "UFCG" },
   { slug: "emec-1", short: "UFMT" },
   { slug: "emec-3", short: "UFS" },
+  { slug: "emec-548", short: "UFMA" },
 ];
 
 const UFRJ = "emec-586";
@@ -4917,6 +4919,29 @@ const ufsCourses: Course[] = [
   }),
 ];
 
+const UFMA = "emec-548";
+
+const ufmaCourses: Course[] = [
+  course({
+    slug: "ufma-fenomenos-mecanicos",
+    area: "fisica",
+    institution: UFMA,
+    title: "Fenômenos Mecânicos",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, partículas, rotação e gravitação, na ordem da UFMA.",
+    modules: fenomenosMecanicosUfmaModules(anyLesson),
+  }),
+  course({
+    slug: "ufma-fenomenos-oscilatorios-ondas-e-optica",
+    area: "fisica",
+    institution: UFMA,
+    title: "Fenômenos Oscilatórios, Ondas e Óptica",
+    summary:
+      "MHS, ondas, magnetismo, ondas eletromagnéticas, fenômenos da luz e interferência, na ordem da UFMA.",
+    modules: oscilatoriosUfmaModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4958,6 +4983,7 @@ export const courses: Course[] = [
   ...ufcgCourses,
   ...ufmtCourses,
   ...ufsCourses,
+  ...ufmaCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
