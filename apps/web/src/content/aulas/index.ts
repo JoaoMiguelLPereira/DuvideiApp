@@ -721,6 +721,14 @@ import {
   fisica4UfmtModules,
 } from "./ufmt/cursos";
 import {
+  calculo1UfsModules,
+  calculo2UfsModules,
+  calculo3UfsModules,
+  calculo4UfsModules,
+  edoUfsModules,
+  type UfsExtras,
+} from "./ufs/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -1062,6 +1070,7 @@ export const institutions: Institution[] = [
   { slug: "emec-569", short: "UFPA" },
   { slug: "emec-2564", short: "UFCG" },
   { slug: "emec-1", short: "UFMT" },
+  { slug: "emec-3", short: "UFS" },
 ];
 
 const UFRJ = "emec-586";
@@ -4819,6 +4828,58 @@ const ufmtCourses: Course[] = [
   }),
 ];
 
+const UFS = "emec-3";
+
+const ufsExtras: UfsExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
+
+const ufsCourses: Course[] = [
+  course({
+    slug: "ufs-calculo-1",
+    area: "calculo",
+    institution: UFS,
+    title: "Cálculo 1",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações, na ordem da UFS.",
+    modules: calculo1UfsModules(anyLesson, ufsExtras),
+  }),
+  course({
+    slug: "ufs-calculo-2",
+    area: "calculo",
+    institution: UFS,
+    title: "Cálculo 2",
+    summary:
+      "Sequências e séries, séries de potência, curvas e funções de várias variáveis, na ordem da UFS.",
+    modules: calculo2UfsModules(anyLesson),
+  }),
+  course({
+    slug: "ufs-calculo-3",
+    area: "calculo",
+    institution: UFS,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície, na ordem da UFS.",
+    modules: calculo3UfsModules(anyLesson),
+  }),
+  course({
+    slug: "ufs-calculo-4",
+    area: "calculo",
+    institution: UFS,
+    title: "Cálculo 4",
+    summary:
+      "EDOs de 1ª e 2ª ordem, Transformada de Laplace, série de Fourier e EDPs, na ordem da UFS.",
+    modules: calculo4UfsModules(anyLesson, ufsExtras),
+  }),
+  course({
+    slug: "ufs-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFS,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª ordem, Transformada de Laplace e sistemas de EDO, na ordem da UFS.",
+    modules: edoUfsModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4859,6 +4920,7 @@ export const courses: Course[] = [
   ...ufpaCourses,
   ...ufcgCourses,
   ...ufmtCourses,
+  ...ufsCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
