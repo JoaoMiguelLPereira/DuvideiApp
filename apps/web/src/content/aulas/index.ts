@@ -471,6 +471,9 @@ import {
   calculo2UfscarModules,
   calculo3UfscarModules,
   edoUfscarModules,
+  fisica1UfscarModules,
+  fisica2UfscarModules,
+  fisica3UfscarModules,
   seriesEEdUfscarModules,
   type UfscarExtras,
 } from "./ufscar/cursos";
@@ -2713,6 +2716,33 @@ const ufscarCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, séries, séries de potência e série de Fourier, na ordem da UFSCar.",
     modules: seriesEEdUfscarModules(anyLesson, ufscarExtras),
+  }),
+  course({
+    slug: "ufscar-fisica-1",
+    area: "fisica",
+    institution: UFSCAR,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, movimento circular, energia, sistemas de partículas e rotação, na ordem da UFSCar.",
+    modules: fisica1UfscarModules(anyLesson),
+  }),
+  course({
+    slug: "ufscar-fisica-2",
+    area: "fisica",
+    institution: UFSCAR,
+    title: "Física 2",
+    summary:
+      "Temperatura, calor, gases ideais e as leis da termodinâmica, na ordem da UFSCar.",
+    modules: fisica2UfscarModules(anyLesson),
+  }),
+  course({
+    slug: "ufscar-fisica-3",
+    area: "fisica",
+    institution: UFSCAR,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFSCar.",
+    modules: fisica3UfscarModules(anyLesson),
   }),
 ];
 
