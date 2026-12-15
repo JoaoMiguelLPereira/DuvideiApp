@@ -732,7 +732,13 @@ import {
   type UfsExtras,
   type UfsFisicaExtras,
 } from "./ufs/cursos";
-import { fenomenosMecanicosUfmaModules, oscilatoriosUfmaModules } from "./ufma/cursos";
+import {
+  calculo1UfmaModules,
+  calculo2UfmaModules,
+  calculo3UfmaModules,
+  fenomenosMecanicosUfmaModules,
+  oscilatoriosUfmaModules,
+} from "./ufma/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4922,6 +4928,33 @@ const ufsCourses: Course[] = [
 const UFMA = "emec-548";
 
 const ufmaCourses: Course[] = [
+  course({
+    slug: "ufma-calculo-1",
+    area: "calculo",
+    institution: UFMA,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e integrais, na ordem da UFMA.",
+    modules: calculo1UfmaModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufma-calculo-2",
+    area: "calculo",
+    institution: UFMA,
+    title: "Cálculo II",
+    summary:
+      "Integrais, EDOs de 1ª e 2ª ordem e sequências e séries, na ordem da UFMA.",
+    modules: calculo2UfmaModules(anyLesson),
+  }),
+  course({
+    slug: "ufma-calculo-3",
+    area: "calculo",
+    institution: UFMA,
+    title: "Cálculo III",
+    summary:
+      "Várias variáveis, integrais duplas, triplas, de linha e de superfície, séries, EDOs e Laplace, na ordem da UFMA.",
+    modules: calculo3UfmaModules(anyLesson),
+  }),
   course({
     slug: "ufma-fenomenos-mecanicos",
     area: "fisica",
