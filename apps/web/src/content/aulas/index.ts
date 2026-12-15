@@ -385,6 +385,14 @@ import {
   fisicaTermicaModules,
   mecanicaBasicaModules,
 } from "./cefet-rj/cursos";
+import {
+  calculo1Modules as calculo1PucModules,
+  calculo2Modules as calculo2PucModules,
+  calculo3Modules as calculo3PucModules,
+  calculo4Modules as calculo4PucModules,
+  calculoBModules,
+  calculoUmaVariavelAModules,
+} from "./puc-rio/cursos";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -688,6 +696,7 @@ export const institutions: Institution[] = [
   { slug: "emec-547", short: "UERJ" },
   { slug: "emec-574", short: "UFRRJ" },
   { slug: "emec-593", short: "CEFET/RJ" },
+  { slug: "emec-528", short: "PUC-Rio" },
 ];
 
 const UFRJ = "emec-586";
@@ -1779,6 +1788,66 @@ const cefetRjCourses: Course[] = [
   }),
 ];
 
+const PUC_RIO = "emec-528";
+
+/** Matérias da PUC-Rio, na divisão de aulas da PUC-Rio, com o conteúdo que já existe. */
+const pucRioCourses: Course[] = [
+  course({
+    slug: "puc-rio-calculo-b-mat1158",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo B (MAT1158)",
+    summary:
+      "Pré-Cálculo, limites, derivadas, integrais e suas aplicações e EDOs de 1ª ordem, na ordem da PUC-Rio.",
+    modules: calculoBModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-calculo-1-mat1161",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo 1 (MAT1161)",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais, áreas e volumes, na ordem da PUC-Rio.",
+    modules: calculo1PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-calculo-2-mat1162",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo 2 (MAT1162)",
+    summary:
+      "Curvas e superfícies, funções de várias variáveis e integrais duplas e triplas, na ordem da PUC-Rio.",
+    modules: calculo2PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-calculo-3-mat1163",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo 3 (MAT1163)",
+    summary:
+      "Funções vetoriais, várias variáveis, integrais múltiplas, de linha e de superfície, na ordem da PUC-Rio.",
+    modules: calculo3PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-calculo-4-mat1154",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo 4 (MAT1154)",
+    summary:
+      "Sequências e séries, séries de potência, EDOs de 1ª e 2ª ordem e sistemas de EDO, na ordem da PUC-Rio.",
+    modules: calculo4PucModules(anyLesson),
+  }),
+  course({
+    slug: "puc-rio-calculo-a-uma-variavel-a",
+    area: "calculo",
+    institution: PUC_RIO,
+    title: "Cálculo a uma Variável A",
+    summary:
+      "Funções, derivadas e aplicações de derivadas, na ordem da PUC-Rio.",
+    modules: calculoUmaVariavelAModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -1786,6 +1855,7 @@ export const courses: Course[] = [
   ...uerjCourses,
   ...ufrrjCourses,
   ...cefetRjCourses,
+  ...pucRioCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
