@@ -702,7 +702,14 @@ import {
   fisicaFundamental1UfpaModules,
   fisicaFundamental2UfpaModules,
 } from "./ufpa/cursos";
-import { fisica1UfcgModules, fisica2UfcgModules } from "./ufcg/cursos";
+import {
+  cdi1UfcgModules,
+  cdi2UfcgModules,
+  cdi3UfcgModules,
+  edlUfcgModules,
+  fisica1UfcgModules,
+  fisica2UfcgModules,
+} from "./ufcg/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4668,6 +4675,42 @@ const ufpaCourses: Course[] = [
 const UFCG = "emec-2564";
 
 const ufcgCourses: Course[] = [
+  course({
+    slug: "ufcg-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UFCG,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e introdução à integral, na ordem da UFCG.",
+    modules: cdi1UfcgModules(anyLesson),
+  }),
+  course({
+    slug: "ufcg-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UFCG,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Integrais e aplicações, sequências e séries e séries de potência, na ordem da UFCG.",
+    modules: cdi2UfcgModules(anyLesson),
+  }),
+  course({
+    slug: "ufcg-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UFCG,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "Várias variáveis, funções vetoriais e integrais duplas, triplas, de linha e de superfície, na ordem da UFCG.",
+    modules: cdi3UfcgModules(anyLesson),
+  }),
+  course({
+    slug: "ufcg-equacoes-diferenciais-lineares",
+    area: "calculo",
+    institution: UFCG,
+    title: "Equações Diferenciais Lineares",
+    summary:
+      "EDOs de 1ª e 2ª ordem e sistemas de EDO, na ordem da UFCG.",
+    modules: edlUfcgModules(anyLesson),
+  }),
   course({
     slug: "ufcg-fisica-1",
     area: "fisica",
