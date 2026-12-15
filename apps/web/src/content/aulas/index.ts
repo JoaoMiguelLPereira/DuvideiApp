@@ -565,7 +565,14 @@ import {
   fisica2UfgModules,
   fisica3UfgModules,
 } from "./ufg/cursos";
-import { calculo1UnbModules, calculo2UnbModules, calculo3UnbModules } from "./unb/cursos";
+import {
+  calculo1UnbModules,
+  calculo2UnbModules,
+  calculo3UnbModules,
+  fisica1UnbModules,
+  fisica2UnbModules,
+  fisica3UnbModules,
+} from "./unb/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3526,6 +3533,33 @@ const unbCourses: Course[] = [
     summary:
       "Várias variáveis, funções vetoriais e integrais duplas, triplas, de linha e de superfície, na ordem da UnB.",
     modules: calculo3UnbModules(anyLesson),
+  }),
+  course({
+    slug: "unb-fisica-1",
+    area: "fisica",
+    institution: UNB,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas, rotação e estática, na ordem da UnB.",
+    modules: fisica1UnbModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "unb-fisica-2",
+    area: "fisica",
+    institution: UNB,
+    title: "Física 2",
+    summary:
+      "Rotação, MHS, gravitação, fluidos, ondas e termodinâmica, na ordem da UnB.",
+    modules: fisica2UnbModules(anyLesson),
+  }),
+  course({
+    slug: "unb-fisica-3",
+    area: "fisica",
+    institution: UNB,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UnB.",
+    modules: fisica3UnbModules(anyLesson),
   }),
 ];
 
