@@ -453,6 +453,7 @@ import {
   termodinamicaUfmgModules,
 } from "./ufmg/cursos";
 import { espelhosELentes, refracaoEmSuperficiesEsfericas } from "./ufmg/optica-geometrica";
+import { fisica1CefetMgModules, fisica2CefetMgModules, fisica3CefetMgModules } from "./cefet-mg/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -768,6 +769,7 @@ export const institutions: Institution[] = [
   { slug: "emec-165", short: "UVA" },
   { slug: "unicamp", short: "Unicamp" },
   { slug: "emec-575", short: "UFMG" },
+  { slug: "emec-594", short: "CEFET/MG" },
 ];
 
 const UFRJ = "emec-586";
@@ -2555,6 +2557,38 @@ const ufmgCourses: Course[] = [
   }),
 ];
 
+const CEFET_MG = "emec-594";
+
+const cefetMgCourses: Course[] = [
+  course({
+    slug: "cefet-mg-fisica-1",
+    area: "fisica",
+    institution: CEFET_MG,
+    title: "Física I",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas, rotação e gravitação, na ordem do CEFET/MG.",
+    modules: fisica1CefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-fisica-2",
+    area: "fisica",
+    institution: CEFET_MG,
+    title: "Física II",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem do CEFET/MG.",
+    modules: fisica2CefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-fisica-3",
+    area: "fisica",
+    institution: CEFET_MG,
+    title: "Física III",
+    summary:
+      "MHS, ondas, fluidos, termodinâmica, ondas eletromagnéticas e fenômenos da luz, na ordem do CEFET/MG.",
+    modules: fisica3CefetMgModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2568,6 +2602,7 @@ export const courses: Course[] = [
   ...uvaCourses,
   ...unicampCourses,
   ...ufmgCourses,
+  ...cefetMgCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
