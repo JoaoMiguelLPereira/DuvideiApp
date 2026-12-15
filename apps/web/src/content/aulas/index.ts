@@ -465,6 +465,15 @@ import {
   fisica3CefetMgModules,
 } from "./cefet-mg/cursos";
 import { aproximacaoDeFuncoes } from "./cefet-mg/aproximacao-de-funcoes";
+import { fourierTopicosAvancados, taylorTresVariaveis } from "./usp/novas";
+import {
+  calculo1UfscarModules,
+  calculo2UfscarModules,
+  calculo3UfscarModules,
+  edoUfscarModules,
+  seriesEEdUfscarModules,
+  type UfscarExtras,
+} from "./ufscar/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -781,6 +790,7 @@ export const institutions: Institution[] = [
   { slug: "unicamp", short: "Unicamp" },
   { slug: "emec-575", short: "UFMG" },
   { slug: "emec-594", short: "CEFET/MG" },
+  { slug: "emec-7", short: "UFSCar" },
 ];
 
 const UFRJ = "emec-586";
@@ -2654,6 +2664,58 @@ const cefetMgCourses: Course[] = [
   }),
 ];
 
+const UFSCAR = "emec-7";
+
+const ufscarExtras: UfscarExtras = { aproximacaoDeFuncoes, taylorTresVariaveis, fourierTopicosAvancados };
+
+const ufscarCourses: Course[] = [
+  course({
+    slug: "ufscar-calculo-1",
+    area: "calculo",
+    institution: UFSCAR,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFSCar.",
+    modules: calculo1UfscarModules(anyLesson, ufscarExtras),
+  }),
+  course({
+    slug: "ufscar-calculo-2",
+    area: "calculo",
+    institution: UFSCAR,
+    title: "Cálculo 2",
+    summary:
+      "Curvas e superfícies, funções de várias variáveis, funções vetoriais e polinômio de Taylor, na ordem da UFSCar.",
+    modules: calculo2UfscarModules(anyLesson, ufscarExtras),
+  }),
+  course({
+    slug: "ufscar-calculo-3",
+    area: "calculo",
+    institution: UFSCAR,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície, na ordem da UFSCar.",
+    modules: calculo3UfscarModules(anyLesson),
+  }),
+  course({
+    slug: "ufscar-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFSCAR,
+    title: "Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO e Transformada de Laplace, na ordem da UFSCar.",
+    modules: edoUfscarModules(anyLesson),
+  }),
+  course({
+    slug: "ufscar-series-e-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFSCAR,
+    title: "Séries e Equações Diferenciais",
+    summary:
+      "EDOs de 1ª e 2ª ordem, séries, séries de potência e série de Fourier, na ordem da UFSCar.",
+    modules: seriesEEdUfscarModules(anyLesson, ufscarExtras),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2668,6 +2730,7 @@ export const courses: Course[] = [
   ...unicampCourses,
   ...ufmgCourses,
   ...cefetMgCourses,
+  ...ufscarCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
