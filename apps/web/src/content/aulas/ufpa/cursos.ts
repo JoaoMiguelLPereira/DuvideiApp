@@ -187,3 +187,72 @@ export function calculo3UfpaModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------- Física
+
+const GRAVITACAO = ["forca-e-campo-gravitacional", "orbitas-circulares", "energia-em-orbitas-circulares", "leis-de-kepler"];
+
+export function fisicaFundamental1UfpaModules(find: FindLesson): Module[] {
+  const f1 = f(find, "ufrj-fisica-1");
+  return [
+    {
+      title: "Grandezas Físicas",
+      symbol: "m",
+      lessons: ["dimensoes-e-unidades", "algarismos-significativos", "vetores"].map((slug) => find("uerj-fisica-1", slug)),
+    },
+    {
+      title: "Cinemática Retilínea",
+      symbol: "g",
+      lessons: [
+        "velocidade-e-aceleracao",
+        "movimento-retilineo-uniformemente-variado",
+        "movimento-em-duas-ou-tres-dimensoes",
+        "lancamento-horizontal-e-obliquo",
+      ].map(f1),
+    },
+    {
+      title: "Sistemas de Partículas",
+      symbol: "p",
+      lessons: ["momento-linear-e-impulso", "conservacao-do-momento-linear", "colisoes", "centro-de-massa"].map(f1),
+    },
+    {
+      title: "Energia",
+      symbol: "K",
+      lessons: [
+        "energia-cinetica-e-potencial",
+        "conservacao-de-energia",
+        "trabalho",
+        "forcas-conservativas-e-nao-conservativas",
+        "relacionando-energia-potencial-e-forca",
+      ].map(f1),
+    },
+    { title: "Dinâmica de Rotação", symbol: "I", lessons: ["momento-de-inercia", "torque", "momento-angular"].map(f1) },
+    { title: "Gravitação", symbol: "G", lessons: GRAVITACAO.map((slug) => find("ufrrj-fisica-2", slug)) },
+  ];
+}
+
+export function fisicaFundamental2UfpaModules(find: FindLesson): Module[] {
+  const f2 = f(find, "ufrj-fisica-2");
+  return [
+    { title: "MHS e MHA", symbol: "k", lessons: ["introducao-ao-mhs", "oscilador-massa-mola", "energia-no-mhs", "pendulos"].map(f2) },
+    {
+      title: "Ondas",
+      symbol: "λ",
+      lessons: [
+        "introducao-a-ondas",
+        "ondas-e-pulsos-na-corda",
+        "interferencia-de-ondas-transversais",
+        "ondas-sonoras",
+        "tubos-sonoros-e-batimentos",
+        "efeito-doppler",
+      ].map(f2),
+    },
+    { title: "Gravitação", symbol: "G", lessons: GRAVITACAO.map((slug) => find("ufrrj-fisica-2", slug)) },
+    { title: "Fluidos", symbol: "ρ", lessons: ["introducao-aos-fluidos", "pressao-hidrostatica-e-empuxo", "hidrodinamica"].map(f2) },
+    {
+      title: "Termodinâmica",
+      symbol: "T",
+      lessons: ["transferencia-de-calor", "gases-ideais", "primeira-lei-da-termodinamica", "segunda-lei-da-termodinamica"].map(f2),
+    },
+  ];
+}

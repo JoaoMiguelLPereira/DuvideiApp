@@ -695,7 +695,13 @@ import {
   fisica3UfmsModules,
   type UfmsExtras,
 } from "./ufms/cursos";
-import { calculo1UfpaModules, calculo2UfpaModules, calculo3UfpaModules } from "./ufpa/cursos";
+import {
+  calculo1UfpaModules,
+  calculo2UfpaModules,
+  calculo3UfpaModules,
+  fisicaFundamental1UfpaModules,
+  fisicaFundamental2UfpaModules,
+} from "./ufpa/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4636,6 +4642,24 @@ const ufpaCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO e Transformada de Laplace, na ordem da UFPA.",
     modules: calculo3UfpaModules(anyLesson),
+  }),
+  course({
+    slug: "ufpa-fisica-fundamental-1",
+    area: "fisica",
+    institution: UFPA,
+    title: "Física Fundamental I",
+    summary:
+      "Grandezas físicas, cinemática, sistemas de partículas, energia, rotação e gravitação, na ordem da UFPA.",
+    modules: fisicaFundamental1UfpaModules(anyLesson),
+  }),
+  course({
+    slug: "ufpa-fisica-fundamental-2",
+    area: "fisica",
+    institution: UFPA,
+    title: "Física Fundamental II",
+    summary:
+      "MHS, ondas, gravitação, fluidos e termodinâmica, na ordem da UFPA.",
+    modules: fisicaFundamental2UfpaModules(anyLesson),
   }),
 ];
 
