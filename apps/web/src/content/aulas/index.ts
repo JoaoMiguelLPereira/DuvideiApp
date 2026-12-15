@@ -631,6 +631,7 @@ import {
   fisica3dUfrgsModules,
   type UfrgsOptica,
 } from "./ufrgs/cursos";
+import { fisica1UfscModules, fisica2UfscModules, fisica3UfscModules, fisica4UfscModules } from "./ufsc/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -964,6 +965,7 @@ export const institutions: Institution[] = [
   { slug: "emec-570", short: "UFRN" },
   { slug: "emec-580", short: "UFPE" },
   { slug: "emec-581", short: "UFRGS" },
+  { slug: "emec-585", short: "UFSC" },
 ];
 
 const UFRJ = "emec-586";
@@ -4058,6 +4060,47 @@ const ufrgsCourses: Course[] = [
   }),
 ];
 
+const UFSC = "emec-585";
+
+const ufscCourses: Course[] = [
+  course({
+    slug: "ufsc-fisica-1",
+    area: "fisica",
+    institution: UFSC,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia e sistemas de partículas, na ordem da UFSC.",
+    modules: fisica1UfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-fisica-2",
+    area: "fisica",
+    institution: UFSC,
+    title: "Física 2",
+    summary:
+      "Movimento circular, rotação, estática, MHS, ondas, fluidos e termodinâmica, na ordem da UFSC.",
+    modules: fisica2UfscModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "ufsc-fisica-3",
+    area: "fisica",
+    institution: UFSC,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFSC.",
+    modules: fisica3UfscModules(anyLesson),
+  }),
+  course({
+    slug: "ufsc-fisica-4",
+    area: "fisica",
+    institution: UFSC,
+    title: "Física 4",
+    summary:
+      "Indução, ondas eletromagnéticas, óptica física, relatividade e quântica, na ordem da UFSC.",
+    modules: fisica4UfscModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4089,6 +4132,7 @@ export const courses: Course[] = [
   ...ufrnCourses,
   ...ufpeCourses,
   ...ufrgsCourses,
+  ...ufscCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
