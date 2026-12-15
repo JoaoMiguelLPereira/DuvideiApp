@@ -679,6 +679,10 @@ import {
   calculo3UfjfModules,
   ed1UfjfModules,
   ed2UfjfModules,
+  fisica1UfjfModules,
+  fisica2UfjfModules,
+  fisica3UfjfModules,
+  fisica4UfjfModules,
   type UfjfExtras,
 } from "./ufjf/cursos";
 import {
@@ -4481,6 +4485,42 @@ const ufjfCourses: Course[] = [
     summary:
       "Transformada de Laplace, série de Fourier e EDPs, na ordem da UFJF.",
     modules: ed2UfjfModules(anyLesson, ufjfExtras),
+  }),
+  course({
+    slug: "ufjf-fisica-1",
+    area: "fisica",
+    institution: UFJF,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFJF.",
+    modules: fisica1UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-fisica-2",
+    area: "fisica",
+    institution: UFJF,
+    title: "Física 2",
+    summary:
+      "Gravitação, fluidos, MHS, ondas e termodinâmica, na ordem da UFJF.",
+    modules: fisica2UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-fisica-3",
+    area: "fisica",
+    institution: UFJF,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFJF.",
+    modules: fisica3UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-fisica-4",
+    area: "fisica",
+    institution: UFJF,
+    title: "Física 4",
+    summary:
+      "Ondas eletromagnéticas, óptica, quântica e relatividade, na ordem da UFJF.",
+    modules: fisica4UfjfModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
   }),
 ];
 
