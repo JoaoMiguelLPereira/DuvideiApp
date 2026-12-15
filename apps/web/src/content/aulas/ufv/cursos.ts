@@ -144,3 +144,174 @@ export function fisica3UfvModules(find: FindLesson): Module[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------- Cálculo
+
+export function calculo1UfvModules(find: FindLesson): Module[] {
+  const c1 = f(find, "uerj-calculo-1");
+  return [
+    {
+      title: "Pré-Cálculo",
+      symbol: "f(x)",
+      lessons: [find("ufrrj-calculo-1", "logica"), ...["conjuntos", "polinomios", "equacoes", "funcoes"].map(c1)],
+    },
+    {
+      title: "Limites",
+      symbol: "∞",
+      lessons: ["introducao-aos-limites", "como-sair-de-indeterminacoes", "limites-fundamentais", "continuidade", "assintotas"].map(c1),
+    },
+    { title: "Derivadas", symbol: "x'", lessons: ["introducao-as-derivadas", "derivadas-de-funcoes", "tecnicas-de-derivacao"].map(c1) },
+    {
+      title: "Aplicação de Derivadas",
+      symbol: "dx",
+      lessons: [
+        "reta-tangente",
+        "taxa-de-variacao-e-taxas-relacionadas",
+        "crescimento-e-decrescimento",
+        "esboco-de-grafico",
+        "otimizacao",
+        "teorema-do-valor-medio",
+      ].map(c1),
+    },
+    {
+      title: "Integrais",
+      symbol: "∫",
+      lessons: ["introducao-a-integral", "teorema-fundamental-do-calculo", "metodos-de-integracao-parte-1", "tecnicas-de-integracao"].map(c1),
+    },
+    { title: "Aplicação de Integrais", symbol: "∫dV", lessons: [find("uerj-calculo-2", "calculo-de-areas")] },
+  ];
+}
+
+export function calculo2UfvModules(find: FindLesson, aproximacaoDeFuncoes: Lesson): Module[] {
+  const c1 = f(find, "uerj-calculo-1");
+  const c4 = f(find, "ufrj-calculo-4");
+  const edo = f(find, "uerj-equacoes-diferenciais");
+  return [
+    {
+      title: "Aplicação de Derivadas",
+      symbol: "dx",
+      lessons: [
+        ...[
+          "regra-de-lhopital",
+          "reta-tangente",
+          "taxa-de-variacao-e-taxas-relacionadas",
+          "crescimento-e-decrescimento",
+          "esboco-de-grafico",
+          "otimizacao",
+          "teorema-do-valor-medio",
+        ].map(c1),
+        aproximacaoDeFuncoes,
+      ],
+    },
+    { title: "Integrais", symbol: "∫", lessons: ["introducao-a-integral", "integrais-improprias"].map(c1) },
+    {
+      title: "Sequências e Séries",
+      symbol: "aₙ",
+      lessons: [
+        "calculo-do-limite-de-uma-sequencia",
+        "introducao-as-series",
+        "criterios-para-convergencia-de-series-parte-1",
+        "criterios-para-convergencia-de-series-parte-2",
+      ].map(c4),
+    },
+    { title: "Série de Potência", symbol: "Σ", lessons: ["series-de-potencia", "serie-de-taylor-e-de-maclaurin"].map(c4) },
+    {
+      title: "EDO de 1ª Ordem",
+      symbol: "y'",
+      lessons: ["introducao-as-edos-de-1a-ordem", "edos-de-1a-ordem-classicas", "modelagens-de-edo-de-1a-ordem"].map(edo),
+    },
+    {
+      title: "EDO de 2ª Ordem",
+      symbol: "y''",
+      lessons: [
+        "edo-de-2a-ordem-homogenea",
+        "edo-de-2a-ordem-nao-homogenea",
+        "edo-de-2a-ordem-conceitos-adicionais",
+        "aplicacao-de-edo-de-segunda-ordem",
+      ].map(edo),
+    },
+    {
+      title: "Transformada de Laplace",
+      symbol: "ℒ",
+      lessons: [
+        "calculo-de-transformadas-de-funcoes-1",
+        "calculo-de-transformadas-de-funcoes-2",
+        "transformadas-inversas",
+        "transformadas-topicos-adicionais",
+        "edo-com-transformada-de-laplace",
+      ].map(edo),
+    },
+  ];
+}
+
+export function calculo3UfvModules(find: FindLesson): Module[] {
+  const c2 = f(find, "uerj-calculo-2");
+  const c3 = f(find, "uerj-calculo-3");
+  return [
+    {
+      title: "Curvas e Superfícies",
+      symbol: "r(t)",
+      lessons: [
+        "conicas",
+        "superficies-planos-cilindros-e-quadricas",
+        "introducao-as-curvas",
+        "parametrizacao-de-curvas",
+        "aplicacoes-de-parametrizacao-de-curvas",
+        "derivada-de-vetores-e-aplicacoes",
+        "retas-e-planos-relativos-as-curvas",
+      ].map(c3),
+    },
+    {
+      title: "Funções de Várias Variáveis",
+      symbol: "(x,y)",
+      lessons: [
+        "introducao-as-funcoes-de-varias-variaveis",
+        "funcoes-de-duas-variaveis",
+        "funcoes-de-tres-variaveis",
+        "limite-de-funcoes-de-varias-variaveis",
+        "limites-tecnicas-de-resolucao",
+        "continuidade-de-funcoes-de-varias-variaveis",
+        "derivadas-parciais-e-vetor-gradiente",
+        "diferenciabilidade",
+        "regra-da-cadeia",
+        "plano-tangente",
+        "reta-tangente-varias-variaveis",
+        "reta-normal",
+        "pontos-criticos-de-funcoes-de-varias-variaveis",
+        "maximo-e-minimo-globais-de-funcoes-de-varias-variaveis",
+        "multiplicadores-de-lagrange",
+      ].map(c2),
+    },
+    {
+      title: "Integrais Duplas",
+      symbol: "∬",
+      lessons: [
+        "introducao-as-integrais-duplas",
+        "metodos-de-resolucao-de-integrais-duplas-parte-1",
+        "metodos-de-resolucao-de-integrais-duplas-parte-2",
+        "aplicacoes-de-integrais-duplas",
+      ].map(c3),
+    },
+    {
+      title: "Integrais Triplas",
+      symbol: "∭",
+      lessons: ["introducao-as-integrais-triplas", "metodos-de-resolucao-de-integrais-triplas", "aplicacao-de-integrais-triplas"].map(c3),
+    },
+    {
+      title: "Integrais de Linha",
+      symbol: "∮",
+      lessons: [
+        "parametrizacao-de-curvas-para-integrais-de-linha",
+        "integral-de-linha-caso-escalar",
+        "integral-de-linha-caso-vetorial",
+        "teorema-de-green",
+        "aplicacao-da-integral-de-linha",
+      ].map(c3),
+    },
+    {
+      title: "Integrais de Superfície",
+      symbol: "∯",
+      lessons: ["parametrizacao-de-superficies", "integral-de-superficie-metodo-direto", "teorema-de-stokes", "teorema-de-gauss"].map(c3),
+    },
+  ];
+}

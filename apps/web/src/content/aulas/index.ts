@@ -582,7 +582,15 @@ import {
   fisica2UfalModules,
   fisica3UfalModules,
 } from "./ufal/cursos";
-import { fisica1UfvModules, fisica2UfvModules, fisica3UfvModules, type UfvExtras } from "./ufv/cursos";
+import {
+  calculo1UfvModules,
+  calculo2UfvModules,
+  calculo3UfvModules,
+  fisica1UfvModules,
+  fisica2UfvModules,
+  fisica3UfvModules,
+  type UfvExtras,
+} from "./ufv/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3652,6 +3660,33 @@ const ufvExtras: UfvExtras = {
 };
 
 const ufvCourses: Course[] = [
+  course({
+    slug: "ufv-calculo-1",
+    area: "calculo",
+    institution: UFV,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e cálculo de áreas, na ordem da UFV.",
+    modules: calculo1UfvModules(anyLesson),
+  }),
+  course({
+    slug: "ufv-calculo-2",
+    area: "calculo",
+    institution: UFV,
+    title: "Cálculo 2",
+    summary:
+      "Aplicações de derivadas, integrais, séries, séries de potência, EDOs e Transformada de Laplace, na ordem da UFV.",
+    modules: calculo2UfvModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufv-calculo-3",
+    area: "calculo",
+    institution: UFV,
+    title: "Cálculo 3",
+    summary:
+      "Curvas e superfícies, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFV.",
+    modules: calculo3UfvModules(anyLesson),
+  }),
   course({
     slug: "ufv-fisica-1",
     area: "fisica",
