@@ -573,7 +573,15 @@ import {
   fisica2UnbModules,
   fisica3UnbModules,
 } from "./unb/cursos";
-import { calculo1UfalModules, calculo2UfalModules, calculo3UfalModules, calculo4UfalModules } from "./ufal/cursos";
+import {
+  calculo1UfalModules,
+  calculo2UfalModules,
+  calculo3UfalModules,
+  calculo4UfalModules,
+  fisica1UfalModules,
+  fisica2UfalModules,
+  fisica3UfalModules,
+} from "./ufal/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3603,6 +3611,33 @@ const ufalCourses: Course[] = [
     summary:
       "Integrais duplas, triplas, de linha e de superfície e EDOs de 1ª e 2ª ordem, na ordem da Ufal.",
     modules: calculo4UfalModules(anyLesson),
+  }),
+  course({
+    slug: "ufal-fisica-1",
+    area: "fisica",
+    institution: UFAL,
+    title: "Física I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da Ufal.",
+    modules: fisica1UfalModules(anyLesson),
+  }),
+  course({
+    slug: "ufal-fisica-2",
+    area: "fisica",
+    institution: UFAL,
+    title: "Física II",
+    summary:
+      "Gravitação, MHS, ondas, fluidos e termodinâmica, na ordem da Ufal.",
+    modules: fisica2UfalModules(anyLesson),
+  }),
+  course({
+    slug: "ufal-fisica-3",
+    area: "fisica",
+    institution: UFAL,
+    title: "Física III",
+    summary:
+      "Eletricidade e circuitos elétricos, na ordem da Ufal.",
+    modules: fisica3UfalModules(anyLesson),
   }),
 ];
 
