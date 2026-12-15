@@ -591,7 +591,14 @@ import {
   fisica3UfvModules,
   type UfvExtras,
 } from "./ufv/cursos";
-import { calculoAUfbaModules, calculoBUfbaModules, calculoCUfbaModules } from "./ufba/cursos";
+import {
+  calculoAUfbaModules,
+  calculoBUfbaModules,
+  calculoCUfbaModules,
+  fisica1UfbaModules,
+  fisica2UfbaModules,
+  fisica3UfbaModules,
+} from "./ufba/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3747,6 +3754,33 @@ const ufbaCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO, Laplace, séries e séries de potência, na ordem da UFBA.",
     modules: calculoCUfbaModules(anyLesson),
+  }),
+  course({
+    slug: "ufba-fisica-geral-e-experimental-1",
+    area: "fisica",
+    institution: UFBA,
+    title: "Física Geral e Experimental I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas, rotação e gravitação, na ordem da UFBA.",
+    modules: fisica1UfbaModules(anyLesson),
+  }),
+  course({
+    slug: "ufba-fisica-geral-e-experimental-2",
+    area: "fisica",
+    institution: UFBA,
+    title: "Física Geral e Experimental II",
+    summary:
+      "MHS, ondas, fluidos e termodinâmica, na ordem da UFBA.",
+    modules: fisica2UfbaModules(anyLesson),
+  }),
+  course({
+    slug: "ufba-fisica-geral-e-experimental-3",
+    area: "fisica",
+    institution: UFBA,
+    title: "Física Geral e Experimental III",
+    summary:
+      "Eletricidade, magnetismo e ondas eletromagnéticas, na ordem da UFBA.",
+    modules: fisica3UfbaModules(anyLesson),
   }),
 ];
 
