@@ -599,7 +599,17 @@ import {
   fisica2UfbaModules,
   fisica3UfbaModules,
 } from "./ufba/cursos";
-import { fisicaClassica1UfrnModules, fisicaClassica2UfrnModules, fisicaClassica3UfrnModules } from "./ufrn/cursos";
+import {
+  calculo1UfrnModules,
+  calculo2UfrnModules,
+  calculo3UfrnModules,
+  edoUfrnModules,
+  fisicaClassica1UfrnModules,
+  fisicaClassica2UfrnModules,
+  fisicaClassica3UfrnModules,
+  preCalculoUfrnModules,
+  type UfrnExtras,
+} from "./ufrn/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3788,7 +3798,54 @@ const ufbaCourses: Course[] = [
 
 const UFRN = "emec-570";
 
+const ufrnExtras: UfrnExtras = { taylorTresVariaveis, fourierTopicosAvancados };
+
 const ufrnCourses: Course[] = [
+  course({
+    slug: "ufrn-pre-calculo",
+    area: "calculo",
+    institution: UFRN,
+    title: "Pré-Cálculo",
+    summary:
+      "Lógica, conjuntos, polinômios, trigonometria, equações, funções e inequações, na ordem da UFRN.",
+    modules: preCalculoUfrnModules(anyLesson),
+  }),
+  course({
+    slug: "ufrn-calculo-1",
+    area: "calculo",
+    institution: UFRN,
+    title: "Cálculo I",
+    summary:
+      "Equações e funções, limites, derivadas, esboço de gráfico, Taylor e integrais, na ordem da UFRN.",
+    modules: calculo1UfrnModules(anyLesson),
+  }),
+  course({
+    slug: "ufrn-calculo-2",
+    area: "calculo",
+    institution: UFRN,
+    title: "Cálculo II",
+    summary:
+      "Integrais e aplicações, curvas, várias variáveis, funções vetoriais, Taylor e séries, na ordem da UFRN.",
+    modules: calculo2UfrnModules(anyLesson, ufrnExtras),
+  }),
+  course({
+    slug: "ufrn-calculo-3",
+    area: "calculo",
+    institution: UFRN,
+    title: "Cálculo III",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície, séries e séries de potência, na ordem da UFRN.",
+    modules: calculo3UfrnModules(anyLesson),
+  }),
+  course({
+    slug: "ufrn-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFRN,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs de 2ª ordem, sistemas de EDO, Laplace, série de Fourier e EDPs, na ordem da UFRN.",
+    modules: edoUfrnModules(anyLesson, ufrnExtras),
+  }),
   course({
     slug: "ufrn-introducao-a-fisica-classica-1",
     area: "fisica",
