@@ -54,6 +54,7 @@ export function MessagesLink() {
   return (
     <Link
       href="/mensagens"
+      prefetch={false}
       aria-current={active ? "page" : undefined}
       aria-label={
         unread === 0

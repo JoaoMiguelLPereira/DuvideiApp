@@ -80,6 +80,7 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
   },
   pages: {
     signIn: "/entrar",
+    error: "/entrar",
   },
   providers: [
     ...(googleProvider ? [googleProvider] : []),

@@ -167,6 +167,7 @@ function GroupMenu({
           <Link
             key={child.href}
             href={child.href}
+            prefetch={false}
             role="menuitem"
             data-tour={`nav-${child.href}`}
             aria-current={active ? "page" : undefined}
@@ -242,6 +243,7 @@ export function MainNav({ items }: { items: NavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
+            prefetch={false}
             data-tour={`nav-${item.href}`}
             aria-current={active ? "page" : undefined}
             aria-label={item.iconOnly ? item.label : undefined}
@@ -276,6 +278,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
               <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
+                  prefetch={false}
                   data-tour={`nav-${item.href}`}
                   aria-current={isActive(item) ? "page" : undefined}
                   title={item.label}

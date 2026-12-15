@@ -1,6 +1,7 @@
 import type {
   InputHTMLAttributes,
   LabelHTMLAttributes,
+  ReactNode,
   TextareaHTMLAttributes,
 } from "react";
 
@@ -49,7 +50,7 @@ export function FieldError({ children }: { children?: string }) {
   );
 }
 
-export function FieldHint({ children }: { children?: string }) {
+export function FieldHint({ children }: { children?: ReactNode }) {
   if (!children) return null;
 
   return <p className="mt-1.5 text-xs text-ink-400">{children}</p>;

@@ -114,6 +114,7 @@ export default async function AppLayout({
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Link
               href={HOME_PATH}
+              prefetch={false}
               aria-label={APP_NAME}
               className="flex shrink-0 items-center gap-2"
             >
@@ -126,6 +127,7 @@ export default async function AppLayout({
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link
               href="/tutorial"
+              prefetch={false}
               data-tour="ajuda"
               aria-label="Ajuda: tutorial e avaliação do site"
               title="Tutorial e avaliação"
@@ -187,13 +189,13 @@ export default async function AppLayout({
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-400 sm:px-6">
           <p>{APP_NAME} · cronômetro, biblioteca e dúvidas no mesmo lugar.</p>
           <nav aria-label="Ajuda" className="flex gap-4">
-            <Link href="/tutorial" className="hover:text-ink-700 hover:underline">
+            <Link href="/tutorial" prefetch={false} className="hover:text-ink-700 hover:underline">
               Tutorial
             </Link>
-            <Link href="/avaliar" className="hover:text-ink-700 hover:underline">
+            <Link href="/avaliar" prefetch={false} className="hover:text-ink-700 hover:underline">
               O que pode melhorar?
             </Link>
-            <Link href="/denunciar" className="hover:text-ink-700 hover:underline">
+            <Link href="/denunciar" prefetch={false} className="hover:text-ink-700 hover:underline">
               Denunciar
             </Link>
           </nav>

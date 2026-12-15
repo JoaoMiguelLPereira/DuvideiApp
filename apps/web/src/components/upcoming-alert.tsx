@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   agendaKindLabels,
@@ -54,11 +54,24 @@ export function UpcomingAlert({
 
   useEffect(() => {
     if (items.length === 0) return;
-    if (window.sessionStorage.getItem(storageKey) === signature) return;
-    // com o tour de boas-vindas aberto, o aviso espera a próxima visita
-    if (!tourDone && window.localStorage.getItem(`fokar:tour:${userId}`) !== "done") return;
+    try {
+      if (window.sessionStorage.getItem(storageKey) === signature) return;
+      // com o tour de boas-vindas aberto, o aviso espera a próxima visita
+      if (!tourDone && window.localStorage.getItem(`fokar:tour:${userId}`) !== "done") return;
+    } catch {
+      return;
+    }
     setOpen(true);
   }, [items.length, signature, storageKey, userId, tourDone]);
+
+  const close = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(storageKey, signature);
+    } catch {
+      // ignora em navegador restrito
+    }
+    setOpen(false);
+  }, [signature, storageKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -67,12 +80,7 @@ export function UpcomingAlert({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
-
-  function close() {
-    window.sessionStorage.setItem(storageKey, signature);
-    setOpen(false);
-  }
+  }, [open, close]);
 
   if (!open) return null;
 

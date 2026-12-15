@@ -13,7 +13,7 @@ const MESSAGES: Record<string, string> = {
   OAuthCreateAccount:
     "Não foi possível criar sua conta com o Google agora. Tente novamente.",
   Configuration:
-    "O login com Google não está configurado corretamente no site. Avise quem cuida do RespondeAki.",
+    "Não foi possível concluir o login com o Google. Tente novamente ou abra o site no Chrome/Safari (fora do navegador do Instagram ou WhatsApp).",
   Verification: "Esse link de acesso expirou. Peça um novo.",
   SessionRequired: "Sua sessão expirou. Entre novamente.",
   CredentialsSignin: "E-mail ou senha incorretos.",

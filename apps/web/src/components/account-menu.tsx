@@ -79,16 +79,17 @@ export function AccountMenu({
             <p className="truncate text-xs text-ink-500">@{handle}</p>
           </div>
           <div className="space-y-0.5 border-t border-ink-100 pt-1.5">
-            <Link href="/perfil" role="menuitem" className={itemClass}>
+            <Link href="/perfil" prefetch={false} role="menuitem" className={itemClass}>
               Meu perfil
             </Link>
-            <Link href="/perfil/editar" role="menuitem" className={itemClass}>
+            <Link href="/perfil/editar" prefetch={false} role="menuitem" className={itemClass}>
               Editar perfil
             </Link>
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 role="menuitem"
                 className={cn(itemClass, pathname.startsWith(link.href) && "font-medium")}
               >

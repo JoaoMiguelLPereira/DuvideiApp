@@ -12,6 +12,7 @@ import type { FeedItem } from "@/server/feed";
 
 import { DeletePostButton } from "./delete-post-button";
 import { PostActions } from "./post-actions";
+import { PostPhoto } from "./post-photo";
 import { ReportButton } from "@/components/report-button";
 
 export function FeedCard({
@@ -99,14 +100,11 @@ export function FeedCard({
       </CardContent>
 
       {item.photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <PostPhoto
           src={item.photo.url}
           width={item.photo.width}
           height={item.photo.height}
           alt={`Foto publicada por ${item.author.name}`}
-          loading="lazy"
-          className="h-auto max-h-[36rem] w-full bg-ink-100 object-contain"
         />
       ) : null}
 

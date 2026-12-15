@@ -92,6 +92,22 @@ function storageKey(userId: string) {
   return `fokar:tour:${userId}`;
 }
 
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return "done";
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // navegador restrito (ex.: webview/modo privado): segue sem persistir
+  }
+}
+
 /** Começa o tour de qualquer lugar (ex.: botão da página /tutorial). */
 export function startTour() {
   window.dispatchEvent(new Event(START_EVENT));
@@ -132,10 +148,10 @@ export function AppTour({
 
   // primeira vez neste aparelho: abre sozinho; e escuta o botão "refazer"
   useEffect(() => {
-    const saved = window.localStorage.getItem(storageKey(userId));
+    const saved = readStorage(storageKey(userId));
     if (completed) {
       // conta antiga ou já viu em outro aparelho: não abre sozinho
-      if (saved !== "done") window.localStorage.setItem(storageKey(userId), "done");
+      if (saved !== "done") writeStorage(storageKey(userId), "done");
     } else if (saved === null) setStep(0);
     else if (saved === "done") saveCompleted();
     else if (Number.isInteger(Number(saved))) setStep(Number(saved));
@@ -146,7 +162,7 @@ export function AppTour({
   }, [userId, completed]);
 
   const finish = useCallback(() => {
-    window.localStorage.setItem(storageKey(userId), "done");
+    writeStorage(storageKey(userId), "done");
     saveCompleted();
     setStep(null);
     setRect(null);
@@ -156,7 +172,7 @@ export function AppTour({
 
   // guarda o passo, para continuar de onde parou se a página recarregar
   useEffect(() => {
-    if (step !== null) window.localStorage.setItem(storageKey(userId), String(step));
+    if (step !== null) writeStorage(storageKey(userId), String(step));
   }, [step, userId]);
 
   // abre a página do passo
@@ -174,12 +190,35 @@ export function AppTour({
 
     let element: HTMLElement | null = null;
     let frame = 0;
+    let measureFrame = 0;
     const startedAt = Date.now();
 
     const measure = () => {
       if (!element) return;
       const box = element.getBoundingClientRect();
-      setRect({ top: box.top, left: box.left, width: box.width, height: box.height });
+      const next: Rect = {
+        top: Math.round(box.top),
+        left: Math.round(box.left),
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+      };
+      setRect((prev) =>
+        prev &&
+        prev.top === next.top &&
+        prev.left === next.left &&
+        prev.width === next.width &&
+        prev.height === next.height
+          ? prev
+          : next,
+      );
+    };
+
+    const scheduleMeasure = () => {
+      if (measureFrame) return;
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+      });
     };
 
     const look = () => {
@@ -201,20 +240,26 @@ export function AppTour({
     setRect(null);
     look();
 
-    window.addEventListener("scroll", measure, true);
-    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", scheduleMeasure, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
     const interval = window.setInterval(measure, 400);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", measure, true);
-      window.removeEventListener("resize", measure);
+      window.cancelAnimationFrame(measureFrame);
+      window.removeEventListener("scroll", scheduleMeasure, true);
+      window.removeEventListener("resize", scheduleMeasure);
       window.clearInterval(interval);
     };
   }, [current, pathname]);
 
   useLayoutEffect(() => {
     const card = cardRef.current;
-    if (card) setCardSize({ width: card.offsetWidth, height: card.offsetHeight });
+    if (!card) return;
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    setCardSize((prev) =>
+      prev.width === width && prev.height === height ? prev : { width, height },
+    );
   }, [step, rect]);
 
   // Esc fecha, setas andam
@@ -259,19 +304,44 @@ export function AppTour({
 
   return (
     <div className="fixed inset-0 z-[100]" aria-live="polite">
-      {/* fundo escuro com um "buraco" no elemento destacado */}
+      {/* fundo escuro com um "buraco" no elemento destacado (SVG leve na viewport, sem box-shadow gigante) */}
       {rect ? (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed rounded-xl ring-2 ring-brand-500 transition-all duration-200"
-          style={{
-            top: rect.top - pad,
-            left: rect.left - pad,
-            width: rect.width + pad * 2,
-            height: rect.height + pad * 2,
-            boxShadow: "0 0 0 9999px rgba(10, 11, 14, 0.6)",
-          }}
-        />
+        <>
+          <svg
+            aria-hidden
+            className="pointer-events-none fixed inset-0 h-full w-full"
+          >
+            <defs>
+              <mask id="fokar-tour-mask">
+                <rect width="100%" height="100%" fill="white" />
+                <rect
+                  x={rect.left - pad}
+                  y={rect.top - pad}
+                  width={rect.width + pad * 2}
+                  height={rect.height + pad * 2}
+                  rx="12"
+                  fill="black"
+                />
+              </mask>
+            </defs>
+            <rect
+              width="100%"
+              height="100%"
+              fill="rgba(10, 11, 14, 0.6)"
+              mask="url(#fokar-tour-mask)"
+            />
+          </svg>
+          <div
+            aria-hidden
+            className="pointer-events-none fixed rounded-xl ring-2 ring-brand-500"
+            style={{
+              top: rect.top - pad,
+              left: rect.left - pad,
+              width: rect.width + pad * 2,
+              height: rect.height + pad * 2,
+            }}
+          />
+        </>
       ) : (
         <div aria-hidden className="fixed inset-0 bg-[rgba(10,11,14,0.6)]" />
       )}
