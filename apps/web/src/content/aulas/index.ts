@@ -685,7 +685,16 @@ import {
   fisica4UfjfModules,
   type UfjfExtras,
 } from "./ufjf/cursos";
-import { fisica1UfmsModules, fisica2UfmsModules, fisica3UfmsModules } from "./ufms/cursos";
+import {
+  calculo1UfmsModules,
+  calculo2UfmsModules,
+  calculo3UfmsModules,
+  edoUfmsModules,
+  fisica1UfmsModules,
+  fisica2UfmsModules,
+  fisica3UfmsModules,
+  type UfmsExtras,
+} from "./ufms/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -4528,7 +4537,45 @@ const ufjfCourses: Course[] = [
 
 const UFMS = "emec-694";
 
+const ufmsExtras: UfmsExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
+
 const ufmsCourses: Course[] = [
+  course({
+    slug: "ufms-calculo-1",
+    area: "calculo",
+    institution: UFMS,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFMS.",
+    modules: calculo1UfmsModules(anyLesson, ufmsExtras),
+  }),
+  course({
+    slug: "ufms-calculo-2",
+    area: "calculo",
+    institution: UFMS,
+    title: "Cálculo II",
+    summary:
+      "Integrais e aplicações, sequências e séries, funções vetoriais e várias variáveis, na ordem da UFMS.",
+    modules: calculo2UfmsModules(anyLesson),
+  }),
+  course({
+    slug: "ufms-calculo-3",
+    area: "calculo",
+    institution: UFMS,
+    title: "Cálculo III",
+    summary:
+      "Integrais duplas, triplas, de linha e de superfície, EDOs e sistemas de EDO, na ordem da UFMS.",
+    modules: calculo3UfmsModules(anyLesson),
+  }),
+  course({
+    slug: "ufms-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFMS,
+    title: "Equações Diferenciais",
+    summary:
+      "Transformada de Laplace, séries de potência, série de Fourier e EDPs, na ordem da UFMS.",
+    modules: edoUfmsModules(anyLesson, ufmsExtras),
+  }),
   course({
     slug: "ufms-fisica-1",
     area: "fisica",
