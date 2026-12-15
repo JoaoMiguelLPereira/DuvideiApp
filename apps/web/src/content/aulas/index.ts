@@ -365,6 +365,11 @@ import { equacoesP3, funcoesP3 } from "./ufrj/equacoes-e-funcoes-p3";
 import { funcoesUfrj, inequacoes, polinomios } from "./ufrj/pre-calculo-p2";
 import { triangulos } from "./ufrj/triangulos";
 import { calculo1aModules } from "./uff/calculo-1a";
+import {
+  calculo1UfrrjModules,
+  calculo2UfrrjModules,
+  calculo3UfrrjModules,
+} from "./ufrrj/calculo";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -666,6 +671,7 @@ export const institutions: Institution[] = [
   { slug: "emec-586", short: "UFRJ" },
   { slug: "emec-572", short: "UFF" },
   { slug: "emec-547", short: "UERJ" },
+  { slug: "emec-574", short: "UFRRJ" },
 ];
 
 const UFRJ = "emec-586";
@@ -1601,11 +1607,52 @@ const uerjCourses: Course[] = [
   }),
 ];
 
+const UFRRJ = "emec-574";
+
+/** Uma aula de um curso da UFF ou da UERJ. */
+function uffOrUerjLesson(courseSlug: string, lessonSlug: string): Lesson {
+  const item = [...uffCourses, ...uerjCourses].find((entry) => entry.slug === courseSlug);
+  if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
+  return findLesson(item, lessonSlug);
+}
+
+/** Matérias da UFRRJ, na divisão de aulas da UFRRJ, com o conteúdo que já existe. */
+const ufrrjCourses: Course[] = [
+  course({
+    slug: "ufrrj-calculo-1",
+    area: "calculo",
+    institution: UFRRJ,
+    title: "Cálculo 1",
+    summary:
+      "Lógica, Pré-Cálculo, limites, derivadas e aplicações, integrais e áreas, na ordem da UFRRJ.",
+    modules: calculo1UfrrjModules(uerjCalculo1, uffOrUerjLesson),
+  }),
+  course({
+    slug: "ufrrj-calculo-2",
+    area: "calculo",
+    institution: UFRRJ,
+    title: "Cálculo 2",
+    summary:
+      "Aplicações de integrais, EDOs de 1ª e 2ª ordem, curvas e superfícies e funções de várias variáveis, na ordem da UFRRJ.",
+    modules: calculo2UfrrjModules(uffOrUerjLesson),
+  }),
+  course({
+    slug: "ufrrj-calculo-3",
+    area: "calculo",
+    institution: UFRRJ,
+    title: "Cálculo 3",
+    summary:
+      "Integrais duplas e triplas e integrais de linha e de superfície, na ordem da UFRRJ.",
+    modules: calculo3UfrrjModules(uffOrUerjLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
   ...uffCourses,
   ...uerjCourses,
+  ...ufrrjCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
