@@ -739,6 +739,7 @@ import {
   fenomenosMecanicosUfmaModules,
   oscilatoriosUfmaModules,
 } from "./ufma/cursos";
+import { cdi1UemModules, cdi2UemModules, cdi3UemModules } from "./uem/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1083,6 +1084,7 @@ export const institutions: Institution[] = [
   { slug: "emec-1", short: "UFMT" },
   { slug: "emec-3", short: "UFS" },
   { slug: "emec-548", short: "UFMA" },
+  { slug: "emec-57", short: "UEM" },
 ];
 
 const UFRJ = "emec-586";
@@ -4975,6 +4977,38 @@ const ufmaCourses: Course[] = [
   }),
 ];
 
+const UEM = "emec-57";
+
+const uemCourses: Course[] = [
+  course({
+    slug: "uem-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UEM,
+    title: "Cálculo Diferencial e Integral 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas, integrais e aplicações, cônicas e aplicações de derivadas, na ordem da UEM.",
+    modules: cdi1UemModules(anyLesson),
+  }),
+  course({
+    slug: "uem-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UEM,
+    title: "Cálculo Diferencial e Integral 2",
+    summary:
+      "Curvas, várias variáveis, funções vetoriais, Taylor e integrais duplas, triplas, de linha e de superfície, na ordem da UEM.",
+    modules: cdi2UemModules(anyLesson, taylorTresVariaveis),
+  }),
+  course({
+    slug: "uem-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UEM,
+    title: "Cálculo Diferencial e Integral 3",
+    summary:
+      "EDOs, sistemas de EDO, Laplace, séries, séries de potência, série de Fourier e EDPs, na ordem da UEM.",
+    modules: cdi3UemModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -5017,6 +5051,7 @@ export const courses: Course[] = [
   ...ufmtCourses,
   ...ufsCourses,
   ...ufmaCourses,
+  ...uemCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
