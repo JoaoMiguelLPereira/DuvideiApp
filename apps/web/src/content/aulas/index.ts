@@ -370,6 +370,11 @@ import {
   calculo2UfrrjModules,
   calculo3UfrrjModules,
 } from "./ufrrj/calculo";
+import {
+  fisica1UfrrjModules,
+  fisica2UfrrjModules,
+  fisica3UfrrjModules,
+} from "./ufrrj/fisica";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
@@ -1616,6 +1621,12 @@ function uffOrUerjLesson(courseSlug: string, lessonSlug: string): Lesson {
   return findLesson(item, lessonSlug);
 }
 
+function uerjCourse(slug: string): Course {
+  const item = uerjCourses.find((entry) => entry.slug === slug);
+  if (!item) throw new Error(`Curso ${slug} não existe.`);
+  return item;
+}
+
 /** Matérias da UFRRJ, na divisão de aulas da UFRRJ, com o conteúdo que já existe. */
 const ufrrjCourses: Course[] = [
   course({
@@ -1644,6 +1655,32 @@ const ufrrjCourses: Course[] = [
     summary:
       "Integrais duplas e triplas e integrais de linha e de superfície, na ordem da UFRRJ.",
     modules: calculo3UfrrjModules(uffOrUerjLesson),
+  }),
+  course({
+    slug: "ufrrj-fisica-1",
+    area: "fisica",
+    institution: UFRRJ,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFRRJ.",
+    modules: fisica1UfrrjModules(uerjCourse("uerj-fisica-1"), ufrjLesson),
+  }),
+  course({
+    slug: "ufrrj-fisica-2",
+    area: "fisica",
+    institution: UFRRJ,
+    title: "Física 2",
+    summary: "Gravitação, MHS, fluidos, ondas e termodinâmica, na ordem da UFRRJ.",
+    modules: fisica2UfrrjModules(ufrjLesson),
+  }),
+  course({
+    slug: "ufrrj-fisica-3",
+    area: "fisica",
+    institution: UFRRJ,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos, magnetismo e introdução às ondas eletromagnéticas, na ordem da UFRRJ.",
+    modules: fisica3UfrrjModules(uerjCourse("uerj-fisica-3"), ufrjLesson),
   }),
 ];
 
