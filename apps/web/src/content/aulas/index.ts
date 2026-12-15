@@ -367,6 +367,7 @@ import { triangulos } from "./ufrj/triangulos";
 import { calculo1aModules } from "./uff/calculo-1a";
 import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
+import { calculo3UerjModules } from "./uerj/calculo-3";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
@@ -1526,6 +1527,13 @@ function findLesson(item: Course, lessonSlug: string): Lesson {
   return lesson;
 }
 
+/** Uma aula de um curso da UFF. */
+function uffLesson(courseSlug: string, lessonSlug: string): Lesson {
+  const item = uffCourses.find((entry) => entry.slug === courseSlug);
+  if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
+  return findLesson(item, lessonSlug);
+}
+
 /** Matérias da UERJ, na divisão de aulas da UERJ, com o conteúdo que já existe. */
 const uerjCourses: Course[] = [
   uerjCalculo1,
@@ -1538,13 +1546,18 @@ const uerjCourses: Course[] = [
       "Integrais e aplicações, funções de várias variáveis, integrais duplas e triplas e funções vetoriais, na ordem da UERJ.",
     modules: calculo2UerjModules({
       uerj1: (lessonSlug) => findLesson(uerjCalculo1, lessonSlug),
-      uff: (courseSlug, lessonSlug) => {
-        const item = uffCourses.find((entry) => entry.slug === courseSlug);
-        if (!item) throw new Error(`Curso ${courseSlug} não existe.`);
-        return findLesson(item, lessonSlug);
-      },
+      uff: uffLesson,
       ufrj: ufrjLesson,
     }),
+  }),
+  course({
+    slug: "uerj-calculo-3",
+    area: "calculo",
+    institution: UERJ,
+    title: "Cálculo III",
+    summary:
+      "Curvas, funções vetoriais, integrais duplas e triplas e integrais de linha e de superfície, na ordem da UERJ.",
+    modules: calculo3UerjModules({ uff: uffLesson, ufrj: ufrjLesson }),
   }),
 ];
 
