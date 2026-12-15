@@ -764,6 +764,7 @@ import {
   modelagemAvancadaPucprModules,
   modelagemPucprModules,
 } from "./pucpr/cursos";
+import { fisica1ImeModules, fisica2ImeModules } from "./ime/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1111,6 +1112,7 @@ export const institutions: Institution[] = [
   { slug: "emec-57", short: "UEM" },
   { slug: "emec-338", short: "PUC Minas" },
   { slug: "emec-10", short: "PUCPR" },
+  { slug: "emec-633", short: "IME" },
 ];
 
 const UFRJ = "emec-586";
@@ -5186,6 +5188,29 @@ const pucprCourses: Course[] = [
   }),
 ];
 
+const IME = "emec-633";
+
+const imeCourses: Course[] = [
+  course({
+    slug: "ime-fisica-1",
+    area: "fisica",
+    institution: IME,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, energia, partículas, rotação, noções de eletromagnetismo, MHS e fluidos, na ordem do IME.",
+    modules: fisica1ImeModules(anyLesson),
+  }),
+  course({
+    slug: "ime-fisica-2",
+    area: "fisica",
+    institution: IME,
+    title: "Física 2",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e termodinâmica, na ordem do IME.",
+    modules: fisica2ImeModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -5231,6 +5256,7 @@ export const courses: Course[] = [
   ...uemCourses,
   ...pucMinasCourses,
   ...pucprCourses,
+  ...imeCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
