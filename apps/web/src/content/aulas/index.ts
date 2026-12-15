@@ -453,7 +453,18 @@ import {
   termodinamicaUfmgModules,
 } from "./ufmg/cursos";
 import { espelhosELentes, refracaoEmSuperficiesEsfericas } from "./ufmg/optica-geometrica";
-import { fisica1CefetMgModules, fisica2CefetMgModules, fisica3CefetMgModules } from "./cefet-mg/cursos";
+import {
+  calculo1CefetMgModules,
+  calculo2aCefetMgModules,
+  calculo2bCefetMgModules,
+  calculo3CefetMgModules,
+  calculo4CefetMgModules,
+  equacoesDiferenciaisCefetMgModules,
+  fisica1CefetMgModules,
+  fisica2CefetMgModules,
+  fisica3CefetMgModules,
+} from "./cefet-mg/cursos";
+import { aproximacaoDeFuncoes } from "./cefet-mg/aproximacao-de-funcoes";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -2560,6 +2571,60 @@ const ufmgCourses: Course[] = [
 const CEFET_MG = "emec-594";
 
 const cefetMgCourses: Course[] = [
+  course({
+    slug: "cefet-mg-calculo-1",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, Taylor, integrais e aplicações, na ordem do CEFET/MG.",
+    modules: calculo1CefetMgModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "cefet-mg-calculo-2a",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Cálculo IIA",
+    summary:
+      "Várias variáveis, integrais duplas, triplas, de linha e de superfície, séries e séries de potência, na ordem do CEFET/MG.",
+    modules: calculo2aCefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-calculo-2b",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Cálculo IIB",
+    summary:
+      "Funções de várias variáveis, integrais de linha, séries e séries de potência, na ordem do CEFET/MG.",
+    modules: calculo2bCefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-calculo-3",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Cálculo III",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO e Transformada de Laplace, na ordem do CEFET/MG.",
+    modules: calculo3CefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-calculo-4",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Cálculo IV",
+    summary:
+      "Sequências e séries, séries de potência, série de Fourier e EDPs, na ordem do CEFET/MG.",
+    modules: calculo4CefetMgModules(anyLesson),
+  }),
+  course({
+    slug: "cefet-mg-equacoes-diferenciais",
+    area: "calculo",
+    institution: CEFET_MG,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs, soluções por séries, Laplace, sistemas de EDO, Fourier e EDPs, na ordem do CEFET/MG.",
+    modules: equacoesDiferenciaisCefetMgModules(anyLesson),
+  }),
   course({
     slug: "cefet-mg-fisica-1",
     area: "fisica",

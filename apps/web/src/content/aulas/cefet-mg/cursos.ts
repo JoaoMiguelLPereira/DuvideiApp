@@ -135,3 +135,204 @@ export function fisica3CefetMgModules(find: FindLesson): Module[] {
     { title: "Fenômenos da Luz", symbol: "θ", lessons: ["refracao-e-reflexao", "efeitos-da-refracao-e-da-reflexao"].map(f4) },
   ];
 }
+
+// ---------------------------------------------------------------- Cálculo
+
+const SERIES = [
+  "calculo-do-limite-de-uma-sequencia",
+  "introducao-as-series",
+  "criterios-para-convergencia-de-series-parte-1",
+  "criterios-para-convergencia-de-series-parte-2",
+];
+const POTENCIA = ["series-de-potencia", "serie-de-taylor-e-de-maclaurin"];
+const LAPLACE = [
+  "calculo-de-transformadas-de-funcoes-1",
+  "calculo-de-transformadas-de-funcoes-2",
+  "transformadas-inversas",
+  "transformadas-topicos-adicionais",
+  "edo-com-transformada-de-laplace",
+];
+const SISTEMAS = ["introducao-aos-sistemas-de-edos", "sistema-de-edo-homogeneo", "sistema-de-edo-nao-homogeneo"];
+const LINHA = ["parametrizacao-de-curvas-para-integrais-de-linha", "integral-de-linha-caso-escalar", "integral-de-linha-caso-vetorial"];
+const VV_INICIO = [
+  "introducao-as-funcoes-de-varias-variaveis",
+  "funcoes-de-duas-variaveis",
+  "funcoes-de-tres-variaveis",
+  "limite-de-funcoes-de-varias-variaveis",
+  "limites-tecnicas-de-resolucao",
+  "continuidade-de-funcoes-de-varias-variaveis",
+  "derivadas-parciais-e-vetor-gradiente",
+  "regra-da-cadeia",
+];
+
+function fourier(find: FindLesson, quaisquer: boolean): Lesson[] {
+  const c4 = f(find, "ufrj-calculo-4");
+  return [
+    c4("serie-de-fourier"),
+    c4("problema-de-valor-de-contorno"),
+    c4("edp-equacoes-do-calor"),
+    { ...c4("edp-equacao-da-onda"), title: "EDP - Equações da Onda" },
+    c4("edp-equacao-de-laplace"),
+    ...(quaisquer ? [c4("edp-equacoes-quaisquer")] : []),
+  ];
+}
+
+export function calculo1CefetMgModules(find: FindLesson, aproximacao: Lesson): Module[] {
+  const c1 = f(find, "uerj-calculo-1");
+  const c2 = f(find, "uerj-calculo-2");
+  return [
+    { title: "Pré-Cálculo", symbol: "f(x)", lessons: ["polinomios", "equacoes", "funcoes", "inequacoes"].map(c1) },
+    {
+      title: "Limites",
+      symbol: "∞",
+      lessons: ["introducao-aos-limites", "como-sair-de-indeterminacoes", "limites-fundamentais", "continuidade", "assintotas"].map(c1),
+    },
+    {
+      title: "Derivadas",
+      symbol: "x'",
+      lessons: ["introducao-as-derivadas", "derivadas-de-funcoes", "tecnicas-de-derivacao", "derivadas-laterais-e-diferenciabilidade"].map(c1),
+    },
+    {
+      title: "Aplicação de Derivadas",
+      symbol: "dx",
+      lessons: [
+        ...[
+          "regra-de-lhopital",
+          "reta-tangente",
+          "taxa-de-variacao-e-taxas-relacionadas",
+          "crescimento-e-decrescimento",
+          "esboco-de-grafico",
+          "otimizacao",
+          "teorema-do-valor-medio",
+        ].map(c1),
+        aproximacao,
+      ],
+    },
+    {
+      title: "Polinômio de Taylor",
+      symbol: "Pₙ",
+      lessons: [{ ...c1("serie-de-taylor-e-de-maclaurin"), title: "Polinômio de Taylor de Uma Variável" }],
+    },
+    {
+      title: "Integrais",
+      symbol: "∫",
+      lessons: ["introducao-a-integral", "teorema-fundamental-do-calculo", "metodos-de-integracao-parte-1", "tecnicas-de-integracao", "integrais-improprias"].map(c1),
+    },
+    { title: "Aplicação de Integrais", symbol: "∫dV", lessons: ["calculo-de-areas", "calculo-de-volumes"].map(c2) },
+  ];
+}
+
+export function calculo2aCefetMgModules(find: FindLesson): Module[] {
+  const c2 = f(find, "uerj-calculo-2");
+  const c3 = f(find, "uerj-calculo-3");
+  const c4 = f(find, "ufrj-calculo-4");
+  return [
+    {
+      title: "Funções de Várias Variáveis",
+      symbol: "(x,y)",
+      lessons: [...VV_INICIO, "derivadas-direcionais", "pontos-criticos-de-funcoes-de-varias-variaveis"].map(c2),
+    },
+    {
+      title: "Integrais Duplas",
+      symbol: "∬",
+      lessons: [
+        "introducao-as-integrais-duplas",
+        "metodos-de-resolucao-de-integrais-duplas-parte-1",
+        "metodos-de-resolucao-de-integrais-duplas-parte-2",
+        "aplicacoes-de-integrais-duplas",
+      ].map(c3),
+    },
+    {
+      title: "Integrais Triplas",
+      symbol: "∭",
+      lessons: ["introducao-as-integrais-triplas", "metodos-de-resolucao-de-integrais-triplas", "aplicacao-de-integrais-triplas"].map(c3),
+    },
+    { title: "Integrais de Linha", symbol: "∮", lessons: [...LINHA, "teorema-de-green"].map(c3) },
+    {
+      title: "Integrais de Superfície",
+      symbol: "∯",
+      lessons: [
+        "parametrizacao-de-superficies",
+        "integral-de-superficie-metodo-direto",
+        "teorema-de-stokes",
+        "teorema-de-gauss",
+        "aplicacao-de-integrais-de-superficie",
+      ].map(c3),
+    },
+    { title: "Sequências e Séries", symbol: "aₙ", lessons: SERIES.map(c4) },
+    { title: "Série de Potência", symbol: "Σ", lessons: POTENCIA.map(c4) },
+  ];
+}
+
+export function calculo2bCefetMgModules(find: FindLesson): Module[] {
+  const c2 = f(find, "uerj-calculo-2");
+  const c3 = f(find, "uerj-calculo-3");
+  const c4 = f(find, "ufrj-calculo-4");
+  return [
+    {
+      title: "Funções de Várias Variáveis",
+      symbol: "(x,y)",
+      lessons: [
+        ...VV_INICIO,
+        "plano-tangente",
+        "reta-normal",
+        "derivadas-direcionais",
+        "pontos-criticos-de-funcoes-de-varias-variaveis",
+        "maximo-e-minimo-globais-de-funcoes-de-varias-variaveis",
+        "multiplicadores-de-lagrange",
+        "aproximacao-de-funcoes-de-varias-variaveis",
+      ].map(c2),
+    },
+    { title: "Integrais de Linha", symbol: "∮", lessons: LINHA.map(c3) },
+    { title: "Sequências e Séries", symbol: "aₙ", lessons: SERIES.map(c4) },
+    { title: "Série de Potência", symbol: "Σ", lessons: POTENCIA.map(c4) },
+  ];
+}
+
+export function calculo3CefetMgModules(find: FindLesson): Module[] {
+  const edo = f(find, "uerj-equacoes-diferenciais");
+  return [
+    {
+      title: "EDO de 1ª Ordem",
+      symbol: "y'",
+      lessons: ["introducao-as-edos-de-1a-ordem", "edos-de-1a-ordem-classicas", "modelagens-de-edo-de-1a-ordem", "outras-edos-de-1a-ordem"].map(edo),
+    },
+    {
+      title: "EDO de 2ª Ordem",
+      symbol: "y''",
+      lessons: ["edo-de-2a-ordem-homogenea", "edo-de-2a-ordem-nao-homogenea", "edo-de-ordem-superior"].map(edo),
+    },
+    { title: "Sistema de EDO", symbol: "x'", lessons: SISTEMAS.map(edo) },
+    { title: "Transformada de Laplace", symbol: "ℒ", lessons: LAPLACE.map(edo) },
+  ];
+}
+
+export function calculo4CefetMgModules(find: FindLesson): Module[] {
+  const c4 = f(find, "ufrj-calculo-4");
+  return [
+    { title: "Sequências e Séries", symbol: "aₙ", lessons: SERIES.map(c4) },
+    { title: "Série de Potência", symbol: "Σ", lessons: POTENCIA.map(c4) },
+    { title: "Série de Fourier e EDP", symbol: "uₓₓ", lessons: fourier(find, true) },
+  ];
+}
+
+export function equacoesDiferenciaisCefetMgModules(find: FindLesson): Module[] {
+  const edo = f(find, "uerj-equacoes-diferenciais");
+  const c4 = f(find, "ufrj-calculo-4");
+  return [
+    {
+      title: "EDO de 1ª Ordem",
+      symbol: "y'",
+      lessons: ["introducao-as-edos-de-1a-ordem", "edos-de-1a-ordem-classicas", "modelagens-de-edo-de-1a-ordem"].map(edo),
+    },
+    {
+      title: "EDO de 2ª Ordem",
+      symbol: "y''",
+      lessons: ["edo-de-2a-ordem-homogenea", "edo-de-2a-ordem-nao-homogenea", "aplicacao-de-edo-de-segunda-ordem"].map(edo),
+    },
+    { title: "Série de Potência", symbol: "Σ", lessons: [c4("solucoes-de-edos-por-series")] },
+    { title: "Transformada de Laplace", symbol: "ℒ", lessons: LAPLACE.map(edo) },
+    { title: "Sistema de EDO", symbol: "x'", lessons: SISTEMAS.map(edo) },
+    { title: "Série de Fourier e EDP", symbol: "uₓₓ", lessons: fourier(find, false) },
+  ];
+}
