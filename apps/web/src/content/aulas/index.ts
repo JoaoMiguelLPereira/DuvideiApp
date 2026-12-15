@@ -530,7 +530,13 @@ import {
   fisica3UnespModules,
   type UnespExtras,
 } from "./unesp/cursos";
-import { calculo1UfamModules, calculo2UfamModules, edoUfamModules } from "./ufam/cursos";
+import {
+  calculo1UfamModules,
+  calculo2UfamModules,
+  edoUfamModules,
+  fisicaGeral1UfamModules,
+  fisicaGeral2UfamModules,
+} from "./ufam/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3224,6 +3230,24 @@ const ufamCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, integrais, séries, séries de potência, Laplace e sistemas de EDO, na ordem da UFAM.",
     modules: edoUfamModules(anyLesson),
+  }),
+  course({
+    slug: "ufam-fisica-geral-1",
+    area: "fisica",
+    institution: UFAM,
+    title: "Física Geral I",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas, estática e rotação, na ordem da UFAM.",
+    modules: fisicaGeral1UfamModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "ufam-fisica-geral-2",
+    area: "fisica",
+    institution: UFAM,
+    title: "Física Geral II",
+    summary:
+      "Fluidos, MHS, ondas e termodinâmica, na ordem da UFAM.",
+    modules: fisicaGeral2UfamModules(anyLesson),
   }),
 ];
 
