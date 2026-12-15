@@ -754,6 +754,9 @@ import {
   calculo3PucMinasModules,
   calculo4PucMinasModules,
   edoPucMinasModules,
+  fisicaGeral1PucMinasModules,
+  fisicaGeral2PucMinasModules,
+  fisicaGeral3PucMinasModules,
 } from "./puc-minas/cursos";
 import {
   fisica1UnicampModules,
@@ -5105,6 +5108,33 @@ const pucMinasCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO, série de Fourier, EDPs e Laplace, na ordem da PUC Minas.",
     modules: edoPucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-fisica-geral-1",
+    area: "fisica",
+    institution: PUC_MINAS,
+    title: "Física Geral I",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da PUC Minas.",
+    modules: fisicaGeral1PucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-fisica-geral-2",
+    area: "fisica",
+    institution: PUC_MINAS,
+    title: "Física Geral II",
+    summary:
+      "Fluidos, termodinâmica, MHS e ondas, na ordem da PUC Minas.",
+    modules: fisicaGeral2PucMinasModules(anyLesson),
+  }),
+  course({
+    slug: "puc-minas-fisica-geral-3",
+    area: "fisica",
+    institution: PUC_MINAS,
+    title: "Física Geral III",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da PUC Minas.",
+    modules: fisicaGeral3PucMinasModules(anyLesson),
   }),
 ];
 
