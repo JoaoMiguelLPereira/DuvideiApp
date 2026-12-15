@@ -488,6 +488,16 @@ import {
   introducaoEdoUfabcModules,
 } from "./ufabc/cursos";
 import {
+  calculo1UfprModules,
+  calculo2UfprModules,
+  calculo3UfprModules,
+  calculo4UfprModules,
+  cdi1UfprModules,
+  cdi2UfprModules,
+  cdi3UfprModules,
+  type UfprExtras,
+} from "./ufpr/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -805,6 +815,7 @@ export const institutions: Institution[] = [
   { slug: "emec-594", short: "CEFET/MG" },
   { slug: "emec-7", short: "UFSCar" },
   { slug: "emec-4925", short: "UFABC" },
+  { slug: "emec-571", short: "UFPR" },
 ];
 
 const UFRJ = "emec-586";
@@ -2834,6 +2845,76 @@ const ufabcCourses: Course[] = [
   }),
 ];
 
+const UFPR = "emec-571";
+
+const ufprExtras: UfprExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
+
+const ufprCourses: Course[] = [
+  course({
+    slug: "ufpr-calculo-1",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais e aplicações, na ordem da UFPR.",
+    modules: calculo1UfprModules(anyLesson, ufprExtras),
+  }),
+  course({
+    slug: "ufpr-calculo-2",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo II",
+    summary:
+      "Funções vetoriais, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFPR.",
+    modules: calculo2UfprModules(anyLesson),
+  }),
+  course({
+    slug: "ufpr-calculo-3",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo III",
+    summary:
+      "Séries, séries de potência, EDOs de 1ª e 2ª ordem e Transformada de Laplace, na ordem da UFPR.",
+    modules: calculo3UfprModules(anyLesson),
+  }),
+  course({
+    slug: "ufpr-calculo-4",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo IV",
+    summary:
+      "Série de Fourier, problema de valor de contorno e EDPs, na ordem da UFPR.",
+    modules: calculo4UfprModules(anyLesson, ufprExtras),
+  }),
+  course({
+    slug: "ufpr-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, integrais, soma de Riemann e aplicações, na ordem da UFPR.",
+    modules: cdi1UfprModules(anyLesson, ufprExtras),
+  }),
+  course({
+    slug: "ufpr-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Várias variáveis, integrais duplas e triplas, funções vetoriais, EDOs e sistemas de EDO, na ordem da UFPR.",
+    modules: cdi2UfprModules(anyLesson),
+  }),
+  course({
+    slug: "ufpr-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UFPR,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "Soluções por séries, Transformada de Laplace, série de Fourier e EDPs, na ordem da UFPR.",
+    modules: cdi3UfprModules(anyLesson, ufprExtras),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2850,6 +2931,7 @@ export const courses: Course[] = [
   ...cefetMgCourses,
   ...ufscarCourses,
   ...ufabcCourses,
+  ...ufprCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
