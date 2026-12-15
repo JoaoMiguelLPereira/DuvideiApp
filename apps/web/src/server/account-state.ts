@@ -22,6 +22,7 @@ export const getAccountState = cache(async function getAccountState(
       handle: true,
       emailVerified: true,
       handleChosenAt: true,
+      tourCompletedAt: true,
       premiumUntil: true,
       mutedUntil: true,
       restrictedUntil: true,

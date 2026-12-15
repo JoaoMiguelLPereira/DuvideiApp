@@ -157,6 +157,11 @@ model User {
   handle             String    @unique
   /// quando a pessoa escolheu o @; null = onboarding pendente (conta criada pelo Google)
   handleChosenAt     DateTime?
+  /// última troca do @ feita na página de editar perfil; null = nunca trocou.
+  /// Grátis troca a cada 3 meses, premium a cada 7 dias.
+  handleChangedAt    DateTime?
+  /// quando a pessoa concluiu ou pulou o tutorial; null = mostra ao entrar
+  tourCompletedAt    DateTime?
   name               String
   email              String    @unique
   emailVerified      DateTime?

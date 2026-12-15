@@ -25,6 +25,7 @@ import { getAvatarUrl } from "@/server/avatars";
 import { isEmailVerified } from "@/server/email-verification";
 import { isPremium } from "@/server/premium";
 import { formatSanctionUntil, getSanctionState } from "@/server/publish-guard";
+import { getAccountState } from "@/server/account-state";
 import { hasChosenHandle } from "@/server/users";
 
 async function HeaderAvatar({
@@ -58,11 +59,13 @@ export default async function AppLayout({
 
   const firstName = user.name.split(" ")[0] || user.name;
   const today = dayKey(new Date());
-  const [premium, upcoming] = await Promise.all([
+  const [premium, upcoming, account] = await Promise.all([
     isPremium(user.id),
     // aviso ao entrar: o que cai em menos de uma semana
     listUpcomingAgenda(user.id, today, AGENDA_WARNING_DAYS),
+    getAccountState(user.id),
   ]);
+  const tourDone = Boolean(account?.tourCompletedAt);
 
   const estudarItem: NavItem = {
     href: "/estudar",
@@ -172,8 +175,13 @@ export default async function AppLayout({
       <SessionKeepalive />
       <AuthSync userId={user.id} />
       <BottomNav items={bottomNavItems} />
-      <AppTour userId={user.id} firstName={firstName} />
-      <UpcomingAlert userId={user.id} items={upcoming} today={today} />
+      <AppTour userId={user.id} firstName={firstName} completed={tourDone} />
+      <UpcomingAlert
+        userId={user.id}
+        items={upcoming}
+        today={today}
+        tourDone={tourDone}
+      />
 
       <footer className="border-t border-ink-100 bg-surface py-5">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-400 sm:px-6">

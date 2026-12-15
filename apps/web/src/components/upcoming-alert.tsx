@@ -39,8 +39,11 @@ export function UpcomingAlert({
   userId,
   items,
   today,
+  tourDone = false,
 }: {
   userId: string;
+  /** a conta já viu o tutorial */
+  tourDone?: boolean;
   items: AgendaEntry[];
   today: string;
 }) {
@@ -53,9 +56,9 @@ export function UpcomingAlert({
     if (items.length === 0) return;
     if (window.sessionStorage.getItem(storageKey) === signature) return;
     // com o tour de boas-vindas aberto, o aviso espera a próxima visita
-    if (window.localStorage.getItem(`fokar:tour:${userId}`) !== "done") return;
+    if (!tourDone && window.localStorage.getItem(`fokar:tour:${userId}`) !== "done") return;
     setOpen(true);
-  }, [items.length, signature, storageKey, userId]);
+  }, [items.length, signature, storageKey, userId, tourDone]);
 
   useEffect(() => {
     if (!open) return;
