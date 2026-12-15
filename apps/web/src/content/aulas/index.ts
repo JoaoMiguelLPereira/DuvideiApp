@@ -664,6 +664,7 @@ import {
   fisicaOndulatoriaUfcModules,
   matematicaAplicadaUfcModules,
 } from "./ufc/cursos";
+import { eletromagnetismoUfuModules, fisica1UfuModules, fisica2UfuModules, fisica3UfuModules } from "./ufu/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -1000,6 +1001,7 @@ export const institutions: Institution[] = [
   { slug: "emec-585", short: "UFSC" },
   { slug: "emec-588", short: "UTFPR" },
   { slug: "emec-583", short: "UFC" },
+  { slug: "emec-17", short: "UFU" },
 ];
 
 const UFRJ = "emec-586";
@@ -4345,6 +4347,47 @@ const ufcCourses: Course[] = [
   }),
 ];
 
+const UFU = "emec-17";
+
+const ufuCourses: Course[] = [
+  course({
+    slug: "ufu-fisica-1",
+    area: "fisica",
+    institution: UFU,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFU.",
+    modules: fisica1UfuModules(anyLesson),
+  }),
+  course({
+    slug: "ufu-fisica-2",
+    area: "fisica",
+    institution: UFU,
+    title: "Física 2",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e quântica, na ordem da UFU.",
+    modules: fisica2UfuModules(anyLesson),
+  }),
+  course({
+    slug: "ufu-fisica-3",
+    area: "fisica",
+    institution: UFU,
+    title: "Física 3",
+    summary:
+      "Fluidos, termodinâmica, ondas e óptica física, na ordem da UFU.",
+    modules: fisica3UfuModules(anyLesson),
+  }),
+  course({
+    slug: "ufu-eletromagnetismo",
+    area: "fisica",
+    institution: UFU,
+    title: "Eletromagnetismo",
+    summary:
+      "Eletricidade, magnetismo e ondas eletromagnéticas, na ordem da UFU.",
+    modules: eletromagnetismoUfuModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4379,6 +4422,7 @@ export const courses: Course[] = [
   ...ufscCourses,
   ...utfprCourses,
   ...ufcCourses,
+  ...ufuCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
