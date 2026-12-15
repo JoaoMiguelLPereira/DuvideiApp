@@ -610,7 +610,16 @@ import {
   preCalculoUfrnModules,
   type UfrnExtras,
 } from "./ufrn/cursos";
-import { calculo1UfpeModules, calculo2UfpeModules, calculo3UfpeModules, calculo4UfpeModules } from "./ufpe/cursos";
+import {
+  calculo1UfpeModules,
+  calculo2UfpeModules,
+  calculo3UfpeModules,
+  calculo4UfpeModules,
+  fisica1UfpeModules,
+  fisica2UfpeModules,
+  fisica3UfpeModules,
+  fisica4UfpeModules,
+} from "./ufpe/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -3915,6 +3924,42 @@ const ufpeCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, Transformada de Laplace, série de Fourier e EDPs, na ordem da UFPE.",
     modules: calculo4UfpeModules(anyLesson, fourierTopicosAvancados),
+  }),
+  course({
+    slug: "ufpe-fisica-1",
+    area: "fisica",
+    institution: UFPE,
+    title: "Física 1",
+    summary:
+      "Cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFPE.",
+    modules: fisica1UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-fisica-2",
+    area: "fisica",
+    institution: UFPE,
+    title: "Física 2",
+    summary:
+      "Estática, gravitação, fluidos, MHS, ondas e termodinâmica, na ordem da UFPE.",
+    modules: fisica2UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-fisica-3",
+    area: "fisica",
+    institution: UFPE,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFPE.",
+    modules: fisica3UfpeModules(anyLesson),
+  }),
+  course({
+    slug: "ufpe-fisica-4",
+    area: "fisica",
+    institution: UFPE,
+    title: "Física 4",
+    summary:
+      "Ondas eletromagnéticas, óptica geométrica e física, relatividade e quântica, na ordem da UFPE.",
+    modules: fisica4UfpeModules(anyLesson, { espelhos: espelhosELentes, refracao: refracaoEmSuperficiesEsfericas }),
   }),
 ];
 
