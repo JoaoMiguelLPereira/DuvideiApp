@@ -365,6 +365,7 @@ import { equacoesP3, funcoesP3 } from "./ufrj/equacoes-e-funcoes-p3";
 import { funcoesUfrj, inequacoes, polinomios } from "./ufrj/pre-calculo-p2";
 import { triangulos } from "./ufrj/triangulos";
 import { calculo1aModules } from "./uff/calculo-1a";
+import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
@@ -656,6 +657,7 @@ export const areas: Area[] = [
 export const institutions: Institution[] = [
   { slug: "emec-586", short: "UFRJ" },
   { slug: "emec-572", short: "UFF" },
+  { slug: "emec-547", short: "UERJ" },
 ];
 
 const UFRJ = "emec-586";
@@ -1504,10 +1506,26 @@ const uffCourses: Course[] = [
 ];
 
 /** Em cada área, a ordem do array é a ordem em que as matérias aparecem. */
+const UERJ = "emec-547";
+
+/** Matérias da UERJ, na divisão de aulas da UERJ, com o conteúdo que já existe. */
+const uerjCourses: Course[] = [
+  course({
+    slug: "uerj-calculo-1",
+    area: "calculo",
+    institution: UERJ,
+    title: "Cálculo I",
+    summary:
+      "Pré-Cálculo, limites, derivadas e suas aplicações e integrais, na ordem da UERJ.",
+    modules: calculo1UerjModules({ ufrj: ufrjLesson, derivadas, integrais }),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
   ...uffCourses,
+  ...uerjCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
