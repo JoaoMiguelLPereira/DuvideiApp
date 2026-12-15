@@ -510,7 +510,15 @@ import {
   fisica3UfesModules,
   mecanicaClassicaUfesModules,
 } from "./ufes/cursos";
-import { fisica1UfopModules, fisica2UfopModules, fisica3UfopModules } from "./ufop/cursos";
+import {
+  cdi1UfopModules,
+  cdi2UfopModules,
+  cdi3UfopModules,
+  fisica1UfopModules,
+  fisica2UfopModules,
+  fisica3UfopModules,
+  introducaoEdoUfopModules,
+} from "./ufop/cursos";
 import { equilibrioEmCorpos2D3D } from "./unicamp/equilibrio-2d-3d";
 import {
   fisica1UnicampModules,
@@ -3039,6 +3047,42 @@ const ufesCourses: Course[] = [
 const UFOP = "emec-6";
 
 const ufopCourses: Course[] = [
+  course({
+    slug: "ufop-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UFOP,
+    title: "Cálculo Diferencial e Integral 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e introdução à integral, na ordem da UFOP.",
+    modules: cdi1UfopModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufop-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UFOP,
+    title: "Cálculo Diferencial e Integral 2",
+    summary:
+      "Integrais e aplicações, funções de várias variáveis, séries e séries de potência, na ordem da UFOP.",
+    modules: cdi2UfopModules(anyLesson),
+  }),
+  course({
+    slug: "ufop-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UFOP,
+    title: "Cálculo Diferencial e Integral 3",
+    summary:
+      "Funções vetoriais e integrais duplas, triplas, de linha e de superfície, na ordem da UFOP.",
+    modules: cdi3UfopModules(anyLesson),
+  }),
+  course({
+    slug: "ufop-introducao-as-equacoes-diferenciais-ordinarias",
+    area: "calculo",
+    institution: UFOP,
+    title: "Introdução às Equações Diferenciais Ordinárias",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, Transformada de Laplace e soluções por séries, na ordem da UFOP.",
+    modules: introducaoEdoUfopModules(anyLesson),
+  }),
   course({
     slug: "ufop-fisica-1",
     area: "fisica",
