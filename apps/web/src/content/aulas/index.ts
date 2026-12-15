@@ -479,6 +479,10 @@ import {
 } from "./ufscar/cursos";
 import {
   basesMatematicasUfabcModules,
+  fenomenosEletromagneticosUfabcModules,
+  fenomenosMecanicosUfabcModules,
+  fenomenosTermicosUfabcModules,
+  fisicaQuanticaUfabcModules,
   funcoesDeUmaVariavelUfabcModules,
   funcoesDeVariasVariaveisUfabcModules,
   introducaoEdoUfabcModules,
@@ -2791,6 +2795,42 @@ const ufabcCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem e sistemas de EDO, na ordem da UFABC.",
     modules: introducaoEdoUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-fenomenos-mecanicos",
+    area: "fisica",
+    institution: UFABC,
+    title: "Fenômenos Mecânicos",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFABC.",
+    modules: fenomenosMecanicosUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-fenomenos-termicos",
+    area: "fisica",
+    institution: UFABC,
+    title: "Fenômenos Térmicos",
+    summary:
+      "Fluidos e termodinâmica, na ordem da UFABC.",
+    modules: fenomenosTermicosUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-fenomenos-eletromagneticos",
+    area: "fisica",
+    institution: UFABC,
+    title: "Fenômenos Eletromagnéticos",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFABC.",
+    modules: fenomenosEletromagneticosUfabcModules(anyLesson),
+  }),
+  course({
+    slug: "ufabc-fisica-quantica",
+    area: "fisica",
+    institution: UFABC,
+    title: "Física Quântica",
+    summary:
+      "Fótons, corpo negro, átomo de Bohr, dualidade onda-partícula, Schrödinger e átomo de hidrogênio, na ordem da UFABC.",
+    modules: fisicaQuanticaUfabcModules(anyLesson),
   }),
 ];
 
