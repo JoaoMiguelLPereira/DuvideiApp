@@ -620,6 +620,7 @@ import {
   fisica3UfpeModules,
   fisica4UfpeModules,
 } from "./ufpe/cursos";
+import { calculo2aUfrgsModules, cga1UfrgsModules, cga2UfrgsModules, edoUfrgsModules } from "./ufrgs/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -952,6 +953,7 @@ export const institutions: Institution[] = [
   { slug: "emec-578", short: "UFBA" },
   { slug: "emec-570", short: "UFRN" },
   { slug: "emec-580", short: "UFPE" },
+  { slug: "emec-581", short: "UFRGS" },
 ];
 
 const UFRJ = "emec-586";
@@ -3963,6 +3965,47 @@ const ufpeCourses: Course[] = [
   }),
 ];
 
+const UFRGS = "emec-581";
+
+const ufrgsCourses: Course[] = [
+  course({
+    slug: "ufrgs-calculo-e-geometria-analitica-1",
+    area: "calculo",
+    institution: UFRGS,
+    title: "Cálculo e Geometria Analítica I",
+    summary:
+      "Limites, derivadas e aplicações, integrais e aplicações, na ordem da UFRGS.",
+    modules: cga1UfrgsModules(anyLesson),
+  }),
+  course({
+    slug: "ufrgs-calculo-e-geometria-analitica-2",
+    area: "calculo",
+    institution: UFRGS,
+    title: "Cálculo e Geometria Analítica II",
+    summary:
+      "Funções de várias variáveis, integrais duplas e triplas, séries e séries de potência, na ordem da UFRGS.",
+    modules: cga2UfrgsModules(anyLesson),
+  }),
+  course({
+    slug: "ufrgs-equacoes-diferenciais",
+    area: "calculo",
+    institution: UFRGS,
+    title: "Equações Diferenciais",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, série de Fourier, EDPs e séries de potência, na ordem da UFRGS.",
+    modules: edoUfrgsModules(anyLesson),
+  }),
+  course({
+    slug: "ufrgs-calculo-2a",
+    area: "calculo",
+    institution: UFRGS,
+    title: "Cálculo IIA",
+    summary:
+      "Curvas, várias variáveis, integrais duplas, triplas e de linha, séries e séries de potência, na ordem da UFRGS.",
+    modules: calculo2aUfrgsModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3993,6 +4036,7 @@ export const courses: Course[] = [
   ...ufbaCourses,
   ...ufrnCourses,
   ...ufpeCourses,
+  ...ufrgsCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
