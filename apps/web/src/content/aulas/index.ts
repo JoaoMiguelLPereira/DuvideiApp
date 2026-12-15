@@ -369,6 +369,11 @@ import { calculo1UerjModules } from "./uerj/calculo-1";
 import { calculo2UerjModules } from "./uerj/calculo-2";
 import { calculo3UerjModules } from "./uerj/calculo-3";
 import { equacoesDiferenciaisUerjModules } from "./uerj/equacoes-diferenciais";
+import {
+  fisica1UerjModules,
+  fisica2UerjModules,
+  fisica3UerjModules,
+} from "./uerj/fisica";
 import { calculo2aModules } from "./uff/calculo-2a";
 import { calculo2bModules } from "./uff/calculo-2b";
 import { calculo3aModules } from "./uff/calculo-3a";
@@ -1568,6 +1573,31 @@ const uerjCourses: Course[] = [
     summary:
       "EDOs de 1ª e 2ª ordem, sistemas de EDO, equações de diferença e Transformada de Laplace, na ordem da UERJ.",
     modules: equacoesDiferenciaisUerjModules({ uff: uffLesson, ufrj: ufrjLesson }),
+  }),
+  course({
+    slug: "uerj-fisica-1",
+    area: "fisica",
+    institution: UERJ,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UERJ.",
+    modules: fisica1UerjModules(ufrjLesson),
+  }),
+  course({
+    slug: "uerj-fisica-2",
+    area: "fisica",
+    institution: UERJ,
+    title: "Física 2",
+    summary: "Fluidos, MHS, ondas e termodinâmica, na ordem da UERJ.",
+    modules: fisica2UerjModules(ufrjLesson),
+  }),
+  course({
+    slug: "uerj-fisica-3",
+    area: "fisica",
+    institution: UERJ,
+    title: "Física 3",
+    summary: "Eletricidade, circuitos elétricos e magnetismo, na ordem da UERJ.",
+    modules: fisica3UerjModules(ufrjLesson),
   }),
 ];
 
