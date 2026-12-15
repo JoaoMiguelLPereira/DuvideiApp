@@ -555,6 +555,7 @@ import {
   fisica2UfpiModules,
   fisica3UfpiModules,
 } from "./ufpi/cursos";
+import { fisica1UfgModules, fisica2UfgModules, fisica3UfgModules } from "./ufg/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -880,6 +881,7 @@ export const institutions: Institution[] = [
   { slug: "emec-4", short: "UFAM" },
   { slug: "emec-579", short: "UFPB" },
   { slug: "emec-5", short: "UFPI" },
+  { slug: "emec-584", short: "UFG" },
 ];
 
 const UFRJ = "emec-586";
@@ -3407,6 +3409,38 @@ const ufpiCourses: Course[] = [
   }),
 ];
 
+const UFG = "emec-584";
+
+const ufgCourses: Course[] = [
+  course({
+    slug: "ufg-fisica-1",
+    area: "fisica",
+    institution: UFG,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFG.",
+    modules: fisica1UfgModules(anyLesson),
+  }),
+  course({
+    slug: "ufg-fisica-2",
+    area: "fisica",
+    institution: UFG,
+    title: "Física 2",
+    summary:
+      "Estática, gravitação, MHS, fluidos, ondas e termodinâmica, na ordem da UFG.",
+    modules: fisica2UfgModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+  course({
+    slug: "ufg-fisica-3",
+    area: "fisica",
+    institution: UFG,
+    title: "Física 3",
+    summary:
+      "Eletricidade, circuitos elétricos e magnetismo, na ordem da UFG.",
+    modules: fisica3UfgModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3430,6 +3464,7 @@ export const courses: Course[] = [
   ...ufamCourses,
   ...ufpbCourses,
   ...ufpiCourses,
+  ...ufgCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
