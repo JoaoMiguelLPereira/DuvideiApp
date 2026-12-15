@@ -591,6 +591,7 @@ import {
   fisica3UfvModules,
   type UfvExtras,
 } from "./ufv/cursos";
+import { calculoAUfbaModules, calculoBUfbaModules, calculoCUfbaModules } from "./ufba/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -920,6 +921,7 @@ export const institutions: Institution[] = [
   { slug: "emec-2", short: "UnB" },
   { slug: "emec-577", short: "Ufal" },
   { slug: "emec-8", short: "UFV" },
+  { slug: "emec-578", short: "UFBA" },
 ];
 
 const UFRJ = "emec-586";
@@ -3716,6 +3718,38 @@ const ufvCourses: Course[] = [
   }),
 ];
 
+const UFBA = "emec-578";
+
+const ufbaCourses: Course[] = [
+  course({
+    slug: "ufba-calculo-a",
+    area: "calculo",
+    institution: UFBA,
+    title: "Cálculo A",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações, Taylor, integrais e aplicações, na ordem da UFBA.",
+    modules: calculoAUfbaModules(anyLesson, aproximacaoDeFuncoes),
+  }),
+  course({
+    slug: "ufba-calculo-b",
+    area: "calculo",
+    institution: UFBA,
+    title: "Cálculo B",
+    summary:
+      "Aplicações de integrais, curvas, várias variáveis e integrais duplas, triplas, de linha e de superfície, na ordem da UFBA.",
+    modules: calculoBUfbaModules(anyLesson),
+  }),
+  course({
+    slug: "ufba-calculo-c",
+    area: "calculo",
+    institution: UFBA,
+    title: "Cálculo C",
+    summary:
+      "EDOs de 1ª e 2ª ordem, sistemas de EDO, Laplace, séries e séries de potência, na ordem da UFBA.",
+    modules: calculoCUfbaModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3743,6 +3777,7 @@ export const courses: Course[] = [
   ...unbCourses,
   ...ufalCourses,
   ...ufvCourses,
+  ...ufbaCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
