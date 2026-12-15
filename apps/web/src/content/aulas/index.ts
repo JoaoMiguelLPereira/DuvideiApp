@@ -520,6 +520,7 @@ import {
   introducaoEdoUfopModules,
 } from "./ufop/cursos";
 import { equilibrioEmCorpos2D3D } from "./unicamp/equilibrio-2d-3d";
+import { cdi1UnespModules, cdi2UnespModules, cdi3UnespModules, cdi4UnespModules, type UnespExtras } from "./unesp/cursos";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -841,6 +842,7 @@ export const institutions: Institution[] = [
   { slug: "emec-571", short: "UFPR" },
   { slug: "emec-573", short: "UFES" },
   { slug: "emec-6", short: "UFOP" },
+  { slug: "emec-56", short: "UNESP" },
 ];
 
 const UFRJ = "emec-586";
@@ -3112,6 +3114,49 @@ const ufopCourses: Course[] = [
   }),
 ];
 
+const UNESP = "emec-56";
+
+const unespExtras: UnespExtras = { aproximacaoDeFuncoes, taylorTresVariaveis };
+
+const unespCourses: Course[] = [
+  course({
+    slug: "unesp-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UNESP,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Funções, limites, derivadas e aplicações de derivadas, na ordem da UNESP.",
+    modules: cdi1UnespModules(anyLesson),
+  }),
+  course({
+    slug: "unesp-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UNESP,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Aplicações de derivadas, primitivas, integrais e aplicações e parametrização de curvas, na ordem da UNESP.",
+    modules: cdi2UnespModules(anyLesson, unespExtras),
+  }),
+  course({
+    slug: "unesp-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UNESP,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "Funções de várias variáveis e polinômio de Taylor de duas e três variáveis, na ordem da UNESP.",
+    modules: cdi3UnespModules(anyLesson, unespExtras),
+  }),
+  course({
+    slug: "unesp-calculo-diferencial-e-integral-4",
+    area: "calculo",
+    institution: UNESP,
+    title: "Cálculo Diferencial e Integral IV",
+    summary:
+      "Integrais duplas e triplas, funções vetoriais e integrais de linha e de superfície, na ordem da UNESP.",
+    modules: cdi4UnespModules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3131,6 +3176,7 @@ export const courses: Course[] = [
   ...ufprCourses,
   ...ufesCourses,
   ...ufopCourses,
+  ...unespCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
