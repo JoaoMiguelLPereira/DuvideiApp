@@ -510,6 +510,8 @@ import {
   fisica3UfesModules,
   mecanicaClassicaUfesModules,
 } from "./ufes/cursos";
+import { fisica1UfopModules, fisica2UfopModules, fisica3UfopModules } from "./ufop/cursos";
+import { equilibrioEmCorpos2D3D } from "./unicamp/equilibrio-2d-3d";
 import {
   fisica1UnicampModules,
   fisica2UnicampModules,
@@ -830,6 +832,7 @@ export const institutions: Institution[] = [
   { slug: "emec-4925", short: "UFABC" },
   { slug: "emec-571", short: "UFPR" },
   { slug: "emec-573", short: "UFES" },
+  { slug: "emec-6", short: "UFOP" },
 ];
 
 const UFRJ = "emec-586";
@@ -3033,6 +3036,38 @@ const ufesCourses: Course[] = [
   }),
 ];
 
+const UFOP = "emec-6";
+
+const ufopCourses: Course[] = [
+  course({
+    slug: "ufop-fisica-1",
+    area: "fisica",
+    institution: UFOP,
+    title: "Física 1",
+    summary:
+      "Grandezas físicas, cinemática, leis de Newton, energia, sistemas de partículas e rotação, na ordem da UFOP.",
+    modules: fisica1UfopModules(anyLesson),
+  }),
+  course({
+    slug: "ufop-fisica-2",
+    area: "fisica",
+    institution: UFOP,
+    title: "Física 2",
+    summary:
+      "Eletricidade, circuitos elétricos, magnetismo e ondas eletromagnéticas, na ordem da UFOP.",
+    modules: fisica2UfopModules(anyLesson),
+  }),
+  course({
+    slug: "ufop-fisica-3",
+    area: "fisica",
+    institution: UFOP,
+    title: "Física 3",
+    summary:
+      "Estática, gravitação, fluidos, termodinâmica, MHS e ondas, na ordem da UFOP.",
+    modules: fisica3UfopModules(anyLesson, equilibrioEmCorpos2D3D),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -3051,6 +3086,7 @@ export const courses: Course[] = [
   ...ufabcCourses,
   ...ufprCourses,
   ...ufesCourses,
+  ...ufopCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
