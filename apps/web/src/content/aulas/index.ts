@@ -739,6 +739,7 @@ export const institutions: Institution[] = [
   { slug: "emec-528", short: "PUC-Rio" },
   { slug: "emec-163", short: "Estácio" },
   { slug: "usp", short: "USP" },
+  { slug: "emec-165", short: "UVA" },
 ];
 
 const UFRJ = "emec-586";
@@ -2185,6 +2186,165 @@ const uspCourses: Course[] = [
   }),
 ];
 
+const UVA = "emec-165";
+
+/** Matérias da Universidade Veiga de Almeida: mesma divisão de aulas da Estácio. */
+const uvaCourses: Course[] = [
+  course({
+    slug: "uva-matematica-basica",
+    area: "calculo",
+    institution: UVA,
+    title: "Matemática Básica",
+    summary:
+      "Frações, potências, razão e proporção, porcentagem, vetores, triângulos e funções, na ordem da UVA.",
+    modules: matematicaBasicaModules(anyLesson),
+  }),
+  course({
+    slug: "uva-pre-calculo",
+    area: "calculo",
+    institution: UVA,
+    title: "Pré-Cálculo",
+    summary:
+      "Polinômios, trigonometria, equações, funções e inequações, na ordem da UVA.",
+    modules: preCalculoModules(anyLesson),
+  }),
+  course({
+    slug: "uva-limites-derivadas-e-integrais",
+    area: "calculo",
+    institution: UVA,
+    title: "Limites, Derivadas e Integrais",
+    summary:
+      "Semana do Cálculo: limites, derivadas e integrais em 7 aulas, na ordem da UVA.",
+    modules: limitesDerivadasIntegraisModules(anyLesson),
+  }),
+  course({
+    slug: "uva-edo-e-transformada-de-laplace",
+    area: "calculo",
+    institution: UVA,
+    title: "EDO e Transformada de Laplace",
+    summary:
+      "Semana do Cálculo: EDOs de 1ª e 2ª ordem e Transformada de Laplace, na ordem da UVA.",
+    modules: edoELaplaceModules(anyLesson),
+  }),
+  course({
+    slug: "uva-funcoes-vetoriais-varias-variaveis-e-integrais-multiplas",
+    area: "calculo",
+    institution: UVA,
+    title: "Funções Vetoriais, de Várias Variáveis e Integrais Múltiplas",
+    summary:
+      "Semana do Cálculo: funções vetoriais, várias variáveis, integrais múltiplas e cálculo vetorial, na ordem da UVA.",
+    modules: funcoesVetoriaisEIntegraisMultiplasModules(anyLesson),
+  }),
+  course({
+    slug: "uva-bases-matematicas-para-engenharia",
+    area: "calculo",
+    institution: UVA,
+    title: "Bases Matemáticas para Engenharia",
+    summary:
+      "Pré-Cálculo e limites, na ordem da UVA.",
+    modules: basesMatematicasModules(anyLesson),
+  }),
+  course({
+    slug: "uva-analise-das-variacoes",
+    area: "calculo",
+    institution: UVA,
+    title: "Análise das Variações",
+    summary:
+      "Polinômios, trigonometria, equações e funções, na ordem da UVA.",
+    modules: analiseDasVariacoesModules(anyLesson),
+  }),
+  course({
+    slug: "uva-calculo-diferencial-e-integral-1",
+    area: "calculo",
+    institution: UVA,
+    title: "Cálculo Diferencial e Integral I",
+    summary:
+      "Derivadas e aplicações, integrais e aplicações, na ordem da UVA.",
+    modules: cdi1Modules(anyLesson),
+  }),
+  course({
+    slug: "uva-calculo-diferencial-e-integral-2",
+    area: "calculo",
+    institution: UVA,
+    title: "Cálculo Diferencial e Integral II",
+    summary:
+      "Curvas, várias variáveis, integrais duplas, triplas e de linha, na ordem da UVA.",
+    modules: cdi2Modules(anyLesson),
+  }),
+  course({
+    slug: "uva-calculo-diferencial-e-integral-3",
+    area: "calculo",
+    institution: UVA,
+    title: "Cálculo Diferencial e Integral III",
+    summary:
+      "EDOs, Transformada de Laplace, séries e série de Fourier, na ordem da UVA.",
+    modules: cdi3Modules(anyLesson),
+  }),
+  course({
+    slug: "uva-cinematica-leis-de-newton-e-energia",
+    area: "fisica",
+    institution: UVA,
+    title: "Cinemática, Leis de Newton e Energia",
+    summary:
+      "Semana do Cálculo: cinemática, leis de Newton e energia, na ordem da UVA.",
+    modules: cinematicaNewtonEnergiaModules(anyLesson),
+  }),
+  course({
+    slug: "uva-fluidos-e-termodinamica",
+    area: "fisica",
+    institution: UVA,
+    title: "Fluidos e Termodinâmica",
+    summary:
+      "Semana do Cálculo: fluidos, temperatura, calor e termodinâmica, na ordem da UVA.",
+    modules: fluidosETermodinamicaModules(anyLesson),
+  }),
+  course({
+    slug: "uva-eletrostatica-circuitos-e-eletromagnetismo",
+    area: "fisica",
+    institution: UVA,
+    title: "Eletrostática, Circuitos e Eletromagnetismo",
+    summary:
+      "Semana do Cálculo: eletrostática, circuitos e eletromagnetismo, na ordem da UVA.",
+    modules: eletrostaticaCircuitosEletromagnetismoModules(anyLesson),
+  }),
+  course({
+    slug: "uva-bases-fisicas-para-engenharia",
+    area: "fisica",
+    institution: UVA,
+    title: "Bases Físicas para Engenharia",
+    summary:
+      "Grandezas, cinemática, Newton, energia, fluidos, calor, eletricidade e circuitos, na ordem da UVA.",
+    modules: basesFisicasModules(anyLesson),
+  }),
+  course({
+    slug: "uva-fisica-teorica-experimental-1",
+    area: "fisica",
+    institution: UVA,
+    title: "Física Teórica Experimental I",
+    summary:
+      "Vetores, cinemática, leis de Newton, energia e sistemas de partículas, na ordem da UVA.",
+    modules: fte1Modules(anyLesson),
+  }),
+  course({
+    slug: "uva-fisica-teorica-experimental-2",
+    area: "fisica",
+    institution: UVA,
+    title: "Física Teórica Experimental II",
+    summary:
+      "Fluidos, MHS, ondas, termodinâmica e óptica física, na ordem da UVA.",
+    modules: fte2Modules(anyLesson),
+  }),
+  course({
+    slug: "uva-fisica-teorica-experimental-3",
+    area: "fisica",
+    institution: UVA,
+    title: "Física Teórica Experimental III",
+    summary:
+      "Eletricidade, circuitos, magnetismo e ondas eletromagnéticas, na ordem da UVA.",
+    modules: fte3Modules(anyLesson),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -2195,6 +2355,7 @@ export const courses: Course[] = [
   ...pucRioCourses,
   ...estacioCourses,
   ...uspCourses,
+  ...uvaCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
