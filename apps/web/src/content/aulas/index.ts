@@ -674,6 +674,14 @@ import {
   fisica3UfuModules,
 } from "./ufu/cursos";
 import {
+  calculo1UfjfModules,
+  calculo2UfjfModules,
+  calculo3UfjfModules,
+  ed1UfjfModules,
+  ed2UfjfModules,
+  type UfjfExtras,
+} from "./ufjf/cursos";
+import {
   fisica1UnicampModules,
   fisica2UnicampModules,
   fisica3UnicampModules,
@@ -1010,6 +1018,7 @@ export const institutions: Institution[] = [
   { slug: "emec-588", short: "UTFPR" },
   { slug: "emec-583", short: "UFC" },
   { slug: "emec-17", short: "UFU" },
+  { slug: "emec-576", short: "UFJF" },
 ];
 
 const UFRJ = "emec-586";
@@ -4423,6 +4432,58 @@ const ufuCourses: Course[] = [
   }),
 ];
 
+const UFJF = "emec-576";
+
+const ufjfExtras: UfjfExtras = { aproximacaoDeFuncoes, fourierTopicosAvancados };
+
+const ufjfCourses: Course[] = [
+  course({
+    slug: "ufjf-calculo-1",
+    area: "calculo",
+    institution: UFJF,
+    title: "Cálculo 1",
+    summary:
+      "Pré-Cálculo, limites, derivadas e aplicações e polinômio de Taylor, na ordem da UFJF.",
+    modules: calculo1UfjfModules(anyLesson, ufjfExtras),
+  }),
+  course({
+    slug: "ufjf-calculo-2",
+    area: "calculo",
+    institution: UFJF,
+    title: "Cálculo 2",
+    summary:
+      "Integrais e aplicações, quádricas e funções de várias variáveis, na ordem da UFJF.",
+    modules: calculo2UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-calculo-3",
+    area: "calculo",
+    institution: UFJF,
+    title: "Cálculo 3",
+    summary:
+      "Funções vetoriais, várias variáveis, curvas e integrais duplas, triplas, de linha e de superfície, na ordem da UFJF.",
+    modules: calculo3UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-equacoes-diferenciais-1",
+    area: "calculo",
+    institution: UFJF,
+    title: "Equações Diferenciais I",
+    summary:
+      "Sequências e séries, EDOs de 1ª e 2ª ordem e séries de potência, na ordem da UFJF.",
+    modules: ed1UfjfModules(anyLesson),
+  }),
+  course({
+    slug: "ufjf-equacoes-diferenciais-2",
+    area: "calculo",
+    institution: UFJF,
+    title: "Equações Diferenciais II",
+    summary:
+      "Transformada de Laplace, série de Fourier e EDPs, na ordem da UFJF.",
+    modules: ed2UfjfModules(anyLesson, ufjfExtras),
+  }),
+];
+
 export const courses: Course[] = [
   ...generalCourses,
   ...ufrjCourses,
@@ -4458,6 +4519,7 @@ export const courses: Course[] = [
   ...utfprCourses,
   ...ufcCourses,
   ...ufuCourses,
+  ...ufjfCourses,
 ];
 
 export function findArea(slug: string): Area | undefined {
