@@ -1,10 +1,14 @@
 import type { Lesson } from "../types";
 import type { Reforco } from "./types";
 
+import { CALCULO_1_DERIVADAS } from "./calculo-1-derivadas";
+import { CALCULO_1_INTEGRAIS } from "./calculo-1-integrais";
+import { CALCULO_1_LIMITES } from "./calculo-1-limites";
 import { EDO_PRIMEIRA_ORDEM } from "./edo-primeira-ordem";
 import { EDO_SEGUNDA_ORDEM } from "./edo-segunda-ordem";
 import { EDO_SISTEMAS } from "./edo-sistemas";
 import { LAPLACE } from "./laplace";
+import { PRE_CALCULO } from "./pre-calculo";
 
 /**
  * Reforços por aula: mais explicação e mais exercícios para as aulas que
@@ -13,6 +17,10 @@ import { LAPLACE } from "./laplace";
  * para não mudar a posição dos que já existiam (progresso e explicações).
  */
 const REFORCOS: Record<string, Reforco> = {
+  ...PRE_CALCULO,
+  ...CALCULO_1_LIMITES,
+  ...CALCULO_1_DERIVADAS,
+  ...CALCULO_1_INTEGRAIS,
   ...EDO_PRIMEIRA_ORDEM,
   ...EDO_SEGUNDA_ORDEM,
   ...EDO_SISTEMAS,
