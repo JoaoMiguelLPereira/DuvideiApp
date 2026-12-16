@@ -91,7 +91,11 @@ export function StudyAttach({
   useEffect(() => {
     if (!panel) return;
     const onPointer = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setPanel(null);
+      const target = event.target as Element | null;
+      if (root.current?.contains(target)) return;
+      // a lista dos seletores de matéria abre fora do painel (portal): escolher uma opção não é clicar fora
+      if (target?.closest?.("[data-select-popover]")) return;
+      setPanel(null);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPanel(null);
