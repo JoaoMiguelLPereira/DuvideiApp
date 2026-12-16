@@ -1,8 +1,9 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 
 import { prisma, type Prisma } from "@respondeaki/db";
 
 import { courses } from "@/content/aulas";
+import type { Lesson } from "@/content/aulas/types";
 import { correctOption, examsOf, type ExamQuestion } from "@/content/provas";
 import {
   DUEL_INVITE_MINUTES,
@@ -49,6 +50,84 @@ function eligible(question: ExamQuestion): number | null {
 
 const pools = new Map<string, PoolQuestion[]>();
 
+/** Resposta longa demais não cabe como alternativa no cartão do chat. */
+const MAX_OPTION_LENGTH = 90;
+/** Enunciado que depende de algo de fora ("o bastão do exemplo") não funciona sozinho. */
+const NEEDS_CONTEXT = /\b(do exemplo|no exemplo|anterior|acima|da figura|do gráfico)\b|^\s*(mesm[ao]s?|agora|ainda|no mesmo|na mesma)\b/i;
+/** Enunciado que pede uma prova não tem alternativa curta. */
+const ASKS_PROOF = /^\s*(mostre|prove|demonstre|deduza|justifique|explique)\b/i;
+
+/** Número de 0 a 1 que só depende do texto: as alternativas ficam iguais em todo servidor. */
+function seeded(text: string): number {
+  return createHash("sha256").update(text).digest().readUInt32BE(0) / 2 ** 32;
+}
+
+/** "só fórmula" ou "tem texto": misturar os dois entrega a resposta. */
+function shapeOf(answer: string): "math" | "text" {
+  const outside = answer.replace(/\$[^$]*\$/g, "").replace(/[\s.,;()≈=]/g, "");
+  return outside.length <= 3 ? "math" : "text";
+}
+
+function normalize(answer: string): string {
+  return answer.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/**
+ * Exercícios das aulas viram questões de múltipla escolha: a resposta certa
+ * junto com as respostas de outros 3 exercícios da mesma aula, de preferência
+ * do mesmo nível. A ordem das alternativas sai de um hash da chave, então é a
+ * mesma em toda consulta.
+ */
+function lessonQuestions(lesson: Lesson): PoolQuestion[] {
+  const all = lesson.exercises.flatMap((level, levelIndex) =>
+    level.map((exercise, index) => ({ exercise, level: levelIndex, key: `aula:${lesson.slug}:${levelIndex}:${index}` })),
+  );
+  const usable = all.filter(
+    ({ exercise }) =>
+      exercise.answer.length > 0 &&
+      exercise.answer.length <= MAX_OPTION_LENGTH &&
+      !NEEDS_CONTEXT.test(exercise.statement) &&
+      !ASKS_PROOF.test(exercise.statement),
+  );
+  const out: PoolQuestion[] = [];
+  for (const item of usable) {
+    const right = normalize(item.exercise.answer);
+    const seen = new Set([right]);
+    const distractors: string[] = [];
+    // alternativa errada boa parece a certa: mesmo formato, tamanho parecido, mesmo nível
+    const score = (other: (typeof usable)[number]) =>
+      (shapeOf(other.exercise.answer) === shapeOf(item.exercise.answer) ? 0 : 1000) +
+      Math.abs(other.exercise.answer.length - item.exercise.answer.length) +
+      (other.level === item.level ? 0 : 15) +
+      seeded(item.key + other.key) * 20;
+    const candidates = usable.filter((other) => other !== item).sort((a, b) => score(a) - score(b));
+    for (const other of candidates) {
+      const text = normalize(other.exercise.answer);
+      if (seen.has(text)) continue;
+      seen.add(text);
+      distractors.push(other.exercise.answer);
+      if (distractors.length === 3) break;
+    }
+    if (distractors.length < 3) continue;
+    const options = [item.exercise.answer, ...distractors]
+      .map((text, i) => ({ text, i, order: seeded(`${item.key}#${i}`) }))
+      .sort((a, b) => a.order - b.order);
+    const correct = options.findIndex((option) => option.i === 0);
+    out.push({
+      key: item.key,
+      correct,
+      question: {
+        statement: item.exercise.statement,
+        options: options.map((option) => option.text),
+        hint: item.exercise.hint,
+        steps: item.exercise.steps,
+        answer: item.exercise.answer,
+      },
+    });
+  }
+  return out;
+}
+
 function poolOf(courseSlug: string): PoolQuestion[] {
   const cached = pools.get(courseSlug);
   if (cached) return cached;
@@ -58,6 +137,14 @@ function poolOf(courseSlug: string): PoolQuestion[] {
       const correct = eligible(question);
       if (correct !== null) pool.push({ key: `${exam.slug}:${index}`, question, correct });
     });
+  }
+  // além das provas, os exercícios das aulas da matéria (uma aula repetida conta uma vez)
+  const course = courses.find((item) => item.slug === courseSlug);
+  const lessonsSeen = new Set<string>();
+  for (const lesson of course?.lessons ?? []) {
+    if (lessonsSeen.has(lesson.slug)) continue;
+    lessonsSeen.add(lesson.slug);
+    pool.push(...lessonQuestions(lesson));
   }
   pools.set(courseSlug, pool);
   return pool;

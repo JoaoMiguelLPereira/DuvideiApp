@@ -405,6 +405,9 @@ export function Select({
         ? createPortal(
             <div
               ref={popoverRef}
+              // a lista é desenhada fora do pai; quem fecha painéis ao clicar fora
+              // usa essa marca para não tratar a escolha de uma opção como clique fora
+              data-select-popover=""
               onKeyDown={handleListKeyDown}
               style={placement.style}
               className={cn(
