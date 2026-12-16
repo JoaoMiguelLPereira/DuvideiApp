@@ -7,6 +7,7 @@ import { CALCULO_1_LIMITES } from "./calculo-1-limites";
 import { EDO_PRIMEIRA_ORDEM } from "./edo-primeira-ordem";
 import { EDO_SEGUNDA_ORDEM } from "./edo-segunda-ordem";
 import { EDO_SISTEMAS } from "./edo-sistemas";
+import { INTEGRAIS_MULTIPLAS } from "./integrais-multiplas";
 import { LAPLACE } from "./laplace";
 import { PRE_CALCULO } from "./pre-calculo";
 import { VARIAS_VARIAVEIS } from "./varias-variaveis";
@@ -23,6 +24,7 @@ const REFORCOS: Record<string, Reforco> = {
   ...CALCULO_1_DERIVADAS,
   ...CALCULO_1_INTEGRAIS,
   ...VARIAS_VARIAVEIS,
+  ...INTEGRAIS_MULTIPLAS,
   ...EDO_PRIMEIRA_ORDEM,
   ...EDO_SEGUNDA_ORDEM,
   ...EDO_SISTEMAS,
