@@ -12,6 +12,7 @@ import { INTEGRAIS_MULTIPLAS } from "./integrais-multiplas";
 import { LAPLACE } from "./laplace";
 import { PRE_CALCULO } from "./pre-calculo";
 import { VARIAS_VARIAVEIS } from "./varias-variaveis";
+import { VARIAS_VARIAVEIS_2 } from "./varias-variaveis-2";
 
 /**
  * Reforços por aula: mais explicação e mais exercícios para as aulas que
@@ -25,6 +26,7 @@ const REFORCOS: Record<string, Reforco> = {
   ...CALCULO_1_DERIVADAS,
   ...CALCULO_1_INTEGRAIS,
   ...VARIAS_VARIAVEIS,
+  ...VARIAS_VARIAVEIS_2,
   ...INTEGRAIS_MULTIPLAS,
   ...CALCULO_VETORIAL,
   ...EDO_PRIMEIRA_ORDEM,
