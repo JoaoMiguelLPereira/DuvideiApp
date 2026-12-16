@@ -4,6 +4,7 @@ import type { Reforco } from "./types";
 import { CALCULO_1_DERIVADAS } from "./calculo-1-derivadas";
 import { CALCULO_1_INTEGRAIS } from "./calculo-1-integrais";
 import { CALCULO_1_LIMITES } from "./calculo-1-limites";
+import { CALCULO_VETORIAL } from "./calculo-vetorial";
 import { EDO_PRIMEIRA_ORDEM } from "./edo-primeira-ordem";
 import { EDO_SEGUNDA_ORDEM } from "./edo-segunda-ordem";
 import { EDO_SISTEMAS } from "./edo-sistemas";
@@ -25,6 +26,7 @@ const REFORCOS: Record<string, Reforco> = {
   ...CALCULO_1_INTEGRAIS,
   ...VARIAS_VARIAVEIS,
   ...INTEGRAIS_MULTIPLAS,
+  ...CALCULO_VETORIAL,
   ...EDO_PRIMEIRA_ORDEM,
   ...EDO_SEGUNDA_ORDEM,
   ...EDO_SISTEMAS,
