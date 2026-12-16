@@ -330,6 +330,7 @@ import { calculo4SequenciasSeriesNotes } from "./explicacoes/calculo-4-sequencia
 import { preCalculoNotes } from "./explicacoes/pre-calculo";
 import { preCalculoBasicoNotes } from "./explicacoes/pre-calculo-basico";
 import type { LessonNotes } from "./explicacoes/types";
+import { reforcar } from "./reforcos";
 import type { Lesson } from "./types";
 import { numeros, porcentagem, vetoresMatrizes } from "./ufrj/basica";
 import {
@@ -897,7 +898,7 @@ function course(
       : [{ title: "", lessons: input.lessons }];
   const modules = rawModules.map((item) => ({
     ...item,
-    lessons: item.lessons.map((lesson) => withNotes(input.slug, lesson)),
+    lessons: item.lessons.map((lesson) => reforcar(withNotes(input.slug, lesson))),
   }));
   return {
     ...input,
