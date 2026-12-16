@@ -20,6 +20,7 @@ import {
   useStudyGoal,
 } from "@/components/study-goal";
 import { useTauntGuard } from "@/components/study-taunts";
+import { SessionNote } from "@/components/session-note";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
@@ -191,6 +192,7 @@ export function StudyTimer({
 
       <div className="relative z-10 mt-6 space-y-3">
         {active ? (
+          <>
           <div className="flex flex-wrap gap-2">
             {isPomodoro ? (
               <Button
@@ -231,6 +233,15 @@ export function StudyTimer({
               {pending ? "Salvando..." : "Finalizar"}
             </Button>
           </div>
+          {active.id !== "iniciando" ? (
+            <SessionNote
+              key={active.id}
+              sessionId={active.id}
+              initialNote={active.note ?? null}
+              tone="dark"
+            />
+          ) : null}
+          </>
         ) : (
           <>
             <SubjectSelect

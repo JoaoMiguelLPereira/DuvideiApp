@@ -17,6 +17,7 @@ import {
   saveStudyGoal,
   useStudyGoal,
 } from "@/components/study-goal";
+import { SessionNote } from "@/components/session-note";
 import { useTauntGuard } from "@/components/study-taunts";
 import { SubjectSelect } from "@/components/subject-select";
 import {
@@ -223,7 +224,18 @@ export function CronometroClient({
               Finalizar
             </Button>
           </div>
-        ) : (
+        ) : null}
+
+        {session && session.id !== "iniciando" ? (
+          <SessionNote
+            key={session.id}
+            sessionId={session.id}
+            initialNote={session.note ?? null}
+            className="w-full max-w-sm"
+          />
+        ) : null}
+
+        {session ? null : (
           <div className="w-full max-w-sm space-y-3">
             <SubjectSelect
               subjects={subjects}
