@@ -9,6 +9,7 @@ import { EDO_SEGUNDA_ORDEM } from "./edo-segunda-ordem";
 import { EDO_SISTEMAS } from "./edo-sistemas";
 import { LAPLACE } from "./laplace";
 import { PRE_CALCULO } from "./pre-calculo";
+import { VARIAS_VARIAVEIS } from "./varias-variaveis";
 
 /**
  * Reforços por aula: mais explicação e mais exercícios para as aulas que
@@ -21,6 +22,7 @@ const REFORCOS: Record<string, Reforco> = {
   ...CALCULO_1_LIMITES,
   ...CALCULO_1_DERIVADAS,
   ...CALCULO_1_INTEGRAIS,
+  ...VARIAS_VARIAVEIS,
   ...EDO_PRIMEIRA_ORDEM,
   ...EDO_SEGUNDA_ORDEM,
   ...EDO_SISTEMAS,
