@@ -2,6 +2,7 @@ import { prisma } from "@respondeaki/db";
 
 import type { FeedCommentItem } from "@/lib/social";
 import { getAvatarUrls } from "@/server/avatars";
+import { getBlockedUserIds, isBlockedBetween } from "@/server/blocks";
 import { FeedError } from "@/server/feed";
 import {
   notifyComment,
@@ -30,6 +31,9 @@ function rethrow(error: unknown): never {
 
 export async function likePost(postId: string, userId: string): Promise<void> {
   const authorId = await postAuthor(postId);
+  if (await isBlockedBetween(userId, authorId)) {
+    throw new FeedError("Não é possível interagir com esta publicação.", 403);
+  }
   const { count } = await prisma.feedLike
     .createMany({ data: [{ postId, userId }], skipDuplicates: true })
     .catch(rethrow);
@@ -51,20 +55,24 @@ export async function listComments(
   postId: string,
   viewer: Viewer,
 ): Promise<FeedCommentItem[]> {
-  const [authorId, rows] = await Promise.all([
+  const [authorId, blockedIds] = await Promise.all([
     postAuthor(postId),
-    prisma.feedComment.findMany({
-      where: { postId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_COMMENTS,
-      select: {
-        id: true,
-        text: true,
-        createdAt: true,
-        author: { select: { id: true, name: true, handle: true } },
-      },
-    }),
+    getBlockedUserIds(viewer.id),
   ]);
+  const rows = await prisma.feedComment.findMany({
+    where: {
+      postId,
+      ...(blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : {}),
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: MAX_COMMENTS,
+    select: {
+      id: true,
+      text: true,
+      createdAt: true,
+      author: { select: { id: true, name: true, handle: true } },
+    },
+  });
 
   const avatars = await getAvatarUrls(rows.map((row) => row.author.id));
 
@@ -91,6 +99,9 @@ export async function createComment(
   text: string,
 ): Promise<void> {
   const authorId = await postAuthor(postId);
+  if (await isBlockedBetween(userId, authorId)) {
+    throw new FeedError("Não é possível comentar nesta publicação.", 403);
+  }
   const comment = await prisma.feedComment
     .create({ data: { postId, authorId: userId, text }, select: { id: true } })
     .catch(rethrow);

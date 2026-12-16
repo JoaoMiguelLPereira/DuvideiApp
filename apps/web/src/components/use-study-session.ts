@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { POMODORO, elapsedSeconds } from "@respondeaki/core";
 
+import { hapticLight, hapticMedium, hapticSuccess } from "@/lib/haptics";
 import { announceTimerChange } from "@/lib/timer-channel";
 
 export type ActiveSession = {
@@ -169,6 +170,9 @@ export function useStudySession(active: ActiveSession | null) {
     }
     inFlightRef.current = true;
 
+    if (action === "finish") hapticSuccess();
+    else hapticLight();
+
     const before = optimistic;
     setOptimistic({ from: active, session: predict(session, action) });
     setNow(Date.now());
@@ -208,6 +212,7 @@ export function useStudySession(active: ActiveSession | null) {
   async function advance() {
     if (!session || transitioningRef.current) return;
     transitioningRef.current = true;
+    hapticSuccess();
 
     try {
       if (phase === "focus") {
@@ -233,6 +238,7 @@ export function useStudySession(active: ActiveSession | null) {
   async function startSession(input: StartSessionInput): Promise<boolean> {
     if (inFlightRef.current) return false;
     inFlightRef.current = true;
+    hapticMedium();
     // o relógio já começa a contar; o servidor grava o início oficial
     setOptimistic({
       from: active,

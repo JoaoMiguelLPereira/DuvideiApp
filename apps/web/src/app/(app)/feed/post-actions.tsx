@@ -11,7 +11,9 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { FieldError, Input } from "@/components/ui/form";
 import type { FeedCommentItem } from "@/lib/social";
 import { formatDateTime } from "@/lib/utils";
+import { hapticLight } from "@/lib/haptics";
 import { ReportButton } from "@/components/report-button";
+import { ShareLinkButton } from "@/components/share-link-button";
 
 type Props = {
   postId: string;
@@ -49,6 +51,7 @@ export function PostActions({
 
   async function toggleLike() {
     const next = !liked;
+    if (next) hapticLight();
     // mostra na hora e desfaz se o servidor recusar
     setLiked(next);
     setLikes((value) => value + (next ? 1 : -1));
@@ -159,6 +162,10 @@ export function PostActions({
             ? "Comentar"
             : `${commentCount} ${commentCount === 1 ? "comentário" : "comentários"}`}
         </Button>
+        <ShareLinkButton
+          path={`/feed/${postId}`}
+          title="Publicação no Fokar"
+        />
       </div>
 
       {open ? (

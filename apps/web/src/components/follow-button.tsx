@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { hapticLight } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -30,6 +31,7 @@ export function FollowButton({
   const pending = saving || refreshing;
 
   async function toggle() {
+    hapticLight();
     setSaving(true);
     setFailed(false);
     try {

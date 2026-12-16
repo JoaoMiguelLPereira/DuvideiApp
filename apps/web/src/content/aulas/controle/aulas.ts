@@ -1,4 +1,4 @@
-import { ex, r } from "../algebra-linear/helpers";
+import { ex, exm, r } from "../algebra-linear/helpers";
 import type { Lesson } from "../types";
 
 export const sistemasDinamicos: Lesson = {
@@ -131,113 +131,540 @@ export const controladorClassico: Lesson = {
   slug: "projeto-de-controlador-classico",
   title: "Projeto de Controlador Clássico",
   summary:
-    "Lugar das raízes, diagrama de Bode, margens de ganho e de fase, compensadores em avanço e atraso e controladores PID.",
+    "Controladores PID (ação P, I e D, sintonia de Ziegler-Nichols e cuidados práticos), lugar das raízes, diagrama de Bode, margens de estabilidade e compensadores em avanço e atraso.",
   goals: [
-    "Esboçar o lugar das raízes",
-    "Construir o diagrama de Bode assintótico",
-    "Calcular margens de ganho e de fase",
-    "Projetar compensadores em avanço e atraso",
-    "Entender a ação de cada termo do PID",
+    "Entender intuitivamente e matematicamente o papel de cada termo do controlador PID (P, I e D)",
+    "Sintonizar um PID pelo método de Ziegler-Nichols e reconhecer problemas reais (ruído e windup)",
+    "Esboçar o lugar das raízes e escolher o ganho K desejado",
+    "Ler o diagrama de Bode e calcular margens de ganho e de fase",
+    "Escolher entre compensadores em avanço e em atraso conforme o objetivo do projeto",
   ],
   sections: [
     {
-      id: "lugar-raizes",
-      title: "Lugar das raízes",
+      id: "o-que-e-controlar",
+      title: "O problema de controlar um sistema",
       blocks: [
         {
           type: "text",
-          text: r`O **lugar das raízes** mostra como os polos de malha fechada se movem quando o ganho $K$ vai de $0$ a $\infty$, na equação $1+KG(s)H(s)=0$. Começa nos polos de malha aberta e termina nos zeros (ou no infinito).`,
+          text: r`Imagine manter um drone parado a $2$ metros de altura, um forno industrial cravado em $180^\circ\text{C}$ ou um carro a $100\text{ km/h}$ numa subida. Se você mandar apenas um comando fixo para o motor (**malha aberta**), qualquer rajada de vento, carga extra ou mudança na pista faz a saída escapar do alvo. A solução da engenharia de controle é a **malha fechada** (realimentação): medir a saída $y(t)$, comparar com a referência desejada $r(t)$ e agir continuamente sobre o **erro** $e(t)=r(t)-y(t)$.`,
+        },
+        {
+          type: "intuition",
+          title: "O cabo de guerra de todo controlador",
+          text: r`Projetar um controlador é sempre equilibrar três desejos que puxam em direções opostas: **rapidez** (chegar logo no alvo), **precisão** (não estacionar fora do alvo) e **estabilidade** (não ficar balançando nem sair de controle). Se você corrige com força demais, chega rápido, mas passa do ponto (sobressinal) e oscila; se corrige devagar demais, o sistema fica lento ou nem alcança a referência.`,
         },
         {
           type: "list",
           items: [
-            r`No eixo real, o lugar fica à **esquerda de um número ímpar** de polos e zeros reais.`,
-            r`Assíntotas: $n-m$ ramos vão ao infinito com ângulos $\frac{(2q+1)180°}{n-m}$, centradas em $\sigma_a=\frac{\sum p-\sum z}{n-m}$.`,
-            r`Pontos de saída do eixo real: onde $\frac{dK}{ds}=0$.`,
-            r`Condição de módulo: $|KGH|=1$ dá o $K$ de um ponto do lugar. Condição de ângulo: $\angle GH=\pm180°$.`,
+            r`**Controlador PID:** o campeão da prática (mais de $90\%$ das malhas industriais e quase todo drone/robô); combina presente, passado e futuro do erro.`,
+            r`**Lugar das raízes:** um mapa visual que mostra para onde os polos de malha fechada caminham quando você aumenta o ganho $K$.`,
+            r`**Resposta em frequência (Bode) e compensadores:** mede a "folga" até a instabilidade (margens de ganho e fase) e ajusta ganho e fase faixa por faixa.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "pid",
+      title: "Controlador PID: presente, passado e futuro do erro",
+      blocks: [
+        {
+          type: "text",
+          text: r`O controlador **PID** (Proporcional–Integral–Derivativo) calcula o sinal de controle $u(t)$ somando três contribuições baseadas no erro $e(t)=r(t)-y(t)$. Cada letra olha para o erro sob um ponto de vista diferente: **P** olha para o **presente**, **I** olha para o **passado** e **D** antecipa o **futuro**.`,
+        },
+        {
+          type: "formula",
+          title: "Lei do PID — no tempo e no domínio de Laplace",
+          text: r`$$u(t)=K_p\,e(t)+K_i\int_0^t e(\tau)\,d\tau+K_d\frac{de(t)}{dt}$$ $$C(s)=\frac{U(s)}{E(s)}=K_p+\frac{K_i}{s}+K_d s=K_p\left(1+\frac{1}{T_i s}+T_d s\right)$$ A primeira escrita é a **forma paralela** ($K_p,K_i,K_d$ independentes); a segunda é a **forma padrão (industrial)**, onde $K_i=\dfrac{K_p}{T_i}$ ($T_i$ é o tempo integral) e $K_d=K_p T_d$ ($T_d$ é o tempo derivativo).`,
+        },
+        {
+          type: "intuition",
+          title: "A analogia do drone mantendo a altitude",
+          text: r`Suponha que você quer um drone parado a $2\text{ m}$ de altura, mas existem gravidade e vento empurrando para baixo o tempo todo. Cada letra do PID entra com um papel muito claro para segurar o drone no lugar:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**P (presente — a mola):** se o drone está $0{,}5\text{ m}$ abaixo do alvo, o termo $K_p e(t)$ acelera os motores proporcionalmente a esse erro. O problema? Se o drone chegasse exatamente em $2\text{ m}$, o erro seria $0$, o termo P zeraria e a gravidade puxaria o drone para baixo de novo! Por isso, num processo sem integrador próprio, **só o P sempre estaciona um pouco abaixo do alvo** (erro em regime permanente).`,
+            r`**I (passado — a memória):** o termo $K_i\int e\,dt$ acumula todo erro que ficou sobrando ao longo do tempo. Mesmo que o erro seja pequenininho, enquanto ele não for **exatamente zero**, a integral continua crescendo e empurrando os motores cada vez mais forte — ela só para de subir quando o drone crava em $2\text{ m}$ ($e=0$). O custo? Como a integral carrega "embalo", ela tende a fazer o drone passar um pouco do alvo (mais sobressinal).`,
+            r`**D (futuro — o freio / amortecedor):** o termo $K_d\frac{de}{dt}$ olha para a **velocidade** com que o erro está mudando. Se o drone está subindo rápido demais rumo aos $2\text{ m}$, o erro está despencando ($\dot e<0$), então o termo D já **pisa no freio antes de chegar**, segurando o sobressinal e matando a oscilação.`,
+          ],
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Comparação da resposta ao degrau unitário de um mesmo sistema usando controle P, PI e PID.",
+            caption:
+              "Resposta ao degrau (alvo = 1): só P estaciona abaixo do alvo (erro permanente); PI zera o erro mas passa do ponto e oscila; PID combina erro zero, rapidez e bom amortecimento.",
+            x: [0, 8],
+            y: [0, 1.55],
+            guides: [{ y: 1 }],
+            curves: [
+              {
+                f: (t) =>
+                  1 - Math.exp(-1.5 * t) * (Math.cos(1.5 * t) + Math.sin(1.5 * t)),
+                label: "PID (rápido, amortecido, erro zero)",
+                color: 1,
+              },
+              {
+                f: (t) =>
+                  1 -
+                  Math.exp(-0.5 * t) *
+                    (Math.cos(1.7 * t) + (0.5 / 1.7) * Math.sin(1.7 * t)),
+                label: "PI (erro zero, mas mais oscilação)",
+                color: 2,
+              },
+              {
+                f: (t) => 0.75 * (1 - Math.exp(-1.2 * t)),
+                label: "Só P (estaciona com erro em regime)",
+                color: 3,
+                dashed: true,
+              },
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "O que acontece quando você aumenta cada ganho?",
+          text: r`$$\begin{array}{c|c|c|c|c} \text{Aumentar} & \text{Tempo de subida} & \text{Sobressinal} & \text{Acomodação} & \text{Erro em regime} \\\hline K_p & \text{Diminui} & \text{Aumenta} & \text{Muda pouco} & \text{Diminui (não zera)} \\[6pt] K_i & \text{Diminui} & \text{Aumenta} & \text{Aumenta} & \text{Zera!} \\[6pt] K_d & \text{Muda pouco} & \text{Diminui} & \text{Diminui} & \text{Não altera} \end{array}$$ Essa tabela resume o ajuste fino de bancada: use $K_p$ para dar força, $K_i$ para eliminar o erro permanente e $K_d$ para frear o sobressinal.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Por que o PI zera o erro em regime?",
+          open: true,
+          statement: r`Considere o processo $G(s)=\dfrac{1}{s+1}$ em malha fechada com realimentação unitária e entrada degrau unitário. Compare o erro em regime permanente usando apenas um controlador proporcional $C(s)=K_p$ e usando um controlador PI $C(s)=K_p+\dfrac{K_i}{s}$.`,
+          understand: r`Para entrada degrau em realimentação unitária, o erro em regime é $e_{ss}=\dfrac{1}{1+K_p^{\text{est}}}$, onde $K_p^{\text{est}}=\lim_{s\to0}C(s)G(s)$ é a constante de erro de posição. Vamos ver como o polo na origem do integrador muda completamente esse limite.`,
+          steps: [
+            r`**Caso 1 — Apenas P ($C(s)=K_p$):** a malha aberta é $L(s)=C(s)G(s)=\dfrac{K_p}{s+1}$ (sistema tipo 0, sem integradores). Logo: $$K_p^{\text{est}}=\lim_{s\to0}\frac{K_p}{s+1}=K_p \implies e_{ss}=\frac{1}{1+K_p}.$$ Mesmo com $K_p=9$, ainda sobra $e_{ss}=\frac{1}{10}=10\%$ de erro!`,
+            r`**Caso 2 — Controlador PI ($C(s)=K_p+\frac{K_i}{s}=\frac{K_p s+K_i}{s}$):** a malha aberta vira $L(s)=\dfrac{K_p s+K_i}{s(s+1)}$. O fator $s$ no denominador transformou a malha num sistema **tipo 1**!`,
+            r`**Calcule o novo limite** (com $K_i>0$ e malha fechada estável): $$K_p^{\text{est}}=\lim_{s\to0}\frac{K_p s+K_i}{s(s+1)}=\infty \implies e_{ss}=\frac{1}{1+\infty}=0.$$`,
+          ],
+          answer: r`Com P o erro é $\dfrac{1}{1+K_p}>0$; com PI o integrador torna a malha tipo 1 e zera o erro ($e_{ss}=0$)`,
+          pitfalls: [
+            r`Achar que basta aumentar $K_p$ até o infinito para zerar o erro: na prática, $K_p$ muito alto satura o atuador e costuma instabilizar processos de ordem $\ge2$.`,
+            r`Aplicar o teorema do valor final sem conferir estabilidade: $e_{ss}=0$ só vale se todos os polos de malha fechada ficarem no semiplano esquerdo.`,
+          ],
+          takeaway: r`O termo I adiciona um polo em $s=0$ (um integrador) à malha aberta — é exatamente isso que sobe o tipo do sistema e elimina o erro ao degrau.`,
+        },
+        {
+          type: "compare",
+          title: "PID ideal vs. PID real (o que acontece na prática)",
+          left: {
+            label: "Armadilhas do PID ideal",
+            tone: "bad",
+            items: [
+              r`**Ruído no derivativo:** $K_d s$ tem módulo $K_d\omega$, que explode em alta frequência e amplifica qualquer ruído do sensor, fazendo o atuador tremer.`,
+              r`**Windup (saturação integral):** se o motor ou válvula bate no limite ($100\%$), o erro continua existindo e a integral acumula um valor enorme; quando o erro inverte, demora a "descarregar" e gera sobressinal gigante.`,
+              r`**Chute derivativo:** uma mudança brusca (degrau) no setpoint $r(t)$ cria um pico instantâneo na derivada do erro.`,
+            ],
+          },
+          right: {
+            label: "Soluções usadas na indústria",
+            tone: "good",
+            items: [
+              r`**Derivada filtrada:** troca-se $K_d s$ por $\dfrac{K_d s}{1+T_f s}$ (filtro passa-baixas que segura o ganho em alta frequência).`,
+              r`**Anti-windup:** congela ou limita o termo integral sempre que o atuador entra em saturação.`,
+              r`**Derivada na saída:** aplica o termo D sobre $-y(t)$ em vez de $e(t)=r(t)-y(t)$, suavizando trocas bruscas de referência.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Sintonia prática: método de Ziegler-Nichols (malha fechada)",
+          steps: [
+            r`**Desligue I e D:** coloque $K_i=0$ ($T_i=\infty$) e $K_d=0$ ($T_d=0$), deixando apenas o ganho proporcional $K_p$ atuando.`,
+            r`**Ache o limite de estabilidade:** vá aumentando $K_p$ aos poucos até a saída entrar em oscilação contínua de amplitude constante (sem crescer nem morrer). Anote esse **ganho crítico $K_u$** e o **período de oscilação $P_u$** (em segundos).`,
+            r`**Calcule os parâmetros pela tabela abaixo** conforme o controlador escolhido (P, PI ou PID).`,
+            r`**Faça o ajuste fino:** Ziegler-Nichols costuma gerar uma resposta agressiva (sobressinal perto de $25\%$); se precisar de menos oscilação, reduza um pouco $K_p$ ou aumente $T_i$.`,
+          ],
+        },
+        {
+          type: "formula",
+          title: "Tabela de Ziegler-Nichols (a partir de Ku e Pu)",
+          text: r`$$\begin{array}{c|c|c|c} \text{Controlador} & K_p & T_i & T_d \\\hline \text{P} & 0{,}5\,K_u & \infty & 0 \\[6pt] \text{PI} & 0{,}45\,K_u & P_u / 1{,}2 & 0 \\[6pt] \text{PID} & 0{,}6\,K_u & P_u / 2 & P_u / 8 \end{array}$$ Lembre das conversões para a forma paralela: $K_i=\dfrac{K_p}{T_i}$ e $K_d=K_p T_d$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Sintonizando um PID por Ziegler-Nichols",
+          open: true,
+          statement: r`Num ensaio em malha fechada com ação puramente proporcional, um processo entra em oscilação sustentada com ganho crítico $K_u=10$ e período $P_u=2\text{ s}$. Determine os parâmetros do PID na forma padrão ($K_p, T_i, T_d$) e na forma paralela ($K_p, K_i, K_d$).`,
+          understand: r`Já temos exatamente os dois números que o método pede: $K_u=10$ e $P_u=2\text{ s}$. Primeiro tiramos $K_p$, $T_i$ e $T_d$ da linha do PID na tabela, e depois convertemos para $K_i$ e $K_d$.`,
+          steps: [
+            r`**Calcule o ganho proporcional $K_p$:** $$K_p = 0{,}6\,K_u = 0{,}6\cdot 10 = 6.$$`,
+            r`**Calcule os tempos integral e derivativo ($T_i$ e $T_d$):** $$T_i = \frac{P_u}{2} = \frac{2}{2} = 1\text{ s}, \qquad T_d = \frac{P_u}{8} = \frac{2}{8} = 0{,}25\text{ s}.$$`,
+            r`**Converta para a forma paralela ($K_i$ e $K_d$):** $$K_i = \frac{K_p}{T_i} = \frac{6}{1} = 6\text{ s}^{-1}, \qquad K_d = K_p T_d = 6\cdot 0{,}25 = 1{,}5\text{ s}.$$`,
+            r`**Escreva o controlador completo:** $C(s)=6+\dfrac{6}{s}+1{,}5s$.`,
+          ],
+          answer: r`$K_p=6$, $T_i=1\text{ s}$, $T_d=0{,}25\text{ s}$ (ou $K_i=6\text{ s}^{-1}$ e $K_d=1{,}5\text{ s}$)`,
+          pitfalls: [
+            r`Esquecer de multiplicar por $K_p$ na conversão e escrever $K_i=1/T_i$ ou $K_d=T_d$: na forma padrão, $K_p$ está em evidência multiplicando todos os termos!`,
+            r`Confundir período $P_u$ (em segundos) com frequência $\omega_u$ (em rad/s): se o enunciado der $\omega_u$ por Routh-Hurwitz, lembre que $P_u=\dfrac{2\pi}{\omega_u}$.`,
+          ],
+          takeaway: r`Ziegler-Nichols te dá $K_p, T_i, T_d$ direto; para passar para $K_p + K_i/s + K_d s$, sempre use $K_i=K_p/T_i$ e $K_d=K_p T_d$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um sistema controlado por PI já chega rápido ao alvo e tem erro em regime igual a zero, mas apresenta **sobressinal muito alto** e fica oscilando antes de estabilizar. Qual ajuste faz mais sentido testar primeiro?`,
+          options: [
+            {
+              label: r`Aumentar bastante $K_i$`,
+              feedback: r`Pelo contrário: aumentar $K_i$ acumula erro mais rápido e tende a **piorar** o sobressinal e a oscilação.`,
+            },
+            {
+              label: r`Adicionar ação derivativa ($K_d > 0$) com filtro`,
+              correct: true,
+              feedback: r`Exato! O termo D atua como um freio antecipado quando a saída dispara rumo ao alvo, reduzindo o sobressinal e o tempo de acomodação sem perder o erro zero do termo I.`,
+            },
+            {
+              label: r`Zerar $K_i$ e aumentar muito $K_p$`,
+              feedback: r`Zerar $K_i$ traz de volta o erro em regime permanente, e aumentar $K_p$ costuma aumentar ainda mais a oscilação.`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "lugar-raizes",
+      title: "Lugar das raízes: vendo os polos caminharem",
+      blocks: [
+        {
+          type: "text",
+          text: r`Em malha fechada com um ganho ajustável $K\ge0$, os polos do sistema são as raízes da equação característica $1+KG(s)H(s)=0$. Conforme você gira $K$ de $0$ até $\infty$, esses polos se movem pelo plano complexo $s$. O **lugar das raízes** é o desenho completo das trajetórias que eles percorrem.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que desenhar isso vale ouro?",
+          text: r`Você já sabe que polos mais à esquerda significam resposta mais rápida, polos longe do eixo real significam oscilação e qualquer polo no semiplano direito significa **instabilidade**. Com o lugar das raízes na mão, basta olhar o mapa para ver o que o ganho $K$ consegue — e o que ele **não** consegue — fazer sozinho.`,
+        },
+        {
+          type: "formula",
+          title: "Condições de ângulo e de módulo",
+          text: r`$$1+KG(s)H(s)=0 \iff G(s)H(s)=-\frac{1}{K}$$ Um ponto $s$ pertence ao lugar das raízes se, e somente se, cumpre a **condição de ângulo**: $\angle G(s)H(s)=\pm180^\circ$. Para descobrir o ganho $K$ daquele ponto, usa-se a **condição de módulo**: $|KG(s)H(s)|=1 \implies K=\dfrac{1}{|G(s)H(s)|}$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 4 passos para esboçar o lugar das raízes",
+          steps: [
+            r`**Início e fim:** marque os $n$ polos ($\times$) e $m$ zeros ($\circ$) de malha aberta. Os ramos **começam nos polos** ($K=0$) e **terminam nos zeros** ($K\to\infty$); os $n-m$ ramos que sobram vão ao infinito.`,
+            r`**Trechos no eixo real:** um pedaço do eixo real faz parte do lugar se ficar **à esquerda de um número ímpar** de polos e zeros reais.`,
+            r`**Assíntotas (para os $n-m$ ramos que vão ao infinito):** todas partem do centro $\sigma_a=\dfrac{\sum p-\sum z}{n-m}$ com ângulos $\theta_q=\dfrac{(2q+1)180^\circ}{n-m}$ ($q=0,1,\dots,n-m-1$).`,
+            r`**Pontos de saída e cruzamento imaginário:** onde dois ramos se separam do eixo real vale $\dfrac{dK}{ds}=0$ (com $K=-\frac{1}{GH}$). Para achar onde cruza o eixo $j\omega$ (limite de estabilidade), use Routh-Hurwitz.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Lugar das raízes de G(s) = K / [s(s+4)]",
+          open: true,
+          statement: r`Para a malha unitária com $G(s)=\dfrac{K}{s(s+4)}$, determine os trechos no eixo real, as assíntotas, o ponto de saída do eixo real e o valor de $K$ que coloca os polos de malha fechada em $s=-2\pm j2$.`,
+          understand: r`Temos $n=2$ polos reais (em $0$ e $-4$) e $m=0$ zeros. Vamos aplicar o roteiro passo a passo e depois usar o polinômio característico para achar $K$.`,
+          steps: [
+            r`**Eixo real:** andando da direita para a esquerda, só há número ímpar de polos à direita no intervalo entre $0$ e $-4$ (há $1$ polo à direita, o de $s=0$). Então o lugar no eixo real é o segmento $[-4, 0]$.`,
+            r`**Assíntotas:** como $n-m=2$, há $2$ assíntotas com ângulos $\frac{180^\circ}{2}=90^\circ$ e $\frac{540^\circ}{2}=270^\circ$ ($\pm90^\circ$), centradas em $\sigma_a=\dfrac{0+(-4)}{2}=-2$.`,
+            r`**Ponto de saída do eixo real:** de $1+\frac{K}{s(s+4)}=0$ tiramos $K=-s(s+4)=-s^2-4s$. Derivando e igualando a zero: $$\frac{dK}{ds}=-2s-4=0 \implies s=-2\quad (\text{com } K=4).$$ Para $K>4$, os polos sobem e descem pela reta vertical $\operatorname{Re}(s)=-2$.`,
+            r`**Ganho para $s=-2\pm j2$:** o polinômio desejado é $(s+2-j2)(s+2+j2)=(s+2)^2+4=s^2+4s+8$. Comparando com $s^2+4s+K=0$, obtemos $K=8$.`,
+          ],
+          answer: r`Eixo real em $[-4,0]$, assíntotas $\pm90^\circ$ em $\sigma_a=-2$, saída em $s=-2$ ($K=4$) e $K=8$ para polos em $-2\pm j2$`,
+          takeaway: r`Como os dois ramos ficam sempre no semiplano esquerdo ($\operatorname{Re}(s)<0$), esse sistema é estável para todo $K>0$ — mas aumentar $K$ acima de $4$ aumenta a oscilação.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Considere $G(s)=\dfrac{K}{(s+1)(s+3)(s+5)}$ com realimentação unitária. Quais trechos do eixo real pertencem ao lugar das raízes?`,
+          options: [
+            {
+              label: r`Entre $-1$ e $-3$, e à esquerda de $-5$`,
+              correct: true,
+              feedback: r`Perfeito! Entre $-1$ e $-3$ há $1$ polo à direita (ímpar); entre $-3$ e $-5$ há $2$ polos (par, fora); à esquerda de $-5$ há $3$ polos (ímpar, dentro).`,
+            },
+            {
+              label: r`Entre $0$ e $-1$, e entre $-3$ e $-5$`,
+              feedback: r`Conte os polos à direita de cada trecho: entre $0$ e $-1$ há $0$ polos à direita (par), e entre $-3$ e $-5$ há $2$ polos (par). O lugar só fica onde a contagem é ímpar.`,
+            },
+            {
+              label: r`Todo o semieixo negativo ($s<0$)`,
+              feedback: r`Não: entre $-3$ e $-5$ existem $2$ polos à direita ($-1$ e $-3$), que é número par, então esse trecho não faz parte do lugar.`,
+            },
           ],
         },
       ],
     },
     {
       id: "frequencia",
-      title: "Resposta em frequência",
+      title: "Resposta em frequência: Bode e margens de estabilidade",
       blocks: [
         {
           type: "text",
-          text: r`No **diagrama de Bode**, plota-se $20\log|G(j\omega)|$ em dB e a fase em graus, contra $\log\omega$. Cada polo real em $p$ derruba $20$ dB/década a partir de $\omega=p$ e soma $-90°$ de fase; cada zero faz o contrário; um integrador $1/s$ é uma reta de $-20$ dB/década com fase $-90°$.`,
+          text: r`Se você injetar uma senoide de frequência $\omega$ num sistema linear estável, a saída em regime será outra senoide de mesma frequência, apenas multiplicada pelo módulo $|G(j\omega)|$ e deslocada pela fase $\angle G(j\omega)$. O **diagrama de Bode** mostra isso em dois gráficos contra $\log\omega$: a **magnitude em decibéis** ($20\log_{10}|G(j\omega)|$) e a **fase em graus**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que usar decibéis e escala logarítmica?",
+          text: r`Porque o logaritmo transforma multiplicação de fatores em **soma de gráficos**! Em vez de multiplicar curvas complicadas, você simplesmente soma retas: cada polo ou zero só "dobra" a inclinação a partir da sua frequência de corte.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Ganho constante $K$:** reta horizontal em $20\log_{10}K\text{ dB}$ e fase $0^\circ$ (para $K>0$). Dica rápida: $K=10\to 20\text{ dB}$; $K=2\to 6\text{ dB}$; $K=0{,}5\to -6\text{ dB}$.`,
+            r`**Integrador $1/s$:** reta caindo a $-20\text{ dB/década}$ (passando por $0\text{ dB}$ em $\omega=1$) e fase fixa em $-90^\circ$.`,
+            r`**Polo simples $\frac{1}{s/p+1}$:** plano até $\omega=p$; depois cai $-20\text{ dB/década}$ e perde $-90^\circ$ de fase (passando por $-45^\circ$ em $\omega=p$).`,
+            r`**Zero simples $(s/z+1)$:** faz o oposto do polo — sobe $+20\text{ dB/década}$ e soma $+90^\circ$ de fase.`,
+          ],
         },
         {
           type: "formula",
-          title: "Margens de estabilidade",
-          text: r`$$MG=-20\log|G(j\omega_{180})|,\qquad MF=180°+\angle G(j\omega_c)$$ $\omega_{180}$: onde a fase é $-180°$. $\omega_c$: onde $|G|=1$ (0 dB). Estável em malha fechada (sistema de fase mínima) se $MG>0$ e $MF>0$.`,
+          title: "Margem de ganho (MG) e Margem de fase (MF)",
+          text: r`$$MG=-20\log_{10}|G(j\omega_{180})|,\qquad MF=180^\circ+\angle G(j\omega_c)$$ $\omega_{180}$ é a frequência onde a fase cruza $-180^\circ$; $\omega_c$ é a frequência de cruzamento de ganho, onde $|G(j\omega_c)|=1$ ($0\text{ dB}$). Para sistemas de fase mínima, a malha fechada é estável quando $MG>0\text{ dB}$ e $MF>0^\circ$.`,
         },
         {
-          type: "text",
-          text: r`Regra prática: $\zeta\approx\frac{MF}{100}$ para $MF$ até uns $70°$. Margem de fase de $45°$ a $60°$ dá boa resposta.`,
+          type: "intuition",
+          title: "O significado físico das margens",
+          text: r`Na realimentação negativa, se a malha atrasar o sinal em $180^\circ$, ela inverte o sinal — e a realimentação negativa vira **realimentação positiva**! Se o ganho nessa frequência for $\ge1$ ($\ge0\text{ dB}$), o erro se realimenta e o sistema explode. Por isso, **MG** mede quanto você ainda pode aumentar o ganho antes de instabilizar, e **MF** mede quanto atraso de fase extra o sistema aguenta. Regra prática: $\zeta\approx\dfrac{MF}{100}$ (até uns $70^\circ$), então **$MF$ entre $45^\circ$ e $60^\circ$** costuma dar resposta rápida e bem amortecida.`,
+        },
+        {
+          type: "warning",
+          text: r`Cuidado com **atrasos puros de transporte** $e^{-sT}$ (como tubulações longas ou latência de rede): o módulo vale sempre $|e^{-j\omega T}|=1$ ($0\text{ dB}$), então ele não mexe no ganho, mas **subtrai $\omega T$ radianos da fase**, devorando a margem de fase e podendo instabilizar a malha!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`No cruzamento de ganho ($\omega_c$, onde $|G(j\omega_c)|=0\text{ dB}$), você lê no diagrama de Bode que a fase é $\angle G(j\omega_c)=-130^\circ$. Qual é a margem de fase e o amortecimento aproximado?`,
+          options: [
+            {
+              label: r`$MF=50^\circ$ e $\zeta\approx0{,}5$`,
+              correct: true,
+              feedback: r`Isso mesmo! $MF=180^\circ+(-130^\circ)=50^\circ$, e pela regra prática $\zeta\approx MF/100=0{,}5$ — uma resposta bem equilibrada.`,
+            },
+            {
+              label: r`$MF=-50^\circ$ (instável)`,
+              feedback: r`Cuidado com a fórmula: $MF=180^\circ+\angle G(j\omega_c)=180^\circ-130^\circ=+50^\circ>0$, então ainda há $50^\circ$ de folga antes de bater em $-180^\circ$.`,
+            },
+            {
+              label: r`$MF=130^\circ$ e $\zeta\approx1{,}3$`,
+              feedback: r`Você leu a própria fase em vez da distância até $-180^\circ$. A margem é sempre $180^\circ+\angle G(j\omega_c)$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "compensadores",
-      title: "Compensadores e PID",
+      title: "Compensadores em avanço e em atraso",
       blocks: [
         {
-          type: "formula",
-          title: "Avanço e atraso",
-          text: r`$$C(s)=K_c\frac{s+z}{s+p}$$ **Avanço** ($z<p$): soma fase perto do cruzamento e melhora a resposta transitória. **Atraso** ($z>p$, perto da origem): aumenta o ganho em baixa frequência e reduz o erro em regime.`,
+          type: "text",
+          text: r`Às vezes só girar o ganho $K$ não basta: aumentar $K$ para reduzir o erro em regime derruba a margem de fase e deixa o sistema oscilando demais. Nesses casos, inserimos um **compensador de fase** de primeira ordem para moldar o ganho e a fase exatamente onde precisamos.`,
         },
         {
           type: "formula",
-          title: "PID",
-          text: r`$$C(s)=K_p+\frac{K_i}{s}+K_ds=K_p\left(1+\frac1{T_is}+T_ds\right)$$`,
+          title: "Compensador de primeira ordem",
+          text: r`$$C(s)=K_c\frac{s+z}{s+p}$$ No compensador em **avanço** ($z<p$), a fase positiva máxima adicionada ocorre em $\omega_m=\sqrt{zp}$ e vale $\sen\phi_m=\dfrac{p-z}{p+z}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**P:** acelera a resposta e reduz o erro, mas não zera o erro ao degrau num processo tipo 0.`,
-            r`**I:** zera o erro ao degrau (vira tipo 1), mas tende a aumentar o sobressinal.`,
-            r`**D:** antecipa a tendência e amortece; amplifica ruído, então costuma vir com filtro.`,
-            r`**Ziegler-Nichols** (malha fechada): ache o ganho crítico $K_u$ e o período $P_u$ da oscilação; PID: $K_p=0{,}6K_u$, $T_i=P_u/2$, $T_d=P_u/8$.`,
-          ],
+          type: "compare",
+          title: "Avanço de fase vs. Atraso de fase",
+          left: {
+            label: "Avanço de fase (z < p)",
+            tone: "neutral",
+            items: [
+              r`O zero atua antes do polo: **soma fase positiva** perto do cruzamento $\omega_c$.`,
+              r`**Objetivo:** aumentar a margem de fase, acelerar a resposta e reduzir o sobressinal (melhora o **transitório**).`,
+              r`**Parente no PID:** age como um **PD com filtro** (evita o ganho infinito em alta frequência).`,
+            ],
+          },
+          right: {
+            label: "Atraso de fase (z > p, perto da origem)",
+            tone: "neutral",
+            items: [
+              r`O polo vem antes do zero, bem perto de $s=0$: **eleva o ganho em baixa frequência** sem mexer quase nada na fase em $\omega_c$.`,
+              r`**Objetivo:** diminuir o **erro em regime permanente** preservando a estabilidade atual.`,
+              r`**Parente no PID:** age como um **PI aproximado** (reduz o erro por um fator $z/p$).`,
+            ],
+          },
         },
         {
-          type: "example",
-          statement: r`Ziegler-Nichols: o sistema oscila com $K_u=10$ e período $P_u=2$ s. Ajuste do PID?`,
-          steps: [r`$K_p=0{,}6\cdot10=6$.`, r`$T_i=1$ s, $T_d=0{,}25$ s.`, r`$K_i=K_p/T_i=6$, $K_d=K_pT_d=1{,}5$.`],
-          answer: r`$K_p=6$, $K_i=6$ s⁻¹, $K_d=1{,}5$ s`,
+          type: "text",
+          text: r`E se o projeto exigir melhorar **tanto** o transitório **quanto** o erro em regime ao mesmo tempo? Basta combinar os dois blocos em série num **compensador avanço-atraso** — exatamente a versão em frequência do controlador **PID**.`,
         },
       ],
     },
   ],
   exercises: [
     [
-      ex(r`Onde começa o lugar das raízes ($K=0$)?`, r`Polos ou zeros?`, [r`Nos polos de malha aberta.`], r`Nos polos de malha aberta`),
-      ex(r`Quantos dB vale um ganho de $10$?`, r`$20\log$.`, [r`$20\log10$.`], r`$20$ dB`),
-      ex(r`Qual termo do PID elimina o erro em regime ao degrau?`, r`Integrador.`, [r`O integral.`], r`O integral (I)`),
-      ex(r`Inclinação assintótica de Bode após um polo simples.`, r`Por década.`, [r`$-20$ dB/década.`], r`$-20$ dB/década`),
-      ex(r`Margem de fase com fase de $-135°$ no cruzamento de ganho.`, r`$180°+\angle G$.`, [r`$180-135$.`], r`$45°$`),
+      ex(
+        r`Qual termo do controlador PID elimina o erro em regime permanente para uma entrada degrau?`,
+        r`Qual termo adiciona um integrador ($1/s$) à malha?`,
+        [
+          r`O termo **integral (I)** adiciona um polo na origem ($K_i/s$), transformando um processo tipo 0 em tipo 1 e zerando o erro ao degrau.`,
+        ],
+        r`O termo integral (I)`,
+      ),
+      ex(
+        r`No PID, qual termo age como um "freio" antecipado para reduzir o sobressinal?`,
+        r`Ele olha para a taxa de variação do erro.`,
+        [r`O termo **derivativo (D)** responde a $\frac{de}{dt}$ e amortece a aproximação ao alvo.`],
+        r`O termo derivativo (D)`,
+      ),
+      ex(
+        r`Onde começa o lugar das raízes quando $K=0$?`,
+        r`Em $1+KG(s)H(s)=0$, o que sobra quando $K\to0$?`,
+        [r`As raízes coincidem com os polos de malha aberta ($G(s)H(s)=\infty$).`],
+        r`Nos polos de malha aberta`,
+      ),
+      ex(
+        r`Quantos dB vale um ganho de $10$?`,
+        r`Use $20\log_{10}K$.`,
+        [r`$20\log_{10}(10)=20\cdot 1=20\text{ dB}$.`],
+        r`$20\text{ dB}$`,
+      ),
+      ex(
+        r`Qual a margem de fase quando $\angle G(j\omega_c)=-135^\circ$ no cruzamento de ganho?`,
+        r`$MF=180^\circ+\angle G(j\omega_c)$.`,
+        [r`$MF=180^\circ-135^\circ=45^\circ$.`],
+        r`$45^\circ$`,
+      ),
     ],
     [
-      ex(r`$G=\frac{K}{s(s+2)}$: em que parte do eixo real está o lugar das raízes?`, r`À esquerda de número ímpar de polos.`, [r`Entre $0$ e $-2$: um polo à direita (ímpar).`], r`Entre $0$ e $-2$`),
-      ex(r`Assíntotas de $G=\frac{K}{s(s+1)(s+5)}$: ângulos e centro.`, r`$n-m=3$.`, [r`Ângulos $60°$, $180°$, $300°$.`, r`$\sigma_a=\frac{0-1-5}{3}$.`], r`$\pm60°$ e $180°$, centradas em $-2$`),
-      ex(r`$|G(j\omega_{180})|=0{,}25$. Margem de ganho?`, r`$-20\log0{,}25$.`, [r`$20\log4=12{,}04$.`], r`$\approx12$ dB`),
-      ex(r`Ziegler-Nichols: $K_u=20$, $P_u=0{,}5$ s. Ganhos do PID?`, r`$0{,}6K_u$, $P_u/2$, $P_u/8$.`, [r`$K_p=12$; $T_i=0{,}25$; $T_d=0{,}0625$.`], r`$K_p=12$, $K_i=48$ s⁻¹, $K_d=0{,}75$ s`),
-      ex(r`Com margem de fase de $50°$, que amortecimento aproximado se espera?`, r`$\zeta\approx MF/100$.`, [r`$50/100$.`], r`$\zeta\approx0{,}5$`),
+      exm(
+        r`Pelo método de Ziegler-Nichols em malha fechada, um sistema oscila de forma sustentada com $K_u=20$ e $P_u=0{,}5\text{ s}$. Calcule os ganhos $K_p$, $K_i$ e $K_d$ do PID.`,
+        r`Use $K_p=0{,}6K_u$, $T_i=P_u/2$, $T_d=P_u/8$ e depois converta para a forma paralela.`,
+        [
+          r`$K_p=0{,}6\cdot 20=12$.`,
+          r`$T_i=\dfrac{0{,}5}{2}=0{,}25\text{ s}$ e $T_d=\dfrac{0{,}5}{8}=0{,}0625\text{ s}$.`,
+          r`Convertendo: $K_i=\dfrac{K_p}{T_i}=\dfrac{12}{0{,}25}=48\text{ s}^{-1}$ e $K_d=K_p T_d=12\cdot 0{,}0625=0{,}75\text{ s}$.`,
+        ],
+        r`$K_p=12$, $K_i=48\text{ s}^{-1}$, $K_d=0{,}75\text{ s}$`,
+        {
+          understand: r`A tabela de Ziegler-Nichols entrega $K_p, T_i, T_d$ (forma padrão); para achar $K_i$ e $K_d$ (forma paralela), sempre convertemos multiplicando/dividindo por $K_p$.`,
+          pitfalls: [r`Escrever $K_i=1/T_i=4$ esquecendo de multiplicar por $K_p$.`],
+          takeaway: r`$K_i=K_p/T_i$ e $K_d=K_p T_d$ — cheque sempre as unidades ($\text{s}^{-1}$ e $\text{s}$).`,
+        },
+      ),
+      ex(
+        r`$G(s)=\dfrac{K}{s(s+2)}$: em qual parte do eixo real está o lugar das raízes?`,
+        r`Fica à esquerda de um número ímpar de polos reais.`,
+        [r`Os polos estão em $0$ e $-2$. Entre $0$ e $-2$ há $1$ polo à direita (ímpar); à esquerda de $-2$ há $2$ polos (par).`],
+        r`Entre $0$ e $-2$`,
+      ),
+      ex(
+        r`Assíntotas de $G(s)=\dfrac{K}{s(s+1)(s+5)}$: ângulos e centro.`,
+        r`$n=3$, $m=0$, então $n-m=3$.`,
+        [
+          r`Ângulos: $\dfrac{(2q+1)180^\circ}{3}$ para $q=0,1,2\implies 60^\circ, 180^\circ, 300^\circ$ (ou $\pm60^\circ$ e $180^\circ$).`,
+          r`Centro: $\sigma_a=\dfrac{0+(-1)+(-5)}{3}=-2$.`,
+        ],
+        r`$\pm60^\circ$ e $180^\circ$, centradas em $-2$`,
+      ),
+      ex(
+        r`Se $|G(j\omega_{180})|=0{,}25$, qual é a margem de ganho em dB?`,
+        r`$MG=-20\log_{10}|G(j\omega_{180})|$.`,
+        [r`$-20\log_{10}(0{,}25)=20\log_{10}(4)\approx12{,}04\text{ dB}$.`],
+        r`$\approx12\text{ dB}$`,
+      ),
+      ex(
+        r`Com margem de fase de $50^\circ$, que fator de amortecimento $\zeta$ aproximado se espera?`,
+        r`Regra prática: $\zeta\approx MF/100$.`,
+        [r`$\zeta\approx\dfrac{50}{100}=0{,}5$.`],
+        r`$\zeta\approx0{,}5$`,
+      ),
     ],
     [
-      ex(r`Ponto de saída do eixo real em $G=\frac{K}{s(s+4)}$.`, r`$K=-s(s+4)$; $\frac{dK}{ds}=0$.`, [r`$-2s-4=0$.`], r`$s=-2$`),
-      ex(r`No mesmo sistema, que $K$ põe os polos de malha fechada em $-2\pm j2$?`, r`$s^2+4s+K$.`, [r`$(s+2)^2+4=s^2+4s+8$.`], r`$K=8$`),
-      ex(r`$G(s)=\frac{10}{s+1}$: módulo e fase em $\omega=1$ rad/s.`, r`$|G|=\frac{10}{\sqrt{1+\omega^2}}$, $\angle=-\arctan\omega$.`, [r`$\frac{10}{\sqrt2}=7{,}07$ ($17$ dB); $-45°$.`], r`$\approx17$ dB e $-45°$`),
-      ex(r`Margem de fase de $G=\frac{4}{s(s+2)}$.`, r`Ache $\omega_c$ com $|G|=1$.`, [r`$\omega^2(\omega^2+4)=16$: $\omega^2=-2+\sqrt{20}=2{,}47$, $\omega_c=1{,}57$.`, r`Fase: $-90°-\arctan\frac{1{,}57}{2}=-90-38{,}1$.`], r`$MF\approx51{,}9°$`),
-      ex(r`Compensador $C=\frac{s+1}{s+10}$: avanço ou atraso? Qual a fase máxima?`, r`$\sin\phi_m=\frac{p-z}{p+z}$.`, [r`$z=1<p=10$: avanço.`, r`$\sin\phi_m=\frac{9}{11}=0{,}818$.`], r`Avanço, com $\phi_m\approx54{,}9°$ em $\omega=\sqrt{10}$`),
+      exm(
+        r`Um processo $G(s)=\dfrac{1}{s+1}$ usa controlador PI $C(s)=K_p+\dfrac{K_i}{s}$ em realimentação unitária. Mostre por que o erro ao degrau some e calcule os polos de malha fechada para $K_p=3$ e $K_i=4$.`,
+        r`Escreva $C(s)G(s)$ e depois a equação característica $1+C(s)G(s)=0$.`,
+        [
+          r`Malha aberta: $C(s)G(s)=\dfrac{K_p s+K_i}{s(s+1)}$, que é tipo 1 $\implies K_p^{\text{est}}=\infty\implies e_{ss}=0$.`,
+          r`Equação característica: $s(s+1)+K_p s+K_i=s^2+(1+K_p)s+K_i=0$.`,
+          r`Para $K_p=3$ e $K_i=4$: $s^2+4s+4=(s+2)^2=0\implies$ polo duplo em $s=-2$ (estável e criticamente amortecido!).`,
+        ],
+        r`Erro zero (tipo 1); polos de malha fechada em $s=-2$ (duplo)`,
+        {
+          understand: r`Além de zerar o erro pelo integrador, o PI permite posicionar os dois polos da malha fechada escolhendo $K_p$ e $K_i$.`,
+          pitfalls: [r`Esquecer de confirmar que os polos de malha fechada são estáveis antes de afirmar que $e_{ss}=0$.`],
+          takeaway: r`Num processo de 1ª ordem, um controlador PI tem dois graus de liberdade ($K_p, K_i$) e permite alocar os dois polos onde você quiser.`,
+        },
+      ),
+      ex(
+        r`Ponto de saída do eixo real e ganho $K$ para polos em $-2\pm j2$ em $G(s)=\dfrac{K}{s(s+4)}$.`,
+        r`Isole $K=-s(s+4)$ e faça $\frac{dK}{ds}=0$; depois compare $s^2+4s+K$ com $(s+2)^2+4$.`,
+        [
+          r`$\dfrac{dK}{ds}=-2s-4=0\implies s=-2$.`,
+          r`$(s+2)^2+4=s^2+4s+8\implies K=8$.`,
+        ],
+        r`Saída em $s=-2$; $K=8$`,
+      ),
+      ex(
+        r`$G(s)=\dfrac{10}{s+1}$: calcule módulo (em dB) e fase em $\omega=1\text{ rad/s}$.`,
+        r`$|G(j\omega)|=\frac{10}{\sqrt{1+\omega^2}}$, $\angle G(j\omega)=-\arctan\omega$.`,
+        [r`$|G(j1)|=\dfrac{10}{\sqrt2}\approx7{,}07\to 20\log_{10}(7{,}07)\approx17\text{ dB}$; fase $-\arctan(1)=-45^\circ$.`],
+        r`$\approx17\text{ dB}$ e $-45^\circ$`,
+      ),
+      ex(
+        r`Calcule a margem de fase de $G(s)=\dfrac{4}{s(s+2)}$.`,
+        r`Ache $\omega_c$ resolvendo $|G(j\omega_c)|=1$ e depois calcule a fase nessa frequência.`,
+        [
+          r`$|G(j\omega)|=\dfrac{4}{\omega\sqrt{\omega^2+4}}=1\implies \omega^4+4\omega^2-16=0\implies \omega_c^2=-2+\sqrt{20}\approx2{,}47\implies \omega_c\approx1{,}57\text{ rad/s}$.`,
+          r`Fase: $-90^\circ-\arctan\left(\dfrac{1{,}57}{2}\right)\approx-90^\circ-38{,}1^\circ=-128{,}1^\circ$.`,
+          r`$MF=180^\circ-128{,}1^\circ=51{,}9^\circ$.`,
+        ],
+        r`$MF\approx51{,}9^\circ$`,
+      ),
+      ex(
+        r`Compensador $C(s)=\dfrac{s+1}{s+10}$: é de avanço ou atraso? Qual a fase máxima adicionada e em que frequência ela ocorre?`,
+        r`Compare $z$ e $p$, e use $\sen\phi_m=\frac{p-z}{p+z}$ em $\omega_m=\sqrt{zp}$.`,
+        [
+          r`$z=1<p=10$: compensador em **avanço**.`,
+          r`$\sen\phi_m=\dfrac{10-1}{10+1}=\dfrac{9}{11}\approx0{,}818\implies \phi_m\approx54{,}9^\circ$, em $\omega_m=\sqrt{1\cdot10}=\sqrt{10}\approx3{,}16\text{ rad/s}$.`,
+        ],
+        r`Avanço, com $\phi_m\approx54{,}9^\circ$ em $\omega_m=\sqrt{10}\text{ rad/s}$`,
+      ),
     ],
     [
-      ex(r`$G=\frac{K}{(s+1)(s+2)(s+3)}$. Ganho em que o lugar cruza o eixo imaginário, e a frequência.`, r`Routh em $s^3+6s^2+11s+6+K$.`, [r`Limite: $6\cdot11=6+K$: $K=60$.`, r`$6s^2+66=0$: $s=\pm j\sqrt{11}$.`], r`$K=60$ e $\omega=\sqrt{11}\approx3{,}32$ rad/s`),
-      ex(r`Processo $G=\frac{1}{s+1}$ com controlador PI $K_p+\frac{K_i}s$. Por que o erro ao degrau some?`, r`Tipo do sistema.`, [r`O PI introduz um integrador: $CG$ vira tipo 1.`, r`$K_p=\infty$: $e=\frac1{1+\infty}=0$.`], r`O integrador torna o sistema tipo 1, com erro zero ao degrau`),
-      ex(r`Para $G=\frac{K}{s(s+1)}$, que $K$ dá erro à rampa de $0{,}05$? Isso piora o amortecimento?`, r`$K_v=K$.`, [r`$\frac1K=0{,}05$: $K=20$.`, r`MF: $s^2+s+20$ tem $\zeta=\frac{1}{2\sqrt{20}}=0{,}11$, muito oscilatório.`], r`$K=20$, mas com $\zeta\approx0{,}11$; pede compensação (atraso ou avanço)`),
-      ex(r`Por que a ação derivativa pura não se implementa na prática?`, r`Ganho em alta frequência.`, [r`$K_ds$ tem ganho que cresce sem limite com $\omega$ e amplifica ruído de medição.`, r`Usa-se $\frac{K_ds}{1+T_fs}$, com filtro.`], r`Amplifica ruído; usa-se derivada filtrada`),
-      ex(r`Com atraso puro $e^{-sT}$ na malha, o que acontece com a margem de fase?`, r`$|e^{-j\omega T}|=1$, fase $-\omega T$.`, [r`Não muda o módulo, mas tira $\omega_cT$ radianos de fase.`], r`Diminui em $\omega_cT$ rad (pode instabilizar)`),
+      exm(
+        r`Para $G(s)=\dfrac{K}{(s+1)(s+2)(s+3)}$, ache o ganho crítico $K_u$ e a frequência de oscilação $\omega_u$ onde o lugar das raízes cruza o eixo imaginário, e use Ziegler-Nichols para sintonizar um PID.`,
+        r`Aplique Routh-Hurwitz em $s^3+6s^2+11s+(6+K)=0$ para achar $K_u$ e $\omega_u$, depois $P_u=2\pi/\omega_u$.`,
+        [
+          r`Polinômio característico: $(s+1)(s+2)(s+3)+K=s^3+6s^2+11s+6+K=0$.`,
+          r`Por Routh, o limite de estabilidade é $6\cdot 11=6+K_u\implies K_u=60$.`,
+          r`Equação auxiliar da linha $s^2$: $6s^2+66=0\implies s=\pm j\sqrt{11}$, logo $\omega_u=\sqrt{11}\approx3{,}32\text{ rad/s}$ e $P_u=\dfrac{2\pi}{\sqrt{11}}\approx1{,}89\text{ s}$.`,
+          r`PID por Ziegler-Nichols: $K_p=0{,}6\cdot60=36$, $T_i=P_u/2\approx0{,}95\text{ s}$, $T_d=P_u/8\approx0{,}24\text{ s}$.`,
+        ],
+        r`$K_u=60$, $\omega_u=\sqrt{11}\approx3{,}32\text{ rad/s}$; PID com $K_p=36$, $T_i\approx0{,}95\text{ s}$, $T_d\approx0{,}24\text{ s}$`,
+        {
+          understand: r`Esta questão junta Routh-Hurwitz, lugar das raízes e sintonia de PID: em vez de testar na bancada, calculamos $K_u$ e $P_u$ analiticamente pelo cruzamento do eixo imaginário!`,
+          pitfalls: [r`Usar $\omega_u$ diretamente no lugar de $P_u$ na tabela de Ziegler-Nichols: a tabela usa o **período** $P_u=2\pi/\omega_u$.`],
+          takeaway: r`Routh-Hurwitz te dá $K_u$ e $\omega_u$ no papel; converter $\omega_u\to P_u=2\pi/\omega_u$ desbloqueia Ziegler-Nichols analiticamente.`,
+        },
+      ),
+      ex(
+        r`Por que a ação derivativa pura ($K_d s$) não se implementa assim na prática, e o que acontece se houver saturação do atuador num controlador PI/PID?`,
+        r`Pense no ganho em alta frequência (ruído) e na acumulação da integral (windup).`,
+        [
+          r`Derivada pura: $|K_d j\omega|=K_d\omega\to\infty$ amplifica ruído de alta frequência; usa-se derivada filtrada $\dfrac{K_d s}{1+T_f s}$.`,
+          r`Saturação: com o atuador travado no limite, a integral continua acumulando erro (windup) e causa grande sobressinal ao inverter; resolve-se com **anti-windup**.`,
+        ],
+        r`Derivada pura amplifica ruído (usa-se filtro); saturação causa windup integral (usa-se anti-windup)`,
+      ),
+      ex(
+        r`Para $G(s)=\dfrac{K}{s(s+1)}$, qual $K$ dá erro à rampa de $0{,}05$? Esse ganho piora o amortecimento?`,
+        r`Calcule $K_v=\lim_{s\to0}sG(s)$ e depois $\zeta$ na malha fechada $s^2+s+K=0$.`,
+        [
+          r`$K_v=K\implies e_{\text{rampa}}=\dfrac{1}{K}=0{,}05\implies K=20$.`,
+          r`Malha fechada: $s^2+s+20=0$ tem $\omega_n=\sqrt{20}$ e $\zeta=\dfrac{1}{2\sqrt{20}}\approx0{,}11$ (muito oscilatório!).`,
+        ],
+        r`$K=20$, mas com $\zeta\approx0{,}11$; precisa de compensação (avanço, atraso ou ação D)`,
+      ),
+      ex(
+        r`Com um atraso puro $e^{-sT}$ na malha, o que acontece com a margem de fase?`,
+        r`Calcule módulo e fase de $e^{-j\omega T}$.`,
+        [r`$|e^{-j\omega T}|=1$ (não muda $\omega_c$), mas a fase perde $-\omega_c T\text{ rad}$ (ou $-\frac{180^\circ}{\pi}\omega_c T$).`],
+        r`Diminui em $\omega_c T$ radianos, podendo instabilizar a malha`,
+      ),
+      ex(
+        r`Se um sistema com controle PID está oscilando com alta frequência por causa de ruído no sensor, mas tem boa resposta geral ao degrau, o que você deve ajustar?`,
+        r`Qual termo do PID amplifica ruído de alta frequência?`,
+        [
+          r`O termo derivativo amplifica variações rápidas (ruído).`,
+          r`Reduzir $K_d$ ou aumentar a constante de filtro $T_f$ em $\dfrac{K_d s}{1+T_f s}$ corta o ruído de alta frequência sem prejudicar o erro em regime.`,
+        ],
+        r`Filtrar melhor a derivada (aumentar $T_f$) ou reduzir $K_d$`,
+      ),
     ],
   ],
   moreTopics: [],

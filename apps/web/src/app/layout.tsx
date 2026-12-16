@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { bodyFont, displayFont, monoFont } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { NATIVE_SCRIPT } from "@/lib/native-app";
+import { NativeShell } from "@/components/native-shell";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 
 import "./globals.css";
@@ -51,10 +53,12 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: NATIVE_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-ink-50 text-ink-900 antialiased">
         {children}
         <ServiceWorkerRegister />
+        <NativeShell />
       </body>
     </html>
   );

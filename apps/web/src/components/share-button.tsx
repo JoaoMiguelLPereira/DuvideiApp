@@ -7,6 +7,8 @@ import { PremiumLock } from "@/components/premium-lock";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
+import { hapticLight, hapticSelection, isNativeCapacitor } from "@/lib/haptics";
+import { shareFile } from "@/lib/native-share";
 import {
   drawShareCard,
   type ShareData,
@@ -189,6 +191,11 @@ function ShareContent({
   const [blob, setBlob] = useState<Blob | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNativeCapacitor());
+  }, []);
 
   // a imagem fica pronta antes do clique: o iPhone só deixa compartilhar no
   // próprio toque, sem esperar
@@ -279,8 +286,9 @@ function ShareContent({
   const isVideo = file !== null && !file.type.startsWith("image/");
   const canShare =
     file !== null &&
-    typeof navigator.canShare === "function" &&
-    navigator.canShare({ files: [file] });
+    (nativeApp ||
+      (typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [file] })));
   const canCopy =
     !isVideo &&
     typeof ClipboardItem !== "undefined" &&
@@ -315,13 +323,11 @@ function ShareContent({
 
   async function share() {
     if (!file) return;
+    setError(null);
     try {
-      await navigator.share({ files: [file] });
-    } catch (shareError) {
-      // fechar a janela de compartilhar não é erro
-      if ((shareError as Error).name !== "AbortError") {
-        setError("Não foi possível abrir o compartilhamento. Baixe a imagem.");
-      }
+      await shareFile(file, { title: "Fokar" });
+    } catch {
+      setError("Não foi possível abrir o compartilhamento. Baixe a imagem.");
     }
   }
 
@@ -331,6 +337,7 @@ function ShareContent({
       await navigator.clipboard.write([
         new ClipboardItem({ "image/png": blob }),
       ]);
+      hapticLight();
       setMessage("Imagem copiada. No story, toque na tela e escolha Colar.");
     } catch {
       setError("Não foi possível copiar. Baixe a imagem.");
@@ -493,7 +500,10 @@ function ChoiceRow({
               key={option}
               type="button"
               aria-pressed={option === active}
-              onClick={() => onPick(option)}
+              onClick={() => {
+                hapticSelection();
+                onPick(option);
+              }}
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                 option === active

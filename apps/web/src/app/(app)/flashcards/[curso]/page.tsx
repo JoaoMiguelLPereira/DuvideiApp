@@ -69,6 +69,7 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
       <div>
         <Link
           href={`/flashcards?versao=${institution?.slug ?? "geral"}`}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← Flashcards
@@ -130,6 +131,7 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
       {canStudy ? (
         <Link
           href={base}
+          prefetch={false}
           className={buttonClass("primary", "lg", "w-full justify-center")}
         >
           {deck.due > 0
@@ -169,6 +171,7 @@ export default async function FlashcardDeckPage({ params }: { params: Params }) 
                 {has ? (
                   <Link
                     href={`${base}?aula=${flashcardsLessonToken(user.id, course.slug, lesson.slug)}`}
+                    prefetch={false}
                     className={buttonClass("secondary", "xs")}
                   >
                     Estudar

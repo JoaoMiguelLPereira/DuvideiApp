@@ -32,6 +32,7 @@ export default async function ExerciciosPage() {
       <div>
         <Link
           href="/biblioteca"
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← Biblioteca
@@ -48,7 +49,7 @@ export default async function ExerciciosPage() {
       <ol className="grid gap-4 sm:grid-cols-2">
         {calculo1.map((topic, index) => (
           <li key={topic.slug}>
-            <Link href={exerciseTopicPath(user.id, topic.slug)}>
+            <Link href={exerciseTopicPath(user.id, topic.slug)} prefetch={false}>
               <Card className="h-full transition-shadow hover:shadow-md">
                 <CardContent>
                   <p className="text-xs font-medium text-ink-400">

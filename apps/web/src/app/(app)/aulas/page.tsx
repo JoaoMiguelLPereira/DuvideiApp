@@ -87,6 +87,7 @@ export default async function AulasPage({
               <li key={item.slug}>
                 <Link
                   href={`/aulas?area=${item.slug}`}
+                  prefetch={false}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium ring-1 ring-inset ring-ink-200 transition-colors md:gap-3 md:whitespace-normal md:rounded-xl md:py-2 md:pl-2 md:ring-0",
@@ -133,6 +134,7 @@ export default async function AulasPage({
             <nav aria-label="Versão das aulas" className="flex gap-2">
               <Link
                 href={query(mine.slug)}
+                prefetch={false}
                 aria-current={institution ? "page" : undefined}
                 className={buttonClass(
                   institution ? "primary" : "secondary",
@@ -143,6 +145,7 @@ export default async function AulasPage({
               </Link>
               <Link
                 href={query("geral")}
+                prefetch={false}
                 aria-current={institution ? undefined : "page"}
                 className={buttonClass(
                   institution ? "secondary" : "primary",
@@ -196,6 +199,7 @@ export default async function AulasPage({
             <li key={item.slug}>
               <Link
                 href={coursePath(user.id, item.slug)}
+                prefetch={false}
                 className="group relative flex h-full min-h-42 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-panel px-3 py-5 text-center text-white ring-1 ring-white/10 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <span

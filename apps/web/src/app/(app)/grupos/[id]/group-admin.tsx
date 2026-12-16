@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label, Select, Textarea } from "@/components/ui/form";
+import { shareLink } from "@/lib/native-share";
 import { messageOf, sendJson } from "@/lib/send-json";
 
 export function InviteBox({
@@ -33,13 +34,15 @@ export function InviteBox({
 
   async function copy() {
     try {
-      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: groupName, text: `Entra no grupo de estudo "${groupName}" no Fokar:`, url: link });
-        return;
+      const result = await shareLink({
+        title: groupName,
+        text: `Entra no grupo de estudo "${groupName}" no Fokar:`,
+        url: link,
+      });
+      if (result === "copied") {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
       }
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
       // a pessoa cancelou o compartilhamento: nada a fazer
     }

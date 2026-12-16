@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { hapticSelection } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 export type NavItem = {
@@ -147,10 +148,12 @@ function useDisclosure() {
 function GroupMenu({
   items,
   isActive,
+  onSelect,
   className,
 }: {
   items: NavItem[];
   isActive: (item: NavItem) => boolean;
+  onSelect: () => void;
   className?: string;
 }) {
   return (
@@ -171,6 +174,7 @@ function GroupMenu({
             role="menuitem"
             data-tour={`nav-${child.href}`}
             aria-current={active ? "page" : undefined}
+            onClick={onSelect}
             className={cn(
               "flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition-colors",
               active ? "bg-ink-900 font-semibold text-ink-50" : "text-ink-800 hover:bg-ink-100",
@@ -203,7 +207,10 @@ function TopGroup({ item, isActive }: { item: NavItem; isActive: (item: NavItem)
         aria-expanded={open}
         aria-haspopup="menu"
         data-tour={`nav-${item.href}`}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          hapticSelection();
+          setOpen((value) => !value);
+        }}
         className={topTabClass(active)}
       >
         {item.label}
@@ -221,7 +228,15 @@ function TopGroup({ item, isActive }: { item: NavItem; isActive: (item: NavItem)
         </svg>
       </button>
       {open && item.children ? (
-        <GroupMenu items={item.children} isActive={isActive} className="left-0 mt-2" />
+        <GroupMenu
+          items={item.children}
+          isActive={isActive}
+          onSelect={() => {
+            hapticSelection();
+            setOpen(false);
+          }}
+          className="left-0 mt-2"
+        />
       ) : null}
     </div>
   );
@@ -282,6 +297,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                   data-tour={`nav-${item.href}`}
                   aria-current={isActive(item) ? "page" : undefined}
                   title={item.label}
+                  onClick={() => hapticSelection()}
                   className={bottomTabClass(isActive(item))}
                 >
                   <BottomTabContent item={item} active={isActive(item)} />
@@ -351,7 +367,10 @@ function BottomGroup({
         aria-expanded={open}
         aria-haspopup="menu"
         data-tour={`nav-${item.href}`}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          hapticSelection();
+          setOpen((value) => !value);
+        }}
         title={item.label}
         className={bottomTabClass(active || open)}
       >
@@ -361,6 +380,10 @@ function BottomGroup({
         <GroupMenu
           items={item.children}
           isActive={isActive}
+          onSelect={() => {
+            hapticSelection();
+            setOpen(false);
+          }}
           className="right-0 bottom-full mb-2"
         />
       ) : null}

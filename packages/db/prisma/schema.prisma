@@ -239,6 +239,10 @@ model User {
   duelsChallenged  Duel[]                   @relation("DuelChallenger")
   duelsReceived    Duel[]                   @relation("DuelOpponent")
   premiumSubs      PremiumSubscription[]
+  storeSubs        StoreSubscription[]
+  pushDevices      PushDevice[]
+  blocksGiven      UserBlock[]              @relation("BlocksGiven")
+  blocksReceived   UserBlock[]              @relation("BlocksReceived")
   tasksCreated     ModerationTask[]         @relation("ModerationTaskCreator")
   tasksDone        ModerationTask[]         @relation("ModerationTaskDoneBy")
   deletionRequests AccountDeletionRequest[] @relation("DeletionTarget")
@@ -1077,6 +1081,83 @@ model PremiumPayment {
 
   @@index([userId, status])
   @@index([subscriptionId])
+}
+
+// ---------------------------------------------------------------------------
+// Assinaturas pelas lojas (App Store / Google Play via RevenueCat)
+// ---------------------------------------------------------------------------
+
+enum AppStore {
+  APP_STORE
+  PLAY_STORE
+}
+
+enum StoreSubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  REFUNDED
+}
+
+/// Assinatura feita dentro do app, espelhada do RevenueCat. Uma linha por produto.
+model StoreSubscription {
+  id           String                  @id @default(cuid())
+  userId       String
+  store        AppStore
+  productId    String
+  status       StoreSubscriptionStatus @default(ACTIVE)
+  expiresAt    DateTime?
+  /// false quando a pessoa cancelou a renovação na loja (continua valendo até expiresAt)
+  willRenew    Boolean                 @default(true)
+  billingIssue Boolean                 @default(false)
+  isSandbox    Boolean                 @default(false)
+  refundedAt   DateTime?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Dispositivos para notificações push (FCM no Android, APNs no iOS)
+// ---------------------------------------------------------------------------
+
+enum PushPlatform {
+  ANDROID
+  IOS
+}
+
+/// Token nativo de push registrado pelo aplicativo Capacitor.
+model PushDevice {
+  id        String       @id @default(cuid())
+  userId    String
+  platform  PushPlatform
+  token     String       @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Bloqueios entre usuários (UGC / segurança)
+// ---------------------------------------------------------------------------
+
+/// Bloqueio entre usuários: esconde publicações/comentários e impede mensagens/duelos.
+model UserBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlocksGiven", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
 }
 
 // ---------------------------------------------------------------------------
