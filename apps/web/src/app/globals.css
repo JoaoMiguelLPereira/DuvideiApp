@@ -1044,3 +1044,8 @@
     animation: none;
   }
 }
+
+/* Elementos que só fazem sentido no navegador (ex.: login com Google — bloqueado em WebView e exigiria Sign in with Apple no iOS) */
+html[data-native] [data-web-only] {
+  display: none !important;
+}

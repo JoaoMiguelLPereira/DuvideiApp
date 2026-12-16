@@ -47,6 +47,7 @@ export function FlashcardsCta({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         "group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-panel text-white ring-2 ring-accent-500/60 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2",
         compact ? "px-4 py-3.5" : "px-5 py-5 sm:px-6",

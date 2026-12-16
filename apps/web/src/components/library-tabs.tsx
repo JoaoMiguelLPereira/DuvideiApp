@@ -23,6 +23,7 @@ export function LibraryTabs({ active }: { active: LibraryTab }) {
           <Link
             key={tab.key}
             href={tab.href}
+            prefetch={false}
             aria-current={current ? "page" : undefined}
             className={cn(
               "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",

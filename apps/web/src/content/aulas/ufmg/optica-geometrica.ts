@@ -28,8 +28,11 @@ export const espelhosELentes: Lesson = {
           text: r`$$\frac1s+\frac1{s'}=\frac1f\qquad m=\frac{y'}{y}=-\frac{s'}{s}$$ $s$: distância do objeto; $s'$: distância da imagem; $f$: distância focal.`,
         },
         {
+          type: "text",
+          text: "**Convenção de sinais**",
+        },
+        {
           type: "list",
-          title: "Convenção de sinais",
           items: [
             r`$f>0$: espelho **côncavo** (ou lente **convergente**); $f<0$: espelho **convexo** (ou lente **divergente**).`,
             r`$s'>0$: imagem **real** (no espelho, na frente dele; na lente, do outro lado).`,
@@ -192,8 +195,11 @@ export const refracaoEmSuperficiesEsfericas: Lesson = {
           text: r`$$\frac{n_1}{s}+\frac{n_2}{s'}=\frac{n_2-n_1}{R}\qquad m=-\frac{n_1\,s'}{n_2\,s}$$ $n_1$: meio de onde a luz vem; $n_2$: meio para onde ela vai.`,
         },
         {
+          type: "text",
+          text: "**Sinais**",
+        },
+        {
           type: "list",
-          title: "Sinais",
           items: [
             r`$R>0$ se o centro de curvatura fica do lado por onde a luz **sai** (superfície convexa vista pelo objeto).`,
             r`$s'>0$: imagem real, no meio $n_2$; $s'<0$: imagem virtual, do lado do objeto.`,

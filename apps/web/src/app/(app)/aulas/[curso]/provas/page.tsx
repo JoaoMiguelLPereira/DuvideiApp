@@ -119,6 +119,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
       <div>
         <Link
           href={`/aulas?area=${course.area}&versao=${institution?.slug ?? "geral"}`}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {area?.title ?? "Aulas"}
@@ -168,6 +169,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
                 <li key={exam.slug}>
                   <Link
                     href={examPath(user.id, course.slug, exam.slug)}
+                    prefetch={false}
                     title={`${exam.questions.length} questões · ${exam.details}`}
                     className="block px-4 py-2.5 pl-10 text-sm text-ink-600 hover:bg-ink-50 hover:text-ink-900"
                   >

@@ -321,13 +321,17 @@ export async function exportAccountData(userId: string) {
 
 /** O que a tela de exclusão precisa mostrar antes de a pessoa confirmar. */
 export async function getAccountDeletionInfo(userId: string) {
-  const [user, documents, activeSubscription] = await Promise.all([
+  const [user, documents, activeSubscription, storeSub] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { passwordHash: true, premiumUntil: true },
     }),
     prisma.document.count({ where: { authorId: userId, deletedAt: null } }),
     prisma.premiumSubscription.count({ where: { userId, status: "ACTIVE" } }),
+    prisma.storeSubscription.findFirst({
+      where: { userId, status: "ACTIVE", expiresAt: { gt: new Date() } },
+      select: { store: true },
+    }),
   ]);
   const premiumUntil =
     user?.premiumUntil && user.premiumUntil > new Date() ? user.premiumUntil : null;
@@ -335,6 +339,7 @@ export async function getAccountDeletionInfo(userId: string) {
     hasPassword: Boolean(user?.passwordHash),
     premiumUntil: premiumUntil?.toISOString() ?? null,
     activeSubscription: activeSubscription > 0,
+    activeStoreSubscription: storeSub?.store ?? null,
     documents,
   };
 }

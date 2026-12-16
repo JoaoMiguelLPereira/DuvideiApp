@@ -102,6 +102,7 @@ export default async function CursoPage({ params }: { params: Params }) {
       <div>
         <Link
           href={`/aulas?area=${course.area}&versao=${institution?.slug ?? "geral"}`}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {area?.title ?? "Aulas"}
@@ -226,6 +227,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                             <li key={section.id}>
                               <Link
                                 href={`${href}#${section.id}`}
+                                prefetch={false}
                                 className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
                               >
                                 {number}.{position + 1} {section.title}
@@ -235,6 +237,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                           <li>
                             <Link
                               href={`${href}#exercicios`}
+                              prefetch={false}
                               className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
                             >
                               Exercícios{" "}
@@ -246,6 +249,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                         </ol>
                         <Link
                           href={href}
+                          prefetch={false}
                           className="mt-2 inline-block px-2 text-xs font-semibold text-link-700 hover:underline"
                         >
                           {done ? "Rever a aula do início →" : "Começar do início →"}
@@ -294,6 +298,7 @@ function SimuladoLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         "mt-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset transition-colors",
         strong

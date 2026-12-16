@@ -2,6 +2,7 @@ import { prisma } from "@respondeaki/db";
 
 import type { NotificationItem, NotificationType } from "@/lib/social";
 import { getAvatarUrls } from "@/server/avatars";
+import { sendPushToUser } from "@/server/push";
 
 const MAX_ITEMS = 30;
 const PREVIEW_LENGTH = 80;
@@ -23,7 +24,36 @@ type NewNotification = {
 async function notify(data: NewNotification): Promise<void> {
   if (data.userId === data.actorId) return;
   try {
-    await prisma.notification.createMany({ data: [data], skipDuplicates: true });
+    const created = await prisma.notification.createMany({
+      data: [data],
+      skipDuplicates: true,
+    });
+    if (created.count > 0) {
+      const actor = await prisma.user.findUnique({
+        where: { id: data.actorId },
+        select: { name: true, handle: true },
+      });
+      if (actor) {
+        const href = data.feedPostId
+          ? `/feed/${data.feedPostId}`
+          : `/u/${actor.handle}`;
+        const pushText: Record<NotificationType, { title: string; body: string }> = {
+          LIKE: {
+            title: "Nova curtida",
+            body: `${actor.name} curtiu sua publicação.`,
+          },
+          COMMENT: {
+            title: "Novo comentário",
+            body: `${actor.name} comentou na sua publicação.`,
+          },
+          FOLLOW: {
+            title: "Novo seguidor",
+            body: `${actor.name} começou a seguir você.`,
+          },
+        };
+        void sendPushToUser(data.userId, { ...pushText[data.type], href });
+      }
+    }
   } catch (error) {
     console.error("[notifications]", error);
   }

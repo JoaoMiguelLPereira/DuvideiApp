@@ -13,6 +13,8 @@ import type {
   ThreadPage,
 } from "@/lib/social";
 import { getAvatarUrls } from "@/server/avatars";
+import { getBlockedUserIds, isBlockedBetween } from "@/server/blocks";
+import { sendPushToUser } from "@/server/push";
 
 const PAGE_SIZE = 40;
 const MAX_CONVERSATIONS = 50;
@@ -170,28 +172,36 @@ export async function countUnreadMessages(userId: string): Promise<number> {
 export async function listConversations(
   userId: string,
 ): Promise<ConversationItem[]> {
-  const rows = await prisma.conversation.findMany({
-    where: { OR: [{ userAId: userId }, { userBId: userId }] },
-    orderBy: { lastMessageAt: "desc" },
-    take: MAX_CONVERSATIONS,
-    select: {
-      id: true,
-      userA: { select: { id: true, name: true, handle: true } },
-      userB: { select: { id: true, name: true, handle: true } },
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: {
-          kind: true,
-          text: true,
-          senderId: true,
-          createdAt: true,
-          inviteStatus: true,
-          subject: { select: { name: true } },
-          session: { select: { subject: { select: { name: true } } } },
+  const [allRows, blockedIds] = await Promise.all([
+    prisma.conversation.findMany({
+      where: { OR: [{ userAId: userId }, { userBId: userId }] },
+      orderBy: { lastMessageAt: "desc" },
+      take: MAX_CONVERSATIONS,
+      select: {
+        id: true,
+        userA: { select: { id: true, name: true, handle: true } },
+        userB: { select: { id: true, name: true, handle: true } },
+        messages: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            kind: true,
+            text: true,
+            senderId: true,
+            createdAt: true,
+            inviteStatus: true,
+            subject: { select: { name: true } },
+            session: { select: { subject: { select: { name: true } } } },
+          },
         },
       },
-    },
+    }),
+    getBlockedUserIds(userId),
+  ]);
+  const blockedSet = new Set(blockedIds);
+  const rows = allRows.filter((row) => {
+    const otherId = row.userA.id === userId ? row.userB.id : row.userA.id;
+    return !blockedSet.has(otherId);
   });
 
   const unread = await prisma.message.groupBy({
@@ -466,6 +476,9 @@ export async function sendMessage(
   if (recipient.id === senderId) {
     throw new MessageError("Você não pode mandar mensagem para si mesmo.", 422);
   }
+  if (await isBlockedBetween(senderId, recipient.id)) {
+    throw new MessageError("Não é possível enviar mensagens para esta conta.", 403);
+  }
 
   let data: Parameters<typeof insertMessage>[3];
   if (input.kind === "SESSION") {
@@ -486,6 +499,28 @@ export async function sendMessage(
   const message = await prisma.$transaction((tx) =>
     insertMessage(tx, senderId, recipient.id, data),
   );
+
+  void prisma.user
+    .findUnique({
+      where: { id: senderId },
+      select: { name: true, handle: true },
+    })
+    .then((sender) => {
+      if (!sender) return;
+      const body =
+        input.kind === "INVITE"
+          ? `${sender.name} convidou você para estudar.`
+          : input.kind === "SESSION"
+            ? `${sender.name} compartilhou uma sessão de estudo.`
+            : preview(input.text);
+      return sendPushToUser(recipient.id, {
+        title: sender.name,
+        body,
+        href: `/mensagens/${sender.handle}`,
+      });
+    })
+    .catch(() => undefined);
+
   return toItem(message, senderId);
 }
 

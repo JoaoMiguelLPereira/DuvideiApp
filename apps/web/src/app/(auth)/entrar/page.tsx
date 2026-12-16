@@ -37,7 +37,7 @@ export default async function EntrarPage({
           </div>
         ) : null}
         {googleEnabled() ? (
-          <div className="mb-6">
+          <div className="mb-6" data-web-only>
             <GoogleButton redirectTo={redirectTo} />
             <div className="mt-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-ink-400">
               <span className="h-px flex-1 bg-ink-100" />

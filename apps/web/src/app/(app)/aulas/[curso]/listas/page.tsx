@@ -58,6 +58,7 @@ export default async function ListasPage({ params }: { params: Params }) {
       <div>
         <Link
           href={`/aulas?area=${course.area}&versao=${institution?.slug ?? "geral"}`}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {area?.title ?? "Aulas"}
@@ -89,6 +90,7 @@ export default async function ListasPage({ params }: { params: Params }) {
           <li key={list.slug}>
             <Link
               href={`${basePath}/listas/${list.slug}`}
+              prefetch={false}
               className="flex items-center gap-3 px-4 py-3 hover:bg-ink-50"
             >
               <ListIcon />

@@ -82,7 +82,7 @@ export default async function BibliotecaPage({
       </div>
       <LibraryTabs active="materiais" />
 
-      <Link href="/biblioteca/exercicios" className="block">
+      <Link href="/biblioteca/exercicios" prefetch={false} className="block">
         <Card className="transition-shadow hover:shadow-md">
           <CardContent className="flex items-center gap-4">
             <span

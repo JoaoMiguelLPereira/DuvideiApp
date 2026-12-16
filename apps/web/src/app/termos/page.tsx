@@ -121,6 +121,11 @@ export default function TermosPage() {
             Cada mensalidade paga libera mais um mês de premium. Se uma
             mensalidade não for paga, o premium não é estendido.
           </li>
+          <li>
+            No aplicativo, as assinaturas são cobradas e renovadas
+            automaticamente pela App Store (Apple) ou pelo Google Play, nos
+            valores e prazos exibidos na loja no momento da compra.
+          </li>
         </LegalList>
 
         <h3 className="pt-1 font-semibold text-ink-900">Cancelamento</h3>
@@ -128,7 +133,10 @@ export default function TermosPage() {
           Você pode cancelar a assinatura a qualquer momento escrevendo para{" "}
           <ContactEmail /> a partir do e-mail da sua conta. O cancelamento
           impede as próximas cobranças, sem multa, e o premium continua ativo
-          até o fim do período já pago.
+          até o fim do período já pago. Assinaturas feitas pelo aplicativo devem
+          ser canceladas diretamente nas configurações da sua conta na App Store
+          ou no Google Play, com pelo menos 24 horas de antecedência da
+          renovação.
         </p>
 
         <h3 className="pt-1 font-semibold text-ink-900">
@@ -148,7 +156,9 @@ export default function TermosPage() {
           que impeça o uso do premium ou outra hipótese prevista em lei. O
           reembolso volta pelo mesmo meio de pagamento, pelo Asaas. Quando um
           pagamento é reembolsado ou contestado (chargeback), o período de
-          premium correspondente é retirado.
+          premium correspondente é retirado. Em compras feitas pelo aplicativo,
+          pedidos de reembolso seguem as regras e o processo da App Store
+          (Apple) ou do Google Play.
         </p>
       </LegalSection>
 

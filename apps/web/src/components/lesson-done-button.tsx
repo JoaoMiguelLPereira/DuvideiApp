@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { setLessonDoneAction } from "@/app/actions/lesson-progress";
+import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 /** Botão do fim da aula: marca como feita e deixa desmarcar. */
@@ -21,6 +22,8 @@ export function LessonDoneButton({
 
   function toggle() {
     const next = !done;
+    if (next) hapticSuccess();
+    else hapticLight();
     setDone(next); // muda na hora; volta se der erro
     setError(null);
     startTransition(async () => {

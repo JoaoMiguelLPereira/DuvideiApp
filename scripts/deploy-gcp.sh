@@ -11,6 +11,7 @@
 # Uso:
 #   ./scripts/deploy-gcp.sh                 # tudo
 #   ./scripts/deploy-gcp.sh --skip-migrate  # sem mexer no banco
+#   ./scripts/deploy-gcp.sh --fast          # só build + push + deploy de imagem (pula infra, secrets, banco e cron)
 #
 # Configuração: .env.production.local (ignorado pelo git) com as variáveis de
 # produção. Variáveis opcionais no ambiente:
@@ -33,9 +34,11 @@ RUN_SA="fokar-run@${GCP_PROJECT}.iam.gserviceaccount.com"
 REGISTRY="${GCP_REGION}-docker.pkg.dev"
 
 SKIP_MIGRATE=0
+FAST=0
 for arg in "$@"; do
   case "$arg" in
     --skip-migrate) SKIP_MIGRATE=1 ;;
+    --fast) FAST=1; SKIP_MIGRATE=1 ;;
     *) echo "argumento desconhecido: $arg" >&2; exit 1 ;;
   esac
 done
@@ -97,6 +100,7 @@ trap 'rm -rf "$tmp"' EXIT
 gcloud config set project "$GCP_PROJECT" >/dev/null
 
 # ---------------------------------------------------------------------------
+if ((FAST == 0)); then
 step "APIs, repositório de imagens e conta de serviço"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
   secretmanager.googleapis.com cloudscheduler.googleapis.com iam.googleapis.com
@@ -151,6 +155,7 @@ for key in "${!ENV[@]}"; do
   fi
 done
 secrets_arg="$(IFS=,; echo "${secret_flags[*]}")"
+fi
 
 # ---------------------------------------------------------------------------
 if ((SKIP_MIGRATE == 0)); then
@@ -175,23 +180,30 @@ docker push "$image"
 
 # ---------------------------------------------------------------------------
 step "Deploy no Cloud Run ($SERVICE, $GCP_REGION)"
-gcloud run deploy "$SERVICE" \
-  --image="$image" \
-  --region="$GCP_REGION" \
-  --service-account="$RUN_SA" \
-  --allow-unauthenticated \
-  --port=8080 \
-  --cpu=1 --memory=1Gi \
-  --cpu-boost \
-  --concurrency=80 \
-  --min-instances="$MIN_INSTANCES" \
-  --max-instances="$MAX_INSTANCES" \
-  --env-vars-file="$env_yaml" \
-  --set-secrets="$secrets_arg"
+if ((FAST == 1)); then
+  gcloud run deploy "$SERVICE" \
+    --image="$image" \
+    --region="$GCP_REGION"
+else
+  gcloud run deploy "$SERVICE" \
+    --image="$image" \
+    --region="$GCP_REGION" \
+    --service-account="$RUN_SA" \
+    --allow-unauthenticated \
+    --port=8080 \
+    --cpu=1 --memory=1Gi \
+    --cpu-boost \
+    --concurrency=80 \
+    --min-instances="$MIN_INSTANCES" \
+    --max-instances="$MAX_INSTANCES" \
+    --env-vars-file="$env_yaml" \
+    --set-secrets="$secrets_arg"
+fi
 
 url="$(gcloud run services describe "$SERVICE" --region="$GCP_REGION" --format='value(status.url)')"
 
 # ---------------------------------------------------------------------------
+if ((FAST == 0)); then
 step "Cron de auto-fechamento (a cada 15 min)"
 cron_args=(
   --location="$GCP_REGION" --schedule="*/15 * * * *" --time-zone="America/Sao_Paulo"
@@ -205,6 +217,7 @@ if gcloud scheduler jobs describe fokar-auto-close --location="$GCP_REGION" >/de
 else
   gcloud scheduler jobs create http fokar-auto-close "${cron_args[@]}" \
     --headers="$auth_header" >/dev/null
+fi
 fi
 
 step "Pronto"

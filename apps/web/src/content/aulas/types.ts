@@ -42,11 +42,30 @@ export type Block =
   | { type: "list"; items: string[] }
   | { type: "formula"; title: string; text: string }
   | { type: "warning"; text: string }
+  | { type: "intuition"; title?: string; text: string }
+  | { type: "recipe"; title: string; steps: string[] }
+  | {
+      type: "compare";
+      title: string;
+      left: { label: string; tone?: "good" | "bad" | "neutral"; items: string[] };
+      right: { label: string; tone?: "good" | "bad" | "neutral"; items: string[] };
+    }
+  | {
+      type: "checkpoint";
+      question: string;
+      options: { label: string; correct?: boolean; feedback: string }[];
+    }
   | {
       type: "example";
+      title?: string;
       statement: string;
+      /** Se true, mostra o passo a passo aberto (exemplo guiado da teoria). */
+      open?: boolean;
+      understand?: string;
       steps: string[];
       answer: string;
+      pitfalls?: string[];
+      takeaway?: string;
     }
   | { type: "plot"; plot: Plot };
 

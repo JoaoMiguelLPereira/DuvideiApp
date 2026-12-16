@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>FOKAR — REELS 01 · O problema não é estudar pouco</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./build/timings.js"></script>
+</head>
+<body>
+  <div id="stage">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Top subtle progress rail -->
+    <div class="top-rail">
+      <div class="top-rail-fill" id="top-rail-fill"></div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 01 — O GANCHO (Kinetic Typography, 0s - ~4.66s)
+         =================================================================== -->
+    <section class="scene" id="scene-01">
+      <div class="hook-kicker" id="s1-kicker">
+        <span class="dot"></span>
+        <span>VOCÊ JÁ PASSOU POR ISSO?</span>
+      </div>
+      <div class="hook-lines" id="s1-lines">
+        <!-- Populated dynamically from REEL_TIMINGS words -->
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCENE 02 — IDENTIFICAÇÃO (Accelerating Productivity Cascade)
+         =================================================================== -->
+    <section class="scene" id="scene-02">
+      <div class="s2-header">
+        <div class="s2-eyebrow">SEMANA DE PROVAS · MODO INTENSO</div>
+        <div class="s2-timer" id="s2-timer">04:12:08</div>
+      </div>
+
+      <div class="s2-grid">
+        <!-- Card 1: Slides -->
+        <div class="ui-card" id="s2-card-slides">
+          <div class="ui-card-head">
+            <span class="ui-tag">SLIDES</span>
+            <span class="ui-badge" id="s2-slide-num">12 / 48</span>
+          </div>
+          <div class="slide-stage">
+            <div class="slide-title" id="s2-slide-title">Cap. 03 · Derivadas</div>
+            <div class="slide-bars">
+              <div class="slide-bar hi" style="width: 78%"></div>
+              <div class="slide-bar" style="width: 92%"></div>
+              <div class="slide-bar" style="width: 64%"></div>
+              <div class="slide-bar" style="width: 84%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Video lecture -->
+        <div class="ui-card" id="s2-card-video">
+          <div class="ui-card-head">
+            <span class="ui-tag">AULA GRAVADA</span>
+            <span class="ui-badge">2.0×</span>
+          </div>
+          <div class="video-stage">
+            <div class="wave-row" id="s2-waves">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="video-scrubber">
+              <div class="video-scrubber-fill" id="s2-video-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Highlighter textbook -->
+        <div class="ui-card wide" id="s2-card-book">
+          <div class="ui-card-head">
+            <span class="ui-tag">MARCA-TEXTO · PÁG. 114</span>
+            <span class="ui-badge" id="s2-hl-pct">0% destacado</span>
+          </div>
+          <div class="book-lines">
+            <div class="book-line"><div class="hl-sweep" id="hl-0"></div>Toda função contínua em um intervalo fechado admite valor máximo e mínimo.</div>
+            <div class="book-line"><div class="hl-sweep" id="hl-1"></div>A taxa instantânea de variação define a inclinação da reta tangente.</div>
+            <div class="book-line"><div class="hl-sweep" id="hl-2"></div>O Teorema Fundamental conecta diferenciação e integração definida.</div>
+            <div class="book-line"><div class="hl-sweep" id="hl-3"></div>Aplique a regra da cadeia em funções compostas diferenciáveis.</div>
+          </div>
+        </div>
+
+        <!-- Card 4: Live Notes -->
+        <div class="ui-card wide" id="s2-card-notes">
+          <div class="ui-card-head">
+            <span class="ui-tag">ANOTAÇÕES · RESUMO_FINAL_V3.MD</span>
+            <span class="ui-badge">Editando…</span>
+          </div>
+          <div class="notes-box" id="s2-notes-text"></div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-wrap" id="s2-progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label">SENSAÇÃO DE PRODUTIVIDADE</span>
+          <span class="progress-pct" id="s2-pct">12%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="s2-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCENE 03 — A QUEBRA DE EXPECTATIVA (Stark Exam Paper + Blinking Cursor)
+         =================================================================== -->
+    <section class="scene" id="scene-03">
+      <div class="exam-sheet" id="s3-sheet">
+        <div class="exam-meta">
+          <span class="exam-title">AVALIAÇÃO PARCIAL · P1</span>
+          <span class="exam-time" id="s3-clock">01:59:42</span>
+        </div>
+        <div class="exam-q-label">QUESTÃO 01 (2,5 pts)</div>
+        <div class="exam-question" id="s3-question"></div>
+        <div class="exam-formula" id="s3-formula">
+          ∫₀ᵃ (3x² − 4x + 1) dx = F(a) − F(0)
+        </div>
+        <div class="exam-answer-box">
+          <div class="exam-answer-label">SUA RESPOSTA</div>
+          <div class="exam-cursor-line">
+            <span class="blinking-cursor" id="s3-cursor"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCENE 06 — APRESENTAÇÃO DO FOKAR (Logo -> Real Interface -> End Card)
+         =================================================================== -->
+    <section class="scene" id="scene-06">
+      <!-- Beat 1: Official Logo Reveal -->
+      <div class="s6-layer" id="s6-brand">
+        <div class="brand-lockup">
+          <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" rx="23" fill="#2454f3"/>
+            <g transform="translate(15 15) scale(.7)">
+              <path d="M12 12H31V88H12Z M60 12H86L57 50L86 88H60L36 50Z" fill="#ffffff"/>
+              <circle cx="84" cy="50" r="11" fill="#f2643b"/>
+            </g>
+          </svg>
+          <span class="brand-wordmark">fokar</span>
+        </div>
+        <div class="brand-sub">Sua rotina acadêmica, organizada.</div>
+      </div>
+
+      <!-- Beat 2: Real Interface Showcase -->
+      <div class="s6-layer device-stage" id="s6-device">
+        <div class="device-caption" id="s6-device-cap">PAINEL DE ESTUDOS · TEMPO REAL</div>
+        <div class="phone-frame" id="s6-phone">
+          <div class="phone-screen">
+            <img id="s6-img-painel" src="../divulgacao/04-painel/print-painel.png" alt="Painel Fokar" />
+            <img id="s6-img-materias" src="../divulgacao/01-materias/print-materias.jpg" alt="Matérias Fokar" style="opacity: 0;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat 3: Clean Memorable End Card -->
+      <div class="s6-layer endcard" id="s6-endcard">
+        <svg class="endcard-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="23" fill="#2454f3"/>
+          <g transform="translate(15 15) scale(.7)">
+            <path d="M12 12H31V88H12Z M60 12H86L57 50L86 88H60L36 50Z" fill="#ffffff"/>
+            <circle cx="84" cy="50" r="11" fill="#f2643b"/>
+          </g>
+        </svg>
+        <div class="endcard-brand">FOKAR</div>
+        <div class="endcard-tagline">Menos caos. <span>Mais foco.</span></div>
+        <div class="endcard-url">kfokar.com.br</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DYNAMIC SYNCHRONIZED SUBTITLES (Instagram Reels Safe Zone)
+         =================================================================== -->
+    <div id="subtitle-layer">
+      <div class="sub-pill" id="sub-pill"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const MODE = params.get('mode') || 'html'; // 'html' or 'overlay'
+    if (MODE === 'overlay') {
+      document.documentElement.classList.add('overlay-mode');
+      document.body.classList.add('overlay-mode');
+    }
+
+    const T = window.REEL_TIMINGS;
+    window.TOTAL = T.total_duration;
+
+    const SCENES = Object.fromEntries(T.scenes.map(s => [s.id, s]));
+
+    // Easing utilities
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, p) => a + (b - a) * clamp(p);
+    const easeOutCubic = p => 1 - Math.pow(1 - clamp(p), 3);
+    const easeOutBack = p => {
+      const x = clamp(p);
+      const c1 = 1.45, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+    const easeInOutCubic = p => {
+      const x = clamp(p);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+
+    // =====================================================================
+    // SETUP SCENE 01 KINETIC TYPOGRAPHY DOM FROM REAL WORD TIMESTAMPS
+    // =====================================================================
+    const s1Words = T.words.filter(w => w.scene_id === 'scene_01');
+    const s1LinesEl = document.getElementById('s1-lines');
+
+    // Split into 2 visual blocks right after "prova" ("Você já estudou por horas para uma prova..."
+    // and "e mesmo assim tirou uma nota horrível?")
+    const provaIdx = s1Words.findIndex(w => w.word.toLowerCase().includes('prova'));
+    const splitAt = provaIdx >= 0 ? provaIdx + 1 : Math.ceil(s1Words.length / 2);
+    const p0Words = s1Words.slice(0, splitAt);
+    const p1Words = s1Words.slice(splitAt);
+    const s1SecondHalfStart = p1Words.length ? p1Words[0].start : (SCENES.scene_01.start + SCENES.scene_01.duration * 0.52);
+
+    function makeWordSpan(w) {
+      const span = document.createElement('span');
+      span.className = 'kw';
+      const low = w.word.toLowerCase();
+      let text = w.display;
+      if (low.includes('hora')) {
+        span.classList.add('em-horas');
+        text = text.toUpperCase();
+      } else if (low.includes('prova')) {
+        span.classList.add('em-prova');
+        text = text.replace(/\.\.\./g, '').toUpperCase();
+      } else if (low === 'nota') {
+        span.classList.add('em-nota');
+        text = text.toUpperCase();
+      } else if (low.includes('horr')) {
+        span.classList.add('em-horrivel');
+        text = text.toUpperCase();
+      }
+      span.textContent = text;
+      span.dataset.start = w.start;
+      return span;
+    }
+
+    const row0 = document.createElement('div');
+    row0.className = 'hook-row';
+    const kwSpans = [];
+    p0Words.forEach(w => { const el = makeWordSpan(w); row0.appendChild(el); kwSpans.push(el); });
+
+    const dividerEl = document.createElement('div');
+    dividerEl.className = 'hook-divider';
+
+    const row1 = document.createElement('div');
+    row1.className = 'hook-row';
+    p1Words.forEach(w => { const el = makeWordSpan(w); row1.appendChild(el); kwSpans.push(el); });
+
+    s1LinesEl.appendChild(row0);
+    s1LinesEl.appendChild(dividerEl);
+    s1LinesEl.appendChild(row1);
+
+    // Cached DOM refs
+    const elTopFill = document.getElementById('top-rail-fill');
+    const elSubPill = document.getElementById('sub-pill');
+    const sceneEls = {
+      scene_01: document.getElementById('scene-01'),
+      scene_02: document.getElementById('scene-02'),
+      scene_03: document.getElementById('scene-03'),
+      scene_06: document.getElementById('scene-06'),
+    };
+
+    const SLIDE_TITLES = [
+      'Cap. 03 · Derivadas',
+      'Cap. 04 · Regra da Cadeia',
+      'Cap. 05 · Teorema do Valor Médio',
+      'Cap. 06 · Integrais Definidas',
+      'Cap. 07 · Séries e Convergência',
+      'Revisão Geral · 148 slides',
+    ];
+
+    const NOTES_FULL =
+      '- Revisar teoremas cap. 3 e 4\n' +
+      '- Decorar fórmulas de derivação\n' +
+      '- Reler slides da aula 07 e 08\n' +
+      '- Fazer resumo dos exercícios...';
+
+    const EXAM_Q_FULL =
+      'Seja f(x) contínua em [0, a]. Demonstre a existência da primitiva F(x) e determine o valor exato de a para o qual a área líquida se anula.';
+
+    let lastCueIdx = -1;
+
+    function renderSubtitles(t, activeSceneId) {
+      // Scene 01 already displays the exact hook line in massive kinetic typography;
+      // show bottom subtitle pill on Scenes 02–06 (and during Scene 06 only while spoken).
+      if (activeSceneId === 'scene_01') {
+        elSubPill.style.opacity = '0';
+        return;
+      }
+
+      let cueIdx = -1;
+      for (let i = 0; i < T.subtitles.length; i++) {
+        const c = T.subtitles[i];
+        if (t >= c.start - 0.04 && t <= c.end + 0.08) {
+          cueIdx = i;
+          break;
+        }
+      }
+
+      if (cueIdx === -1) {
+        elSubPill.style.opacity = '0';
+        return;
+      }
+
+      const cue = T.subtitles[cueIdx];
+      if (cueIdx !== lastCueIdx) {
+        elSubPill.innerHTML = '';
+        cue.words.forEach(w => {
+          const sp = document.createElement('span');
+          sp.className = 'sub-word' + (w.highlight ? ' kw-hi' : '');
+          sp.textContent = w.text;
+          elSubPill.appendChild(sp);
+        });
+        lastCueIdx = cueIdx;
+      }
+
+      const enterP = easeOutCubic((t - (cue.start - 0.04)) / 0.14);
+      const exitP = clamp((cue.end + 0.08 - t) / 0.12);
+      const alpha = Math.min(enterP, exitP);
+      elSubPill.style.opacity = alpha.toFixed(3);
+      elSubPill.style.transform = `translateY(${lerp(12, 0, enterP).toFixed(1)}px)`;
+
+      const children = elSubPill.children;
+      for (let i = 0; i < cue.words.length; i++) {
+        const w = cue.words[i];
+        const sp = children[i];
+        if (!sp) continue;
+        sp.classList.toggle('spoken', t >= w.start);
+        sp.classList.toggle('active', t >= w.start && t <= w.end + 0.08);
+      }
+    }
+
+    function renderScene01(t, s) {
+      const local = t - s.start;
+      const kicker = document.getElementById('s1-kicker');
+      const kp = easeOutCubic(local / 0.35);
+      kicker.style.opacity = kp.toFixed(3);
+      kicker.style.transform = `translateY(${lerp(14, 0, kp).toFixed(1)}px)`;
+
+      // Divider expands right before the second clause
+      const divP = easeOutCubic((t - (s1SecondHalfStart - 0.25)) / 0.38);
+      dividerEl.style.width = `${(divP * 260).toFixed(1)}px`;
+
+      kwSpans.forEach(sp => {
+        const ws = parseFloat(sp.dataset.start);
+        const p = clamp((t - (ws - 0.05)) / 0.24);
+        const ep = easeOutBack(p);
+        sp.style.opacity = clamp(p * 1.4).toFixed(3);
+        const isBig = sp.classList.contains('em-horrivel') || sp.classList.contains('em-horas');
+        const sc = isBig ? lerp(0.84, 1.0, ep) : lerp(0.95, 1.0, ep);
+        sp.style.transform = `translateY(${lerp(28, 0, easeOutCubic(p)).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+      });
+    }
+
+    function renderScene02(t, s) {
+      const local = t - s.start;
+      const dur = s.duration;
+      const prog = clamp(local / dur);
+      // Accelerating time curve (speed increases gradually)
+      const accel = Math.pow(prog, 1.55);
+
+      // Clock ticks up fast (from 02:15 to 07:45 hours of study!)
+      const totalMins = Math.floor(lerp(135, 468, accel));
+      const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      const ss = String(Math.floor((local * (12 + 40 * prog)) % 60)).padStart(2, '0');
+      document.getElementById('s2-timer').textContent = `${hh}:${mm}:${ss}`;
+
+      // Staggered card entrances
+      const cards = [
+        ['s2-card-slides', 0.05],
+        ['s2-card-video', 0.35],
+        ['s2-card-book', 0.85],
+        ['s2-card-notes', 1.45],
+        ['s2-progress-wrap', 0.55],
+      ];
+      cards.forEach(([id, delay]) => {
+        const el = document.getElementById(id);
+        const p = easeOutCubic((local - delay) / 0.45);
+        el.style.opacity = p.toFixed(3);
+        el.style.transform = `translateY(${lerp(32, 0, p).toFixed(1)}px) scale(${lerp(0.96, 1.0, p).toFixed(3)})`;
+      });
+
+      // Slides flipping faster and faster
+      const slideIdx = Math.min(SLIDE_TITLES.length - 1, Math.floor(accel * 11) % SLIDE_TITLES.length);
+      const slideNum = Math.min(48, Math.max(1, Math.floor(lerp(4, 48, accel))));
+      document.getElementById('s2-slide-num').textContent = `${slideNum} / 48`;
+      document.getElementById('s2-slide-title').textContent = SLIDE_TITLES[slideIdx];
+
+      // Video waveform animating faster
+      const waves = document.getElementById('s2-waves').children;
+      for (let i = 0; i < waves.length; i++) {
+        const h = 22 + 56 * Math.abs(Math.sin(local * (5 + 9 * prog) + i * 0.65));
+        waves[i].style.height = `${h.toFixed(1)}px`;
+      }
+      document.getElementById('s2-video-fill').style.width = `${(lerp(14, 96, accel)).toFixed(1)}%`;
+
+      // Highlighter sweeps across almost every single line
+      let totalHl = 0;
+      for (let i = 0; i < 4; i++) {
+        const startAt = 1.2 + i * 0.95;
+        const hp = easeInOutCubic((local - startAt) / 0.85);
+        document.getElementById(`hl-${i}`).style.width = `${(hp * 100).toFixed(1)}%`;
+        totalHl += hp;
+      }
+      document.getElementById('s2-hl-pct').textContent = `${Math.round((totalHl / 4) * 98)}% destacado`;
+
+      // Notes typing rapidly
+      const noteChars = Math.floor(clamp((local - 1.5) / (dur - 2.0)) * NOTES_FULL.length);
+      document.getElementById('s2-notes-text').textContent = NOTES_FULL.slice(0, noteChars) + (Math.floor(local * 6) % 2 === 0 ? '▍' : '');
+
+      // Productivity progress bar races to 98%
+      const pct = Math.round(lerp(12, 98, easeInOutCubic(prog)));
+      document.getElementById('s2-pct').textContent = `${pct}%`;
+      document.getElementById('s2-progress-fill').style.width = `${pct}%`;
+    }
+
+    function renderScene03(t, s) {
+      const local = t - s.start;
+      const dur = s.duration;
+      const sheet = document.getElementById('s3-sheet');
+
+      // Quiet, cold entrance + slow tense zoom-in
+      const enterP = easeOutCubic((local - 0.15) / 0.65);
+      const slowZoom = lerp(1.0, 1.045, clamp(local / dur));
+      sheet.style.opacity = enterP.toFixed(3);
+      sheet.style.transform = `scale(${(lerp(0.95, 1.0, enterP) * slowZoom).toFixed(4)})`;
+
+      // Countdown clock ticking down 1 second at a time
+      const secsLeft = Math.max(0, 7200 - Math.floor(local));
+      const ch = String(Math.floor(secsLeft / 3600)).padStart(2, '0');
+      const cm = String(Math.floor((secsLeft % 3600) / 60)).padStart(2, '0');
+      const cs = String(secsLeft % 60).padStart(2, '0');
+      document.getElementById('s3-clock').textContent = `${ch}:${cm}:${cs}`;
+
+      // Question types out during Part 0 (before the dramatic pause)
+      const qEnd = s.parts[0] ? (s.parts[0].end - s.start) : 3.5;
+      const qProg = clamp((local - 0.45) / Math.max(0.8, qEnd - 0.55));
+      const qChars = Math.floor(qProg * EXAM_Q_FULL.length);
+      document.getElementById('s3-question').textContent = EXAM_Q_FULL.slice(0, qChars);
+
+      // Formula fades in smoothly right as the pause begins
+      const fProg = easeOutCubic((local - (qEnd - 0.55)) / 0.60);
+      document.getElementById('s3-formula').style.opacity = fProg.toFixed(3);
+
+      // Lone blinking cursor (cold 0.95s blink cycle, nothing ever typed)
+      const cursorOn = Math.floor(local / 0.48) % 2 === 0;
+      document.getElementById('s3-cursor').style.opacity = cursorOn ? '1' : '0.08';
+    }
+
+    function renderScene06(t, s) {
+      const local = t - s.start;
+      const dur = s.duration;
+
+      const brandEl = document.getElementById('s6-brand');
+      const deviceEl = document.getElementById('s6-device');
+      const endcardEl = document.getElementById('s6-endcard');
+
+      // Timeline split inside Scene 06 (~9.32s):
+      //   0.00 -> 2.15s : Brand lockup reveal
+      //   2.05 -> 6.85s : Real Fokar interface showcase with subtle camera zoom/pan
+      //   6.75 -> 9.32s : Clean End Card ("FOKAR — Menos caos. Mais foco." + kfokar.com.br)
+      const b1End = 2.15;
+      const b2Start = 2.00;
+      const b2End = dur - 2.35;
+      const b3Start = dur - 2.45;
+
+      // Beat 1: Brand reveal
+      const b1In = easeOutCubic(local / 0.55);
+      const b1Out = clamp((b1End - local) / 0.35);
+      const b1Alpha = Math.min(b1In, b1Out);
+      brandEl.style.opacity = b1Alpha.toFixed(3);
+      brandEl.style.transform = `scale(${lerp(0.92, 1.0, b1In).toFixed(4)}) translateY(${lerp(20, 0, b1In).toFixed(1)}px)`;
+
+      // Beat 2: Real Fokar Interface Showcase
+      const b2In = easeOutCubic((local - b2Start) / 0.55);
+      const b2Out = clamp((b2End - local) / 0.40);
+      const b2Alpha = Math.min(b2In, b2Out);
+      deviceEl.style.opacity = b2Alpha.toFixed(3);
+
+      const devProg = clamp((local - b2Start) / Math.max(0.5, b2End - b2Start));
+      const phone = document.getElementById('s6-phone');
+      const tiltY = lerp(5.5, -3.5, devProg);
+      const tiltX = lerp(4.0, 1.0, devProg);
+      const phoneScale = lerp(0.94, 1.03, easeInOutCubic(devProg));
+      phone.style.transform = `perspective(1400px) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) scale(${phoneScale.toFixed(4)})`;
+
+      // Subtle Ken Burns zoom & pan inside the real interface + crossfade from Painel to Matérias
+      const imgPainel = document.getElementById('s6-img-painel');
+      const imgMaterias = document.getElementById('s6-img-materias');
+      const cross = easeInOutCubic((devProg - 0.52) / 0.20);
+      imgPainel.style.opacity = (1 - cross).toFixed(3);
+      imgPainel.style.transform = `scale(${lerp(1.0, 1.08, devProg).toFixed(4)}) translateY(${lerp(0, -32, devProg).toFixed(1)}px)`;
+      imgMaterias.style.opacity = cross.toFixed(3);
+      imgMaterias.style.transform = `scale(${lerp(1.02, 1.08, clamp((devProg - 0.5) * 2)).toFixed(4)}) translateY(${lerp(10, -24, clamp((devProg - 0.5) * 2)).toFixed(1)}px)`;
+
+      document.getElementById('s6-device-cap').textContent =
+        cross > 0.5 ? 'SUAS DISCIPLINAS · TUDO ORGANIZADO' : 'PAINEL DE ESTUDOS · TEMPO REAL';
+
+      // Beat 3: Final End Card
+      const b3In = easeOutCubic((local - b3Start) / 0.55);
+      endcardEl.style.opacity = b3In.toFixed(3);
+      endcardEl.style.transform = `translateY(${lerp(24, 0, b3In).toFixed(1)}px) scale(${lerp(0.95, 1.0, b3In).toFixed(4)})`;
+    }
+
+    // Main deterministic frame renderer called by headless Chrome
+    window.renderFrame = function renderFrame(t) {
+      // Update top rail
+      elTopFill.style.width = `${(clamp(t / window.TOTAL) * 100).toFixed(2)}%`;
+
+      // Find active scene
+      let activeScene = T.scenes[T.scenes.length - 1];
+      for (const s of T.scenes) {
+        if (t >= s.start && t < s.end) {
+          activeScene = s;
+          break;
+        }
+      }
+
+      // Always render subtitles (both html and overlay modes)
+      renderSubtitles(t, activeScene.id);
+
+      if (MODE === 'overlay') {
+        Object.values(sceneEls).forEach(el => el.classList.remove('active'));
+        return;
+      }
+
+      // Activate only the current HTML scene
+      Object.entries(sceneEls).forEach(([id, el]) => {
+        el.classList.toggle('active', id === activeScene.id);
+      });
+
+      if (activeScene.id === 'scene_01') renderScene01(t, activeScene);
+      else if (activeScene.id === 'scene_02') renderScene02(t, activeScene);
+      else if (activeScene.id === 'scene_03') renderScene03(t, activeScene);
+      else if (activeScene.id === 'scene_06') renderScene06(t, activeScene);
+    };
+
+    // Interactive preview if opened directly with ?t=... or in a browser
+    if (!params.has('render')) {
+      const startT = parseFloat(params.get('t') || '0');
+      window.renderFrame(startT);
+    }
+  </script>
+</body>
+</html>

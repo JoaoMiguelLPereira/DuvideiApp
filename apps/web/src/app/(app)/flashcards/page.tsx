@@ -57,6 +57,7 @@ export default async function FlashcardsPage({
         <div>
           <Link
             href="/aulas"
+            prefetch={false}
             className="text-sm font-medium text-link-700 hover:underline"
           >
             ← Aulas
@@ -81,6 +82,7 @@ export default async function FlashcardsPage({
           <nav aria-label="Versão" className="flex gap-2">
             <Link
               href={`/flashcards?versao=${mine.slug}`}
+              prefetch={false}
               aria-current={institution ? "page" : undefined}
               className={buttonClass(institution ? "primary" : "secondary", "sm")}
             >
@@ -88,6 +90,7 @@ export default async function FlashcardsPage({
             </Link>
             <Link
               href="/flashcards?versao=geral"
+              prefetch={false}
               aria-current={institution ? undefined : "page"}
               className={buttonClass(institution ? "secondary" : "primary", "sm")}
             >
@@ -106,6 +109,7 @@ export default async function FlashcardsPage({
             <li key={course.slug}>
               <Link
                 href={flashcardsCoursePath(user.id, course.slug)}
+                prefetch={false}
                 className="group relative flex h-full min-h-42 flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-panel px-3 py-5 text-center text-white ring-1 ring-white/10 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <span
