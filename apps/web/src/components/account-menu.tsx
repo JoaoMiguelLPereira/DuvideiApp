@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
+import { clearOfflinePages } from "@/lib/offline-pages";
 import { cn } from "@/lib/utils";
 
 type MenuLink = { href: string; label: string };
@@ -97,7 +98,12 @@ export function AccountMenu({
               </Link>
             ))}
           </div>
-          <form action={logoutAction} className="mt-1.5 border-t border-ink-100 pt-1.5">
+          <form
+            action={logoutAction}
+            // as aulas guardadas offline são desta conta
+            onSubmit={() => void clearOfflinePages()}
+            className="mt-1.5 border-t border-ink-100 pt-1.5"
+          >
             <button type="submit" role="menuitem" className={itemClass}>
               Sair
             </button>
