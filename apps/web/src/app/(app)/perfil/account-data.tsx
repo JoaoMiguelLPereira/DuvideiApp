@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
+import { clearOfflinePages } from "@/lib/offline-pages";
 import { Alert } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
 import { FieldHint, Input, Label } from "@/components/ui/form";
@@ -42,6 +43,7 @@ export function AccountData({ handle, info }: { handle: string; info: Info }) {
         throw new Error(data?.error ?? "Não foi possível excluir a conta.");
       }
       // a conta já não existe: limpa o cookie e volta para a home
+      await clearOfflinePages();
       await logoutAction();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Erro inesperado.");

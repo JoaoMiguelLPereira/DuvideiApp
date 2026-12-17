@@ -13,7 +13,8 @@ export function RateLimitNotice({
   backLabel?: string;
 }) {
   return (
-    <div className="mx-auto max-w-xl py-8">
+    // a marca impede que o download offline guarde este aviso no lugar da aula
+    <div className="mx-auto max-w-xl py-8" data-rate-limited="">
       <Card>
         <CardContent className="space-y-4 text-center">
           <h1 className="text-xl font-semibold tracking-tight text-ink-900">

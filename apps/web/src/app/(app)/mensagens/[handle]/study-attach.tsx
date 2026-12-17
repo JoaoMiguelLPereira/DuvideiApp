@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatDuration, MAX_MESSAGE_NOTE } from "@respondeaki/core";
 
@@ -9,6 +9,8 @@ import { Input, Select } from "@/components/ui/form";
 import { DUEL_QUESTIONS, DUEL_SECONDS, formatDuelSeconds, type DuelCourse } from "@/lib/duels";
 import { cn } from "@/lib/utils";
 import type { ShareableSession } from "@/server/messages";
+
+import { DuelLaunch } from "./duel-launch";
 
 export type SubjectOption = { id: string; name: string; mine: boolean };
 
@@ -74,6 +76,9 @@ export function StudyAttach({
   // duelo
   const [duelCourse, setDuelCourse] = useState(duelCourses[0]?.slug ?? "");
   const [duelSeconds, setDuelSeconds] = useState<number>(DUEL_SECONDS[0]);
+  // animação de "desafio enviado": guarda o nome da matéria enquanto aparece
+  const [launch, setLaunch] = useState<string | null>(null);
+  const closeLaunch = useCallback(() => setLaunch(null), []);
 
   async function submitDuel() {
     if (!onDuel || !duelCourse) return;
@@ -86,6 +91,7 @@ export function StudyAttach({
       return;
     }
     setPanel(null);
+    setLaunch(duelCourses.find((course) => course.slug === duelCourse)?.title ?? "Duelo");
   }
 
   useEffect(() => {
@@ -170,6 +176,9 @@ export function StudyAttach({
 
   return (
     <div ref={root} className="relative shrink-0">
+      {launch ? (
+        <DuelLaunch otherName={otherFirstName} courseTitle={launch} onDone={closeLaunch} />
+      ) : null}
       <button
         type="button"
         disabled={disabled}

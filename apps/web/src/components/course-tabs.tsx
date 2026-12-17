@@ -3,8 +3,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * Abas de um curso: as aulas, as provas anteriores e as listas. Provas e
- * listas só aparecem quando o curso tem alguma.
+ * Abas de um curso: as aulas, as provas anteriores, a véspera de prova e as
+ * listas. Provas e listas só aparecem quando o curso tem alguma.
  */
 export function CourseTabs({
   basePath,
@@ -13,7 +13,7 @@ export function CourseTabs({
   listCount,
 }: {
   basePath: string;
-  active: "aulas" | "provas" | "listas";
+  active: "aulas" | "provas" | "listas" | "vespera";
   examCount: number;
   listCount: number;
 }) {
@@ -26,6 +26,12 @@ export function CourseTabs({
       show: examCount > 0,
     },
     {
+      key: "vespera",
+      label: "Véspera de prova",
+      href: `${basePath}/vespera`,
+      show: true,
+    },
+    {
       key: "listas",
       label: `Listas (${listCount})`,
       href: `${basePath}/listas`,
@@ -36,7 +42,7 @@ export function CourseTabs({
   return (
     <nav
       aria-label="Partes do curso"
-      className="flex gap-1 border-b border-ink-200"
+      className="flex gap-1 overflow-x-auto border-b border-ink-200 [scrollbar-width:none]"
     >
       {tabs.map((tab) => (
         <Link
@@ -45,7 +51,7 @@ export function CourseTabs({
           prefetch={false}
           aria-current={tab.key === active ? "page" : undefined}
           className={cn(
-            "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+            "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
             tab.key === active
               ? "border-brand-600 text-link-700"
               : "border-transparent text-ink-500 hover:text-ink-900",
