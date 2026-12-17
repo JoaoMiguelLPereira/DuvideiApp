@@ -74,7 +74,7 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   try {
-    await createComment(id, user.id, parsed.data.text);
+    await createComment(id, user.id, parsed.data.text, parsed.data.parentId);
     const comments = await listComments(id, {
       id: user.id,
       moderator: isModerator(user),

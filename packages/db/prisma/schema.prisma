@@ -575,14 +575,20 @@ model FeedComment {
   postId    String
   authorId  String
   text      String
+  /// resposta a outro comentário; sempre aponta para o comentário do topo
+  /// da conversa (um nível só, como no Instagram)
+  parentId  String?
   createdAt DateTime @default(now())
 
   post          FeedPost       @relation(fields: [postId], references: [id], onDelete: Cascade)
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent        FeedComment?   @relation("FeedCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       FeedComment[]  @relation("FeedCommentReplies")
   notifications Notification[]
 
   @@index([postId, createdAt])
   @@index([authorId])
+  @@index([parentId])
 }
 
 /// Revisão de um flashcard. Os cartões ficam no código (tirados das aulas),

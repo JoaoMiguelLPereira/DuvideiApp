@@ -46,6 +46,10 @@ async function notify(data: NewNotification): Promise<void> {
             title: "Novo comentário",
             body: `${actor.name} comentou na sua publicação.`,
           },
+          REPLY: {
+            title: "Nova resposta",
+            body: `${actor.name} respondeu seu comentário.`,
+          },
           FOLLOW: {
             title: "Novo seguidor",
             body: `${actor.name} começou a seguir você.`,
@@ -97,6 +101,21 @@ export function notifyComment(
   });
 }
 
+export function notifyReply(
+  userId: string,
+  actorId: string,
+  postId: string,
+  commentId: string,
+) {
+  return notify({
+    userId,
+    actorId,
+    type: "REPLY",
+    feedPostId: postId,
+    feedCommentId: commentId,
+  });
+}
+
 export function notifyFollow(userId: string, actorId: string) {
   return notify({
     userId,
@@ -118,7 +137,7 @@ export async function listNotifications(
   userId: string,
 ): Promise<NotificationItem[]> {
   const rows = await prisma.notification.findMany({
-    where: { userId, type: { in: ["LIKE", "COMMENT", "FOLLOW"] } },
+    where: { userId, type: { in: ["LIKE", "COMMENT", "REPLY", "FOLLOW"] } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: MAX_ITEMS,
     select: {

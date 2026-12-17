@@ -106,18 +106,26 @@ export async function searchPeople(
   return toPeople(users, viewerId);
 }
 
-export type FollowList = "seguindo" | "seguidores";
+export type FollowList = "amigos" | "seguindo" | "seguidores";
 
-/** Quem o usuário segue, ou quem segue o usuário. */
+/**
+ * Quem o usuário segue, quem segue o usuário, ou os amigos: quem os dois
+ * seguem um ao outro.
+ */
 export async function listFollows(
   userId: string,
   list: FollowList,
 ): Promise<Person[]> {
   const users = await prisma.user.findMany({
     where:
-      list === "seguindo"
-        ? { followers: { some: { followerId: userId } } }
-        : { following: { some: { followingId: userId } } },
+      list === "amigos"
+        ? {
+            followers: { some: { followerId: userId } },
+            following: { some: { followingId: userId } },
+          }
+        : list === "seguindo"
+          ? { followers: { some: { followerId: userId } } }
+          : { following: { some: { followingId: userId } } },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: MAX_LIST,
     select: personSelect(userId),

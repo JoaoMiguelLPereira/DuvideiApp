@@ -12,7 +12,10 @@ type Props = {
   handle: string;
   name: string;
   isFollowing: boolean;
-  /** a pessoa já segue quem está vendo: o botão vira "Seguir de volta" */
+  /**
+   * a pessoa já segue quem está vendo: o botão vira "Seguir de volta" e,
+   * quando os dois se seguem, "Amigos"
+   */
   followsYou?: boolean;
   className?: string;
 };
@@ -57,7 +60,9 @@ export function FollowButton({
       aria-pressed={isFollowing}
       aria-label={
         isFollowing
-          ? `Deixar de seguir ${name}`
+          ? followsYou
+            ? `Vocês são amigos. Deixar de seguir ${name}`
+            : `Deixar de seguir ${name}`
           : followsYou
             ? `Seguir ${name} de volta`
             : `Seguir ${name}`
@@ -70,7 +75,9 @@ export function FollowButton({
         : failed
           ? "Tentar de novo"
           : isFollowing
-            ? "Seguindo"
+            ? followsYou
+              ? "Amigos"
+              : "Seguindo"
             : followsYou
               ? "Seguir de volta"
               : "Seguir"}
