@@ -236,3 +236,34 @@ export async function deleteObject(key: string): Promise<void> {
     .send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
     .catch(() => undefined);
 }
+
+/** URL temporária para baixar um arquivo privado (usada pela equipe). */
+export async function createDownloadUrl(
+  key: string,
+  filename?: string,
+  expiresIn = 300,
+): Promise<string> {
+  return getSignedUrl(
+    s3,
+    new GetObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      ...(filename
+        ? {
+            ResponseContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(filename)}`,
+          }
+        : {}),
+    }),
+    { expiresIn },
+  );
+}
+
+/** Só os primeiros bytes de um objeto (para conferir a assinatura do arquivo). */
+export async function readObjectStart(key: string, bytes = 16): Promise<Buffer> {
+  const result = await s3.send(
+    new GetObjectCommand({ Bucket: BUCKET, Key: key, Range: `bytes=0-${bytes - 1}` }),
+  );
+  const data = await result.Body?.transformToByteArray();
+  if (!data) throw new Error(`Objeto vazio: ${key}`);
+  return Buffer.from(data).subarray(0, bytes);
+}

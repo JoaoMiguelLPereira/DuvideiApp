@@ -223,6 +223,7 @@ model User {
   emailCode        EmailCode?
   passwordReset    PasswordReset?
   lessonProgress   LessonProgress[]
+  examSubmissions  ExamSubmission[]
   lessonVideos     LessonVideo[]
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
@@ -1222,4 +1223,42 @@ model DuelRound {
   duel Duel @relation(fields: [duelId], references: [id], onDelete: Cascade)
 
   @@id([duelId, number])
+}
+
+// ---------------------------------------------------------------------------
+// Provas anteriores enviadas pelos alunos para a equipe transformar em prova do site
+// ---------------------------------------------------------------------------
+
+enum ExamSubmissionStatus {
+  PENDING
+  IN_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+model ExamSubmission {
+  id           String               @id @default(cuid())
+  userId       String
+  institution  String
+  courseName   String
+  /// matéria do catálogo, quando o aluno escolhe uma
+  courseSlug   String?
+  /// qual prova: "P1 2024.1", "Prova final 2023"
+  examLabel    String
+  hasAnswerKey Boolean
+  notes        String?
+  /// [{ key, name, size, contentType, role: "prova" | "gabarito" }]
+  files        Json
+  status       ExamSubmissionStatus @default(PENDING)
+  /// recado da equipe para o aluno (motivo da recusa, link da prova publicada)
+  adminNote    String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }

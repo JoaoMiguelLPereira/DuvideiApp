@@ -5,8 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { lessonPath } from "@/lib/content-paths";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { getSiteMetrics, listUsersForAdmin, METRIC_DAYS } from "@/server/admin";
+import { listExamSubmissionsForAdmin } from "@/server/exam-submissions";
 import { lessonVideoCourseOptions, listLessonVideos } from "@/server/lesson-videos";
 
+import { AdminExamSubmissions } from "./admin-exam-submissions";
 import { AdminLessonVideos } from "./admin-lesson-videos";
 import { AdminUsers } from "./admin-users";
 import { DailyBars } from "./daily-bars";
@@ -32,17 +34,21 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; provas?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
   if (!isAdmin(user)) redirect("/painel");
 
-  const { q = "" } = await searchParams;
-  const [metrics, list, videos] = await Promise.all([
+  const { q = "", provas = "abertas" } = await searchParams;
+  const examStatus = (["PENDING", "IN_REVIEW", "PUBLISHED", "REJECTED"] as const).find(
+    (item) => item === provas,
+  );
+  const [metrics, list, videos, exams] = await Promise.all([
     getSiteMetrics(),
     listUsersForAdmin(q),
     listLessonVideos(),
+    listExamSubmissionsForAdmin(examStatus),
   ]);
 
   return (
@@ -116,6 +122,35 @@ export default async function AdminPage({
             unit="h"
           />
         </div>
+      </section>
+
+      <section id="provas" className="scroll-mt-20 space-y-3" aria-labelledby="provas-enviadas">
+        <div>
+          <h2 id="provas-enviadas" className="text-base font-semibold text-ink-900">
+            Provas anteriores enviadas
+          </h2>
+          <p className="text-xs text-ink-500">
+            Mandadas pelos alunos em Biblioteca → Mandar prova anterior. Monte a prova com
+            gabarito no site e marque como publicada; o recado aparece para o aluno.
+          </p>
+        </div>
+        <AdminExamSubmissions
+          filter={examStatus ?? "abertas"}
+          counts={exams.counts}
+          rows={exams.rows.map((row) => ({
+            id: row.id,
+            institution: row.institution,
+            courseName: row.courseName,
+            examLabel: row.examLabel,
+            hasAnswerKey: row.hasAnswerKey,
+            notes: row.notes,
+            status: row.status,
+            adminNote: row.adminNote,
+            createdAt: row.createdAt.toISOString(),
+            user: row.user,
+            files: row.files,
+          }))}
+        />
       </section>
 
       <section className="space-y-3" aria-labelledby="aulas-gravadas">
