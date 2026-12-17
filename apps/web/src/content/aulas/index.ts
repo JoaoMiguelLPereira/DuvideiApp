@@ -5245,8 +5245,38 @@ const imeCourses: Course[] = [
   }),
 ];
 
+/**
+ * Matemática Básica e Física Geral na versão geral (sem faculdade), com as
+ * mesmas aulas da Estácio. A Física Geral entra logo depois da Física Básica.
+ */
+const generalMatematicaBasica = course({
+  slug: "matematica-basica",
+  area: "calculo",
+  title: "Matemática Básica",
+  summary:
+    "Frações, potências e raízes, razão e proporção, porcentagem e juros, vetores e matrizes, triângulos e funções.",
+  modules: matematicaBasicaModules(anyLesson),
+});
+
+const generalFisicaGeral = course({
+  slug: "fisica-geral",
+  area: "fisica",
+  title: "Física Geral",
+  summary:
+    "Grandezas, cinemática, leis de Newton, energia, fluidos, calor, eletricidade e circuitos: a física dos primeiros períodos.",
+  modules: basesFisicasModules(anyLesson),
+});
+
+const generalWithBasics: Course[] = generalCourses.flatMap((item) =>
+  item.slug === "pre-calculo"
+    ? [generalMatematicaBasica, item]
+    : item.slug === "fisica-basica"
+      ? [item, generalFisicaGeral]
+      : [item],
+);
+
 export const courses: Course[] = [
-  ...generalCourses,
+  ...generalWithBasics,
   ...ufrjCourses,
   ...uffCourses,
   ...uerjCourses,
