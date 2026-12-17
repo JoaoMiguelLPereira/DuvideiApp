@@ -6,11 +6,12 @@ const TABS = [
   { key: "materiais", href: "/biblioteca", label: "Materiais" },
   { key: "salvos", href: "/biblioteca/salvos", label: "Salvos" },
   { key: "enviar", href: "/enviar", label: "Enviar PDF" },
+  { key: "prova", href: "/enviar-prova", label: "Mandar prova anterior" },
 ] as const;
 
 export type LibraryTab = (typeof TABS)[number]["key"];
 
-/** Abas da Biblioteca: o menu do topo tem uma entrada só para as três. */
+/** Abas da Biblioteca: o menu do topo tem uma entrada só para todas. */
 export function LibraryTabs({ active }: { active: LibraryTab }) {
   return (
     <nav
