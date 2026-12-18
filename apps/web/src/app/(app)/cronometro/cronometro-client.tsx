@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { POMODORO } from "@respondeaki/core";
+
 import {
   LAP_SECONDS,
   LapDots,
@@ -11,13 +13,13 @@ import {
   useMounted,
 } from "@/components/lap-ring";
 import {
-  DEFAULT_GOAL_MINUTES,
-  GOAL_OPTIONS,
   formatGoal,
   saveStudyGoal,
+  usePreferredStudyGoal,
   useStudyGoal,
 } from "@/components/study-goal";
 import { SessionNote } from "@/components/session-note";
+import { StudyGoalPicker } from "@/components/study-goal-picker";
 import { useTauntGuard } from "@/components/study-taunts";
 import { SubjectSelect } from "@/components/subject-select";
 import {
@@ -79,7 +81,7 @@ export function CronometroClient({
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
-  const [goalChoice, setGoalChoice] = useState<number>(DEFAULT_GOAL_MINUTES);
+  const [goalChoice, setGoalChoice] = usePreferredStudyGoal();
   const { guard, dialog } = useTauntGuard();
 
   const hidden = Boolean(session) && !mounted;
@@ -95,7 +97,12 @@ export function CronometroClient({
     subjects.find((subject) => subject.id === session?.subjectId)?.name ?? null;
 
   let label = "Pronto para começar";
-  let detail = "Cada volta no círculo são 40 minutos";
+  let detail =
+    mode === "POMODORO"
+      ? "Pomodoro · 25 min foco / 5 min pausa"
+      : goalChoice > 0
+        ? `Tempo alvo: ${formatGoal(goalChoice)}`
+        : "Sem tempo alvo · voltas de 40 min";
   if (session) {
     if (timer.isPomodoro) {
       label = PHASE_LABEL[timer.phase];
@@ -110,12 +117,17 @@ export function CronometroClient({
       }
     }
   }
-  const clock =
-    goalSeconds > 0
+  const clock = session
+    ? goalSeconds > 0
       ? goalDone
         ? `+${formatClock(-goalLeft)}`
         : formatClock(goalLeft)
-      : formatClock(elapsed);
+      : formatClock(elapsed)
+    : mode === "POMODORO"
+      ? formatClock(POMODORO.focus)
+      : goalChoice > 0
+        ? formatClock(goalChoice * 60)
+        : formatClock(0);
 
   const toggleRun = useCallback(() => {
     if (!session || timer.pending) return;
@@ -144,7 +156,7 @@ export function CronometroClient({
   // as opções ocupam espaço: com elas na tela, o anel fica menor
   const ringWidth = session
     ? "min(88vw, calc(100dvh - 13rem), 46rem)"
-    : "min(80vw, calc(100dvh - 24rem), 40rem)";
+    : "min(78vw, calc(100dvh - 27rem), 38rem)";
 
   return (
     // cobre o cabeçalho, a barra de abas e o cronômetro flutuante
@@ -176,11 +188,15 @@ export function CronometroClient({
           hidden={hidden}
           goalSeconds={goalSeconds}
           className="max-w-full shrink-0"
-          style={{ width: ringWidth, minWidth: "13rem" }}
+          style={{ width: ringWidth, minWidth: "12rem" }}
         >
           <span
             role="timer"
-            aria-label={`${formatClock(elapsed)} de estudo`}
+            aria-label={
+              session
+                ? `${formatClock(elapsed)} de estudo`
+                : `Tempo alvo ${clock}`
+            }
             className={
               "font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight transition-opacity " +
               (paused ? "opacity-60" : "")
@@ -264,17 +280,7 @@ export function CronometroClient({
               </label>
             </div>
             {mode === "FREE" ? (
-              <Select
-                value={String(goalChoice)}
-                onChange={(event) => setGoalChoice(Number(event.target.value))}
-                aria-label="Meta de tempo"
-              >
-                {GOAL_OPTIONS.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes === 0 ? "Sem meta de tempo" : `Meta: ${formatGoal(minutes)}`}
-                  </option>
-                ))}
-              </Select>
+              <StudyGoalPicker value={goalChoice} onChange={setGoalChoice} />
             ) : null}
             <Button
               size="lg"

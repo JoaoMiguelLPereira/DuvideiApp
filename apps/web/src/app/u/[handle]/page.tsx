@@ -25,7 +25,10 @@ import { getFollowState } from "@/server/follows";
 import { listHighlights } from "@/server/highlights";
 import { getPublicProfile } from "@/server/study";
 import { ModerationPanel } from "@/components/moderation-panel";
+import { BlockButton } from "@/components/block-button";
 import { ReportButton } from "@/components/report-button";
+import { ShareLinkButton } from "@/components/share-link-button";
+import { hasBlocked } from "@/server/blocks";
 import { findUserIdByHandle } from "@/server/reports";
 import { getModerationPanel } from "@/server/sanctions";
 
@@ -83,6 +86,8 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
     getModerationPanel(viewer, user.handle),
     viewer && !isOwn ? findUserIdByHandle(user.handle) : null,
   ]);
+  const blocked =
+    viewer && reportTargetId ? await hasBlocked(viewer.id, reportTargetId) : false;
   const affinity = viewer
     ? affinityOf(await getAffiliation(viewer.id), user.affiliation, isOwn)
     : null;
@@ -127,7 +132,11 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 </h1>
                 <span className="text-sm text-ink-400">@{user.handle}</span>
                 {follow.followsYou && !isOwn ? (
-                  <Badge>Segue você</Badge>
+                  follow.isFollowing ? (
+                    <Badge variant="brand">Amigos</Badge>
+                  ) : (
+                    <Badge>Segue você</Badge>
+                  )
                 ) : null}
                 <AffinityBadge affinity={affinity} />
                 {user.reputation > 0 ? (
@@ -203,33 +212,76 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
               </p>
             </div>
 
-            {isOwn ? null : viewer ? (
+            {isOwn ? (
               <div className="flex shrink-0 gap-2 max-sm:w-full">
-                <FollowButton
-                  handle={user.handle}
-                  name={user.name}
-                  isFollowing={follow.isFollowing}
-                  followsYou={follow.followsYou}
+                <ShareLinkButton
+                  path={`/u/${encodeURIComponent(user.handle)}`}
+                  title={`${user.name} (@${user.handle}) no ${APP_NAME}`}
+                  variant="secondary"
                   className="max-sm:flex-1"
                 />
-                <Link
-                  href={`/mensagens/${encodeURIComponent(user.handle)}`}
-                  className={buttonClass("secondary", "sm", "max-sm:flex-1")}
-                >
-                  Mensagem
-                </Link>
+              </div>
+            ) : viewer ? (
+              <div className="flex shrink-0 flex-wrap gap-2 max-sm:w-full">
+                {blocked ? (
+                  <BlockButton
+                    handle={user.handle}
+                    name={user.name}
+                    initialBlocked
+                  />
+                ) : (
+                  <>
+                    <FollowButton
+                      handle={user.handle}
+                      name={user.name}
+                      isFollowing={follow.isFollowing}
+                      followsYou={follow.followsYou}
+                      className="max-sm:flex-1"
+                    />
+                    <Link
+                      href={`/mensagens/${encodeURIComponent(user.handle)}`}
+                      className={buttonClass("secondary", "sm", "max-sm:flex-1")}
+                    >
+                      Mensagem
+                    </Link>
+                  </>
+                )}
+                <ShareLinkButton
+                  path={`/u/${encodeURIComponent(user.handle)}`}
+                  title={`${user.name} (@${user.handle}) no ${APP_NAME}`}
+                  variant="secondary"
+                />
               </div>
             ) : (
-              <Link
-                href={`/entrar?de=${encodeURIComponent(`/u/${user.handle}`)}`}
-                className={buttonClass("primary", "sm", "w-full shrink-0 sm:w-auto")}
-              >
-                Seguir
-              </Link>
+              <div className="flex shrink-0 flex-wrap gap-2 max-sm:w-full">
+                <Link
+                  href={`/entrar?de=${encodeURIComponent(`/u/${user.handle}`)}`}
+                  className={buttonClass("primary", "sm", "max-sm:flex-1 shrink-0")}
+                >
+                  Seguir
+                </Link>
+                <ShareLinkButton
+                  path={`/u/${encodeURIComponent(user.handle)}`}
+                  title={`${user.name} (@${user.handle}) no ${APP_NAME}`}
+                  variant="secondary"
+                />
+              </div>
             )}
           </CardContent>
           {reportTargetId ? (
-            <div className="flex justify-end px-5 pb-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-end gap-2 px-5 pb-3 sm:px-6">
+              {blocked ? (
+                <p className="mr-auto text-xs text-ink-500">
+                  Você bloqueou @{user.handle}. Publicações e mensagens desta conta
+                  ficam ocultas para você.
+                </p>
+              ) : (
+                <BlockButton
+                  handle={user.handle}
+                  name={user.name}
+                  initialBlocked={false}
+                />
+              )}
               <ReportButton targetType="USER" targetId={reportTargetId} />
             </div>
           ) : null}

@@ -25,6 +25,12 @@ type SearchParams = Promise<{
 
 const LISTS: { key: FollowList; label: string; empty: string }[] = [
   {
+    key: "amigos",
+    label: "Amigos",
+    empty:
+      "Ainda sem amigos. Quando você segue alguém e a pessoa segue você de volta, vocês viram amigos.",
+  },
+  {
     key: "seguindo",
     label: "Seguindo",
     empty: "Você ainda não segue ninguém. Busque alguém acima.",
@@ -46,7 +52,9 @@ export default async function PessoasPage({
 
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 60) : "";
-  const list = LISTS.find((item) => item.key === params.lista) ?? LISTS[0];
+  const list =
+    LISTS.find((item) => item.key === params.lista) ??
+    LISTS.find((item) => item.key === "seguindo")!;
 
   const people = query
     ? await searchPeople(query, user.id)

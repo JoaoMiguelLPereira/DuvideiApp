@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { CourseTabs } from "@/components/course-tabs";
 import { FlashcardsCta } from "@/components/flashcards-cta";
+import { OfflineDownload } from "@/components/offline-download";
 import { CheckIcon } from "@/components/lesson-done-button";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import {
@@ -17,6 +18,8 @@ import { examsOf } from "@/content/provas";
 import { simuladosOf, type Simulado } from "@/content/simulados";
 import {
   coursePath,
+  examPath,
+  examsPath,
   flashcardsCoursePath,
   lessonPath,
   resolveCourseByToken,
@@ -102,6 +105,7 @@ export default async function CursoPage({ params }: { params: Params }) {
       <div>
         <Link
           href={`/aulas?area=${course.area}&versao=${institution?.slug ?? "geral"}`}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {area?.title ?? "Aulas"}
@@ -118,14 +122,27 @@ export default async function CursoPage({ params }: { params: Params }) {
         <p className="mt-1 text-sm text-ink-500">{course.summary}</p>
       </div>
 
-      {exams.length > 0 || lists.length > 0 ? (
-        <CourseTabs
-          basePath={currentCoursePath}
-          active="aulas"
-          examCount={exams.length}
-          listCount={lists.length}
-        />
-      ) : null}
+      <CourseTabs
+        basePath={currentCoursePath}
+        active="aulas"
+        examCount={exams.length}
+        listCount={lists.length}
+      />
+
+      <OfflineDownload
+        courseSlug={course.slug}
+        urls={[
+          currentCoursePath,
+          `${currentCoursePath}/vespera`,
+          ...course.lessons.map((lesson) => lessonPath(user.id, course.slug, lesson.slug)),
+          ...(exams.length > 0
+            ? [
+                examsPath(user.id, course.slug),
+                ...exams.map((exam) => examPath(user.id, course.slug, exam.slug)),
+              ]
+            : []),
+        ]}
+      />
 
       <div>
         <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide">
@@ -226,6 +243,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                             <li key={section.id}>
                               <Link
                                 href={`${href}#${section.id}`}
+                                prefetch={false}
                                 className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
                               >
                                 {number}.{position + 1} {section.title}
@@ -235,6 +253,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                           <li>
                             <Link
                               href={`${href}#exercicios`}
+                              prefetch={false}
                               className="block rounded-md px-2 py-1.5 text-ink-600 hover:bg-surface hover:text-link-700"
                             >
                               Exercícios{" "}
@@ -246,6 +265,7 @@ export default async function CursoPage({ params }: { params: Params }) {
                         </ol>
                         <Link
                           href={href}
+                          prefetch={false}
                           className="mt-2 inline-block px-2 text-xs font-semibold text-link-700 hover:underline"
                         >
                           {done ? "Rever a aula do início →" : "Começar do início →"}
@@ -294,6 +314,7 @@ function SimuladoLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         "mt-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset transition-colors",
         strong

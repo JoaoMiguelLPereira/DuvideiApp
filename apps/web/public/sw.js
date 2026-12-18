@@ -1,8 +1,12 @@
 /*
  * Service worker do Fokar.
  *
- * - Páginas: sempre da rede (o conteúdo depende de quem está logado, então
- *   nenhuma página é guardada). Sem internet, mostra /offline.
+ * - Páginas: sempre da rede primeiro. As das aulas (/aulas/...) que abrem
+ *   com sucesso ficam guardadas em PAGES_CACHE para estudar sem internet
+ *   (o botão "Baixar para estudar offline" guarda a matéria inteira). Sem
+ *   internet, abre a cópia guardada; se não houver, mostra /offline.
+ *   O cache de páginas não leva a versão no nome (atualizar o service worker
+ *   não apaga o que a pessoa baixou) e é apagado ao sair da conta.
  * - Arquivos de /_next/static com hash no nome e /icons: não mudam, então
  *   ficam guardados e abrem na hora. Sem hash (o `next dev` usa nomes fixos
  *   como main-app.js) vão sempre à rede, senão o código ficaria velho.
@@ -10,10 +14,13 @@
  *
  * Ao mudar algo aqui, troque VERSION para descartar os caches antigos.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `fokar-static-${VERSION}`;
 const OFFLINE_CACHE = `fokar-offline-${VERSION}`;
 const OFFLINE_URL = "/offline";
+// o mesmo nome de src/lib/offline-pages.ts
+const PAGES_CACHE = "fokar-pages";
+const MAX_PAGES = 400;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,13 +38,64 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("fokar-") && !key.endsWith(VERSION))
+            .filter(
+              (key) =>
+                key.startsWith("fokar-") && key !== PAGES_CACHE && !key.endsWith(VERSION),
+            )
             .map((key) => caches.delete(key)),
         ),
       )
       .then(() => self.clients.claim()),
   );
 });
+
+/** Só as páginas de estudo (aulas, provas, listas, véspera) vão para o cache. */
+function isStudyPage(url) {
+  return url.pathname.startsWith("/aulas/");
+}
+
+/** Mantém o cache de páginas num tamanho razoável: some com as mais antigas. */
+async function trimPages(cache) {
+  const keys = await cache.keys();
+  const extra = keys.length - MAX_PAGES;
+  for (let index = 0; index < extra; index++) await cache.delete(keys[index]);
+}
+
+async function navigate(request, url) {
+  try {
+    const response = await fetch(request);
+    const type = response.headers.get("content-type") || "";
+    if (
+      isStudyPage(url) &&
+      response.ok &&
+      !response.redirected &&
+      type.includes("text/html")
+    ) {
+      const copy = response.clone();
+      copy
+        .text()
+        .then(async (html) => {
+          // aviso de "muitos acessos" no lugar da aula: não guarda
+          if (html.includes("data-rate-limited")) return;
+          const cache = await caches.open(PAGES_CACHE);
+          await cache.put(
+            url.origin + url.pathname,
+            new Response(html, { headers: { "Content-Type": type } }),
+          );
+          await trimPages(cache);
+        })
+        .catch(() => undefined);
+    }
+    return response;
+  } catch {
+    if (isStudyPage(url)) {
+      const saved = await caches.match(url.origin + url.pathname, { cacheName: PAGES_CACHE });
+      if (saved) return saved;
+    }
+    const cached = await caches.match(OFFLINE_URL, { cacheName: OFFLINE_CACHE });
+    return cached || Response.error();
+  }
+}
 
 /** Nome com um trecho hexadecimal longo: o conteúdo nunca muda naquele endereço. */
 const HASHED_NAME = /[0-9a-f]{8,}[^/]*$/i;
@@ -55,12 +113,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cached = await caches.match(OFFLINE_URL, { cacheName: OFFLINE_CACHE });
-        return cached ?? Response.error();
-      }),
-    );
+    event.respondWith(navigate(request, url));
     return;
   }
 

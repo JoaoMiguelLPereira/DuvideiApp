@@ -1044,3 +1044,80 @@
     animation: none;
   }
 }
+
+/* Elementos que só fazem sentido no navegador (ex.: login com Google — bloqueado em WebView e exigiria Sign in with Apple no iOS) */
+html[data-native] [data-web-only] {
+  display: none !important;
+}
+
+/* Resolução passo a passo (components/step-reveal.tsx) */
+@keyframes fokar-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.fokar-step-in {
+  animation: fokar-step-in 220ms ease-out;
+}
+
+/* Animação de desafio enviado (mensagens/[handle]/duel-launch.tsx) */
+@keyframes fokar-duel-backdrop {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes fokar-duel-left {
+  0% { transform: translateX(-120vw) rotate(-12deg); }
+  30% { transform: translateX(8px) rotate(2deg); }
+  38% { transform: translateX(0) rotate(0); }
+}
+@keyframes fokar-duel-right {
+  0% { transform: translateX(120vw) rotate(12deg); }
+  30% { transform: translateX(-8px) rotate(-2deg); }
+  38% { transform: translateX(0) rotate(0); }
+}
+@keyframes fokar-duel-swords {
+  0%, 30% { opacity: 0; transform: scale(0.2) rotate(-90deg); }
+  42% { opacity: 1; transform: scale(1.35) rotate(8deg); }
+  50% { transform: scale(1) rotate(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fokar-duel-flash {
+  0%, 36% { opacity: 0; transform: scale(0.3); }
+  42% { opacity: 0.9; transform: scale(1); }
+  70% { opacity: 0; transform: scale(2.2); }
+  100% { opacity: 0; }
+}
+@keyframes fokar-duel-text {
+  0%, 45% { opacity: 0; transform: translateY(10px); }
+  58% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fokar-duel-spark {
+  0%, 38% { opacity: 0; transform: translate(0, 0) scale(1); }
+  44% { opacity: 1; }
+  75% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+  100% { opacity: 0; }
+}
+.fokar-duel-backdrop { animation: fokar-duel-backdrop 2400ms ease-out forwards; }
+.fokar-duel-left { animation: fokar-duel-left 2400ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.fokar-duel-right { animation: fokar-duel-right 2400ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.fokar-duel-swords { animation: fokar-duel-swords 2400ms ease-out both; }
+.fokar-duel-flash { animation: fokar-duel-flash 2400ms ease-out both; }
+.fokar-duel-text { animation: fokar-duel-text 2400ms ease-out both; }
+.fokar-duel-spark { animation: fokar-duel-spark 2400ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fokar-step-in,
+  .fokar-duel-left,
+  .fokar-duel-right,
+  .fokar-duel-swords,
+  .fokar-duel-text {
+    animation: none;
+  }
+  .fokar-duel-flash,
+  .fokar-duel-spark {
+    display: none;
+  }
+}

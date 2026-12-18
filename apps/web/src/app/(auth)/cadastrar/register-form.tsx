@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { registerAction, type AuthFormState } from "@/app/actions/auth";
+import { HOME_PATH } from "@/lib/routes";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -88,7 +89,11 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
       <p className="text-center text-sm text-ink-500">
         Já tem conta?{" "}
         <Link
-          href="/entrar"
+          href={
+            redirectTo && redirectTo !== HOME_PATH
+              ? `/entrar?de=${encodeURIComponent(redirectTo)}`
+              : "/entrar"
+          }
           className="font-medium text-link-700 hover:underline"
         >
           Entrar

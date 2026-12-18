@@ -14,6 +14,7 @@ import {
 
 import { Alert } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
+import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 export type SessionCard = {
@@ -71,6 +72,9 @@ export function StudySession({
   const answer = useCallback(
     async (rating: FlashcardRating) => {
       if (!card || saving) return;
+      if (rating === "AGAIN") hapticWarning();
+      else if (rating === "HARD") hapticLight();
+      else hapticSuccess();
       setSaving(true);
       setError(null);
       try {
@@ -270,7 +274,10 @@ export function StudySession({
       ) : (
         <button
           type="button"
-          onClick={() => setFlipped(true)}
+          onClick={() => {
+            hapticLight();
+            setFlipped(true);
+          }}
           className={buttonClass("primary", "lg", "w-full justify-center")}
         >
           Mostrar resposta

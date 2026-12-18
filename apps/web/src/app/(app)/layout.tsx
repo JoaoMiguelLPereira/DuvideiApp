@@ -5,9 +5,11 @@ import { Suspense, type ReactNode } from "react";
 import { AGENDA_WARNING_DAYS, dayKey } from "@respondeaki/core";
 
 import { AccountMenu } from "@/components/account-menu";
+import { OfflineOwner } from "@/components/offline-owner";
 import { ActiveTimer } from "@/components/active-timer";
 import { AppTour } from "@/components/app-tour";
 import { AuthSync } from "@/components/auth-sync";
+import { NativePushManager } from "@/components/native-push-manager";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { BottomNav, MainNav, type NavItem } from "@/components/main-nav";
@@ -109,6 +111,7 @@ export default async function AppLayout({
   return (
     // no celular, espaço para a barra de abas fixa embaixo
     <div className="flex min-h-dvh flex-col bg-ink-50 max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
+      <OfflineOwner userId={user.id} />
       <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">
@@ -176,6 +179,7 @@ export default async function AppLayout({
       <ActiveTimer userId={user.id} />
       <SessionKeepalive />
       <AuthSync userId={user.id} />
+      <NativePushManager userId={user.id} />
       <BottomNav items={bottomNavItems} />
       <AppTour userId={user.id} firstName={firstName} completed={tourDone} />
       <UpcomingAlert

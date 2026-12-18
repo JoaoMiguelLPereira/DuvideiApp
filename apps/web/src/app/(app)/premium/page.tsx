@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@respondeaki/db";
 
 import { VerifiedBadge } from "@/components/premium-lock";
 import { Card, CardContent } from "@/components/ui/card";
+import { isNativeAppUserAgent } from "@/lib/native-app";
 import { getCurrentUser } from "@/lib/session";
-import { FREE_FLASHCARDS_PER_DAY, isPremium } from "@/server/premium";
+import { FREE_FLASHCARDS_PER_DAY, isPremium, premiumActive } from "@/server/premium";
 import {
   activePremiumSubscription,
   formatBRL,
@@ -17,9 +19,11 @@ import {
   type PremiumOffer,
 } from "@/server/premium-payments";
 import { PREMIUM_TRIAL_DAYS, premiumTrialEligible } from "@/server/premium-trial";
+import { activeStoreSubscription } from "@/server/store-subscriptions";
 
 import { PremiumCheckout, type PlanCard } from "./premium-checkout";
 import { PremiumTrial } from "./premium-trial";
+import { StorePurchase } from "./store-purchase";
 
 export const metadata: Metadata = { title: "Premium" };
 
@@ -133,9 +137,11 @@ export default async function PremiumPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [premium, trialEligible] = await Promise.all([
+  const nativeApp = isNativeAppUserAgent((await headers()).get("user-agent"));
+  const [premium, trialEligible, storeSub] = await Promise.all([
     isPremium(user.id),
     premiumTrialEligible(user.id),
+    activeStoreSubscription(user.id),
   ]);
   const row = await prisma.user.findUnique({
     where: { id: user.id },
@@ -147,9 +153,9 @@ export default async function PremiumPage() {
     row.premiumTrialUsedAt != null &&
     row.premiumUntil.getTime() - row.premiumTrialUsedAt.getTime() <=
       PREMIUM_TRIAL_DAYS * 86_400_000;
-  const offers = getPremiumOffers();
-  // admins já têm tudo liberado; não faz sentido cobrar
-  const canBuy = offers.length > 0 && row?.role !== "ADMIN";
+  const offers = nativeApp ? [] : getPremiumOffers();
+  // admins já têm tudo liberado; no site, bloqueia Asaas se já assina pela loja
+  const canBuy = !nativeApp && !storeSub && offers.length > 0 && row?.role !== "ADMIN";
   const [openPayment, subscription] = canBuy
     ? await Promise.all([openPremiumPayment(user.id), activePremiumSubscription(user.id)])
     : [null, null];
@@ -227,7 +233,38 @@ export default async function PremiumPage() {
         </div>
       ) : null}
 
-      {canBuy ? (
+      {nativeApp ? (
+        <Card>
+          <CardContent className="p-6">
+            <StorePurchase
+              userId={user.id}
+              apiKeys={{
+                ios: process.env.REVENUECAT_IOS_API_KEY ?? null,
+                android: process.env.REVENUECAT_ANDROID_API_KEY ?? null,
+              }}
+              premiumActive={premiumActive(row?.premiumUntil)}
+              premiumUntilLabel={row?.premiumUntil ? formatDate(row.premiumUntil) : null}
+              storeSubscription={
+                storeSub
+                  ? {
+                      store: storeSub.store,
+                      willRenew: storeSub.willRenew,
+                      expiresLabel: storeSub.expiresAt ? formatDate(storeSub.expiresAt) : null,
+                    }
+                  : null
+              }
+            />
+          </CardContent>
+        </Card>
+      ) : storeSub ? (
+        <Card>
+          <CardContent className="p-6 text-sm text-ink-600">
+            Sua assinatura é feita pela{" "}
+            <strong>{storeSub.store === "APP_STORE" ? "App Store" : "Google Play"}</strong>.
+            Para cancelar ou trocar de plano, use o app do Fokar ou as configurações da loja.
+          </CardContent>
+        </Card>
+      ) : canBuy ? (
         <Card>
           <CardContent className="p-6">
             <PremiumCheckout plans={cards} defaultPlan={defaultPlan} renew={premium} />

@@ -13,6 +13,7 @@ import {
   type Affinity,
 } from "@/server/affinity";
 import { getAvatarUrls } from "@/server/avatars";
+import { getBlockedUserIds } from "@/server/blocks";
 
 export class FeedError extends Error {
   constructor(
@@ -134,15 +135,26 @@ export async function listFeed({
   cursor?: string;
   onlyFollowing?: boolean;
 }): Promise<{ items: FeedItem[]; nextCursor: string | null }> {
+  const blockedIds = await getBlockedUserIds(viewerId);
+  const notBlocked =
+    blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : undefined;
+
+  const where: Prisma.FeedPostWhereInput | undefined = onlyFollowing
+    ? {
+        AND: [
+          {
+            OR: [
+              { authorId: viewerId },
+              { author: { followers: { some: { followerId: viewerId } } } },
+            ],
+          },
+          ...(notBlocked ? [notBlocked] : []),
+        ],
+      }
+    : notBlocked;
+
   const posts = await prisma.feedPost.findMany({
-    where: onlyFollowing
-      ? {
-          OR: [
-            { authorId: viewerId },
-            { author: { followers: { some: { followerId: viewerId } } } },
-          ],
-        }
-      : undefined,
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -193,11 +205,15 @@ export async function getFeedItem(
   postId: string,
   viewerId: string,
 ): Promise<FeedItem | null> {
-  const post = await prisma.feedPost.findUnique({
-    where: { id: postId },
-    select: itemSelect(viewerId),
-  });
-  return post ? (await toItems([post], viewerId))[0] : null;
+  const [post, blockedIds] = await Promise.all([
+    prisma.feedPost.findUnique({
+      where: { id: postId },
+      select: itemSelect(viewerId),
+    }),
+    getBlockedUserIds(viewerId),
+  ]);
+  if (!post || blockedIds.includes(post.author.id)) return null;
+  return (await toItems([post], viewerId))[0];
 }
 
 /** Sessões concluídas que o usuário ainda não publicou. */

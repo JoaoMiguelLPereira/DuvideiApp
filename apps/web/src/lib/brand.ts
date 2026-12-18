@@ -15,7 +15,7 @@ export const LEGAL_CONTROLLER = "João Miguel Lopes Pereira e Bernardo Pereira C
 export const CONTACT_EMAIL = "appkfokar@gmail.com";
 
 /** Data mostrada no topo dos Termos e da Política de Privacidade. */
-export const LEGAL_UPDATED_AT = "6 de dezembro de 2026";
+export const LEGAL_UPDATED_AT = "16 de dezembro de 2026";
 
 /** Nome como aparece ao lado do símbolo. */
 export const WORDMARK = "fokar";

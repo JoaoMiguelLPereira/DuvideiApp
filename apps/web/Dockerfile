@@ -14,15 +14,23 @@ WORKDIR /app
 
 FROM base AS build
 RUN npm install -g pnpm@12.21.0
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/package.json
+COPY packages/core/package.json packages/core/package.json
+COPY packages/db/package.json packages/db/package.json
+COPY packages/db/prisma packages/db/prisma
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
+
 COPY . .
-RUN pnpm install --frozen-lockfile
 
 ARG NEXT_PUBLIC_APP_URL
 ARG S3_ENDPOINT
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     S3_ENDPOINT=$S3_ENDPOINT \
     NEXT_TELEMETRY_DISABLED=1
-RUN cd apps/web && pnpm build
+RUN --mount=type=cache,id=next-cache,target=/app/apps/web/.next/cache \
+    cd apps/web && pnpm build
 
 FROM base AS run
 ENV NODE_ENV=production \

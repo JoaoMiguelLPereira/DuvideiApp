@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 
 import { courses, type Course } from "@/content/aulas";
 import type { Lesson } from "@/content/aulas/types";
@@ -128,7 +129,7 @@ export function exerciseTopicPath(userId: string, topicSlug: string): string {
   )}`;
 }
 
-export function resolveCourseByToken(
+export const resolveCourseByToken = cache(function resolveCourseByToken(
   userId: string,
   token: string,
 ): Course | undefined {
@@ -136,9 +137,9 @@ export function resolveCourseByToken(
   return courses.find((item) =>
     matchesToken(materialToken(userId, "course", item.slug), token),
   );
-}
+});
 
-export function resolveLessonByToken(
+export const resolveLessonByToken = cache(function resolveLessonByToken(
   userId: string,
   course: Course,
   token: string,
@@ -150,9 +151,9 @@ export function resolveLessonByToken(
       token,
     ),
   );
-}
+});
 
-export function resolveExamByToken(
+export const resolveExamByToken = cache(function resolveExamByToken(
   userId: string,
   courseSlug: string,
   token: string,
@@ -164,53 +165,59 @@ export function resolveExamByToken(
       token,
     ),
   );
-}
+});
 
-export function resolveFlashcardDeckByToken(
-  userId: string,
-  token: string,
-): { course: Course; cards: Flashcard[] } | null {
-  if (!SHA256_HEX_RE.test(token)) return null;
-  const course = courses.find((item) =>
-    matchesToken(
-      materialToken(userId, "flashcard-course", item.slug),
-      token,
-    ),
-  );
-  if (!course) return null;
-  const cards = deckOf(course);
-  return cards.length > 0 ? { course, cards } : null;
-}
-
-export function resolveFlashcardLessonByToken(
-  userId: string,
-  course: Course,
-  token: string,
-): Lesson | undefined {
-  if (!SHA256_HEX_RE.test(token)) return undefined;
-  return course.lessons.find((lesson) =>
-    matchesToken(
-      materialToken(
-        userId,
-        "flashcard-lesson",
-        `${course.slug}\0${lesson.slug}`,
+export const resolveFlashcardDeckByToken = cache(
+  function resolveFlashcardDeckByToken(
+    userId: string,
+    token: string,
+  ): { course: Course; cards: Flashcard[] } | null {
+    if (!SHA256_HEX_RE.test(token)) return null;
+    const course = courses.find((item) =>
+      matchesToken(
+        materialToken(userId, "flashcard-course", item.slug),
+        token,
       ),
-      token,
-    ),
-  );
-}
+    );
+    if (!course) return null;
+    const cards = deckOf(course);
+    return cards.length > 0 ? { course, cards } : null;
+  },
+);
 
-export function resolveExerciseTopicByToken(
-  userId: string,
-  token: string,
-): Topic | undefined {
-  if (!SHA256_HEX_RE.test(token)) return undefined;
-  return calculo1.find((topic) =>
-    matchesToken(materialToken(userId, "exercise-topic", topic.slug), token),
-  );
-}
+export const resolveFlashcardLessonByToken = cache(
+  function resolveFlashcardLessonByToken(
+    userId: string,
+    course: Course,
+    token: string,
+  ): Lesson | undefined {
+    if (!SHA256_HEX_RE.test(token)) return undefined;
+    return course.lessons.find((lesson) =>
+      matchesToken(
+        materialToken(
+          userId,
+          "flashcard-lesson",
+          `${course.slug}\0${lesson.slug}`,
+        ),
+        token,
+      ),
+    );
+  },
+);
 
-export function resolveSimuladoByToken(
+export const resolveExerciseTopicByToken = cache(
+  function resolveExerciseTopicByToken(
+    userId: string,
+    token: string,
+  ): Topic | undefined {
+    if (!SHA256_HEX_RE.test(token)) return undefined;
+    return calculo1.find((topic) =>
+      matchesToken(materialToken(userId, "exercise-topic", topic.slug), token),
+    );
+  },
+);
+
+export const resolveSimuladoByToken = cache(function resolveSimuladoByToken(
   userId: string,
   course: Course,
   token: string,
@@ -222,4 +229,4 @@ export function resolveSimuladoByToken(
       token,
     ),
   );
-}
+});

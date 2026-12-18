@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conserta a foto, mantém o rosto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF9F1C;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --ease-io: cubic-bezier(.65, 0, .35, 1);
+    --dur: 6s;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0a0a0b; overflow: hidden; }
+  body {
+    font-family: "Montserrat", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px;
+  }
+
+  /* ---------- Controles (fora do vídeo) ---------- */
+  .controls { display: flex; gap: 10px; align-items: center; }
+  .controls button {
+    font: 600 13px "Montserrat", sans-serif;
+    color: #bbb; background: #18181a; border: 1px solid #2c2c30;
+    padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .controls button:hover { color: #fff; border-color: var(--orange); background: #201a12; }
+
+  /* ---------- Palco 1080x1920 escalável ---------- */
+  .frame { position: relative; box-shadow: 0 30px 80px rgba(0,0,0,.6); border-radius: 6px; overflow: hidden; }
+  .stage {
+    position: absolute; top: 0; left: 0;
+    width: 1080px; height: 1920px;
+    transform-origin: top left;
+    background:
+      radial-gradient(120% 45% at 50% 0%, #3a1d08 0%, rgba(42,20,6,.55) 35%, transparent 70%),
+      linear-gradient(180deg, #1c0f06 0%, #0b0806 30%, #050505 60%, #000 100%);
+    overflow: hidden;
+  }
+  .stage::after { /* granulação sutil */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .content { position: absolute; inset: 0; }
+
+  /* ---------- Título ---------- */
+  .title {
+    position: absolute; top: 190px; left: 0; right: 0; text-align: center;
+    font-weight: 900; font-size: 104px; line-height: 1.02; letter-spacing: -2px;
+    text-transform: uppercase;
+  }
+  .title span { display: block; opacity: 0; }
+  .title .l1 { color: #fff; }
+  .title .l2 { color: var(--orange); text-shadow: 0 0 60px rgba(255,159,28,.35); }
+
+  /* ---------- Janela macOS ---------- */
+  .window {
+    position: absolute; top: 520px; left: 70px; width: 940px;
+    background: #161618; border: 2px solid #2e2e33; border-radius: 34px;
+    box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.02) inset;
+    opacity: 0;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 14px;
+    height: 84px; padding: 0 32px;
+    border-bottom: 2px solid #26262a;
+  }
+  .dot { width: 22px; height: 22px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .bar .name { margin-left: 18px; font: 600 26px "Montserrat", sans-serif; color: #d6d6da; }
+  .bar .model {
+    margin-left: auto; font: 600 22px "Montserrat", sans-serif; color: #9a9aa2;
+    padding: 8px 18px; border: 2px solid #2e2e33; border-radius: 999px;
+  }
+  .body { padding: 36px 36px 40px; }
+  .boxes { display: flex; gap: 28px; }
+  .box {
+    position: relative; flex: 1; height: 540px; border-radius: 22px; overflow: hidden;
+    background: #0e0e10; border: 2px solid #26262a;
+  }
+  .tag {
+    position: absolute; top: 18px; left: 18px; z-index: 5;
+    font: 600 22px "Montserrat", sans-serif; color: #e8e8ea;
+    background: rgba(0,0,0,.55); backdrop-filter: blur(6px);
+    padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08);
+  }
+  .box.result .tag { color: var(--orange); }
+  .avatar { position: absolute; inset: 0; }
+  .avatar svg { width: 100%; height: 100%; display: block; }
+  .avatar.dull { filter: brightness(.42) saturate(.35) contrast(.85) blur(3.5px); transform: scale(1.03); }
+  .avatar.vivid { filter: brightness(1.05) saturate(1.25) contrast(1.05); clip-path: inset(0 0 100% 0); }
+
+  .beam {
+    position: absolute; left: -10%; width: 120%; height: 10px; top: -4%; z-index: 4; opacity: 0;
+    background: #fff;
+    box-shadow: 0 0 18px 6px rgba(255,255,255,.9), 0 0 60px 22px rgba(255,200,120,.55), 0 0 140px 50px rgba(255,159,28,.25);
+    border-radius: 999px;
+  }
+  .beam::after { /* rastro de luz */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px;
+    background: linear-gradient(0deg, rgba(255,255,255,.22), transparent);
+  }
+  .flash { position: absolute; inset: 0; z-index: 3; background: radial-gradient(circle at 50% 45%, rgba(255,220,170,.35), transparent 65%); opacity: 0; }
+
+  /* Campo de texto */
+  .file-label { margin: 34px 0 12px 6px; font: 600 22px "Montserrat", sans-serif; color: #8a8a92; display: flex; align-items: center; gap: 10px; }
+  .file-label svg { width: 22px; height: 22px; }
+  .field {
+    height: 96px; border-radius: 20px; background: #0e0e10; border: 2px solid #2a2a2f;
+    display: flex; align-items: center; padding: 0 30px;
+    font: 500 38px "JetBrains Mono", ui-monospace, monospace; color: #fff;
+  }
+  .typed { display: inline-block; overflow: hidden; white-space: nowrap; width: 0; color: var(--orange); }
+  .caret { display: inline-block; width: 4px; height: 44px; background: #fff; margin-left: 4px; opacity: 0; }
+  .send {
+    margin-left: auto; width: 60px; height: 60px; border-radius: 50%; background: #2a2a2f;
+    display: grid; place-items: center;
+  }
+  .send svg { width: 28px; height: 28px; }
+
+  /* ---------- Legenda ---------- */
+  .caption {
+    position: absolute; top: 1640px; left: 0; right: 0; text-align: center;
+    font-weight: 900; font-size: 68px; color: #fff; letter-spacing: -1px; opacity: 0; white-space: nowrap;
+  }
+  .caption::after {
+    content: ""; display: block; margin: 26px auto 0; height: 8px; width: 0; border-radius: 99px; background: var(--orange);
+  }
+
+  /* =========================================================
+     Linha do tempo (6s, loop). 1s ≈ 16.67%
+     ========================================================= */
+  .play .content  { animation: loopFade var(--dur) linear infinite; }
+  .play .title .l1 { animation: titleL1 var(--dur) var(--ease-out) infinite; }
+  .play .title .l2 { animation: titleL2 var(--dur) var(--ease-out) infinite; }
+  .play .window   { animation: windowIn var(--dur) var(--ease-out) infinite; }
+  .play .typed    { animation: typing var(--dur) infinite; }
+  .play .caret    { animation: caret var(--dur) linear infinite; }
+  .play .send     { animation: sendOn var(--dur) var(--ease-out) infinite; }
+  .play .beam     { animation: beam var(--dur) infinite; }
+  .play .vivid    { animation: reveal var(--dur) infinite; }
+  .play .flash    { animation: flash var(--dur) infinite; }
+  .play .caption  { animation: captionIn var(--dur) var(--ease-out) infinite; }
+  .play .caption::after { animation: underline var(--dur) var(--ease-out) infinite; }
+
+  /* fade de saída para loop suave (5.6s → 6s) */
+  @keyframes loopFade { 0%, 93% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* 0s → 1s */
+  @keyframes titleL1 {
+    0%    { opacity: 0; transform: translateY(50px); filter: blur(8px); }
+    13%   { opacity: 1; transform: none; filter: blur(0); }
+    100%  { opacity: 1; transform: none; filter: blur(0); }
+  }
+  @keyframes titleL2 {
+    0%, 3% { opacity: 0; transform: translateY(50px); filter: blur(8px); }
+    16.67% { opacity: 1; transform: none; filter: blur(0); }
+    100%   { opacity: 1; transform: none; filter: blur(0); }
+  }
+  /* 0.8s → 1.8s */
+  @keyframes windowIn {
+    0%, 13.33% { opacity: 0; transform: translateY(80px) scale(.94); }
+    30%        { opacity: 1; transform: none; }
+    100%       { opacity: 1; transform: none; }
+  }
+  /* digitação 2s → 2.75s */
+  @keyframes typing {
+    0%, 33.33% { width: 0; animation-timing-function: steps(13, end); }
+    45.8%      { width: 13ch; }
+    100%       { width: 13ch; }
+  }
+  @keyframes caret {
+    0%, 31%  { opacity: 0; }
+    31.1%, 36% { opacity: 1; }
+    36.1%, 39% { opacity: 1; }
+    48%   { opacity: 1; } 48.1% { opacity: 0; } 52% { opacity: 0; } 52.1% { opacity: 1; }
+    56%   { opacity: 1; } 56.1% { opacity: 0; } 60% { opacity: 0; } 60.1% { opacity: 1; }
+    64%   { opacity: 1; } 64.1% { opacity: 0; } 68% { opacity: 0; } 68.1% { opacity: 1; }
+    72%   { opacity: 1; } 72.1% { opacity: 0; }
+    100%  { opacity: 0; }
+  }
+  @keyframes sendOn {
+    0%, 45.8% { background: #2a2a2f; transform: scale(1); }
+    48%       { background: var(--orange); transform: scale(1.15); }
+    52%, 100% { background: var(--orange); transform: scale(1); }
+  }
+  /* scanner 2.9s → 4.4s */
+  @keyframes beam {
+    0%, 48%  { top: -4%; opacity: 0; }
+    49%      { top: -2%; opacity: 1; animation-timing-function: var(--ease-io); }
+    73%      { top: 102%; opacity: 1; }
+    75%, 100% { top: 104%; opacity: 0; }
+  }
+  @keyframes reveal {
+    0%, 49%  { clip-path: inset(0 0 100% 0); animation-timing-function: var(--ease-io); }
+    73%      { clip-path: inset(0 0 0% 0); }
+    100%     { clip-path: inset(0 0 0% 0); }
+  }
+  @keyframes flash {
+    0%, 71% { opacity: 0; }
+    75%     { opacity: 1; }
+    88%, 100% { opacity: 0; }
+  }
+  /* legenda 4.5s → 5s */
+  @keyframes captionIn {
+    0%, 75% { opacity: 0; transform: translateY(40px); letter-spacing: 2px; }
+    85%     { opacity: 1; transform: none; letter-spacing: -1px; }
+    100%    { opacity: 1; transform: none; letter-spacing: -1px; }
+  }
+  @keyframes underline {
+    0%, 79% { width: 0; }
+    90%, 100% { width: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button id="restart" type="button">↻ Reiniciar Animação</button>
+</div>
+
+<div class="frame" id="frame">
+  <div class="stage play" id="stage">
+    <!-- Avatar reutilizável -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b3550"/>
+          <stop offset="1" stop-color="#151a28"/>
+        </linearGradient>
+        <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3b82f6"/>
+          <stop offset="1" stop-color="#1d4ed8"/>
+        </linearGradient>
+        <radialGradient id="rim" cx=".5" cy=".35" r=".6">
+          <stop offset="0" stop-color="#ffb35c" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <symbol id="face" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
+        <rect width="400" height="520" fill="url(#bgGrad)"/>
+        <circle cx="200" cy="210" r="190" fill="url(#rim)"/>
+        <!-- camiseta -->
+        <path d="M40 520 C50 420 110 380 200 380 C290 380 350 420 360 520 Z" fill="url(#shirt)"/>
+        <path d="M165 382 Q200 420 235 382" fill="none" stroke="#1e40af" stroke-width="8" stroke-linecap="round"/>
+        <!-- pescoço -->
+        <path d="M172 320 L172 385 Q200 405 228 385 L228 320 Z" fill="#e0a37a"/>
+        <!-- orelhas -->
+        <ellipse cx="118" cy="245" rx="16" ry="26" fill="#eab08a"/>
+        <ellipse cx="282" cy="245" rx="16" ry="26" fill="#eab08a"/>
+        <!-- rosto -->
+        <ellipse cx="200" cy="240" rx="84" ry="100" fill="#f2bd95"/>
+        <!-- cabelo curto -->
+        <path d="M112 232 C104 150 150 118 204 118 C262 118 300 150 290 232 C282 196 268 178 246 170 C220 182 170 184 140 172 C124 184 116 204 112 232 Z" fill="#2a1a12"/>
+        <!-- sobrancelhas -->
+        <path d="M150 210 Q168 200 184 208" stroke="#2a1a12" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M216 208 Q232 200 250 210" stroke="#2a1a12" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- olhos -->
+        <ellipse cx="168" cy="236" rx="9" ry="11" fill="#1b1b1f"/>
+        <ellipse cx="232" cy="236" rx="9" ry="11" fill="#1b1b1f"/>
+        <circle cx="171" cy="232" r="3" fill="#fff"/>
+        <circle cx="235" cy="232" r="3" fill="#fff"/>
+        <!-- nariz -->
+        <path d="M200 248 Q194 272 202 278" stroke="#d99b74" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <!-- bochechas -->
+        <ellipse cx="150" cy="275" rx="16" ry="9" fill="#f08a7a" opacity=".35"/>
+        <ellipse cx="250" cy="275" rx="16" ry="9" fill="#f08a7a" opacity=".35"/>
+        <!-- sorriso -->
+        <path d="M176 296 Q200 316 224 296" stroke="#a2493a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </symbol>
+    </svg>
+
+    <div class="content">
+      <h1 class="title">
+        <span class="l1">Conserta a foto,</span>
+        <span class="l2">Mantém o rosto</span>
+      </h1>
+
+      <div class="window">
+        <div class="bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="name">ChatGPT · Editar foto</span>
+          <span class="model">GPT-imagem</span>
+        </div>
+        <div class="body">
+          <div class="boxes">
+            <div class="box before">
+              <span class="tag">antes</span>
+              <div class="avatar dull"><svg><use href="#face"/></svg></div>
+            </div>
+            <div class="box result">
+              <span class="tag">resultado</span>
+              <div class="avatar dull"><svg><use href="#face"/></svg></div>
+              <div class="avatar vivid"><svg><use href="#face"/></svg></div>
+              <div class="flash"></div>
+              <div class="beam"></div>
+            </div>
+          </div>
+
+          <div class="file-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8a8a92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            foto.jpg
+          </div>
+          <div class="field">
+            <span class="typed">/identitylock</span><span class="caret"></span>
+            <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="caption">A IMAGEM SEM DISTORCER</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const frame = document.getElementById('frame');
+  const stage = document.getElementById('stage');
+  const W = 1080, H = 1920, RESERVED = 80;
+
+  function fit() {
+    const s = Math.min((innerHeight - RESERVED) / H, (innerWidth - 24) / W);
+    stage.style.transform = `scale(${s})`;
+    frame.style.width = W * s + 'px';
+    frame.style.height = H * s + 'px';
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  document.getElementById('restart').addEventListener('click', () => {
+    stage.classList.remove('play');
+    void stage.offsetWidth; // força reflow para reiniciar as animações CSS
+    stage.classList.add('play');
+  });
+</script>
+</body>
+</html>

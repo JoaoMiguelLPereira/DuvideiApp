@@ -2,10 +2,12 @@ import { prisma } from "@respondeaki/db";
 
 import type { FeedCommentItem } from "@/lib/social";
 import { getAvatarUrls } from "@/server/avatars";
+import { getBlockedUserIds, isBlockedBetween } from "@/server/blocks";
 import { FeedError } from "@/server/feed";
 import {
   notifyComment,
   notifyLike,
+  notifyReply,
   withdrawLike,
 } from "@/server/notifications";
 
@@ -30,6 +32,9 @@ function rethrow(error: unknown): never {
 
 export async function likePost(postId: string, userId: string): Promise<void> {
   const authorId = await postAuthor(postId);
+  if (await isBlockedBetween(userId, authorId)) {
+    throw new FeedError("Não é possível interagir com esta publicação.", 403);
+  }
   const { count } = await prisma.feedLike
     .createMany({ data: [{ postId, userId }], skipDuplicates: true })
     .catch(rethrow);
@@ -51,25 +56,31 @@ export async function listComments(
   postId: string,
   viewer: Viewer,
 ): Promise<FeedCommentItem[]> {
-  const [authorId, rows] = await Promise.all([
+  const [authorId, blockedIds] = await Promise.all([
     postAuthor(postId),
-    prisma.feedComment.findMany({
-      where: { postId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_COMMENTS,
-      select: {
-        id: true,
-        text: true,
-        createdAt: true,
-        author: { select: { id: true, name: true, handle: true } },
-      },
-    }),
+    getBlockedUserIds(viewer.id),
   ]);
+  const rows = await prisma.feedComment.findMany({
+    where: {
+      postId,
+      ...(blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : {}),
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: MAX_COMMENTS,
+    select: {
+      id: true,
+      parentId: true,
+      text: true,
+      createdAt: true,
+      author: { select: { id: true, name: true, handle: true } },
+    },
+  });
 
   const avatars = await getAvatarUrls(rows.map((row) => row.author.id));
 
   return rows.reverse().map((row) => ({
     id: row.id,
+    parentId: row.parentId,
     text: row.text,
     createdAt: row.createdAt.toISOString(),
     author: {
@@ -85,19 +96,64 @@ export async function listComments(
   }));
 }
 
+/**
+ * Comenta na publicação ou, com `replyToId`, responde um comentário. A
+ * resposta fica sempre presa ao comentário do topo da conversa; quem foi
+ * respondido recebe o aviso "respondeu seu comentário".
+ */
 export async function createComment(
   postId: string,
   userId: string,
   text: string,
+  replyToId?: string,
 ): Promise<void> {
   const authorId = await postAuthor(postId);
+  if (await isBlockedBetween(userId, authorId)) {
+    throw new FeedError("Não é possível comentar nesta publicação.", 403);
+  }
+
+  let parentId: string | null = null;
+  let repliedAuthorId: string | null = null;
+  if (replyToId) {
+    const target = await prisma.feedComment.findFirst({
+      where: { id: replyToId, postId },
+      select: { id: true, parentId: true, authorId: true },
+    });
+    if (!target) {
+      throw new FeedError("Esse comentário foi apagado.", 404);
+    }
+    if (await isBlockedBetween(userId, target.authorId)) {
+      throw new FeedError("Não é possível responder este comentário.", 403);
+    }
+    parentId = target.parentId ?? target.id;
+    repliedAuthorId = target.authorId;
+  }
+
   const comment = await prisma.feedComment
-    .create({ data: { postId, authorId: userId, text }, select: { id: true } })
-    .catch(rethrow);
-  await notifyComment(authorId, userId, postId, comment.id);
+    .create({
+      data: { postId, authorId: userId, text, parentId },
+      select: { id: true },
+    })
+    .catch((error: unknown) => {
+      if ((error as { code?: string }).code === "P2003" && parentId) {
+        throw new FeedError("Esse comentário foi apagado.", 404);
+      }
+      return rethrow(error);
+    });
+
+  if (repliedAuthorId) {
+    await notifyReply(repliedAuthorId, userId, postId, comment.id);
+  }
+  // quem publicou também fica sabendo, a não ser que já tenha sido avisado
+  if (authorId !== repliedAuthorId) {
+    await notifyComment(authorId, userId, postId, comment.id);
+  }
 }
 
-/** Apaga quem escreveu, quem publicou ou um moderador. */
+/**
+ * Apaga quem escreveu, quem publicou ou um moderador. As respostas do
+ * comentário somem junto.
+ */
 export async function deleteComment(
   postId: string,
   commentId: string,

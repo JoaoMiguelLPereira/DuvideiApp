@@ -223,6 +223,7 @@ model User {
   emailCode        EmailCode?
   passwordReset    PasswordReset?
   lessonProgress   LessonProgress[]
+  examSubmissions  ExamSubmission[]
   lessonVideos     LessonVideo[]
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
@@ -239,6 +240,10 @@ model User {
   duelsChallenged  Duel[]                   @relation("DuelChallenger")
   duelsReceived    Duel[]                   @relation("DuelOpponent")
   premiumSubs      PremiumSubscription[]
+  storeSubs        StoreSubscription[]
+  pushDevices      PushDevice[]
+  blocksGiven      UserBlock[]              @relation("BlocksGiven")
+  blocksReceived   UserBlock[]              @relation("BlocksReceived")
   tasksCreated     ModerationTask[]         @relation("ModerationTaskCreator")
   tasksDone        ModerationTask[]         @relation("ModerationTaskDoneBy")
   deletionRequests AccountDeletionRequest[] @relation("DeletionTarget")
@@ -570,14 +575,20 @@ model FeedComment {
   postId    String
   authorId  String
   text      String
+  /// resposta a outro comentário; sempre aponta para o comentário do topo
+  /// da conversa (um nível só, como no Instagram)
+  parentId  String?
   createdAt DateTime @default(now())
 
   post          FeedPost       @relation(fields: [postId], references: [id], onDelete: Cascade)
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent        FeedComment?   @relation("FeedCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       FeedComment[]  @relation("FeedCommentReplies")
   notifications Notification[]
 
   @@index([postId, createdAt])
   @@index([authorId])
+  @@index([parentId])
 }
 
 /// Revisão de um flashcard. Os cartões ficam no código (tirados das aulas),
@@ -1080,6 +1091,83 @@ model PremiumPayment {
 }
 
 // ---------------------------------------------------------------------------
+// Assinaturas pelas lojas (App Store / Google Play via RevenueCat)
+// ---------------------------------------------------------------------------
+
+enum AppStore {
+  APP_STORE
+  PLAY_STORE
+}
+
+enum StoreSubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  REFUNDED
+}
+
+/// Assinatura feita dentro do app, espelhada do RevenueCat. Uma linha por produto.
+model StoreSubscription {
+  id           String                  @id @default(cuid())
+  userId       String
+  store        AppStore
+  productId    String
+  status       StoreSubscriptionStatus @default(ACTIVE)
+  expiresAt    DateTime?
+  /// false quando a pessoa cancelou a renovação na loja (continua valendo até expiresAt)
+  willRenew    Boolean                 @default(true)
+  billingIssue Boolean                 @default(false)
+  isSandbox    Boolean                 @default(false)
+  refundedAt   DateTime?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Dispositivos para notificações push (FCM no Android, APNs no iOS)
+// ---------------------------------------------------------------------------
+
+enum PushPlatform {
+  ANDROID
+  IOS
+}
+
+/// Token nativo de push registrado pelo aplicativo Capacitor.
+model PushDevice {
+  id        String       @id @default(cuid())
+  userId    String
+  platform  PushPlatform
+  token     String       @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Bloqueios entre usuários (UGC / segurança)
+// ---------------------------------------------------------------------------
+
+/// Bloqueio entre usuários: esconde publicações/comentários e impede mensagens/duelos.
+model UserBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlocksGiven", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+// ---------------------------------------------------------------------------
 // Duelos de questões (chamados pelo chat)
 // ---------------------------------------------------------------------------
 
@@ -1141,4 +1229,42 @@ model DuelRound {
   duel Duel @relation(fields: [duelId], references: [id], onDelete: Cascade)
 
   @@id([duelId, number])
+}
+
+// ---------------------------------------------------------------------------
+// Provas anteriores enviadas pelos alunos para a equipe transformar em prova do site
+// ---------------------------------------------------------------------------
+
+enum ExamSubmissionStatus {
+  PENDING
+  IN_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+model ExamSubmission {
+  id           String               @id @default(cuid())
+  userId       String
+  institution  String
+  courseName   String
+  /// matéria do catálogo, quando o aluno escolhe uma
+  courseSlug   String?
+  /// qual prova: "P1 2024.1", "Prova final 2023"
+  examLabel    String
+  hasAnswerKey Boolean
+  notes        String?
+  /// [{ key, name, size, contentType, role: "prova" | "gabarito" }]
+  files        Json
+  status       ExamSubmissionStatus @default(PENDING)
+  /// recado da equipe para o aluno (motivo da recusa, link da prova publicada)
+  adminNote    String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }

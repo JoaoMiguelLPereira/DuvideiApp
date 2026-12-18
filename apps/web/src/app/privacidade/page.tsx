@@ -79,7 +79,10 @@ export default function PrivacidadePage() {
             <strong>CPF ou CNPJ</strong> que você informa no pagamento é
             enviado direto ao Asaas, que o exige para emitir a cobrança; nós
             não o guardamos no nosso banco. Dados de cartão são digitados na
-            página do Asaas e nunca passam por nós.
+            página do Asaas e nunca passam por nós. No aplicativo, as assinaturas
+            são processadas pela App Store (Apple) ou pelo Google Play e
+            confirmadas pelo RevenueCat a partir do identificador da sua conta no{" "}
+            {APP_NAME}, sem que recebamos dados do seu cartão.
           </li>
           <li>
             <strong>Dados técnicos:</strong> o endereço IP é usado na hora, em
@@ -209,10 +212,21 @@ export default function PrivacidadePage() {
             confirmação e os links de redefinição de senha.
           </li>
           <li>
-            <strong>Asaas:</strong> processa os pagamentos do premium e recebe
+            <strong>Asaas:</strong> processa os pagamentos do premium no site e recebe
             nome, e-mail e CPF/CNPJ de quem compra. O Asaas também é
             controlador desses dados para cumprir as próprias obrigações legais
             e segue a política de privacidade dele.
+          </li>
+          <li>
+            <strong>Apple, Google e RevenueCat:</strong> no aplicativo, as
+            assinaturas são cobradas pela App Store ou pelo Google Play. O
+            RevenueCat recebe o identificador da conta no {APP_NAME} e os dados
+            da compra enviados pelas lojas para confirmar a assinatura; o{" "}
+            {APP_NAME} não recebe dados do cartão. Quando você ativa as
+            notificações no celular, guardamos o identificador de envio do
+            aparelho (token push) e usamos o Firebase Cloud Messaging (Google)
+            no Android e o Apple Push Notification service (APNs) no iOS para
+            entregar os avisos.
           </li>
           <li>
             <strong>Google:</strong> autentica quem escolhe “Continuar com

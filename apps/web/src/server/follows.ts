@@ -1,5 +1,6 @@
 import { prisma } from "@respondeaki/db";
 
+import { isBlockedBetween } from "@/server/blocks";
 import { notifyFollow, withdrawFollow } from "@/server/notifications";
 
 export class FollowError extends Error {
@@ -29,6 +30,9 @@ export async function followUser(
   const followingId = await targetId(handle);
   if (followingId === followerId) {
     throw new FollowError("Você não pode seguir a si mesmo.", 422);
+  }
+  if (await isBlockedBetween(followerId, followingId)) {
+    throw new FollowError("Não é possível seguir esta conta.", 403);
   }
 
   const { count } = await prisma.follow.createMany({

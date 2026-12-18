@@ -8,6 +8,8 @@ export type PersonRef = {
 
 export type FeedCommentItem = {
   id: string;
+  /** comentário do topo da conversa; null = comentário direto na publicação */
+  parentId: string | null;
   text: string;
   createdAt: string;
   author: PersonRef;
@@ -16,7 +18,7 @@ export type FeedCommentItem = {
   isOwn: boolean;
 };
 
-export type NotificationType = "LIKE" | "COMMENT" | "FOLLOW";
+export type NotificationType = "LIKE" | "COMMENT" | "REPLY" | "FOLLOW";
 
 export type NotificationItem = {
   id: string;

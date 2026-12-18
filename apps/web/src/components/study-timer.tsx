@@ -13,12 +13,12 @@ import {
   useMounted,
 } from "@/components/lap-ring";
 import {
-  DEFAULT_GOAL_MINUTES,
-  GOAL_OPTIONS,
   formatGoal,
   saveStudyGoal,
+  usePreferredStudyGoal,
   useStudyGoal,
 } from "@/components/study-goal";
+import { StudyGoalPicker } from "@/components/study-goal-picker";
 import { useTauntGuard } from "@/components/study-taunts";
 import { SessionNote } from "@/components/session-note";
 import { SubjectSelect } from "@/components/subject-select";
@@ -60,7 +60,7 @@ export function StudyTimer({
   const [addingSubject, setAddingSubject] = useState(false);
   const [mode, setMode] = useState<"FREE" | "POMODORO">("FREE");
   const [isPublic, setIsPublic] = useState(false);
-  const [goalChoice, setGoalChoice] = useState<number>(DEFAULT_GOAL_MINUTES);
+  const [goalChoice, setGoalChoice] = usePreferredStudyGoal();
   const { guard, dialog } = useTauntGuard();
 
   const subjectName =
@@ -77,14 +77,24 @@ export function StudyTimer({
   const goalLeft = goalSeconds - elapsed;
   const goalDone = goalSeconds > 0 && goalLeft <= 0;
 
-  let clock = formatClock(isPomodoro && active ? shownRemaining : elapsed);
+  let clock = active
+    ? formatClock(isPomodoro ? shownRemaining : elapsed)
+    : mode === "POMODORO"
+      ? formatClock(POMODORO.focus)
+      : goalChoice > 0
+        ? formatClock(goalChoice * 60)
+        : formatClock(0);
   let caption = isPomodoro && active
     ? phase === "focus"
       ? `Ciclo ${Math.min(completedFocus + 1, POMODORO.cyclesBeforeLongBreak)} de ${POMODORO.cyclesBeforeLongBreak}`
       : `${completedFocus} foco(s) concluído(s)`
     : active
       ? `Volta ${lap + 1} · ${Math.floor((elapsed % LAP_SECONDS) / 60)} de 40 min`
-      : "Voltas de 40 min";
+      : mode === "POMODORO"
+        ? "Pomodoro · 25/5/15 min"
+        : goalChoice > 0
+          ? `Alvo: ${formatGoal(goalChoice)}`
+          : "Voltas de 40 min";
   if (active && goalSeconds > 0) {
     clock = goalDone ? `+${formatClock(-goalLeft)}` : formatClock(goalLeft);
     caption = goalDone
@@ -270,18 +280,11 @@ export function StudyTimer({
             </Select>
 
             {mode === "FREE" ? (
-              <Select
-                value={String(goalChoice)}
-                onChange={(event) => setGoalChoice(Number(event.target.value))}
-                className="border-white/15 bg-white/10 text-white"
-                aria-label="Meta de tempo"
-              >
-                {GOAL_OPTIONS.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes === 0 ? "Sem meta de tempo" : `Meta: ${formatGoal(minutes)}`}
-                  </option>
-                ))}
-              </Select>
+              <StudyGoalPicker
+                value={goalChoice}
+                onChange={setGoalChoice}
+                dark
+              />
             ) : null}
 
             <label className="flex items-center gap-2 text-sm text-white/70">

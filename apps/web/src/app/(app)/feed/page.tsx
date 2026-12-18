@@ -13,6 +13,7 @@ import { listFeed, listShareableSessions } from "@/server/feed";
 
 import { FeedCard } from "./feed-card";
 import { FeedComposer } from "./feed-composer";
+import { FriendsRanking } from "./friends-ranking";
 import { PeopleSearch } from "./people-search";
 import { PlusIcon } from "@/components/ui/icons";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Feed" };
 
 type SearchParams = Promise<{
   antes?: string | string[];
+  periodo?: string | string[];
   sessao?: string | string[];
   ver?: string | string[];
 }>;
@@ -39,8 +41,65 @@ export default async function FeedPage({
   const params = await searchParams;
   const cursor = first(params.antes);
   const requestedSession = first(params.sessao);
-  const onlyFollowing = first(params.ver) === "seguindo";
+  const view = first(params.ver);
+  const ranking = view === "ranking";
+  const onlyFollowing = view === "seguindo";
   const base = onlyFollowing ? "/feed?ver=seguindo" : "/feed";
+
+  const header = (
+    <>
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+            Feed
+          </h1>
+          <PeopleSearch />
+        </div>
+        <p className="mt-1 text-sm text-ink-500">
+          {ranking
+            ? "Quem estudou mais entre você e seus amigos."
+            : `Estudos, projetos, pesquisas e dúvidas de quem usa o ${APP_NAME}.`}
+        </p>
+      </div>
+
+      <nav className="flex gap-2" aria-label="Abas do feed">
+        {[
+          {
+            href: "/feed",
+            label: "Todos",
+            active: !onlyFollowing && !ranking,
+          },
+          {
+            href: "/feed?ver=seguindo",
+            label: "Seguindo",
+            active: onlyFollowing,
+          },
+          { href: "/feed?ver=ranking", label: "🏆 Ranking", active: ranking },
+        ].map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={tab.active ? "page" : undefined}
+            className={buttonClass(tab.active ? "primary" : "secondary", "sm")}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+
+  if (ranking) {
+    return (
+      <div className="mx-auto max-w-xl space-y-6">
+        {header}
+        <FriendsRanking
+          userId={user.id}
+          period={first(params.periodo) === "mes" ? "mes" : "semana"}
+        />
+      </div>
+    );
+  }
 
   const [{ items, nextCursor }, sessions] = await Promise.all([
     listFeed({ viewerId: user.id, cursor, onlyFollowing }),
@@ -56,37 +115,7 @@ export default async function FeedPage({
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-            Feed
-          </h1>
-          <PeopleSearch />
-        </div>
-        <p className="mt-1 text-sm text-ink-500">
-          Estudos, projetos, pesquisas e dúvidas de quem usa o {APP_NAME}.
-        </p>
-      </div>
-
-      <nav className="flex gap-2" aria-label="Publicações mostradas">
-        {[
-          { href: "/feed", label: "Todos", active: !onlyFollowing },
-          {
-            href: "/feed?ver=seguindo",
-            label: "Seguindo",
-            active: onlyFollowing,
-          },
-        ].map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={tab.active ? "page" : undefined}
-            className={buttonClass(tab.active ? "primary" : "secondary", "sm")}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      {header}
 
       {cursor ? (
         <Link href={base} className={buttonClass("secondary", "sm")}>

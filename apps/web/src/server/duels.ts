@@ -14,7 +14,9 @@ import {
   type DuelRecord,
   type DuelView,
 } from "@/lib/duels";
+import { isBlockedBetween } from "@/server/blocks";
 import { insertDuelMessage } from "@/server/messages";
+import { sendPushToUser } from "@/server/push";
 
 export class DuelError extends Error {
   constructor(
@@ -441,8 +443,11 @@ export async function createDuel(
   if (running) {
     throw new DuelError("Vocês já têm um duelo em aberto. Terminem esse primeiro.", 409);
   }
+  if (await isBlockedBetween(challengerId, opponent.id)) {
+    throw new DuelError("Não é possível desafiar esta conta.", 403);
+  }
 
-  return prisma.$transaction(async (tx) => {
+  const item = await prisma.$transaction(async (tx) => {
     const duel = await tx.duel.create({
       data: {
         challengerId,
@@ -455,6 +460,23 @@ export async function createDuel(
     });
     return insertDuelMessage(tx, challengerId, opponent.id, duel.id);
   });
+
+  void prisma.user
+    .findUnique({
+      where: { id: challengerId },
+      select: { name: true, handle: true },
+    })
+    .then((challenger) => {
+      if (!challenger) return;
+      return sendPushToUser(opponent.id, {
+        title: "Desafio de duelo!",
+        body: `${challenger.name} chamou você para um duelo de questões.`,
+        href: `/mensagens/${challenger.handle}`,
+      });
+    })
+    .catch(() => undefined);
+
+  return item;
 }
 
 /** Quem foi desafiado aceita (começa a primeira questão) ou recusa. */

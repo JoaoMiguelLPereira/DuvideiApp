@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { MAX_FEED_COMMENT } from "@respondeaki/core";
 
@@ -11,7 +18,9 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { FieldError, Input } from "@/components/ui/form";
 import type { FeedCommentItem } from "@/lib/social";
 import { formatDateTime } from "@/lib/utils";
+import { hapticLight } from "@/lib/haptics";
 import { ReportButton } from "@/components/report-button";
+import { ShareLinkButton } from "@/components/share-link-button";
 
 type Props = {
   postId: string;
@@ -23,6 +32,8 @@ type Props = {
 };
 
 type CommentsResponse = { comments?: FeedCommentItem[]; error?: string } | null;
+
+type ReplyTarget = { id: string; name: string; handle: string };
 
 export function PostActions({
   postId,
@@ -44,11 +55,57 @@ export function PostActions({
   const [sending, setSending] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string>();
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // respostas ficam embaixo do comentário do topo; se o do topo não veio
+  // (bloqueado ou fora da lista), a resposta aparece solta
+  const threads = useMemo(() => {
+    if (!comments) return null;
+    const present = new Set(comments.map((item) => item.id));
+    const replies = new Map<string, FeedCommentItem[]>();
+    const tops: FeedCommentItem[] = [];
+    for (const item of comments) {
+      if (item.parentId && present.has(item.parentId)) {
+        const list = replies.get(item.parentId) ?? [];
+        list.push(item);
+        replies.set(item.parentId, list);
+      } else {
+        tops.push(item);
+      }
+    }
+    return tops.map((top) => ({ top, replies: replies.get(top.id) ?? [] }));
+  }, [comments]);
+
+  function startReply(comment: FeedCommentItem) {
+    setReplyTo({
+      id: comment.id,
+      name: comment.author.name,
+      handle: comment.author.handle,
+    });
+    setError(undefined);
+    const mention = `@${comment.author.handle} `;
+    setText((current) =>
+      current.trim() === "" || /^@\S+\s*$/.test(current) ? mention : current,
+    );
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    });
+  }
+
+  function cancelReply() {
+    setReplyTo(null);
+    setText((current) => (/^@\S+\s*$/.test(current) ? "" : current));
+  }
 
   const url = `/api/feed/${postId}/comments`;
 
   async function toggleLike() {
     const next = !liked;
+    if (next) hapticLight();
     // mostra na hora e desfaz se o servidor recusar
     setLiked(next);
     setLikes((value) => value + (next ? 1 : -1));
@@ -98,7 +155,9 @@ export function PostActions({
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: value }),
+        body: JSON.stringify(
+          replyTo ? { text: value, parentId: replyTo.id } : { text: value },
+        ),
       });
       const data = (await response.json().catch(() => null)) as CommentsResponse;
       if (!response.ok || !data?.comments) {
@@ -107,6 +166,7 @@ export function PostActions({
       show(data.comments);
       setLoadFailed(false);
       setText("");
+      setReplyTo(null);
     } catch (cause) {
       setError(
         cause instanceof TypeError
@@ -124,8 +184,18 @@ export function PostActions({
     try {
       const response = await fetch(`${url}/${commentId}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
-      setComments((items) => items?.filter((item) => item.id !== commentId) ?? null);
-      setCommentCount((count) => Math.max(0, count - 1));
+      // as respostas do comentário são apagadas junto
+      const gone =
+        1 +
+        (comments?.filter((item) => item.parentId === commentId).length ?? 0);
+      setComments(
+        (items) =>
+          items?.filter(
+            (item) => item.id !== commentId && item.parentId !== commentId,
+          ) ?? null,
+      );
+      setCommentCount((count) => Math.max(0, count - gone));
+      if (replyTo?.id === commentId) cancelReply();
     } catch {
       setError("Não foi possível apagar o comentário.");
     } finally {
@@ -159,6 +229,10 @@ export function PostActions({
             ? "Comentar"
             : `${commentCount} ${commentCount === 1 ? "comentário" : "comentários"}`}
         </Button>
+        <ShareLinkButton
+          path={`/feed/${postId}`}
+          title="Publicação no Fokar"
+        />
       </div>
 
       {open ? (
@@ -176,57 +250,65 @@ export function PostActions({
             </p>
           ) : comments === null ? (
             <p className="text-sm text-ink-400">Carregando comentários...</p>
-          ) : comments.length === 0 ? (
+          ) : !threads || threads.length === 0 ? (
             <p className="text-sm text-ink-400">Nenhum comentário ainda.</p>
           ) : (
             <ul className="space-y-3">
-              {comments.map((comment) => (
-                <li key={comment.id} className="flex items-start gap-2.5">
-                  <Avatar
-                    src={comment.author.avatarUrl}
-                    name={comment.author.name}
-                    className="size-8 rounded-lg text-xs"
+              {threads.map(({ top, replies }) => (
+                <li key={top.id} className="space-y-3">
+                  <CommentRow
+                    comment={top}
+                    removing={removing === top.id}
+                    onReply={() => startReply(top)}
+                    onRemove={() => void remove(top.id)}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-ink-400">
-                      <Link
-                        href={`/u/${comment.author.handle}`}
-                        className="font-medium text-ink-900 hover:text-link-700"
-                      >
-                        {comment.author.name}
-                      </Link>{" "}
-                      · {formatDateTime(comment.createdAt)}
-                    </p>
-                    <p className="whitespace-pre-line break-words text-sm text-ink-700">
-                      {comment.text}
-                    </p>
-                    {comment.isOwn ? null : (
-                      <ReportButton targetType="FEED_COMMENT" targetId={comment.id} className="mt-0.5" />
-                    )}
-                  </div>
-                  {comment.canDelete ? (
-                    <ConfirmButton
-                      size="xs"
-                      variant="ghost"
-                      className="shrink-0"
-                      disabled={removing === comment.id}
-                      confirmLabel="Apagar mesmo?"
-                      onConfirm={() => void remove(comment.id)}
-                    >
-                      {removing === comment.id ? "Apagando..." : "Apagar"}
-                    </ConfirmButton>
+                  {replies.length > 0 ? (
+                    <ul className="ml-10 space-y-3 border-l-2 border-ink-100 pl-3">
+                      {replies.map((reply) => (
+                        <li key={reply.id}>
+                          <CommentRow
+                            comment={reply}
+                            small
+                            removing={removing === reply.id}
+                            onReply={() => startReply(reply)}
+                            onRemove={() => void remove(reply.id)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
                   ) : null}
                 </li>
               ))}
             </ul>
           )}
 
+          {replyTo ? (
+            <p className="-mb-2 flex items-center justify-between gap-2 rounded-lg bg-ink-50 px-3 py-1.5 text-xs text-ink-500">
+              <span className="truncate">
+                Respondendo a{" "}
+                <span className="font-medium text-ink-900">{replyTo.name}</span>
+              </span>
+              <button
+                type="button"
+                className="shrink-0 font-medium text-link-700 hover:underline"
+                onClick={cancelReply}
+              >
+                Cancelar
+              </button>
+            </p>
+          ) : null}
+
           <form onSubmit={(event) => void send(event)} className="flex gap-2">
             <Input
+              ref={inputRef}
               value={text}
               maxLength={MAX_FEED_COMMENT}
-              placeholder="Escreva um comentário"
-              aria-label="Escreva um comentário"
+              placeholder={
+                replyTo ? `Responder ${replyTo.name.split(" ")[0]}` : "Escreva um comentário"
+              }
+              aria-label={
+                replyTo ? `Responder ${replyTo.name}` : "Escreva um comentário"
+              }
               onChange={(event) => setText(event.target.value)}
             />
             <Button type="submit" disabled={sending || !text.trim()}>
@@ -237,6 +319,85 @@ export function PostActions({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function CommentRow({
+  comment,
+  small = false,
+  removing,
+  onReply,
+  onRemove,
+}: {
+  comment: FeedCommentItem;
+  small?: boolean;
+  removing: boolean;
+  onReply: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <Avatar
+        src={comment.author.avatarUrl}
+        name={comment.author.name}
+        className={small ? "size-7 rounded-lg text-[10px]" : "size-8 rounded-lg text-xs"}
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-ink-400">
+          <Link
+            href={`/u/${comment.author.handle}`}
+            className="font-medium text-ink-900 hover:text-link-700"
+          >
+            {comment.author.name}
+          </Link>{" "}
+          · {formatDateTime(comment.createdAt)}
+        </p>
+        <p className="whitespace-pre-line break-words text-sm text-ink-700">
+          <CommentText text={comment.text} />
+        </p>
+        <div className="mt-0.5 flex items-center gap-3">
+          <button
+            type="button"
+            className="text-xs font-medium text-ink-500 hover:text-link-700"
+            onClick={onReply}
+          >
+            Responder
+          </button>
+          {comment.isOwn ? null : (
+            <ReportButton targetType="FEED_COMMENT" targetId={comment.id} />
+          )}
+        </div>
+      </div>
+      {comment.canDelete ? (
+        <ConfirmButton
+          size="xs"
+          variant="ghost"
+          className="shrink-0"
+          disabled={removing}
+          confirmLabel="Apagar mesmo?"
+          onConfirm={onRemove}
+        >
+          {removing ? "Apagando..." : "Apagar"}
+        </ConfirmButton>
+      ) : null}
+    </div>
+  );
+}
+
+/** O @ do começo de uma resposta vira link para o perfil. */
+function CommentText({ text }: { text: string }) {
+  const match = /^@([a-z0-9._]+)(\s)/i.exec(text);
+  if (!match) return <>{text}</>;
+  return (
+    <>
+      <Link
+        href={`/u/${match[1]}`}
+        className="font-medium text-link-700 hover:underline"
+      >
+        @{match[1]}
+      </Link>
+      {text.slice(match[1].length + 1)}
+    </>
   );
 }
 

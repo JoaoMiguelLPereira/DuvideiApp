@@ -4,48 +4,6 @@ const r = String.raw;
 
 /** Transformada de Laplace: mais explicação nas aulas que já têm 20 exercícios. */
 export const LAPLACE: Record<string, Reforco> = {
-  "calculo-de-transformadas-de-funcoes-1": {
-    after: [
-      {
-        id: "pela-definicao",
-        title: "Calculando pela definição, com calma",
-        blocks: [
-          {
-            type: "text",
-            text: r`A transformada troca uma função do tempo, $f(t)$, por uma função de $s$: $F(s)=\int_0^\infty e^{-st}f(t)\,dt$. É uma integral imprópria: calcule de $0$ a $b$ e depois faça $b\to\infty$. Ela só existe para os $s$ em que esse limite é finito.`,
-          },
-          {
-            type: "example",
-            statement: r`Calcule $\mathcal L\{e^{at}\}$ pela definição.`,
-            steps: [
-              r`$\int_0^b e^{-st}e^{at}\,dt=\int_0^b e^{-(s-a)t}\,dt=\dfrac{1-e^{-(s-a)b}}{s-a}$.`,
-              r`Se $s>a$, $e^{-(s-a)b}\to0$ quando $b\to\infty$; se $s\le a$, a integral diverge.`,
-            ],
-            answer: r`$\mathcal L\{e^{at}\}=\dfrac{1}{s-a}$, para $s>a$`,
-          },
-          {
-            type: "formula",
-            title: "Quando a transformada existe",
-            text: r`Se $f$ é contínua por partes e de **ordem exponencial** ($|f(t)|\le Me^{ct}$ para $t$ grande), então $F(s)$ existe para $s>c$. Por isso $\mathcal L\{e^{t^2}\}$ não existe: $e^{t^2}$ cresce mais rápido que qualquer $e^{ct}$.`,
-          },
-          {
-            type: "list",
-            items: [
-              r`$\mathcal L\{1\}=\dfrac1s$, $\quad\mathcal L\{t^n\}=\dfrac{n!}{s^{n+1}}$, $\quad\mathcal L\{e^{at}\}=\dfrac1{s-a}$`,
-              r`$\mathcal L\{\sen bt\}=\dfrac{b}{s^2+b^2}$, $\quad\mathcal L\{\cos bt\}=\dfrac{s}{s^2+b^2}$`,
-              r`$\mathcal L\{\senh bt\}=\dfrac{b}{s^2-b^2}$, $\quad\mathcal L\{\cosh bt\}=\dfrac{s}{s^2-b^2}$`,
-              r`Linearidade: $\mathcal L\{\alpha f+\beta g\}=\alpha F+\beta G$. Mas $\mathcal L\{fg\}\neq FG$!`,
-            ],
-          },
-          {
-            type: "warning",
-            text: r`Para potências de seno e cosseno, linearize antes: $\cos^2t=\frac{1+\cos2t}2$ e $\sen t\cos t=\frac{\sen2t}2$. Não existe regra de produto direta.`,
-          },
-        ],
-      },
-    ],
-  },
-
   "calculo-de-transformadas-de-funcoes-2": {
     after: [
       {

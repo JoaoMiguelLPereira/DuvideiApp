@@ -19,26 +19,83 @@ export const funcoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma função é uma regra que pega um número de entrada $x$ e devolve **um único** número de saída, chamado $f(x)$. Pense em uma máquina: a mesma entrada dá sempre a mesma saída.`,
+          text: r`Todo o Cálculo — limites, derivadas e integrais — existe para estudar como uma grandeza varia quando outra muda. A ferramenta matemática que descreve essa relação é a **função**: uma regra que recebe um número de entrada $x$ e devolve **um único** número de saída, chamado $f(x)$.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense numa máquina de refrigerante",
+          text: r`Imagine que cada número $x$ é um botão na máquina e $f(x)$ é a lata que cai. Botões diferentes podem até dar o mesmo sabor (por exemplo, em $f(x)=x^2$, tanto $x=2$ quanto $x=-2$ devolvem $4$), mas o **mesmo botão** $x$ nunca pode sortear duas saídas diferentes ao mesmo tempo.`,
         },
         {
           type: "text",
-          text: r`O conjunto de entradas permitidas é o **domínio**. O conjunto de saídas que realmente aparecem é a **imagem**. No gráfico, isso vira um teste rápido: se alguma reta vertical corta a curva duas vezes, a curva não é gráfico de função, porque um mesmo $x$ teria duas saídas.`,
+          text: r`Chamamos de **domínio** o conjunto de todas as entradas $x$ permitidas pela regra, e de **imagem** o conjunto das saídas $f(x)$ que realmente aparecem. No gráfico, a regra da "saída única" vira o **teste da reta vertical**: se qualquer reta vertical cortar a curva em dois ou mais pontos, aquele desenho **não** é o gráfico de uma função $y=f(x)$.`,
         },
         {
-          type: "formula",
-          title: "Três perguntas para achar o domínio",
-          text: r`Tem denominador? Ele não pode ser zero. Tem raiz de índice par? O que está dentro não pode ser negativo. Tem logaritmo? O que está dentro precisa ser positivo.`,
+          type: "recipe",
+          title: "Como encontrar o domínio na prática",
+          steps: [
+            r`**Olhe para os denominadores:** nunca se pode dividir por zero, então exija $\text{denominador}\ne 0$.`,
+            r`**Olhe para as raízes de índice par** ($\sqrt{\phantom{x}}, \sqrt[4]{\phantom{x}}$): nos números reais, o que está dentro não pode ser negativo, logo $\text{radicando}\ge 0$. *(Raízes ímpares, como $\sqrt[3]{x}$, aceitam qualquer real!)*`,
+            r`**Olhe para os logaritmos** ($\ln, \log$): o que está dentro precisa ser estritamente positivo, ou seja, $\text{logaritmando}>0$.`,
+            r`**Faça a interseção:** se houver mais de uma restrição ao mesmo tempo, o domínio é formado pelos valores de $x$ que respeitam **todas** as condições juntas.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Precisa restringir vs. Vale para todo real",
+          left: {
+            label: "Aceita qualquer real (sem trava)",
+            tone: "good",
+            items: [
+              r`Polinômios ($x^3-4x+1$), módulo ($|x|$) e raízes ímpares ($\sqrt[3]{x}$).`,
+              r`Exponenciais ($e^x, 2^x$) e funções $\sen x$, $\cos x$.`,
+            ],
+          },
+          right: {
+            label: "Exige checar domínio",
+            tone: "bad",
+            items: [
+              r`Frações: $\dfrac{1}{x-2}$ exige $x\ne 2$.`,
+              r`Raízes pares: $\sqrt{x-1}$ exige $x\ge 1$.`,
+              r`Logaritmos: $\ln(x+3)$ exige $x>-3$.`,
+            ],
+          },
         },
         {
           type: "example",
+          title: "Exemplo guiado 1 — Domínio com raiz e denominador juntos",
+          open: true,
           statement: r`Qual é o domínio de $f(x)=\dfrac{\sqrt{x-2}}{x^2-9}$?`,
+          understand: r`A função combina duas travas ao mesmo tempo: uma raiz quadrada no numerador e um polinômio no denominador. Vamos resolver cada restrição separadamente e depois juntar as duas na reta real.`,
           steps: [
-            r`Pela raiz: $x-2\ge 0$, ou seja, $x\ge 2$.`,
-            r`Pelo denominador: $x^2-9\ne 0$, ou seja, $x\ne 3$ e $x\ne -3$.`,
-            r`Como já exigimos $x\ge 2$, o $-3$ está fora de qualquer jeito. Só falta tirar o $3$.`,
+            r`**Condição da raiz quadrada:** o que está dentro precisa ser maior ou igual a zero: $$x-2\ge 0 \implies x\ge 2.$$`,
+            r`**Condição do denominador:** não podemos zerar o denominador: $$x^2-9\ne 0 \implies (x-3)(x+3)\ne 0 \implies x\ne 3 \;\text{ e }\; x\ne -3.$$`,
+            r`**Faça a interseção das condições:** como já exigimos $x\ge 2$, o número $-3$ já está fora naturalmente. Dentro do intervalo $[2,+\infty)$, o único valor proibido é $x=3$, que precisa ser retirado.`,
           ],
           answer: r`$[2,3)\cup(3,+\infty)$`,
+          pitfalls: [
+            r`Confundir com $g(x)=\dfrac{1}{\sqrt{x-2}}$: quando a raiz está **no denominador**, o radicando não pode ser zero, então a exigência fica mais forte ($x-2>0$, sem o igual).`,
+          ],
+          takeaway: r`Liste todas as travas uma a uma antes de juntar; um rascunho da reta real evita errar colchetes e parênteses.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é o domínio de $g(x)=\dfrac{1}{\sqrt{4-x}}$?`,
+          options: [
+            {
+              label: r`$x \le 4$`,
+              feedback: r`Quase: $x=4$ satisfaz a raiz ($\sqrt{0}=0$), mas zera o denominador! Como não dá para dividir por zero, o $4$ precisa ficar fora.`,
+            },
+            {
+              label: r`$x < 4$`,
+              correct: true,
+              feedback: r`Exato! Pela raiz exigimos $4-x\ge 0$ e pelo denominador exigimos $4-x\ne 0$. Juntando as duas coisas, $4-x>0 \iff x<4$.`,
+            },
+            {
+              label: r`$x > 4$`,
+              feedback: r`Cuidado: se você testar $x=5$, aparece $\sqrt{4-5}=\sqrt{-1}$, que não existe nos números reais.`,
+            },
+          ],
         },
       ],
     },
@@ -48,12 +105,17 @@ export const funcoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Você não precisa montar tabela para cada gráfico. Basta conhecer alguns formatos, como $x^2$, $|x|$, $\sqrt{x}$ e $\frac1x$, e saber movê-los.`,
+          text: r`Você não precisa montar tabela de pontos toda vez que quiser enxergar um gráfico. No Cálculo, o caminho mais rápido é conhecer alguns formatos básicos — como $x^2$, $x^3$, $|x|$, $\sqrt{x}$ e $\dfrac{1}{x}$ — e saber deslocá-los ou espelhá-los.`,
         },
         {
           type: "formula",
-          title: "Movendo um gráfico (com c > 0)",
-          text: r`$f(x)+c$ sobe $c$. $f(x)-c$ desce $c$. $f(x-c)$ vai $c$ para a **direita**. $f(x+c)$ vai $c$ para a **esquerda**. $-f(x)$ espelha no eixo $x$. $f(-x)$ espelha no eixo $y$.`,
+          title: "Mapa das transformações (para c > 0)",
+          text: r`$$\begin{array}{c|c}\text{Operação}&\text{Efeito no gráfico de }y=f(x)\\\hline f(x)+c&\text{Sobe }c\text{ unidades}\\ f(x)-c&\text{Desce }c\text{ unidades}\\ f(x-c)&\text{Vai }c\text{ unidades para a }\mathbf{direita}\\ f(x+c)&\text{Vai }c\text{ unidades para a }\mathbf{esquerda}\\ -f(x)&\text{Espelha no eixo }x\text{ (vira de cabeça para baixo)}\\ f(-x)&\text{Espelha no eixo }y\text{ (troca esquerda e direita)}\end{array}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que fora é direto e dentro parece ao contrário?",
+          text: r`Quando você soma $+c$ **fora** da função ($f(x)+c$), está somando diretamente na altura $y$, então o gráfico sobe. Quando mexe **dentro** do parêntese ($f(x-2)$), está mudando o que entra na conta: para a máquina receber $0$ e produzir o vértice, agora você precisa plugar $x=2$. É por isso que o vértice anda $2$ unidades para a **direita**.`,
         },
         {
           type: "plot",
@@ -70,18 +132,43 @@ export const funcoes: Lesson = {
           },
         },
         {
+          type: "compare",
+          title: "Mexer fora vs. Mexer dentro",
+          left: {
+            label: "Fora de f(x) → altera o eixo y",
+            tone: "neutral",
+            items: [
+              r`O efeito segue o sinal: $+c$ sobe, $-c$ desce.`,
+              r`Sinal de menos na frente ($-f(x)$) inverte a altura $y\mapsto -y$.`,
+            ],
+          },
+          right: {
+            label: "Dentro de f(⋯) → altera o eixo x",
+            tone: "neutral",
+            items: [
+              r`O deslocamento tem sinal trocado: $x-c$ vai para a direita, $x+c$ vai para a esquerda.`,
+              r`Sinal de menos dentro ($f(-x)$) inverte o lado $x\mapsto -x$.`,
+            ],
+          },
+        },
+        {
           type: "warning",
-          text: r`Dentro do parêntese, tudo parece ao contrário: $f(x-2)$ anda para a direita. O motivo é que o $x$ precisa ser $2$ unidades maior para chegar ao mesmo valor de antes.`,
+          text: r`Na dúvida se foi para a esquerda ou para a direita, **teste o ponto-chave**: em $y=(x-2)^2-1$, basta perguntar *"qual $x$ zera o parêntese?"*. Dá $x=2$, então o vértice foi para $(2,-1)$.`,
         },
         {
           type: "example",
+          title: "Exemplo guiado 2 — Descrevendo o gráfico passo a passo",
+          open: true,
           statement: r`Descreva o gráfico de $y=3-|x+1|$ e ache onde ele corta o eixo $x$.`,
+          understand: r`Partimos da função-mãe $y=|x|$ (um V com ponta na origem) e aplicamos as transformações de dentro para fora: deslocamento horizontal, reflexão vertical e, por último, deslocamento vertical.`,
           steps: [
-            r`Comece de $|x|$, que é um V com ponta na origem.`,
-            r`$|x+1|$ leva a ponta para $x=-1$. O sinal de menos vira o V de cabeça para baixo. Somar $3$ sobe tudo: a ponta fica em $(-1,3)$.`,
-            r`Corte com o eixo $x$: $|x+1|=3$ dá $x+1=3$ ou $x+1=-3$.`,
+            r`**Desloque na horizontal:** em $|x+1|$, o $+1$ dentro do módulo leva a ponta $1$ unidade para a esquerda, para $(-1,0)$.`,
+            r`**Espelhe e suba:** o sinal de menos em $-|x+1|$ vira o V de cabeça para baixo; depois, somar $3$ em $3-|x+1|$ sobe o gráfico inteiro $3$ unidades. A ponta termina em $(-1,3)$.`,
+            r`**Ache os cortes com o eixo $x$:** o gráfico corta o eixo $x$ quando $y=0$, ou seja, $$3-|x+1|=0 \iff |x+1|=3.$$`,
+            r`**Resolva a equação modular:** se o módulo vale $3$, o que está dentro pode ser $3$ ou $-3$: $$x+1=3 \implies x=2 \qquad\text{ou}\qquad x+1=-3 \implies x=-4.$$`,
           ],
-          answer: r`V invertido com ponta em $(-1,3)$; corta o eixo em $x=2$ e $x=-4$`,
+          answer: r`V invertido com ponta em $(-1,3)$; corta o eixo $x$ em $x=2$ e $x=-4$`,
+          takeaway: r`Leia sempre de dentro para fora: primeiro o que está colado no $x$, depois o sinal e a soma de fora.`,
         },
       ],
     },
@@ -91,26 +178,62 @@ export const funcoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Compor é ligar duas máquinas em sequência: a saída de uma vira a entrada da outra. Em $f(g(x))$, a $g$ trabalha primeiro.`,
+          text: r`Compor funções significa ligar duas regras em sequência, usando a saída da primeira como entrada da segunda. Escrevemos $(f\circ g)(x)=f(g(x))$.`,
+        },
+        {
+          type: "intuition",
+          title: "Linha de montagem",
+          text: r`Imagine duas máquinas em série: o número $x$ entra primeiro na máquina de dentro ($g$), que entrega $g(x)$; esse resultado passa direto para a máquina de fora ($f$), que produz $f(g(x))$. Se você inverter a ordem das máquinas, o resultado quase sempre muda.`,
         },
         {
           type: "formula",
-          title: "Domínio da composta",
-          text: r`$x$ precisa estar no domínio de $g$, **e** $g(x)$ precisa estar no domínio de $f$. Confira as duas condições antes de simplificar.`,
+          title: "Domínio da função composta f(g(x))",
+          text: r`$$\text{Dom}(f\circ g)=\{x\in\text{Dom}(g)\mid g(x)\in\text{Dom}(f)\}$$ Para que $f(g(x))$ exista, $x$ precisa passar por **duas peneiras**: primeiro estar no domínio de $g$, e depois $g(x)$ precisa estar no domínio de $f$.`,
+        },
+        {
+          type: "warning",
+          text: r`**Nunca calcule o domínio só depois de simplificar!** Ao cancelar raízes ou frações, você pode esconder uma restrição que já barrava a entrada logo na primeira função $g$.`,
         },
         {
           type: "example",
+          title: "Exemplo guiado 3 — Montando compostas nos dois sentidos",
+          open: true,
           statement: r`Com $f(x)=\sqrt{x}$ e $g(x)=1-x^2$, calcule $f(g(x))$ e $g(f(x))$, com os domínios.`,
+          understand: r`Vamos calcular as duas ordens de composição e conferir o domínio de cada uma respeitando tanto a função de dentro quanto a função de fora.`,
           steps: [
-            r`$f(g(x))=\sqrt{1-x^2}$. A raiz exige $1-x^2\ge 0$, isto é, $-1\le x\le 1$.`,
-            r`$g(f(x))=1-(\sqrt{x})^2=1-x$. Parece valer sempre, mas a $f$ só aceita $x\ge 0$.`,
-            r`Repare que a ordem importa: as duas compostas são diferentes.`,
+            r`**Calcule $f(g(x))$:** colocamos $g(x)=1-x^2$ no lugar de $x$ em $f(x)=\sqrt{x}$, ficando $f(g(x))=\sqrt{1-x^2}$.`,
+            r`**Domínio de $f(g(x))$:** a função de dentro $g$ é um polinômio (aceita qualquer $x\in\mathbb R$), mas a de fora $f$ exige radicando não negativo: $$1-x^2\ge 0 \iff x^2\le 1 \iff -1\le x\le 1.$$`,
+            r`**Calcule $g(f(x))$:** agora $f(x)=\sqrt{x}$ entra no lugar de $x$ em $g(x)=1-x^2$: $$g(f(x))=1-(\sqrt{x})^2=1-x.$$`,
+            r`**Domínio de $g(f(x))$:** cuidado! A fórmula final $1-x$ parece aceitar qualquer real, mas o número $x$ entra **primeiro** em $f(x)=\sqrt{x}$, que só aceita $x\ge 0$. Logo, o domínio é $[0,+\infty)$.`,
           ],
           answer: r`$f(g(x))=\sqrt{1-x^2}$ em $[-1,1]$; $g(f(x))=1-x$ em $[0,+\infty)$`,
+          pitfalls: [
+            r`Achar que o domínio de $g(f(x))=1-x$ é $\mathbb R$ só porque a raiz sumiu ao elevar ao quadrado.`,
+          ],
+          takeaway: r`A ordem importa: $f(g(x))$ e $g(f(x))$ têm expressões diferentes e domínios diferentes.`,
         },
         {
           type: "text",
-          text: r`Saber **desmontar** uma composta é o que mais vai ajudar nas derivadas. Por exemplo, $\sen(x^3)$ é a função seno aplicada em $x^3$.`,
+          text: r`Mais adiante no curso, ao aplicar a **Regra da Cadeia** nas derivadas, você vai precisar fazer o caminho inverso: olhar para uma função pronta e **desmontá-la** em camada de fora e camada de dentro. Por exemplo, $\sen(x^3)$ é a função de fora $f(u)=\sen u$ aplicada na função de dentro $g(x)=x^3$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $f(x)=x^2$ e $g(x)=\sqrt{x-3}$, qual é o domínio de $f(g(x))=(\sqrt{x-3})^2=x-3$?`,
+          options: [
+            {
+              label: r`Todos os reais ($\mathbb R$), porque $(\sqrt{x-3})^2=x-3$`,
+              feedback: r`Armadilha! Se você tentar $x=0$, o primeiro passo já trava em $g(0)=\sqrt{-3}$, que não existe nos reais. Só podemos simplificar dentro do domínio original de $g$.`,
+            },
+            {
+              label: r`$[3,+\infty)$`,
+              correct: true,
+              feedback: r`Perfeito! O $x$ precisa primeiro sobreviver à máquina $g(x)=\sqrt{x-3}$, que exige $x-3\ge 0$, ou seja, $x\ge 3$.`,
+            },
+            {
+              label: r`$(3,+\infty)$`,
+              feedback: r`O número $3$ entra normalmente: $g(3)=\sqrt{0}=0$ e $f(0)=0^2=0$. Não há divisão por zero para excluir o $3$.`,
+            },
+          ],
         },
       ],
     },
@@ -120,11 +243,25 @@ export const funcoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A inversa $f^{-1}$ desfaz o que a $f$ fez. Ela só existe se saídas iguais vierem de entradas iguais, o que se chama função **injetora**. Para calcular, escreva $y=f(x)$, isole $x$ e troque as letras.`,
+          text: r`A **função inversa** $f^{-1}$ faz exatamente o caminho contrário de $f$: se $f$ transforma $a$ em $b$, então $f^{-1}$ pega $b$ e devolve $a$. Em equações, ela serve para "desfazer" uma operação aplicada em $x$.`,
+        },
+        {
+          type: "intuition",
+          title: "Quando uma função tem volta?",
+          text: r`Só dá para voltar com segurança se cada saída vier de **uma única** entrada (isso se chama função **injetora**). Em $f(x)=x^2$, por exemplo, tanto $2$ quanto $-2$ dão $4$; olhando só para o $4$, você não sabe de qual entrada ele veio. No gráfico, basta passar o **teste da reta horizontal**: se nenhuma reta horizontal cortar a curva duas vezes, a função é injetora e tem inversa.`,
+        },
+        {
+          type: "recipe",
+          title: "Como achar a inversa f⁻¹(x)",
+          steps: [
+            r`Escreva $y=f(x)$ (anotando eventuais restrições de $y$).`,
+            r`Use álgebra para **isolar $x$** em termos de $y$.`,
+            r`Troque as letras $x$ e $y$ de lugar para escrever $y=f^{-1}(x)$. A imagem de $f$ vira o domínio de $f^{-1}$.`,
+          ],
         },
         {
           type: "text",
-          text: r`O logaritmo natural é a inversa da exponencial: $\ln x$ responde "a que expoente elevo $e$ para dar $x$?". Por isso os dois gráficos são espelhados na reta $y=x$.`,
+          text: r`O par de inversas mais importante do Cálculo é formado por $e^x$ e pelo **logaritmo natural** $\ln x$. A expressão $\ln x$ responde à pergunta: *"a que expoente devo elevar o número $e$ para dar $x$?"*. Como a inversa apenas troca as coordenadas $(x,y)\leftrightarrow(y,x)$, os gráficos de $e^x$ e $\ln x$ são espelhados na reta $y=x$.`,
         },
         {
           type: "plot",
@@ -142,22 +279,67 @@ export const funcoes: Lesson = {
         },
         {
           type: "formula",
-          title: "Regras do logaritmo (a, b > 0)",
-          text: r`$$\ln(ab)=\ln a+\ln b\qquad \ln\frac ab=\ln a-\ln b\qquad \ln a^{p}=p\ln a$$ $$e^{\ln a}=a\qquad \ln e^{x}=x$$`,
+          title: "Propriedades essenciais do logaritmo (com a, b > 0)",
+          text: r`$$\ln(ab)=\ln a+\ln b\qquad \ln\!\left(\frac{a}{b}\right)=\ln a-\ln b\qquad \ln(a^{p})=p\ln a$$ $$e^{\ln a}=a\qquad \ln(e^{x})=x$$ As duas últimas mostram o cancelamento mútuo: aplicar $\ln$ desfaz $e^{(\cdot)}$, e aplicar $e^{(\cdot)}$ desfaz $\ln$.`,
+        },
+        {
+          type: "compare",
+          title: "Regras verdadeiras vs. Erros clássicos com ln",
+          left: {
+            label: "Pode usar sempre (a, b > 0)",
+            tone: "good",
+            items: [
+              r`Produto vira soma: $\ln(ab)=\ln a+\ln b$.`,
+              r`Quociente vira subtração: $\ln(a/b)=\ln a-\ln b$.`,
+              r`Expoente cai multiplicando: $\ln(a^p)=p\ln a$.`,
+            ],
+          },
+          right: {
+            label: "Proibido (não existe)",
+            tone: "bad",
+            items: [
+              r`**NÃO** distribui na soma: $\ln(a+b)\ne\ln a+\ln b$.`,
+              r`Divisão de logs não é log da diferença: $\dfrac{\ln a}{\ln b}\ne\ln(a-b)$.`,
+              r`Não existe $\ln(0)$ nem $\ln$ de número negativo nos reais.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`Não existe regra para o logaritmo da soma: $\ln(a+b)$ **não** é $\ln a+\ln b$.`,
+          text: r`Não confunda a notação! Em funções, $f^{-1}(x)$ indica a **função inversa**, e **não** a potência $\dfrac{1}{f(x)}$. Por exemplo, a inversa de $e^x$ é $\ln x$, e não $e^{-x}$.`,
         },
         {
           type: "example",
+          title: "Exemplo guiado 4 — Calculando a inversa passo a passo",
+          open: true,
           statement: r`Ache a inversa de $f(x)=e^{2x}+1$.`,
+          understand: r`Queremos desfazer as operações na ordem contrária à da expressão: primeiro tirar o $+1$, depois desfazer a exponencial usando $\ln$, e por último dividir por $2$.`,
           steps: [
-            r`Escreva $y=e^{2x}+1$ e isole a exponencial: $e^{2x}=y-1$. Isso só é possível com $y>1$.`,
-            r`Aplique o logaritmo dos dois lados: $2x=\ln(y-1)$.`,
-            r`Divida por $2$ e troque as letras.`,
+            r`**Escreva $y=f(x)$ e isole a exponencial:** subtraia $1$ dos dois lados em $y=e^{2x}+1$: $$e^{2x}=y-1.$$ Como uma exponencial é sempre positiva ($e^{2x}>0$), essa igualdade só é possível para $y-1>0$, isto é, $y>1$.`,
+            r`**Aplique o logaritmo natural dos dois lados:** usando $\ln(e^u)=u$: $$\ln(e^{2x})=\ln(y-1) \implies 2x=\ln(y-1).$$`,
+            r`**Isole $x$ e troque as letras:** dividindo por $2$, temos $x=\dfrac{1}{2}\ln(y-1)$. Trocando $x$ e $y$ de lugar, chegamos à fórmula de $f^{-1}(x)$.`,
           ],
           answer: r`$f^{-1}(x)=\frac12\ln(x-1)$, com $x>1$`,
+          takeaway: r`A restrição encontrada ao isolar a exponencial ($y>1$) dá exatamente o domínio da função inversa ($x>1$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é o valor de $\ln(e^5)-e^{\ln 2}$?`,
+          options: [
+            {
+              label: r`$3$`,
+              correct: true,
+              feedback: r`Isso mesmo! Como $\ln$ e a exponencial de base $e$ são inversas, elas se cancelam: $\ln(e^5)=5$ e $e^{\ln 2}=2$, dando $5-2=3$.`,
+            },
+            {
+              label: r`$e^3$`,
+              feedback: r`Cuidado: em $\ln(e^5)=5$ e $e^{\ln 2}=2$, os cancelamentos eliminam tanto o $\ln$ quanto a base $e$, sobrando apenas números inteiros.`,
+            },
+            {
+              label: r`$5-\ln 2$`,
+              feedback: r`Quase! Você cancelou $\ln(e^5)=5$, mas esqueceu de cancelar também em $e^{\ln 2}$, que vale $2$.`,
+            },
+          ],
         },
       ],
     },
@@ -167,26 +349,63 @@ export const funcoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`No Cálculo, os ângulos são sempre em **radianos**: $\pi$ radianos são $180^\circ$. No círculo de raio $1$, o ângulo $x$ marca o ponto $(\cos x,\sen x)$.`,
+          text: r`No Cálculo, as funções trigonométricas medem fenômenos periódicos (ondas, rotações, oscilações), mas há uma regra inegociável: os ângulos são sempre medidos em **radianos**, nunca em graus. Uma volta completa ($360^\circ$) vale $2\pi$ radianos, e meia volta ($180^\circ$) vale $\pi$ radianos.`,
         },
         {
-          type: "list",
-          items: [
-            r`Valores para decorar: $\sen\frac{\pi}{6}=\frac12$, $\sen\frac{\pi}{4}=\frac{\sqrt2}{2}$, $\sen\frac{\pi}{3}=\frac{\sqrt3}{2}$. Para o cosseno, a ordem se inverte.`,
-            r`Identidade fundamental: $\sen^2x+\cos^2x=1$.`,
-            r`Ângulo duplo: $\sen 2x=2\sen x\cos x$ e $\cos 2x=1-2\sen^2x$.`,
-            r`Paridade: $\sen(-x)=-\sen x$ (ímpar) e $\cos(-x)=\cos x$ (par).`,
+          type: "intuition",
+          title: "Tudo mora no círculo de raio 1",
+          text: r`Desenhe uma circunferência de raio $1$ centrada na origem. Partindo do ponto $(1,0)$ e percorrendo um ângulo $x$ no sentido anti-horário, você para no ponto $(\cos x, \sen x)$: o **cosseno** é a coordenada horizontal e o **seno** é a altura. Só com essa imagem você descobre sinais, máximos ($1$), mínimos ($-1$) e ângulos simétricos.`,
+        },
+        {
+          type: "formula",
+          title: "Ângulos notáveis e identidades que resolvem quase tudo",
+          text: r`$$\begin{array}{c|ccccc}x & 0 & \frac{\pi}{6} & \frac{\pi}{4} & \frac{\pi}{3} & \frac{\pi}{2}\\\hline \sen x & 0 & \frac12 & \frac{\sqrt2}{2} & \frac{\sqrt3}{2} & 1\\[4pt] \cos x & 1 & \frac{\sqrt3}{2} & \frac{\sqrt2}{2} & \frac12 & 0\end{array}$$ $$\sen^2x+\cos^2x=1 \qquad \sen 2x=2\sen x\cos x \qquad \cos 2x=1-2\sen^2x$$ $$\sen(-x)=-\sen x\ \text{(ímpar)} \qquad \cos(-x)=\cos x\ \text{(par)}$$`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver equações com seno e cosseno no intervalo [0, 2π]",
+          steps: [
+            r`Isole $\sen x$ ou $\cos x$ de um lado da equação.`,
+            r`Use a tabela para achar o ângulo de referência $\theta$ no 1º quadrante.`,
+            r`Use a simetria do círculo para achar o **segundo ângulo** com o mesmo valor: para o seno (mesma altura), é $\pi-\theta$; para o cosseno (mesmo lado horizontal), é $2\pi-\theta$. Ajuste os sinais se o número for negativo.`,
           ],
         },
         {
           type: "example",
+          title: "Exemplo guiado 5 — Resolvendo uma equação trigonométrica",
+          open: true,
           statement: r`Resolva $2\sen x-1=0$ em $[0,2\pi]$.`,
+          understand: r`Queremos descobrir todos os ângulos de uma volta completa cuja altura no círculo trigonométrico é igual a $\frac12$. Como uma reta horizontal corta o círculo em dois pontos, devemos esperar duas soluções.`,
           steps: [
-            r`Isole: $\sen x=\frac12$.`,
-            r`No primeiro quadrante, $x=\frac{\pi}{6}$.`,
-            r`O seno também é positivo no segundo quadrante: $x=\pi-\frac{\pi}{6}=\frac{5\pi}{6}$.`,
+            r`**Isole o seno:** somando $1$ e dividindo por $2$, obtemos $$\sen x=\frac{1}{2}.$$`,
+            r`**Ache a solução do 1º quadrante:** pela tabela, o ângulo agudo que tem seno $\frac12$ é $x_1=\dfrac{\pi}{6}$.`,
+            r`**Ache a solução simétrica no 2º quadrante:** à esquerda do eixo vertical, na mesma altura $+\frac12$, existe outro ponto a $\frac{\pi}{6}$ de distância antes de $\pi$: $$x_2=\pi-\frac{\pi}{6}=\frac{5\pi}{6}.$$`,
+            r`**Confira o 3º e o 4º quadrantes:** abaixo do eixo horizontal o seno é negativo, portanto não há outras soluções em $[0,2\pi]$.`,
           ],
           answer: r`$x=\dfrac{\pi}{6}$ ou $x=\dfrac{5\pi}{6}$`,
+          pitfalls: [
+            r`Parar na primeira resposta ($x=\frac{\pi}{6}$) e esquecer que $\sen(\pi-\theta)=\sen\theta$ gera uma segunda solução no 2º quadrante.`,
+          ],
+          takeaway: r`Em $[0,2\pi]$, equações do tipo $\sen x=k$ ou $\cos x=k$ (com $0<|k|<1$) sempre têm duas soluções.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é o valor de $\cos\!\left(-\dfrac{\pi}{3}\right)$?`,
+          options: [
+            {
+              label: r`$-\dfrac{1}{2}$`,
+              feedback: r`Cuidado com a paridade! O ângulo $-\frac{\pi}{3}$ gira no sentido horário para o 4º quadrante (à direita do eixo $y$), onde a coordenada horizontal $\cos$ continua positiva. Quem troca de sinal é o seno.`,
+            },
+            {
+              label: r`$\dfrac{1}{2}$`,
+              correct: true,
+              feedback: r`Correto! Como o cosseno é uma função par ($\cos(-x)=\cos x$), temos $\cos\!\left(-\frac{\pi}{3}\right)=\cos\!\left(\frac{\pi}{3}\right)=\frac{1}{2}$.`,
+            },
+            {
+              label: r`$\dfrac{\sqrt{3}}{2}$`,
+              feedback: r`$\frac{\sqrt3}{2}$ é o valor de $\sen\!\left(\frac{\pi}{3}\right)$ (ou de $\cos\!\left(\frac{\pi}{6}\right)$). Na tabela, $\cos\!\left(\frac{\pi}{3}\right)=\frac{1}{2}$.`,
+            },
+          ],
         },
       ],
     },

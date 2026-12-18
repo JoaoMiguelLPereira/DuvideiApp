@@ -15,7 +15,7 @@ export function DocumentCard({
   return (
     <Card className="overflow-hidden transition-shadow hover:shadow-md">
       {document.hasThumbnail ? (
-        <Link href={`/biblioteca/${document.id}`} className="block">
+        <Link href={`/biblioteca/${document.id}`} prefetch={false} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`/api/documents/${document.id}/thumbnail`}
@@ -38,6 +38,7 @@ export function DocumentCard({
         <h2 className="mt-3 text-base font-semibold leading-snug text-ink-900">
           <Link
             href={`/biblioteca/${document.id}`}
+            prefetch={false}
             className="hover:text-link-700"
           >
             {document.title}

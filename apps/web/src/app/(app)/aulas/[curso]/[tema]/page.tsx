@@ -98,6 +98,7 @@ export default async function AulaPage({ params }: { params: Params }) {
       <div>
         <Link
           href={coursePath(user.id, course.slug)}
+          prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
           ← {course.title}
@@ -310,6 +311,7 @@ export default async function AulaPage({ params }: { params: Params }) {
                 <li key={topic.slug}>
                   <Link
                     href={exerciseTopicPath(user.id, topic.slug)}
+                    prefetch={false}
                     className={buttonClass("secondary", "sm")}
                   >
                     {topic.title}: {topic.exercises.length} questões
@@ -348,6 +350,7 @@ export default async function AulaPage({ params }: { params: Params }) {
         {previous ? (
           <Link
             href={lessonPath(user.id, course.slug, previous.slug)}
+            prefetch={false}
             className={buttonClass(
               "secondary",
               "sm",
@@ -362,6 +365,7 @@ export default async function AulaPage({ params }: { params: Params }) {
         {next ? (
           <Link
             href={lessonPath(user.id, course.slug, next.slug)}
+            prefetch={false}
             className={buttonClass(
               "primary",
               "sm",

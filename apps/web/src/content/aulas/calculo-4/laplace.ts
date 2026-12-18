@@ -4,54 +4,290 @@ import type { Lesson } from "../types";
 export const c4Laplace1: Lesson = {
   slug: "calculo-de-transformadas-de-funcoes-1",
   title: "Cálculo de Transformadas de funções I",
-  summary: "Definição da transformada de Laplace, tabela básica, linearidade e existência.",
+  summary: "Para que serve a transformada de Laplace, como calcular pela definição, quando ela existe e como usar a tabela com linearidade.",
   goals: [
-    "Calcular transformadas pela definição",
-    "Usar a tabela básica e a linearidade",
-    "Saber quando a transformada existe",
+    "Entender a ideia da transformada de Laplace e o papel do fator e^(-st)",
+    "Calcular transformadas pela definição usando integral imprópria",
+    "Saber identificar quando a transformada existe (ordem exponencial)",
+    "Usar a tabela básica, linearidade e identidades para fugir de produtos",
   ],
   sections: [
     {
+      id: "por-que-laplace",
+      title: "Para que serve a Transformada de Laplace?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Resolver equações diferenciais diretamente no tempo $t$ pode ficar bem trabalhoso — especialmente quando existem condições iniciais ou quando a entrada do sistema muda de repente (como um interruptor que liga em $t=2$). A **Transformada de Laplace** resolve isso mudando o problema de "mundo": ela pega uma função do tempo $f(t)$ e a traduz em uma nova função $F(s)$ onde derivadas viram multiplicações simples.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense como no logaritmo",
+          text: r`Lembra que o logaritmo transforma uma multiplicação chata em uma soma fácil ($\ln(ab)=\ln a+\ln b$)? Você aplica o log, faz a conta fácil e depois desfaz com a exponencial. A Transformada de Laplace faz a mesma jogada com equações diferenciais: **troca cálculo (derivadas e integrais) por álgebra comum** na variável $s$.`,
+        },
+        {
+          type: "recipe",
+          title: "O mapa completo do método (e onde estamos hoje)",
+          steps: [
+            r`**Ir para o domínio $s$:** aplicar $\mathcal L$ na função ou na EDO, trocando $f(t)$ por $F(s)$. **É exatamente isso que vamos dominar nesta aula.**`,
+            r`**Resolver por álgebra:** isolar a incógnita $Y(s)$ usando apenas frações e polinômios.`,
+            r`**Voltar para o tempo $t$:** aplicar a transformada inversa $\mathcal L^{-1}$ (que veremos nas próximas aulas).`,
+          ],
+        },
+      ],
+    },
+    {
       id: "definicao",
-      title: "Definição",
+      title: "A definição: o que a integral está fazendo",
       blocks: [
         {
           type: "formula",
-          title: "Transformada de Laplace",
-          text: r`$$\mathcal L\{f(t)\}=F(s)=\int_0^{\infty}e^{-st}f(t)\,dt$$ para os $s$ em que a integral imprópria converge.`,
+          title: "Definição da Transformada de Laplace",
+          text: r`$$\mathcal L\{f(t)\}=F(s)=\int_0^{\infty}e^{-st}f(t)\,dt$$ definida para todos os valores de $s$ em que essa integral imprópria converge (dá um número finito).`,
         },
         {
           type: "text",
-          text: r`A transformada troca uma função de $t$ por uma função de $s$. Ela existe, por exemplo, quando $f$ é contínua por partes e de **ordem exponencial** ($|f(t)|\le Me^{at}$), para $s>a$.`,
+          text: r`Antes de sair fazendo conta, vale entender cada peça dessa fórmula:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**$t$ some, $s$ fica:** a integral é em $dt$, então $t$ é apenas a variável de integração. Ao terminar de integrar, a resposta depende só de $s$.`,
+            r`**Começa em $t=0$:** só importa o comportamento da função para $t\ge0$ (o futuro a partir do instante inicial).`,
+            r`**O fator $e^{-st}$ é um "amortecedor":** mesmo que $f(t)$ cresça (como $t^2$ ou $e^{t}$), multiplicar por $e^{-st}$ com $s$ grande o bastante esmaga a função para zero quando $t\to\infty$, fazendo a área total ficar finita.`,
+          ],
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Comparação entre f(t) = e^t, que cresce rapidamente, e e^(-2t)*e^t = e^(-t), que decai para zero.",
+            caption: "Sem o amortecedor, f(t) = e^t explode. Multiplicando por e^(-st) com s = 2 > 1, o integrando vira e^(-t) e a área de 0 a ∞ fica finita.",
+            x: [0, 3.2],
+            y: [0, 5],
+            curves: [
+              { f: (t) => Math.exp(t), label: "f(t) = e^t (explode)", color: 2, dashed: true },
+              { f: (t) => Math.exp(-t), label: "e^(-2t)·e^t = e^(-t) (área finita)", color: 1 },
+            ],
+            area: {
+              top: (t) => Math.exp(-t),
+              bottom: () => 0,
+              from: 0,
+              to: 3.2,
+            },
+          },
+        },
+        {
+          type: "recipe",
+          title: "Como calcular pela definição sem errar",
+          steps: [
+            r`Troque o $\infty$ por um limite: escreva $\displaystyle\lim_{b\to\infty}\int_0^b e^{-st}f(t)\,dt$.`,
+            r`Calcule a primitiva em **$t$**, tratando **$s$ como se fosse uma constante** (tipo um número fixo).`,
+            r`Substitua os limites $t=b$ e $t=0$, e veja **para quais valores de $s$** a exponencial com $b$ vai a zero quando $b\to\infty$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Calcule $\mathcal L\{e^{at}\}$ pela definição.`,
+          title: "Exemplo guiado 1 — Calculando L{1} pela definição",
+          open: true,
+          statement: r`Use a definição para calcular $\mathcal L\{1\}$ e diga para quais $s$ ela existe.`,
+          understand: r`Queremos substituir $f(t)=1$ na integral imprópria e descobrir para quais valores de $s$ o resultado é finito.`,
           steps: [
-            r`$\displaystyle\int_0^\infty e^{-st}e^{at}dt=\int_0^\infty e^{-(s-a)t}dt$.`,
-            r`$=\left[\dfrac{-e^{-(s-a)t}}{s-a}\right]_0^\infty=\dfrac{1}{s-a}$, desde que $s>a$.`,
+            r`**Monte a integral como limite:** $$\mathcal L\{1\}=\int_0^\infty e^{-st}\cdot 1\,dt=\lim_{b\to\infty}\int_0^b e^{-st}\,dt.$$`,
+            r`**Integre em $t$ (com $s$ constante):** uma primitiva de $e^{-st}$ é $\dfrac{e^{-st}}{-s}$ (para $s\ne0$). Aplicando os limites de $0$ até $b$: $$\left[-\frac{e^{-st}}{s}\right]_0^b = -\frac{e^{-sb}}{s}-\left(-\frac{e^0}{s}\right) = \frac{1-e^{-sb}}{s}.$$`,
+            r`**Analise o limite quando $b\to\infty$:** se $s>0$, o expoente $-sb\to-\infty$, então $e^{-sb}\to0$ e sobra $\dfrac{1}{s}$. Se $s<0$, $e^{-sb}\to+\infty$ e a integral diverge. (E para $s=0$, $\int_0^b 1\,dt=b\to\infty$, também diverge.)`,
           ],
-          answer: r`$\dfrac{1}{s-a}$, para $s>a$`,
+          answer: r`$\mathcal L\{1\}=\dfrac{1}{s}$, para $s>0$`,
+          takeaway: r`A condição $s>0$ não é enfeite: é exatamente o que faz $e^{-sb}\to0$ no infinito.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando L{e^{at}} pela definição",
+          open: true,
+          statement: r`Calcule $\mathcal L\{e^{at}\}$ pela definição, sendo $a$ uma constante real.`,
+          understand: r`Aqui $f(t)=e^{at}$ também é exponencial. Juntar as duas exponenciais antes de integrar transforma a conta numa integral quase idêntica à do exemplo anterior.`,
+          steps: [
+            r`**Junte as exponenciais** somando os expoentes: $$\mathcal L\{e^{at}\}=\lim_{b\to\infty}\int_0^b e^{-st}e^{at}\,dt=\lim_{b\to\infty}\int_0^b e^{-(s-a)t}\,dt.$$`,
+            r`**Integre em $t$** (tratando $s-a$ como constante, com $s\ne a$): $$\left[-\frac{e^{-(s-a)t}}{s-a}\right]_0^b=\frac{1-e^{-(s-a)b}}{s-a}.$$`,
+            r`**Faça $b\to\infty$:** para que $e^{-(s-a)b}\to0$, precisamos que o expoente seja negativo, isto é, $s-a>0 \iff s>a$. Nesse caso, o limite vale $\dfrac{1}{s-a}$.`,
+          ],
+          answer: r`$\mathcal L\{e^{at}\}=\dfrac{1}{s-a}$, para $s>a$`,
+          pitfalls: [
+            r`Errar o sinal no denominador: $e^{3t}$ dá $\dfrac{1}{s-3}$ (com **menos**), enquanto $e^{-3t}$ dá $\dfrac{1}{s+3}$ (porque $s-(-3)=s+3$).`,
+          ],
+          takeaway: r`Para $e^{at}$, o amortecedor $e^{-st}$ só vence o crescimento de $e^{at}$ quando $s>a$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Usando a mesma lógica do Exemplo 2, para quais valores de $s$ a integral de $\mathcal L\{e^{4t}\}$ converge?`,
+          options: [
+            {
+              label: r`$s > 0$`,
+              feedback: r`Quase: $s>0$ serve para $f(t)=1$, mas aqui $e^{4t}$ cresce com taxa $4$, então $e^{-st}$ precisa decair mais rápido que isso: $s-4>0$, ou seja, $s>4$.`,
+            },
+            {
+              label: r`$s > 4$`,
+              correct: true,
+              feedback: r`Exato! Juntando as exponenciais fica $e^{-(s-4)t}$, que só vai a zero quando $s-4>0$, ou seja, $s>4$.`,
+            },
+            {
+              label: r`$s > -4$`,
+              feedback: r`Cuidado com o sinal: $-4$ seria a condição para $e^{-4t}$. Para $e^{4t}$, o expoente é $-(s-4)t$, que exige $s>4$.`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "existencia",
+      title: "Quando a transformada existe?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Você não precisa resolver a integral imprópria toda vez só para saber se $\mathcal L\{f\}$ existe. Existe um critério prático com duas condições fáceis de verificar olhando para a função:`,
+        },
+        {
+          type: "formula",
+          title: "Condições suficientes de existência",
+          text: r`Se $f(t)$ for **contínua por partes** em $[0,\infty)$ e de **ordem exponencial** (existem constantes $M>0$ e $c$ tais que $|f(t)|\le Me^{ct}$ para $t$ grande), então $\mathcal L\{f(t)\}$ existe pelo menos para todo $s>c$.`,
+        },
+        {
+          type: "intuition",
+          title: "Traduzindo os dois nomes",
+          text: r`**Contínua por partes** quer dizer que o gráfico pode até ter "degraus" (saltos finitos), mas não pode explodir para $\infty$ num ponto (como $1/t$ em $t=0$). Já **ordem exponencial** quer dizer que a função não cresce mais rápido que uma exponencial $e^{ct}$ — assim, basta escolher $s>c$ para o fator $e^{-st}$ conseguir "domar" a função.`,
+        },
+        {
+          type: "compare",
+          title: "Tem transformada vs. Não tem transformada",
+          left: {
+            label: "Existe (comportamento domável)",
+            tone: "good",
+            items: [
+              r`Polinômios ($1, t, t^5$): crescem bem mais devagar que $e^{ct}$.`,
+              r`Seno e cosseno: ficam sempre presos entre $-1$ e $1$.`,
+              r`Exponenciais $e^{at}$: são da própria ordem exponencial (existem para $s>a$).`,
+              r`Funções por partes com saltos finitos (ex.: $1$ até $t=2$, depois $0$).`,
+            ],
+          },
+          right: {
+            label: "Não existe (a integral diverge)",
+            tone: "bad",
+            items: [
+              r`$f(t)=e^{t^2}$: o expoente $t^2$ vence qualquer $ct$, então $e^{-st}e^{t^2}=e^{t^2-st}\to+\infty$ para **todo** $s$.`,
+              r`$f(t)=\dfrac{1}{t}$: explode rápido demais em $t=0$, então a integral já diverge perto do zero.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`A função $f(t)=e^{t^2}$ possui Transformada de Laplace?`,
+          options: [
+            {
+              label: r`Sim, para $s$ suficientemente grande`,
+              feedback: r`Não existe $s$ grande o bastante: em $e^{t^2-st}=e^{t(t-s)}$, assim que $t$ passa de $s$, o expoente fica positivo e explode para $+\infty$.`,
+            },
+            {
+              label: r`Não, porque cresce mais rápido que qualquer $e^{ct}$`,
+              correct: true,
+              feedback: r`Perfeito! Ela não é de ordem exponencial: para qualquer $s$, $e^{-st}e^{t^2}\to+\infty$ quando $t\to\infty$, então a integral sempre diverge.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "tabela",
-      title: "Tabela básica e linearidade",
+      title: "Tabela básica e linearidade (como fazer rápido na prova)",
       blocks: [
+        {
+          type: "text",
+          text: r`Na prova, você só usa a definição por integral quando o enunciado pede explicitamente *"calcule pela definição"* ou dá uma função por partes diferente. Para quase todo o resto, você usa a **tabela básica** combinada com a **linearidade**.`,
+        },
         {
           type: "formula",
           title: "Transformadas fundamentais",
-          text: r`$$\begin{array}{c|c}f(t)&F(s)\\\hline 1&\dfrac1s\\ t^n&\dfrac{n!}{s^{n+1}}\\ e^{at}&\dfrac{1}{s-a}\\ \sen bt&\dfrac{b}{s^2+b^2}\\ \cos bt&\dfrac{s}{s^2+b^2}\\ \senh bt&\dfrac{b}{s^2-b^2}\\ \cosh bt&\dfrac{s}{s^2-b^2}\end{array}$$`,
+          text: r`$$\begin{array}{c|c|c}f(t)&F(s)&\text{Condição}\\\hline 1&\dfrac1s&s>0\\[6pt] t^n\ (n\in\mathbb N)&\dfrac{n!}{s^{n+1}}&s>0\\[6pt] e^{at}&\dfrac{1}{s-a}&s>a\\[6pt] \sen(bt)&\dfrac{b}{s^2+b^2}&s>0\\[6pt] \cos(bt)&\dfrac{s}{s^2+b^2}&s>0\\[6pt] \senh(bt)&\dfrac{b}{s^2-b^2}&s>|b|\\[6pt] \cosh(bt)&\dfrac{s}{s^2-b^2}&s>|b|\end{array}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Macete para nunca confundir seno, cosseno e hiperbólicas",
+          text: r`Olhe só para dois detalhes: **no numerador**, $\cos$ e $\cosh$ levam **$s$** (*co**s**seno → $s$*), enquanto $\sen$ e $\senh$ levam a constante **$b$**. **No denominador**, trigonométricas comuns usam **$s^2+b^2$** (sinal $+$) e as hiperbólicas usam **$s^2-b^2$** (sinal $-$).`,
         },
         {
           type: "formula",
           title: "Linearidade",
-          text: r`$$\mathcal L\{\alpha f+\beta g\}=\alpha F+\beta G$$`,
+          text: r`$$\mathcal L\{\alpha f(t)+\beta g(t)\}=\alpha\,\mathcal L\{f(t)\}+\beta\,\mathcal L\{g(t)\}$$ Constantes multiplicando saem da transformada, e somas/subtrações podem ser separadas termo a termo.`,
+        },
+        {
+          type: "compare",
+          title: "O que a linearidade permite vs. O que NÃO existe",
+          left: {
+            label: "Pode fazer direto",
+            tone: "good",
+            items: [
+              r`Separar somas e subtrações: $\mathcal L\{3t+e^{-t}\}=3\mathcal L\{t\}+\mathcal L\{e^{-t}\}$.`,
+              r`Expandir potências antes: $(t+1)^2=t^2+2t+1$, e transformar cada termo.`,
+              r`Trocar produtos trigonométricos por somas usando identidades.`,
+            ],
+          },
+          right: {
+            label: "Proibido (erro clássico de prova)",
+            tone: "bad",
+            items: [
+              r`**NÃO** existe regra do produto: $\mathcal L\{f(t)\cdot g(t)\}\ne F(s)\cdot G(s)$.`,
+              r`**NÃO** existe regra do quociente: $\mathcal L\{f/g\}\ne F/G$.`,
+              r`Ex.: $\mathcal L\{\cos^2 t\}\ne \left(\dfrac{s}{s^2+1}\right)^2$!`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`Não existe regra para produto: $\mathcal L\{fg\}\ne FG$. Para produtos use identidades trigonométricas, os teoremas de deslocamento (próxima aula) ou a convolução.`,
+          text: r`Quando aparecer $\cos^2(bt)$, $\sen^2(bt)$ ou $\sen(bt)\cos(bt)$, **linearize antes de aplicar Laplace**: $\cos^2\theta=\dfrac{1+\cos 2\theta}{2}$, $\;\sen^2\theta=\dfrac{1-\cos 2\theta}{2}\;$ e $\;\sen\theta\cos\theta=\dfrac{\sen 2\theta}{2}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Combinando tabela, linearidade e identidade",
+          open: true,
+          statement: r`Calcule $\mathcal L\left\{3t^2-5e^{-2t}+4\cos^2 t\right\}$.`,
+          understand: r`Temos uma soma de três termos. Os dois primeiros já estão na tabela básica, mas o terceiro é um produto ($\cos^2 t=\cos t\cdot\cos t$), então precisamos reescrevê-lo como soma antes de aplicar $\mathcal L$.`,
+          steps: [
+            r`**Reescreva o termo com produto:** usando $\cos^2 t=\dfrac{1+\cos 2t}{2}$, temos $$4\cos^2 t = 4\cdot\frac{1+\cos 2t}{2}=2+2\cos 2t.$$`,
+            r`**Aplique a linearidade** separando cada termo e puxando as constantes para fora: $$\mathcal L\{3t^2-5e^{-2t}+2+2\cos 2t\}=3\mathcal L\{t^2\}-5\mathcal L\{e^{-2t}\}+2\mathcal L\{1\}+2\mathcal L\{\cos 2t\}.$$`,
+            r`**Consulte a tabela em cada pedaço:** $\mathcal L\{t^2\}=\dfrac{2!}{s^3}=\dfrac{2}{s^3}$, $\;\mathcal L\{e^{-2t}\}=\dfrac{1}{s+2}$, $\;\mathcal L\{1\}=\dfrac{1}{s}\;$ e $\;\mathcal L\{\cos 2t\}=\dfrac{s}{s^2+4}$.`,
+            r`**Junte tudo** multiplicando pelas constantes da frente: $$3\cdot\frac{2}{s^3}-5\cdot\frac{1}{s+2}+2\cdot\frac{1}{s}+2\cdot\frac{s}{s^2+4}.$$`,
+          ],
+          answer: r`$\dfrac{6}{s^3}-\dfrac{5}{s+2}+\dfrac{2}{s}+\dfrac{2s}{s^2+4}$`,
+          pitfalls: [
+            r`Esquecer o fatorial em $t^n$: $\mathcal L\{t^2\}=\dfrac{2!}{s^3}$, e para $t^3$ é $\dfrac{3!}{s^4}=\dfrac{6}{s^4}$ (não $\dfrac{3}{s^4}$).`,
+            r`Elevar a transformada de $\cos t$ ao quadrado em vez de usar a identidade de arco duplo.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Produto de seno e cosseno",
+          open: false,
+          statement: r`Calcule $\mathcal L\{\sen(3t)\cos(3t)\}$.`,
+          understand: r`Não podemos multiplicar $\mathcal L\{\sen 3t\}\cdot\mathcal L\{\cos 3t\}$. Precisamos transformar o produto em um único seno usando a identidade $\sen(2\theta)=2\sen\theta\cos\theta$.`,
+          steps: [
+            r`**Aplique a identidade** com $\theta=3t$: $$\sen(3t)\cos(3t)=\frac{1}{2}\sen(6t).$$`,
+            r`**Use linearidade e a tabela** com $b=6$: $$\mathcal L\left\{\frac{1}{2}\sen(6t)\right\}=\frac{1}{2}\cdot\frac{6}{s^2+6^2}=\frac{3}{s^2+36}.$$`,
+          ],
+          answer: r`$\dfrac{3}{s^2+36}$`,
+          takeaway: r`Viu produto de seno com cosseno de mesmo ângulo? Troque por $\frac{1}{2}\sen(2\theta)$ imediatamente.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um colega escreveu $\mathcal L\{t\cdot e^{2t}\}=\mathcal L\{t\}\cdot\mathcal L\{e^{2t}\}=\dfrac{1}{s^2}\cdot\dfrac{1}{s-2}$. Essa conta está certa?`,
+          options: [
+            {
+              label: r`Sim, basta multiplicar as duas transformadas da tabela`,
+              feedback: r`Armadilha clássica! A transformada de Laplace é uma integral, e a integral de um produto não é o produto das integrais. Para $e^{at}f(t)$, usamos o teorema do deslocamento em $s$ (próxima aula).`,
+            },
+            {
+              label: r`Não, porque $\mathcal L\{fg\}\ne\mathcal L\{f\}\cdot\mathcal L\{g\}$`,
+              correct: true,
+              feedback: r`Isso! A linearidade só vale para somas e constantes multiplicando. Produtos com $e^{at}$ serão resolvidos na próxima aula com o teorema do deslocamento em $s$ (a resposta certa será $\dfrac{1}{(s-2)^2}$).`,
+            },
+          ],
         },
       ],
     },

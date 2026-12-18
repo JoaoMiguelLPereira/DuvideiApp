@@ -43,7 +43,7 @@ export default async function CadastrarPage({
           </div>
         ) : null}
         {googleEnabled() ? (
-          <div className="mb-6">
+          <div className="mb-6" data-web-only>
             <GoogleButton
               redirectTo={redirectTo}
               label="Cadastrar com Google"

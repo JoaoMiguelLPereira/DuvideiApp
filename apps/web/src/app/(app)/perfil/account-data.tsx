@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { logoutAction } from "@/app/actions/auth";
+import { clearOfflinePages } from "@/lib/offline-pages";
 import { Alert } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
 import { FieldHint, Input, Label } from "@/components/ui/form";
@@ -11,6 +12,7 @@ type Info = {
   hasPassword: boolean;
   premiumUntil: string | null;
   activeSubscription: boolean;
+  activeStoreSubscription: "APP_STORE" | "PLAY_STORE" | null;
   documents: number;
 };
 
@@ -41,6 +43,7 @@ export function AccountData({ handle, info }: { handle: string; info: Info }) {
         throw new Error(data?.error ?? "Não foi possível excluir a conta.");
       }
       // a conta já não existe: limpa o cookie e volta para a home
+      await clearOfflinePages();
       await logoutAction();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Erro inesperado.");
@@ -87,6 +90,17 @@ export function AccountData({ handle, info }: { handle: string; info: Info }) {
                 ) : null}
                 {info.activeSubscription ? (
                   <li>Sua assinatura do premium é cancelada e não há novas cobranças.</li>
+                ) : null}
+                {info.activeStoreSubscription ? (
+                  <li>
+                    Excluir a conta <strong>não cancela</strong> automaticamente a
+                    assinatura na{" "}
+                    {info.activeStoreSubscription === "APP_STORE"
+                      ? "App Store"
+                      : "Google Play"}
+                    . Cancele a renovação nas configurações da loja para evitar novas
+                    cobranças.
+                  </li>
                 ) : null}
                 {premiumDate ? (
                   <li>Você perde o premium que iria até {premiumDate}, sem reembolso.</li>

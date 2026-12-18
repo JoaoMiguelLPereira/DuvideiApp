@@ -12,12 +12,15 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { getAccountDeletionInfo } from "@/server/account-data";
 import { getAvatarUrl } from "@/server/avatars";
+import { listBlockedUsers } from "@/server/blocks";
 import { getHandleChangeInfo, getUserProfileData } from "@/server/users";
 
 import { AccountData } from "../account-data";
 import { AvatarEditor } from "./avatar-editor";
+import { BlockedUsersList } from "./blocked-users";
 import { HandleChangeForm } from "./handle-change-form";
 import { ProfileForm } from "./profile-form";
+import { PushSettings } from "./push-settings";
 
 export const metadata: Metadata = { title: "Editar perfil" };
 
@@ -25,12 +28,14 @@ export default async function PerfilPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  const [profileData, avatarUrl, deletionInfo, handleInfo] = await Promise.all([
-    getUserProfileData(user.id),
-    getAvatarUrl(user.id),
-    getAccountDeletionInfo(user.id),
-    getHandleChangeInfo(user.id),
-  ]);
+  const [profileData, avatarUrl, deletionInfo, handleInfo, blockedUsers] =
+    await Promise.all([
+      getUserProfileData(user.id),
+      getAvatarUrl(user.id),
+      getAccountDeletionInfo(user.id),
+      getHandleChangeInfo(user.id),
+      listBlockedUsers(user.id),
+    ]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -104,6 +109,21 @@ export default async function PerfilPage() {
               course: profileData?.course ?? null,
             }}
           />
+        </CardContent>
+      </Card>
+
+      <PushSettings />
+
+      <Card id="bloqueados">
+        <CardHeader>
+          <CardTitle>Contas bloqueadas</CardTitle>
+          <CardDescription>
+            Pessoas bloqueadas não aparecem no seu feed nem podem mandar
+            mensagens ou desafios para você.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <BlockedUsersList initial={blockedUsers} />
         </CardContent>
       </Card>
 
