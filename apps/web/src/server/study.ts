@@ -220,7 +220,8 @@ export async function applyStudySessionAction(
   if (input.action === "note") {
     return prisma.studySession.update({
       where: { id: session.id },
-      data: { note: input.note ?? null },
+      // texto vazio apaga a anotação
+      data: { note: input.note || null },
     });
   }
 

@@ -16,6 +16,8 @@ export type ActiveSession = {
   pausedSeconds: number;
   pausedAt: string | null;
   subjectId: string | null;
+  /** "o que eu aprendi", opcional */
+  note?: string | null;
 };
 
 export type Phase = "focus" | "shortBreak" | "longBreak";

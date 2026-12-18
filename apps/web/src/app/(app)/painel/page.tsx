@@ -9,6 +9,7 @@ import {
 } from "@respondeaki/core";
 
 import { AgendaCard } from "@/components/agenda-card";
+import { SessionNote } from "@/components/session-note";
 import { GoalEditor } from "@/components/goal-editor";
 import { ScheduleGrid } from "@/components/schedule-grid";
 import { ShareButton } from "@/components/share-button";
@@ -71,6 +72,7 @@ export default async function PainelPage() {
         pausedSeconds: overview.active.pausedSeconds,
         pausedAt: overview.active.pausedAt?.toISOString() ?? null,
         subjectId: overview.active.subjectId,
+        note: overview.active.note,
       }
     : null;
 
@@ -172,6 +174,10 @@ export default async function PainelPage() {
                         {formatDuration(session.durationSeconds ?? 0)}
                       </span>
                     </div>
+                    <SessionNote
+                      sessionId={session.id}
+                      initialNote={session.note}
+                    />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {session.feedPost ? (

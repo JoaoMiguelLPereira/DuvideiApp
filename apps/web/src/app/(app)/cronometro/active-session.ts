@@ -14,5 +14,6 @@ export function toActiveSession(active: Overview["active"]): ActiveSession | nul
     pausedSeconds: active.pausedSeconds,
     pausedAt: active.pausedAt?.toISOString() ?? null,
     subjectId: active.subjectId,
+    note: active.note,
   };
 }
