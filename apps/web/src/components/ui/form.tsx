@@ -1,5 +1,5 @@
 import type {
-  InputHTMLAttributes,
+  ComponentProps,
   LabelHTMLAttributes,
   ReactNode,
   TextareaHTMLAttributes,
@@ -15,7 +15,8 @@ const fieldBase =
 export function Input({
   className,
   ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: ComponentProps<"input">) {
+  // React 19: o ref chega como prop e vai junto no spread
   return <input className={cn(fieldBase, "h-11", className)} {...props} />;
 }
 

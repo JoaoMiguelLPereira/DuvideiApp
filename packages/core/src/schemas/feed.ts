@@ -47,6 +47,8 @@ export const createFeedCommentSchema = z.object({
     .trim()
     .min(1, "Escreva um comentário")
     .max(MAX_FEED_COMMENT, `Use no máximo ${MAX_FEED_COMMENT} caracteres`),
+  /** comentário que está sendo respondido */
+  parentId: z.string().min(1).max(64).optional(),
 });
 
 /** Reduz mantendo a proporção para caber em `max`; nunca amplia. */

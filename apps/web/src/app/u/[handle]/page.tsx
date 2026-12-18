@@ -132,7 +132,11 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
                 </h1>
                 <span className="text-sm text-ink-400">@{user.handle}</span>
                 {follow.followsYou && !isOwn ? (
-                  <Badge>Segue você</Badge>
+                  follow.isFollowing ? (
+                    <Badge variant="brand">Amigos</Badge>
+                  ) : (
+                    <Badge>Segue você</Badge>
+                  )
                 ) : null}
                 <AffinityBadge affinity={affinity} />
                 {user.reputation > 0 ? (

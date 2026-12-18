@@ -14,6 +14,7 @@ const MIN_CHECK_MS = 20_000;
 const PHRASES: Record<NotificationItem["type"], string> = {
   LIKE: "curtiu sua publicação",
   COMMENT: "comentou na sua publicação",
+  REPLY: "respondeu seu comentário",
   FOLLOW: "começou a seguir você",
 };
 
