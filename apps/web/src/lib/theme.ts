@@ -30,7 +30,13 @@ export type ThemeId =
   | "sakura"
   | "amethyst"
   | "cloud"
-  | "matcha";
+  | "matcha"
+  | "terracotta"
+  | "flamingo"
+  | "dune"
+  | "coffee"
+  | "neon"
+  | "paper";
 
 export type ThemeOption = {
   id: ThemeId;
@@ -131,6 +137,48 @@ export const THEMES: ThemeOption[] = [
     mode: "dark",
     swatches: ["#13101d", "#8b5cf6", "#38bdf8"],
   },
+  {
+    id: "terracotta",
+    label: "Terracota",
+    description: "Claro creme com preto-tinta e laranja queimado",
+    mode: "light",
+    swatches: ["#f3eee3", "#d9541e", "#111111"],
+  },
+  {
+    id: "dune",
+    label: "Duna",
+    description: "Claro areia com carvão",
+    mode: "light",
+    swatches: ["#ece5d8", "#1e1e1c", "#d8cbb3"],
+  },
+  {
+    id: "flamingo",
+    label: "Flamingo",
+    description: "Escuro azul-marinho com rosa-choque",
+    mode: "dark",
+    swatches: ["#0f1b3d", "#ff3d6b", "#ffffff"],
+  },
+  {
+    id: "paper",
+    label: "Papel",
+    description: "Claro sépia de livro antigo, para leituras longas",
+    mode: "light",
+    swatches: ["#f4ecd8", "#5b4636", "#a0522d"],
+  },
+  {
+    id: "coffee",
+    label: "Café",
+    description: "Escuro grafite com destaques cor de café e creme",
+    mode: "dark",
+    swatches: ["#1a1a1c", "#b98660", "#e6d8c6"],
+  },
+  {
+    id: "neon",
+    label: "Neon",
+    description: "Preto com verde-limão e ciano, estilo terminal",
+    mode: "dark",
+    swatches: ["#0b0b10", "#a3e635", "#22d3ee"],
+  },
 ];
 
 export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
@@ -146,6 +194,12 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
   amethyst: "dark",
   cloud: "light",
   matcha: "light",
+  terracotta: "light",
+  flamingo: "dark",
+  dune: "light",
+  coffee: "dark",
+  neon: "dark",
+  paper: "light",
 };
 
 /**
