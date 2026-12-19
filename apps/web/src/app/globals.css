@@ -818,6 +818,425 @@
   --series-other-text: #ffffff;
 }
 
+/* Tema Terracota (claro creme com preto-tinta e laranja queimado) */
+:root[data-theme="terracotta"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(217, 84, 30, 0.26);
+  --aura-cobalt: rgba(17, 17, 17, 0.12);
+  --aura-soft: rgba(235, 228, 214, 0.7);
+  --orb-primary: rgba(217, 84, 30, 0.92);
+  --orb-primary-mid: rgba(236, 149, 106, 0.55);
+  --orb-secondary: rgba(17, 17, 17, 0.82);
+  --orb-secondary-mid: rgba(102, 95, 84, 0.36);
+
+  --color-surface: #fbf8f2;
+  --color-panel: #111111;
+
+  --color-ink-50: #f3eee3;
+  --color-ink-100: #ebe4d6;
+  --color-ink-200: #ddd4c3;
+  --color-ink-300: #c4b9a5;
+  --color-ink-400: #8a8273;
+  --color-ink-500: #665f54;
+  --color-ink-600: #49443c;
+  --color-ink-700: #312e29;
+  --color-ink-800: #1f1d1a;
+  --color-ink-900: #111111;
+
+  --color-brand-50: #fdf1ea;
+  --color-brand-100: #fadfcf;
+  --color-brand-200: #f4bd9f;
+  --color-brand-300: #ec956a;
+  --color-brand-400: #e3703f;
+  --color-brand-500: #dd5f2a;
+  --color-brand-600: #d9541e;
+  --color-brand-700: #b54418;
+  --color-brand-800: #903715;
+  --color-brand-900: #6e2b12;
+
+  --color-accent-50: #f1efeb;
+  --color-accent-100: #e2ded7;
+  --color-accent-200: #c9c3b9;
+  --color-accent-300: #9a9488;
+  --color-accent-400: #5e5a53;
+  --color-accent-500: #2a2825;
+  --color-accent-600: #1a1917;
+  --color-accent-700: #111111;
+
+  --color-link-600: #b54418;
+  --color-link-700: #903715;
+  --color-link-800: #6e2b12;
+
+  --series-1: #d9541e;
+  --series-1-text: #ffffff;
+  --series-2: #2a2825;
+  --series-3: #17a575;
+  --series-4: #eda100;
+  --series-5: #e06a99;
+  --series-6: #2454f3;
+  --series-7: #6658e8;
+  --series-8: #c0392b;
+  --series-other: #c4b9a5;
+  --series-other-text: #111111;
+}
+
+/* Tema Flamingo (escuro azul-marinho com rosa-choque e branco) */
+:root[data-theme="flamingo"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(255, 61, 107, 0.3);
+  --aura-cobalt: rgba(138, 162, 255, 0.22);
+  --aura-soft: rgba(255, 61, 107, 0.1);
+  --orb-primary: rgba(255, 61, 107, 0.92);
+  --orb-primary-mid: rgba(255, 143, 171, 0.5);
+  --orb-secondary: rgba(76, 102, 214, 0.85);
+  --orb-secondary-mid: rgba(138, 162, 255, 0.32);
+
+  --color-surface: #16244b;
+  --color-panel: #0a1430;
+
+  --color-ink-50: #0f1b3d;
+  --color-ink-100: #1a2850;
+  --color-ink-200: #263763;
+  --color-ink-300: #44568a;
+  --color-ink-400: #8090b8;
+  --color-ink-500: #9eabcc;
+  --color-ink-600: #bcc6df;
+  --color-ink-700: #d6ddee;
+  --color-ink-800: #ebeff8;
+  --color-ink-900: #ffffff;
+
+  --color-brand-50: #3a1640;
+  --color-brand-100: #521a4c;
+  --color-brand-200: #73205c;
+  --color-brand-300: #9c2770;
+  --color-brand-400: #ff6b8f;
+  --color-brand-500: #ff4f7b;
+  --color-brand-600: #ff3d6b;
+  --color-brand-700: #e62a58;
+  --color-brand-800: #ffa3ba;
+  --color-brand-900: #ffd6e0;
+
+  --color-accent-50: #1e2b5c;
+  --color-accent-100: #2a3a75;
+  --color-accent-200: #3a4c90;
+  --color-accent-300: #a5b8ff;
+  --color-accent-400: #8aa2ff;
+  --color-accent-500: #4c66d6;
+  --color-accent-600: #3a52b8;
+  --color-accent-700: #c9d4ff;
+
+  --color-link-600: #ff6b8f;
+  --color-link-700: #ff8fab;
+  --color-link-800: #ffb3c6;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1a2a;
+  --color-red-100: #5a253b;
+  --color-emerald-50: #10302f;
+  --color-emerald-100: #1b4a45;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352a20;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #ff3d6b;
+  --series-1-text: #ffffff;
+  --series-2: #8aa2ff;
+  --series-3: #22b883;
+  --series-4: #eab030;
+  --series-5: #c084fc;
+  --series-6: #fb923c;
+  --series-7: #38bdf8;
+  --series-8: #f87171;
+  --series-other: #44568a;
+  --series-other-text: #ffffff;
+}
+
+/* Tema Duna (claro areia com carvão) */
+:root[data-theme="dune"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(216, 203, 179, 0.5);
+  --aura-cobalt: rgba(30, 30, 28, 0.14);
+  --aura-soft: rgba(232, 224, 208, 0.7);
+  --orb-primary: rgba(30, 30, 28, 0.86);
+  --orb-primary-mid: rgba(110, 104, 92, 0.45);
+  --orb-secondary: rgba(196, 180, 150, 0.85);
+  --orb-secondary-mid: rgba(216, 203, 179, 0.45);
+
+  --color-surface: #f8f5ef;
+  --color-panel: #34322d;
+
+  --color-ink-50: #ece5d8;
+  --color-ink-100: #e2d9c8;
+  --color-ink-200: #d8cbb3;
+  --color-ink-300: #bdb09a;
+  --color-ink-400: #857d6f;
+  --color-ink-500: #635d53;
+  --color-ink-600: #4a4640;
+  --color-ink-700: #34322e;
+  --color-ink-800: #262624;
+  --color-ink-900: #1e1e1c;
+
+  --color-brand-50: #f2efe9;
+  --color-brand-100: #e4dfd5;
+  --color-brand-200: #cdc6b8;
+  --color-brand-300: #a59d8e;
+  --color-brand-400: #6e685c;
+  --color-brand-500: #403d37;
+  --color-brand-600: #1e1e1c;
+  --color-brand-700: #2b2a27;
+  --color-brand-800: #1e1e1c;
+  --color-brand-900: #121211;
+
+  --color-accent-50: #f7f3ec;
+  --color-accent-100: #efe8db;
+  --color-accent-200: #e4d9c6;
+  --color-accent-300: #d8cbb3;
+  --color-accent-400: #c4b496;
+  --color-accent-500: #9c8a69;
+  --color-accent-600: #7d6d51;
+  --color-accent-700: #5e523d;
+
+  --color-link-600: #1e1e1c;
+  --color-link-700: #403d37;
+  --color-link-800: #121211;
+
+  --series-1: #1e1e1c;
+  --series-1-text: #ffffff;
+  --series-2: #9c8a69;
+  --series-3: #17a575;
+  --series-4: #d9541e;
+  --series-5: #e06a99;
+  --series-6: #2454f3;
+  --series-7: #6658e8;
+  --series-8: #e34948;
+  --series-other: #bdb09a;
+  --series-other-text: #1e1e1c;
+}
+
+/* Tema Café (escuro grafite neutro; o café aparece só nos destaques) */
+:root[data-theme="coffee"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(176, 125, 86, 0.16);
+  --aura-cobalt: rgba(160, 160, 165, 0.08);
+  --aura-soft: rgba(176, 125, 86, 0.05);
+  --orb-primary: rgba(176, 125, 86, 0.75);
+  --orb-primary-mid: rgba(214, 178, 145, 0.32);
+  --orb-secondary: rgba(110, 110, 116, 0.55);
+  --orb-secondary-mid: rgba(150, 150, 156, 0.2);
+
+  --color-surface: #232325;
+  --color-panel: #161617;
+
+  --color-ink-50: #1a1a1c;
+  --color-ink-100: #262628;
+  --color-ink-200: #343437;
+  --color-ink-300: #525256;
+  --color-ink-400: #8d8d92;
+  --color-ink-500: #a8a8ad;
+  --color-ink-600: #c2c2c6;
+  --color-ink-700: #d8d8db;
+  --color-ink-800: #eaeaec;
+  --color-ink-900: #f6f5f3;
+
+  --color-brand-50: #2e2620;
+  --color-brand-100: #3d3027;
+  --color-brand-200: #523f31;
+  --color-brand-300: #6e5441;
+  --color-brand-400: #d2a47d;
+  --color-brand-500: #b98660;
+  --color-brand-600: #9c6b47;
+  --color-brand-700: #855a3b;
+  --color-brand-800: #e6c9ae;
+  --color-brand-900: #f4e6d8;
+
+  --color-accent-50: #2b2925;
+  --color-accent-100: #3a3732;
+  --color-accent-200: #4d4943;
+  --color-accent-300: #f1e8dc;
+  --color-accent-400: #e6d8c6;
+  --color-accent-500: #8f8577;
+  --color-accent-600: #766d61;
+  --color-accent-700: #f8f2ea;
+
+  --color-link-600: #d2a47d;
+  --color-link-700: #e6c9ae;
+  --color-link-800: #f4e6d8;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1d1f;
+  --color-red-100: #55282b;
+  --color-emerald-50: #13302a;
+  --color-emerald-100: #1d4a3f;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352810;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #b98660;
+  --series-1-text: #ffffff;
+  --series-2: #e6d8c6;
+  --series-3: #22b883;
+  --series-4: #eab030;
+  --series-5: #de6596;
+  --series-6: #5c87ff;
+  --series-7: #8f82f0;
+  --series-8: #eb6c6c;
+  --series-other: #525256;
+  --series-other-text: #ffffff;
+}
+
+/* Tema Neon (preto com verde-limão e ciano, estilo terminal) */
+:root[data-theme="neon"] {
+  color-scheme: dark;
+
+  --aura-coral: rgba(163, 230, 53, 0.22);
+  --aura-cobalt: rgba(34, 211, 238, 0.22);
+  --aura-soft: rgba(163, 230, 53, 0.08);
+  --orb-primary: rgba(163, 230, 53, 0.9);
+  --orb-primary-mid: rgba(190, 242, 100, 0.4);
+  --orb-secondary: rgba(34, 211, 238, 0.85);
+  --orb-secondary-mid: rgba(6, 182, 212, 0.32);
+  --theme-gradient-from: rgba(163, 230, 53, 0.08);
+  --theme-gradient-to: rgba(34, 211, 238, 0.1);
+
+  --color-surface: #13131a;
+  --color-panel: #060609;
+
+  --color-ink-50: #0b0b10;
+  --color-ink-100: #191920;
+  --color-ink-200: #26262f;
+  --color-ink-300: #464653;
+  --color-ink-400: #82828f;
+  --color-ink-500: #a0a0ab;
+  --color-ink-600: #bebec8;
+  --color-ink-700: #d8d8e0;
+  --color-ink-800: #ececf2;
+  --color-ink-900: #fafafa;
+
+  --color-brand-50: #1c2a0c;
+  --color-brand-100: #263a10;
+  --color-brand-200: #355214;
+  --color-brand-300: #4a7318;
+  --color-brand-400: #bef264;
+  --color-brand-500: #a3e635;
+  --color-brand-600: #a3e635;
+  --color-brand-700: #84cc16;
+  --color-brand-800: #d9f99d;
+  --color-brand-900: #ecfccb;
+
+  --color-accent-50: #082a33;
+  --color-accent-100: #0b3a47;
+  --color-accent-200: #0e5263;
+  --color-accent-300: #67e8f9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #0891b2;
+  --color-accent-600: #0e7490;
+  --color-accent-700: #a5f3fc;
+
+  --color-link-600: #a3e635;
+  --color-link-700: #bef264;
+  --color-link-800: #d9f99d;
+
+  --color-danger-600: #ff8a8a;
+  --color-danger-700: #ffa3a3;
+  --color-red-50: #3a1a1e;
+  --color-red-100: #5a252b;
+  --color-emerald-50: #10302a;
+  --color-emerald-100: #1b4a3f;
+  --color-emerald-700: #5ee0a8;
+  --color-emerald-800: #8ff0c6;
+  --color-amber-50: #352810;
+  --color-amber-700: #f5c05a;
+
+  --series-1: #a3e635;
+  --series-1-text: #0b0b10;
+  --series-2: #22d3ee;
+  --series-3: #f472b6;
+  --series-4: #facc15;
+  --series-5: #a78bfa;
+  --series-6: #fb923c;
+  --series-7: #60a5fa;
+  --series-8: #f87171;
+  --series-other: #464653;
+  --series-other-text: #ffffff;
+}
+
+/* Neon: o limão é claro demais para texto branco; botões cheios usam texto preto */
+:root[data-theme="neon"] :is(.bg-brand-600, .bg-brand-700).text-white,
+:root[data-theme="neon"] .fokar-primary {
+  color: #0b0b10;
+}
+
+/* Tema Papel (claro sépia de livro antigo) */
+:root[data-theme="paper"] {
+  color-scheme: light;
+
+  --aura-coral: rgba(160, 82, 45, 0.2);
+  --aura-cobalt: rgba(91, 70, 54, 0.16);
+  --aura-soft: rgba(236, 224, 196, 0.7);
+  --orb-primary: rgba(160, 82, 45, 0.85);
+  --orb-primary-mid: rgba(205, 150, 110, 0.45);
+  --orb-secondary: rgba(91, 70, 54, 0.85);
+  --orb-secondary-mid: rgba(140, 115, 90, 0.36);
+
+  --color-surface: #faf5e9;
+  --color-panel: #3b2e24;
+
+  --color-ink-50: #f4ecd8;
+  --color-ink-100: #ebe0c7;
+  --color-ink-200: #ddd0b3;
+  --color-ink-300: #c2b291;
+  --color-ink-400: #8c7b62;
+  --color-ink-500: #6e5d48;
+  --color-ink-600: #554535;
+  --color-ink-700: #423428;
+  --color-ink-800: #33271e;
+  --color-ink-900: #2a2018;
+
+  --color-brand-50: #f3ede6;
+  --color-brand-100: #e6dacd;
+  --color-brand-200: #ccb8a3;
+  --color-brand-300: #a88e75;
+  --color-brand-400: #7f6550;
+  --color-brand-500: #6b5443;
+  --color-brand-600: #5b4636;
+  --color-brand-700: #4a382b;
+  --color-brand-800: #3b2e24;
+  --color-brand-900: #2a2018;
+
+  --color-accent-50: #fbf0e8;
+  --color-accent-100: #f3dccb;
+  --color-accent-200: #e4b899;
+  --color-accent-300: #cd8f66;
+  --color-accent-400: #b86d43;
+  --color-accent-500: #a0522d;
+  --color-accent-600: #874424;
+  --color-accent-700: #6b361d;
+
+  --color-link-600: #874424;
+  --color-link-700: #6b361d;
+  --color-link-800: #4a382b;
+
+  --series-1: #5b4636;
+  --series-1-text: #ffffff;
+  --series-2: #a0522d;
+  --series-3: #4e7d5b;
+  --series-4: #c9962c;
+  --series-5: #a8577a;
+  --series-6: #3f6e9e;
+  --series-7: #6f5aa8;
+  --series-8: #b83b3b;
+  --series-other: #c2b291;
+  --series-other-text: #2a2018;
+}
+
 /*
  * Cronômetro: cada tema tem seu anel (gradiente de --timer-ring a --timer-ring-2)
  * e seu painel (gradiente de --timer-panel-from a --timer-panel-to), para o
@@ -932,6 +1351,54 @@
   --timer-on-ring: #0e0b17;
 }
 
+:root[data-theme="terracotta"] {
+  --timer-ring: #d9541e;
+  --timer-ring-2: #f4bd9f;
+  --timer-panel-from: #111111;
+  --timer-panel-to: #2e1a10;
+  --timer-on-ring: #111111;
+}
+
+:root[data-theme="flamingo"] {
+  --timer-ring: #ff3d6b;
+  --timer-ring-2: #ffa3ba;
+  --timer-panel-from: #0a1430;
+  --timer-panel-to: #2e1240;
+  --timer-on-ring: #0f1b3d;
+}
+
+:root[data-theme="dune"] {
+  --timer-ring: #d8cbb3;
+  --timer-ring-2: #9c8a69;
+  --timer-panel-from: #34322d;
+  --timer-panel-to: #4a443a;
+  --timer-on-ring: #1e1e1c;
+}
+
+:root[data-theme="coffee"] {
+  --timer-ring: #b98660;
+  --timer-ring-2: #e6d8c6;
+  --timer-panel-from: #161617;
+  --timer-panel-to: #242322;
+  --timer-on-ring: #1a1a1c;
+}
+
+:root[data-theme="neon"] {
+  --timer-ring: #a3e635;
+  --timer-ring-2: #22d3ee;
+  --timer-panel-from: #060609;
+  --timer-panel-to: #0c2422;
+  --timer-on-ring: #0b0b10;
+}
+
+:root[data-theme="paper"] {
+  --timer-ring: #cd8f66;
+  --timer-ring-2: #ebe0c7;
+  --timer-panel-from: #3b2e24;
+  --timer-panel-to: #5b4636;
+  --timer-on-ring: #2a2018;
+}
+
 /* Botão "Iniciar sessão" do cronômetro, nas cores do anel do tema */
 .fokar-timer-cta {
   background-image: linear-gradient(135deg, var(--timer-ring), var(--timer-ring-2));
@@ -955,7 +1422,8 @@
 :root[data-theme="dusk"] body,
 :root[data-theme="dawn"] body,
 :root[data-theme="marigold"] body,
-:root[data-theme="amethyst"] body {
+:root[data-theme="amethyst"] body,
+:root[data-theme="neon"] body {
   background-image: linear-gradient(
     145deg,
     var(--theme-gradient-from) 0%,
