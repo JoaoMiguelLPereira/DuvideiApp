@@ -19,26 +19,67 @@ export const matrizesOperacoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma matriz é uma tabela de números organizada em **linhas** e **colunas**. Uma matriz com $m$ linhas e $n$ colunas é chamada de $m\times n$ ("$m$ por $n$"). A entrada na linha $i$ e coluna $j$ é escrita $a_{ij}$: o primeiro índice é sempre a linha.`,
+          text: r`Quando um problema envolve várias equações, várias variáveis ou tabelas de dados ao mesmo tempo, lidar com dezenas de números soltos vira bagunça rápido. Uma **matriz** resolve isso guardando todos esses números numa tabela retangular organizada em **linhas** e **colunas**, permitindo operar a tabela inteira de uma vez só.`,
+        },
+        {
+          type: "intuition",
+          title: "Linha primeiro, coluna depois",
+          text: r`Pense numa matriz como uma planta de cinema: você primeiro escolhe a **fileira** (linha $i$, de cima para baixo) e depois a **poltrona** (coluna $j$, da esquerda para a direita). O tamanho $m\times n$ segue a mesma regra: $m$ linhas por $n$ colunas — **nunca** o contrário.`,
         },
         {
           type: "formula",
-          title: "Exemplo de leitura",
-          text: r`$$A=${m([1, 4, 0], [2, -1, 5])}\quad\text{é }2\times3,\quad a_{12}=4,\quad a_{23}=5.$$`,
+          title: "Notação de tamanho e entradas",
+          text: r`$$A=${m([1, 4, 0], [2, -1, 5])}\quad\text{tem tamanho }2\times 3\text{ (2 linhas e 3 colunas)}$$ Escrevemos $a_{ij}$ para a entrada da **linha $i$** e **coluna $j$**: aqui $a_{12}=4$ (1ª linha, 2ª coluna), $a_{21}=2$ (2ª linha, 1ª coluna) e $a_{23}=5$.`,
+        },
+        {
+          type: "text",
+          text: r`Algumas matrizes aparecem o tempo todo com nomes próprios por causa do papel que cumprem nas contas:`,
         },
         {
           type: "list",
           items: [
-            r`**Quadrada:** mesmo número de linhas e colunas ($n\times n$). A diagonal principal são as entradas $a_{11},a_{22},\dots,a_{nn}$.`,
-            r`**Identidade $I$:** quadrada, com $1$ na diagonal e $0$ fora. Ela faz o papel do número $1$: $AI=IA=A$.`,
-            r`**Nula $0$:** todas as entradas são zero. Faz o papel do número $0$.`,
-            r`**Triangular superior/inferior:** zeros abaixo/acima da diagonal. **Diagonal:** zeros fora da diagonal.`,
-            r`**Simétrica:** $a_{ij}=a_{ji}$, ou seja, $A^T=A$ (a transposta aparece mais adiante).`,
+            r`**Quadrada ($n\times n$):** tem o mesmo número de linhas e colunas. As entradas $a_{11}, a_{22}, \dots, a_{nn}$ formam a **diagonal principal**.`,
+            r`**Identidade $I$:** é quadrada, com $1$ na diagonal principal e $0$ fora dela. Faz o papel do número $1$ na multiplicação: $AI = IA = A$.`,
+            r`**Nula $0$:** todas as entradas são $0$. Faz o papel do número zero na soma: $A + 0 = A$.`,
+            r`**Triangular superior / inferior:** tem apenas zeros abaixo (superior) ou acima (inferior) da diagonal principal. Se tiver zeros dos dois lados, é **diagonal**.`,
+            r`**Simétrica:** espelhada em torno da diagonal principal, ou seja, $a_{ij} = a_{ji}$ (equivale a $A^T = A$).`,
           ],
         },
         {
-          type: "text",
-          text: r`Uma matriz pode ser descrita por uma regra. Se $a_{ij}=i+j$ e $A$ é $2\times2$, então $A=${m([2, 3], [3, 4])}$. Isso cai muito em prova: monte a tabela entrada por entrada.`,
+          type: "example",
+          title: "Exemplo guiado 1 — Montando uma matriz a partir de uma regra",
+          open: true,
+          statement: r`Construa a matriz $A=(a_{ij})$ de tamanho $2\times 3$ definida por $a_{ij}=2i-j$.`,
+          understand: r`Uma matriz $2\times 3$ tem $2$ linhas ($i=1,2$) e $3$ colunas ($j=1,2,3$). Precisamos calcular cada uma das $6$ entradas substituindo os índices na fórmula.`,
+          steps: [
+            r`**Monte o molde da matriz $2\times 3$** para não trocar linha por coluna: $$A=${m(["a_{11}", "a_{12}", "a_{13}"], ["a_{21}", "a_{22}", "a_{23}"])}.$$`,
+            r`**Calcule a 1ª linha ($i=1$):** $$a_{11}=2(1)-1=1,\qquad a_{12}=2(1)-2=0,\qquad a_{13}=2(1)-3=-1.$$`,
+            r`**Calcule a 2ª linha ($i=2$):** $$a_{21}=2(2)-1=3,\qquad a_{22}=2(2)-2=2,\qquad a_{23}=2(2)-3=1.$$`,
+          ],
+          answer: r`$A=${m([1, 0, -1], [3, 2, 1])}$`,
+          pitfalls: [
+            r`Inverter $i$ e $j$ na leitura: em $a_{21}$, é $i=2$ e $j=1$ (2ª linha, 1ª coluna), não o contrário.`,
+          ],
+          takeaway: r`Antes de fazer conta, desenhe o molde com os índices $a_{ij}$: isso evita 90% dos erros de troca de posição.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Na matriz $B=${m([3, -2, 7], [0, 5, 1])}$, qual é o tamanho de $B$ e quanto vale $b_{21}$?`,
+          options: [
+            {
+              label: r`Tamanho $3\times 2$ e $b_{21}=-2$`,
+              feedback: r`Cuidado! $B$ tem $2$ linhas e $3$ colunas, então o tamanho é $2\times 3$. Além disso, $-2$ está na 1ª linha, 2ª coluna ($b_{12}$), não em $b_{21}$.`,
+            },
+            {
+              label: r`Tamanho $2\times 3$ e $b_{21}=0$`,
+              correct: true,
+              feedback: r`Isso mesmo! São $2$ linhas por $3$ colunas, e $b_{21}$ fica na 2ª linha, 1ª coluna, onde está o $0$.`,
+            },
+            {
+              label: r`Tamanho $2\times 3$ e $b_{21}=-2$`,
+              feedback: r`O tamanho $2\times 3$ está certo, mas em $b_{21}$ o primeiro índice ($2$) é a linha e o segundo ($1$) é a coluna: é o $0$, não o $-2$.`,
+            },
+          ],
         },
       ],
     },
@@ -48,20 +89,36 @@ export const matrizesOperacoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Só dá para somar matrizes do **mesmo tamanho**, e a soma é feita entrada por entrada: $(A+B)_{ij}=a_{ij}+b_{ij}$. Multiplicar por um número $k$ (um "escalar") multiplica **todas** as entradas: $(kA)_{ij}=k\,a_{ij}$.`,
+          text: r`Somar matrizes e multiplicar por um número (chamado de **escalar**) funcionam exatamente como a intuição espera: tudo acontece posição por posição. Por isso, **só existe soma $A+B$ quando $A$ e $B$ têm exatamente o mesmo tamanho**.`,
+        },
+        {
+          type: "intuition",
+          title: "Planilhas gêmeas",
+          text: r`Imagine duas tabelas com o estoque de uma loja em janeiro ($A$) e fevereiro ($B$). Só faz sentido somar as duas tabelas se ambas tiverem as mesmas linhas e colunas — aí você soma célula com célula correspondente. Se quiser dobrar todo o estoque ($2A$), multiplica todas as células por $2$.`,
+        },
+        {
+          type: "formula",
+          title: "Soma e multiplicação por escalar",
+          text: r`Para $A, B$ de tamanho $m\times n$ e $k\in\mathbb R$: $$(A+B)_{ij}=a_{ij}+b_{ij}, \qquad (kA)_{ij}=k\,a_{ij}.$$ A subtração $A-B$ é simplesmente $A+(-1)B$.`,
         },
         {
           type: "example",
+          title: "Exemplo guiado 2 — Combinando soma e escalar",
+          open: true,
           statement: r`Com $A=${m([1, 2], [3, 4])}$ e $B=${m([0, -1], [2, 5])}$, calcule $2A-B$.`,
+          understand: r`Primeiro aplicamos o escalar $2$ em cada entrada de $A$ e depois subtraímos $B$ entrada por entrada (como ambas são $2\times 2$, a operação existe).`,
           steps: [
-            r`$2A=${m([2, 4], [6, 8])}$.`,
-            r`$2A-B=${m(["2-0", "4-(-1)"], ["6-2", "8-5"])}=${m([2, 5], [4, 3])}$.`,
+            r`**Multiplique todas as entradas de $A$ por $2$:** $$2A=${m(["2\\cdot1", "2\\cdot2"], ["2\\cdot3", "2\\cdot4"])}=${m([2, 4], [6, 8])}.$$`,
+            r`**Subtraia $B$ entrada por entrada** (atenção ao sinal duplo em $4-(-1)$): $$2A-B=${m(["2-0", "4-(-1)"], ["6-2", "8-5"])}=${m([2, 5], [4, 3])}.$$`,
           ],
           answer: r`$${m([2, 5], [4, 3])}$`,
+          pitfalls: [
+            r`Multiplicar só a primeira linha (ou só uma entrada) pelo escalar $2$. Diferente do determinante, na matriz o escalar multiplica **todas** as entradas.`,
+          ],
         },
         {
           type: "text",
-          text: r`Essas operações têm as mesmas regras dos números: a soma é comutativa ($A+B=B+A$) e associativa, e vale a distributiva $k(A+B)=kA+kB$. Por isso dá para resolver "equações matriciais" como $2X-A=B$ isolando $X$ normalmente: $X=\frac12(A+B)$.`,
+          text: r`Como soma e produto por escalar obedecem às mesmas regras dos números reais — comutatividade ($A+B=B+A$), associatividade e distributividade $k(A+B)=kA+kB$ —, você pode resolver equações do tipo $2X-A=B$ isolando a matriz $X$ normalmente: $2X=A+B \implies X=\frac{1}{2}(A+B)$.`,
         },
       ],
     },
@@ -71,29 +128,93 @@ export const matrizesOperacoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O produto $AB$ é feito **linha de $A$ por coluna de $B$**: a entrada $(i,j)$ de $AB$ é a soma dos produtos da linha $i$ de $A$ com a coluna $j$ de $B$, termo a termo.`,
+          text: r`Aqui mora a maior surpresa para quem vê matrizes pela primeira vez: **o produto $AB$ NÃO é feito entrada por entrada**. Ele foi definido para representar sistemas lineares e composição de transformações — e, por isso, segue a regra de **linha de $A$ por coluna de $B$**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que linha por coluna?",
+          text: r`Imagine que cada **linha** de $A$ traz as quantidades de ingredientes de uma receita, e cada **coluna** de $B$ traz os preços desses ingredientes em um mercado diferente. Para saber o custo da receita $i$ no mercado $j$, você multiplica cada ingrediente pelo seu preço naquele mercado e soma tudo — exatamente o produto da linha $i$ de $A$ pela coluna $j$ de $B$.`,
         },
         {
           type: "formula",
-          title: "Regra do produto",
-          text: r`$$(AB)_{ij}=a_{i1}b_{1j}+a_{i2}b_{2j}+\dots+a_{in}b_{nj}=\sum_{k=1}^{n}a_{ik}b_{kj}$$ Só existe se o **número de colunas de $A$** for igual ao **número de linhas de $B$**: $(m\times n)\cdot(n\times p)=m\times p$.`,
+          title: "Regra do produto e condição de existência",
+          text: r`$$(AB)_{ij}=a_{i1}b_{1j}+a_{i2}b_{2j}+\dots+a_{in}b_{nj}=\sum_{k=1}^{n}a_{ik}b_{kj}$$ **Regra do dominó para os tamanhos:** $(m\times n)\cdot(n\times p)=m\times p$. Os números "de dentro" ($n$) precisam ser **iguais**; os "de fora" ($m$ e $p$) dão o tamanho do resultado.`,
+        },
+        {
+          type: "recipe",
+          title: "Como multiplicar duas matrizes sem se perder",
+          steps: [
+            r`Confira os tamanhos: se $A$ é $m\times n$ e $B$ é $n\times p$, o produto existe e terá tamanho $m\times p$.`,
+            r`Para calcular a entrada $(i,j)$ do resultado, isole a **linha $i$ de $A$** e a **coluna $j$ de $B$**.`,
+            r`Multiplique o 1º com o 1º, o 2º com o 2º, ..., e some esses produtos.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Calcule $AB$ com $A=${m([1, 2], [3, 4])}$ e $B=${m([2, 0], [1, 3])}$.`,
+          title: "Exemplo guiado 3 — Calculando AB e comparando com BA",
+          open: true,
+          statement: r`Com $A=${m([1, 2], [3, 4])}$ e $B=${m([2, 0], [1, 3])}$, calcule $AB$ e verifique se $AB=BA$.`,
+          understand: r`Ambas são $2\times 2$, então tanto $AB$ quanto $BA$ existem e são $2\times 2$. Vamos calcular cada entrada de $AB$ usando linha de $A$ por coluna de $B$, e depois fazer o mesmo na ordem inversa para $BA$.`,
           steps: [
-            r`Entrada $(1,1)$: linha 1 de $A$ com coluna 1 de $B$: $1\cdot2+2\cdot1=4$.`,
-            r`Entrada $(1,2)$: $1\cdot0+2\cdot3=6$. Entrada $(2,1)$: $3\cdot2+4\cdot1=10$. Entrada $(2,2)$: $3\cdot0+4\cdot3=12$.`,
+            r`**1ª linha de $AB$** (usando a linha 1 de $A$, $[1\ \ 2]$):
+- Entrada $(1,1)$ com a coluna 1 de $B$: $1\cdot 2 + 2\cdot 1 = 2+2 = 4$.
+- Entrada $(1,2)$ com a coluna 2 de $B$: $1\cdot 0 + 2\cdot 3 = 0+6 = 6$.`,
+            r`**2ª linha de $AB$** (usando a linha 2 de $A$, $[3\ \ 4]$):
+- Entrada $(2,1)$ com a coluna 1 de $B$: $3\cdot 2 + 4\cdot 1 = 6+4 = 10$.
+- Entrada $(2,2)$ com a coluna 2 de $B$: $3\cdot 0 + 4\cdot 3 = 0+12 = 12$.
+Assim, $AB=${m([4, 6], [10, 12])}$.`,
+            r`**Agora inverta a ordem ($BA$)** — linha de $B$ por coluna de $A$:
+- $(1,1)$: $2\cdot 1 + 0\cdot 3 = 2$, $\quad (1,2)$: $2\cdot 2 + 0\cdot 4 = 4$.
+- $(2,1)$: $1\cdot 1 + 3\cdot 3 = 10$, $\quad (2,2)$: $1\cdot 2 + 3\cdot 4 = 14$.
+Assim, $BA=${m([2, 4], [10, 14])}\ne AB$.`,
           ],
-          answer: r`$AB=${m([4, 6], [10, 12])}$`,
+          answer: r`$AB=${m([4, 6], [10, 12])}$ e $BA=${m([2, 4], [10, 14])}$; logo $AB\ne BA$.`,
+          takeaway: r`Na álgebra de matrizes, **a ordem importa**. Multiplicar pela esquerda não é a mesma coisa que multiplicar pela direita.`,
         },
         {
-          type: "warning",
-          text: r`Em geral $AB\ne BA$. No exemplo, $BA=${m([2, 4], [10, 14])}$, diferente de $AB$. Por isso, em contas com matrizes, **nunca troque a ordem** de um produto. Também pode acontecer $AB=0$ com $A\ne0$ e $B\ne0$, e $A^2=0$ com $A\ne0$.`,
+          type: "compare",
+          title: "Álgebra dos números vs. Álgebra das matrizes",
+          left: {
+            label: "Vale igual aos números",
+            tone: "good",
+            items: [
+              r`Associatividade: $(AB)C = A(BC)$.`,
+              r`Distributividade: $A(B+C) = AB+AC$ e $(A+B)C = AC+BC$.`,
+              r`Elemento neutro: $AI = IA = A$ (com tamanhos compatíveis).`,
+            ],
+          },
+          right: {
+            label: "PROIBIDO assumir em matrizes",
+            tone: "bad",
+            items: [
+              r`Comutatividade: em geral **$AB \ne BA$** (e às vezes só um deles existe!).`,
+              r`Anulamento: pode existir $AB = 0$ (ou $A^2=0$) com $A\ne 0$ e $B\ne 0$.`,
+              r`Cancelamento: $AB = AC$ com $A\ne 0$ **não** garante $B=C$ (só se $A$ tiver inversa).`,
+            ],
+          },
         },
         {
           type: "text",
-          text: r`Um jeito útil de ler o produto: $A$ vezes um vetor coluna $x$ é uma **combinação das colunas de $A$**, com os números de $x$ como pesos. Por exemplo, $${m([1, 2], [3, 4])}${col(5, 6)}=5${col(1, 3)}+6${col(2, 4)}$. Essa ideia volta em sistemas, núcleo e imagem.`,
+          text: r`Existe outra leitura poderosíssima do produto: quando você multiplica uma matriz $A$ por um vetor coluna $x$, o resultado $Ax$ é uma **combinação linear das colunas de $A$**, usando as entradas de $x$ como pesos. Por exemplo: $${m([1, 2], [3, 4])}${col(5, 6)}=5${col(1, 3)}+6${col(2, 4)}.$$ Guarde essa imagem na cabeça: ela é a chave para entender sistemas lineares, espaço gerado e imagem.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $A$ é uma matriz $2\times 3$ e $B$ é $3\times 4$, o que podemos afirmar sobre $AB$ e $BA$?`,
+          options: [
+            {
+              label: r`$AB$ é $2\times 4$, e $BA$ não existe`,
+              correct: true,
+              feedback: r`Perfeito! Em $AB$ temos $(2\times 3)\cdot(3\times 4)$: os números do meio ($3$ e $3$) batem, sobrando $2\times 4$. Já em $BA$ teríamos $(3\times 4)\cdot(2\times 3)$: $4\ne 2$, então $BA$ não está definido.`,
+            },
+            {
+              label: r`$AB$ é $3\times 3$, e $BA$ é $4\times 2$`,
+              feedback: r`Atenção à regra do dominó: os números de dentro ($3$ e $3$) precisam ser iguais para o produto existir, e o tamanho final vem dos números **de fora** ($2\times 4$).`,
+            },
+            {
+              label: r`Ambos $AB$ e $BA$ existem e têm tamanho $2\times 4$`,
+              feedback: r`Em $BA$, a primeira matriz tem $4$ colunas e a segunda tem $2$ linhas ($4\ne 2$), então não dá nem para encaixar linha por coluna.`,
+            },
+          ],
         },
       ],
     },
@@ -103,40 +224,55 @@ export const matrizesOperacoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A **transposta** $A^T$ troca linhas por colunas: a linha $i$ de $A$ vira a coluna $i$ de $A^T$, ou seja, $(A^T)_{ij}=a_{ji}$. Uma matriz $m\times n$ vira $n\times m$.`,
+          text: r`A **transposta** $A^T$ simplesmente vira a matriz de lado, trocando linhas por colunas: a linha $i$ de $A$ vira a coluna $i$ de $A^T$, ou seja, $(A^T)_{ij}=a_{ji}$. Se $A$ tem tamanho $m\times n$, então $A^T$ tem tamanho $n\times m$.`,
         },
         {
           type: "formula",
           title: "Propriedades da transposta",
-          text: r`$(A^T)^T=A,\quad (A+B)^T=A^T+B^T,\quad (kA)^T=kA^T,\quad (AB)^T=B^TA^T$ (a ordem inverte!).`,
+          text: r`$$(A^T)^T=A, \qquad (A+B)^T=A^T+B^T, \qquad (kA)^T=kA^T, \qquad (AB)^T=B^TA^T$$`,
         },
         {
           type: "text",
-          text: r`Uma matriz quadrada $A$ é **inversível** se existe $A^{-1}$ com $AA^{-1}=A^{-1}A=I$. Nem toda matriz tem inversa: ela existe exatamente quando $\det A\ne0$ (assunto das aulas de determinante).`,
+          text: r`Já a **inversa** faz o papel do recíproco $1/a$ dos números: uma matriz quadrada $A$ é **inversível** se existe uma matriz $A^{-1}$ tal que $AA^{-1}=A^{-1}A=I$. Nem toda matriz quadrada tem inversa: ela existe exatamente quando $\det A \ne 0$ (como veremos nas aulas de determinante).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a ordem inverte em (AB)^T e (AB)^{-1}?",
+          text: r`Pense em calçar meia ($B$) e depois sapato ($A$): para desfazer o processo $(AB)^{-1}$, você não tira a meia primeiro! Precisa tirar o sapato ($A^{-1}$) e só depois a meia ($B^{-1}$), ficando $B^{-1}A^{-1}$. Na transposta $(AB)^T = B^TA^T$ a ordem também inverte para os tamanhos baterem: se $A$ é $2\times 3$ e $B$ é $3\times 4$, $AB$ é $2\times 4$, $(AB)^T$ é $4\times 2$, e só $B^TA^T$ ($4\times 3$ vezes $3\times 2$) consegue ter tamanho $4\times 2$.`,
         },
         {
           type: "formula",
-          title: "Inversa de uma 2×2",
-          text: r`$$${m(["a", "b"], ["c", "d"])}^{-1}=\frac{1}{ad-bc}${m(["d", "-b"], ["-c", "a"])},\qquad\text{se }ad-bc\ne0.$$ Troque os da diagonal, troque o sinal dos de fora e divida pelo determinante.`,
+          title: "Fórmula rápida da inversa 2×2",
+          text: r`$$${m(["a", "b"], ["c", "d"])}^{-1}=\frac{1}{ad-bc}${m(["d", "-b"], ["-c", "a"])},\qquad\text{desde que }ad-bc\ne 0.$$ Troque os dois elementos da diagonal principal de lugar, troque o sinal dos dois de fora e divida tudo pelo determinante $ad-bc$.`,
         },
         {
           type: "example",
-          statement: r`Calcule a inversa de $A=${m([2, 1], [5, 3])}$.`,
+          title: "Exemplo guiado 4 — Calculando a inversa 2×2 e conferindo",
+          open: true,
+          statement: r`Calcule a matriz inversa de $A=${m([2, 1], [5, 3])}$.`,
+          understand: r`Como $A$ é $2\times 2$, verificamos primeiro se o determinante $ad-bc$ é diferente de zero; se for, aplicamos a fórmula e conferimos multiplicando $AA^{-1}$.`,
           steps: [
-            r`$\det A=2\cdot3-1\cdot5=1\ne0$, então existe.`,
-            r`$A^{-1}=\frac11${m([3, -1], [-5, 2])}$.`,
-            r`Confira: $AA^{-1}=${m(["6-5", "-2+2"], ["15-15", "-5+6"])}=I$. ✓`,
+            r`**Calcule o determinante:** $$\det A = 2\cdot 3 - 1\cdot 5 = 6 - 5 = 1 \ne 0.$$ Como não deu zero, $A^{-1}$ existe.`,
+            r`**Aplique a fórmula:** troque $2$ e $3$ de lugar na diagonal principal, e troque o sinal de $1$ e $5$: $$A^{-1}=\frac{1}{1}${m([3, -1], [-5, 2])}=${m([3, -1], [-5, 2])}.$$`,
+            r`**Confira multiplicando $AA^{-1}$:** $${m([2, 1], [5, 3])}${m([3, -1], [-5, 2])}=${m(["6-5", "-2+2"], ["15-15", "-5+6"])}=${m([1, 0], [0, 1])}=I.$$`,
           ],
           answer: r`$A^{-1}=${m([3, -1], [-5, 2])}$`,
+          pitfalls: [
+            r`Esquecer de dividir por $ad-bc$ quando o determinante não é $1$ (por exemplo, se $\det A = -2$, cada entrada precisa ser multiplicada por $-1/2$).`,
+          ],
         },
         {
           type: "text",
-          text: r`Para matrizes maiores, escalone $[A\,|\,I]$ até chegar em $[I\,|\,A^{-1}]$: as mesmas operações que transformam $A$ em $I$ transformam $I$ em $A^{-1}$.`,
+          text: r`Para matrizes maiores ($3\times 3$, $4\times 4$, ...), o jeito padrão é o método de Gauss-Jordan: monte a matriz estendida $[A\,|\,I]$ e aplique operações de linha até transformar o lado esquerdo em $I$. Quando chegar em $[I\,|\,B]$, a matriz $B$ do lado direito será exatamente $A^{-1}$.`,
         },
         {
           type: "formula",
           title: "Propriedades da inversa",
-          text: r`$(A^{-1})^{-1}=A,\quad (AB)^{-1}=B^{-1}A^{-1},\quad (A^T)^{-1}=(A^{-1})^T,\quad (kA)^{-1}=\tfrac1kA^{-1}.$`,
+          text: r`$$(A^{-1})^{-1}=A, \qquad (AB)^{-1}=B^{-1}A^{-1}, \qquad (A^T)^{-1}=(A^{-1})^T, \qquad (kA)^{-1}=\frac{1}{k}A^{-1}\ (k\ne 0).$$`,
+        },
+        {
+          type: "warning",
+          text: r`Dois erros clássicos de prova: **1)** escrever $(AB)^{-1}=A^{-1}B^{-1}$ sem inverter a ordem; **2)** achar que $(A+B)^{-1}=A^{-1}+B^{-1}$ (a inversa **não** distribui na soma, assim como $\frac{1}{a+b}\ne\frac{1}{a}+\frac{1}{b}$!).`,
         },
       ],
     },
@@ -337,25 +473,44 @@ export const parametrizacao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma reta fica determinada por um **ponto** $P$ e uma **direção** $\vec v$. Todo ponto da reta se escreve como $P+t\vec v$, com $t$ real: andar a partir de $P$ um "tanto" $t$ na direção $\vec v$. O número $t$ é o **parâmetro**.`,
+          text: r`No plano $\mathbb R^2$, você estava acostumado a escrever uma reta como $y=ax+b$. Mas no espaço $\mathbb R^3$, uma única equação linear define um **plano**, não uma reta! Para descrever retas e planos em qualquer dimensão de um jeito uniforme, usamos a **forma paramétrica**.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense como um GPS",
+          text: r`Para descrever uma reta, você só precisa de um **ponto de partida** $P$ e de uma **direção** $\vec v$. O parâmetro $t\in\mathbb R$ funciona como um controle deslizante: para $t=0$ você está em $P$; para $t=1$, deu um passo $\vec v$ para frente; para $t=-2$, andou dois passos para trás. Já num **plano**, você precisa de **duas direções não paralelas** $\vec u$ e $\vec v$, com dois controles independentes $s$ e $t$.`,
         },
         {
           type: "formula",
-          title: "Reta e plano",
-          text: r`Reta: $X=P+t\,\vec v,\ t\in\mathbb R$. Plano: $X=P+s\,\vec u+t\,\vec v,\ s,t\in\mathbb R$, com $\vec u$ e $\vec v$ não paralelos.`,
+          title: "Equação paramétrica de reta e plano",
+          text: r`$$\text{Reta: } X = P + t\,\vec v \quad (t\in\mathbb R)$$ $$\text{Plano: } X = P + s\,\vec u + t\,\vec v \quad (s,t\in\mathbb R,\ \text{com }\vec u\text{ e }\vec v\text{ não paralelos})$$ Aqui $X=(x,y,z)$ representa um ponto genérico da reta ou do plano.`,
+        },
+        {
+          type: "recipe",
+          title: "Como parametrizar uma reta que passa por dois pontos A e B",
+          steps: [
+            r`Escolha um dos pontos como ponto inicial $P$ (por exemplo, $P=A$).`,
+            r`Calcule o vetor direção indo de $A$ até $B$: $\vec v = B - A$.`,
+            r`Monte $X = A + t\,\vec v$ e junte coordenada por coordenada.`,
+          ],
         },
         {
           type: "example",
+          title: "Exemplo guiado 1 — Parametrizando a reta por dois pontos",
+          open: true,
           statement: r`Parametrize a reta que passa por $A=(1,0,2)$ e $B=(3,1,1)$.`,
+          understand: r`Temos dois pontos da reta, mas ainda falta o vetor direção. Subtraindo $B-A$ obtemos o deslocamento entre eles, que serve perfeitamente como direção $\vec v$.`,
           steps: [
-            r`Direção: $\vec v=B-A=(2,1,-1)$.`,
-            r`$X=(1,0,2)+t(2,1,-1)=(1+2t,\ t,\ 2-t)$.`,
+            r`**Encontre a direção $\vec v$:** $$\vec v = B - A = (3-1,\ 1-0,\ 1-2) = (2,1,-1).$$`,
+            r`**Escreva $X = A + t\,\vec v$:** $$(x,y,z) = (1,0,2) + t(2,1,-1) = (1+2t,\ t,\ 2-t).$$`,
+            r`**Teste rápido:** para $t=0$ dá $(1,0,2)=A$; para $t=1$ dá $(3,1,1)=B$. Tudo certo!`,
           ],
-          answer: r`$(x,y,z)=(1+2t,\ t,\ 2-t)$`,
+          answer: r`$(x,y,z)=(1+2t,\ t,\ 2-t)$, com $t\in\mathbb R$`,
+          takeaway: r`A mesma reta tem **infinitas** parametrizações: você pode escolher $B$ como ponto inicial ou trocar $\vec v$ por qualquer múltiplo não nulo como $(4,2,-2)$ — o conjunto de pontos gerado é exatamente o mesmo.`,
         },
         {
-          type: "text",
-          text: r`A mesma reta tem infinitas parametrizações: qualquer ponto dela serve como $P$ e qualquer múltiplo não nulo de $\vec v$ serve como direção. Duas respostas diferentes podem estar ambas certas.`,
+          type: "warning",
+          text: r`Para um plano, os dois vetores direção $\vec u$ e $\vec v$ **não podem ser paralelos** (múltiplos um do outro). Se $\vec v = 2\vec u$, então $P+s\vec u+t(2\vec u)=P+(s+2t)\vec u$, o que gera apenas uma **reta**, e não um plano.`,
         },
       ],
     },
@@ -365,20 +520,43 @@ export const parametrizacao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma **combinação linear** de $\vec v_1,\dots,\vec v_k$ é qualquer vetor da forma $a_1\vec v_1+\dots+a_k\vec v_k$, com números $a_i$. Perguntar se $\vec w$ é combinação dos $\vec v_i$ é perguntar se o **sistema** $a_1\vec v_1+\dots+a_k\vec v_k=\vec w$ tem solução.`,
+          text: r`Dados vetores $\vec v_1,\dots,\vec v_k$, uma **combinação linear** deles é qualquer vetor montado somando múltiplos desses vetores: $a_1\vec v_1+\dots+a_k\vec v_k$, onde os números $a_1,\dots,a_k\in\mathbb R$ são chamados de **pesos** ou coeficientes.`,
+        },
+        {
+          type: "intuition",
+          title: "Receita com ingredientes vetoriais",
+          text: r`Pense nos vetores $\vec v_1,\dots,\vec v_k$ como ingredientes básicos e em $\vec w$ como o prato pronto. Perguntar se $\vec w$ é combinação linear dos $\vec v_i$ é exatamente perguntar: *"existem quantidades $a_1,\dots,a_k$ que, misturadas, dão $\vec w$?"* Na prática, isso sempre vira um **sistema linear** nas incógnitas $a_1,\dots,a_k$.`,
         },
         {
           type: "example",
-          statement: r`$(1,2,3)$ é combinação linear de $(1,0,1)$ e $(0,1,1)$?`,
+          title: "Exemplo guiado 2 — Testando se um vetor é combinação linear",
+          open: true,
+          statement: r`O vetor $\vec w=(1,2,3)$ é combinação linear de $\vec v_1=(1,0,1)$ e $\vec v_2=(0,1,1)$?`,
+          understand: r`Queremos saber se existem números reais $a$ e $b$ tais que $a(1,0,1)+b(0,1,1)=(1,2,3)$. Se o sistema tiver solução, a resposta é sim.`,
           steps: [
-            r`Queremos $a(1,0,1)+b(0,1,1)=(1,2,3)$, ou seja, $(a,\ b,\ a+b)=(1,2,3)$.`,
-            r`Das duas primeiras: $a=1$, $b=2$. A terceira pede $a+b=3$: confere.`,
+            r`**Monte a equação vetorial e agrupe as coordenadas:** $$a(1,0,1)+b(0,1,1) = (a,\ 0,\ a) + (0,\ b,\ b) = (a,\ b,\ a+b).$$`,
+            r`**Iguale ao vetor $\vec w=(1,2,3)$ coordenada por coordenada:** $$\begin{cases} a = 1 \\ b = 2 \\ a + b = 3 \end{cases}$$`,
+            r`**Resolva e confira TODAS as equações:** das duas primeiras já sai $a=1$ e $b=2$. Substituindo na terceira: $a+b = 1+2 = 3$. Bateu!`,
           ],
-          answer: r`Sim: $(1,2,3)=1\cdot(1,0,1)+2\cdot(0,1,1)$`,
+          answer: r`Sim: $(1,2,3) = 1\cdot(1,0,1) + 2\cdot(0,1,1)$.`,
+          pitfalls: [
+            r`Achar $a$ e $b$ usando só as duas primeiras coordenadas e **esquecer de testar a terceira**. Se o alvo fosse $(1,2,5)$, também sairia $a=1$ e $b=2$, mas $1+2=3\ne 5$ mostraria que **não** é combinação linear.`,
+          ],
         },
         {
-          type: "warning",
-          text: r`Sempre confira **todas** as equações. É comum achar $a$ e $b$ com as duas primeiras e esquecer de testar a terceira, que é justamente a que decide se existe ou não combinação.`,
+          type: "checkpoint",
+          question: r`Com os mesmos vetores $\vec v_1=(1,0,1)$ e $\vec v_2=(0,1,1)$, o vetor $(1,1,1)$ é combinação linear deles?`,
+          options: [
+            {
+              label: r`Sim, com $a=1$ e $b=1$`,
+              feedback: r`Olhe para a 3ª coordenada! Com $a=1$ e $b=1$, obtemos $(1,1,1+1)=(1,1,2)\ne (1,1,1)$.`,
+            },
+            {
+              label: r`Não, pois as duas primeiras coordenadas forçam $a=1$ e $b=1$, mas a terceira exigiria $a+b=1$`,
+              correct: true,
+              feedback: r`Exato! O sistema fica impossível ($1+1=1$ é falso), então $(1,1,1)$ está fora das combinações de $\vec v_1$ e $\vec v_2$.`,
+            },
+          ],
         },
       ],
     },
@@ -388,20 +566,59 @@ export const parametrizacao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O **espaço gerado** por $\vec v_1,\dots,\vec v_k$, escrito $\operatorname{span}\{\vec v_1,\dots,\vec v_k\}$ ou $[\vec v_1,\dots,\vec v_k]$, é o conjunto de **todas** as combinações lineares deles. Ele sempre contém a origem (basta tomar todos os pesos zero).`,
+          text: r`O **espaço gerado** por $\vec v_1,\dots,\vec v_k$ — escrito como $\operatorname{span}\{\vec v_1,\dots,\vec v_k\}$ ou $[\vec v_1,\dots,\vec v_k]$ — é a coleção de **todas** as combinações lineares possíveis desses vetores. Repare que ele **sempre passa pela origem** $\vec 0$, pois basta escolher todos os pesos iguais a zero ($0\vec v_1+\dots+0\vec v_k=\vec 0$).`,
+        },
+        {
+          type: "intuition",
+          title: "Tudo o que você consegue alcançar a partir da origem",
+          text: r`Se você está parado na origem e tem permissão de andar quanto quiser nas direções $\vec v_1,\dots,\vec v_k$, o $\operatorname{span}$ é o mapa completo de todos os lugares que você consegue visitar.`,
         },
         {
           type: "list",
           items: [
-            r`Um vetor não nulo gera uma **reta pela origem**.`,
-            r`Dois vetores não paralelos geram um **plano pela origem**.`,
-            r`Dois vetores paralelos geram só uma reta: o segundo não acrescenta nada.`,
-            r`Três vetores em $\mathbb R^3$ que não estão num mesmo plano geram $\mathbb R^3$ inteiro.`,
+            r`**1 vetor não nulo:** gera uma **reta pela origem**.`,
+            r`**2 vetores não paralelos:** geram um **plano pela origem**.`,
+            r`**2 vetores paralelos:** o segundo é múltiplo do primeiro, então não traz direção nova — continuam gerando só uma **reta**.`,
+            r`**3 vetores em $\mathbb R^3$ fora de um mesmo plano:** permitem alcançar qualquer ponto, gerando $\mathbb R^3$ inteiro.`,
           ],
         },
         {
-          type: "text",
-          text: r`Para mostrar que $\operatorname{span}\{\vec v_1,\dots,\vec v_k\}=\mathbb R^n$, mostre que **todo** vetor $(x_1,\dots,x_n)$ é combinação: resolva o sistema com o lado direito genérico e veja que sempre tem solução.`,
+          type: "recipe",
+          title: "Como provar que os vetores geram todo o R^n",
+          steps: [
+            r`Escreva um vetor **genérico** do espaço — por exemplo, $(x,y)$ em $\mathbb R^2$ ou $(x,y,z)$ em $\mathbb R^3$.`,
+            r`Monte o sistema $a_1\vec v_1+\dots+a_k\vec v_k = (x,y,\dots)$ nas incógnitas $a_1,\dots,a_k$.`,
+            r`Mostre que existe fórmula para $a_1,\dots,a_k$ **para qualquer** escolha de $x,y,\dots$ (sem nenhuma restrição).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Provando que dois vetores geram todo o R^2",
+          open: true,
+          statement: r`Mostre que $\operatorname{span}\{(1,1),(1,-1)\}=\mathbb R^2$.`,
+          understand: r`Para provar que o espaço gerado é o $\mathbb R^2$ inteiro, pegamos um ponto qualquer $(x,y)\in\mathbb R^2$ e mostramos que sempre dá para achar pesos $a$ e $b$ tais que $a(1,1)+b(1,-1)=(x,y)$.`,
+          steps: [
+            r`**Monte o sistema para $(x,y)$ genérico:** $$(a+b,\ a-b) = (x,\ y) \iff \begin{cases} a+b = x \\ a-b = y \end{cases}$$`,
+            r`**Some as duas equações** para eliminar $b$: $$2a = x+y \implies a = \frac{x+y}{2}.$$`,
+            r`**Substitua $a$** (ou subtraia as equações) para achar $b$: $$2b = x-y \implies b = \frac{x-y}{2}.$$`,
+            r`**Conclua:** para qualquer $(x,y)$ que alguém escolher, existem pesos $a$ e $b$ bem definidos — nenhuma divisão por zero aparece.`,
+          ],
+          answer: r`Todo $(x,y)\in\mathbb R^2$ se escreve como $\dfrac{x+y}{2}(1,1)+\dfrac{x-y}{2}(1,-1)$, logo o espaço gerado é $\mathbb R^2$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`O plano de equação $x+y+z=2$ em $\mathbb R^3$ pode ser o espaço gerado $\operatorname{span}\{\vec u,\vec v\}$ de dois vetores?`,
+          options: [
+            {
+              label: r`Sim, porque todo plano tem dimensão $2$ e pode ser gerado por dois vetores`,
+              feedback: r`Cuidado! Dois vetores geram um plano **que passa pela origem**, pois $0\vec u+0\vec v=(0,0,0)$. Mas $(0,0,0)$ não satisfaz $0+0+0=2$.`,
+            },
+            {
+              label: r`Não, porque todo espaço gerado contém a origem $(0,0,0)$ e esse plano não passa por ela`,
+              correct: true,
+              feedback: r`Na mosca! Todo $\operatorname{span}$ contém o vetor nulo (basta usar pesos zero). Planos que não passam pela origem são planos "transladados", da forma $P+\operatorname{span}\{\vec u,\vec v\}$ com $P\ne \vec 0$.`,
+            },
+          ],
         },
       ],
     },
@@ -411,20 +628,52 @@ export const parametrizacao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um plano pela origem em $\mathbb R^3$ pode ser descrito de dois jeitos: pelos geradores (forma paramétrica) ou por uma equação $ax+by+cz=0$. Para ir dos geradores à equação, ache um vetor normal $(a,b,c)$ perpendicular aos dois, por exemplo com o produto vetorial.`,
+          text: r`Um plano pela origem em $\mathbb R^3$ pode ser descrito de duas maneiras complementares: pela **lista de geradores** (forma paramétrica) ou por **uma equação cartesiana** do tipo $ax+by+cz=0$. Saber traduzir de uma para a outra é essencial.`,
+        },
+        {
+          type: "compare",
+          title: "Forma paramétrica vs. Equação cartesiana",
+          left: {
+            label: "Forma paramétrica (geradores)",
+            tone: "neutral",
+            items: [
+              r`Ótima para **fabricar pontos** do plano: basta escolher valores de $s$ e $t$.`,
+              r`Mostra diretamente as **direções** que vivem dentro do plano.`,
+              r`Mais trabalhosa para testar se um ponto dado pertence ao plano (exige resolver sistema).`,
+            ],
+          },
+          right: {
+            label: "Equação cartesiana (ax+by+cz=0)",
+            tone: "neutral",
+            items: [
+              r`Ótima para **testar pertencimento**: substitua $(x,y,z)$ e veja se dá zero.`,
+              r`O vetor $(a,b,c)$ dos coeficientes é o **vetor normal** (perpendicular ao plano).`,
+              r`Um pouco mais escondida para listar pontos sem isolar uma variável antes.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Como converter nos dois sentidos (em R^3)",
+          steps: [
+            r`**Geradores $\to$ Equação:** calcule um vetor normal $\vec n=(a,b,c)$ perpendicular a ambos os geradores (por exemplo, via produto vetorial $\vec n=\vec u\times\vec v$). A equação do plano pela origem será $ax+by+cz=0$.`,
+            r`**Equação $\to$ Geradores:** isole uma variável na equação, chame as outras duas de parâmetros $s$ e $t$, e separe o vetor em $s(\dots)+t(\dots)$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Encontre a equação de $\operatorname{span}\{(1,1,0),(1,0,1)\}$.`,
+          title: "Exemplo guiado 4 — Passando dos geradores para a equação e de volta",
+          open: true,
+          statement: r`**(a)** Encontre a equação do plano $\operatorname{span}\{(1,1,0),(1,0,1)\}$. **(b)** Encontre dois geradores para o plano $x-2y+z=0$.`,
+          understand: r`Em (a), queremos achar a relação entre $x,y,z$ usando um vetor normal perpendicular aos dois geradores. Em (b), fazemos o caminho inverso isolando $x$ e parametrizando as variáveis livres.`,
           steps: [
-            r`Normal: $(1,1,0)\times(1,0,1)=(1\cdot1-0\cdot0,\ 0\cdot1-1\cdot1,\ 1\cdot0-1\cdot1)=(1,-1,-1)$.`,
-            r`Equação: $x-y-z=0$. Conferindo: $(1,1,0)$ dá $0$ ✓ e $(1,0,1)$ dá $0$ ✓.`,
+            r`**Parte (a) — Calcule o vetor normal pelo produto vetorial:** $$\vec n = (1,1,0)\times(1,0,1) = (1\cdot 1 - 0\cdot 0,\ 0\cdot 1 - 1\cdot 1,\ 1\cdot 0 - 1\cdot 1) = (1,-1,-1).$$`,
+            r`**Monte e confira a equação:** como o plano passa pela origem, a equação é $1x - 1y - 1z = 0$, isto é, $x-y-z=0$. Conferindo nos geradores: $(1,1,0)\mapsto 1-1-0=0$ ✓ e $(1,0,1)\mapsto 1-0-1=0$ ✓.`,
+            r`**Parte (b) — Isole uma variável em $x-2y+z=0$:** $$x = 2y - z.$$`,
+            r`**Chame as variáveis livres de $y=s$ e $z=t$ e separe os parâmetros:** $$(x,y,z) = (2s-t,\ s,\ t) = s(2,1,0) + t(-1,0,1).$$`,
           ],
-          answer: r`$x-y-z=0$`,
-        },
-        {
-          type: "text",
-          text: r`No sentido contrário, isole uma variável. Em $x-2y+z=0$: $x=2y-z$, e com $y=s$, $z=t$ fica $(x,y,z)=(2s-t,\ s,\ t)=s(2,1,0)+t(-1,0,1)$. Os vetores que multiplicam os parâmetros são geradores do plano.`,
+          answer: r`**(a)** $x-y-z=0$. **(b)** $\operatorname{span}\{(2,1,0),(-1,0,1)\}$.`,
+          takeaway: r`Na volta (equação $\to$ paramétrica), os vetores que multiplicam cada parâmetro são automaticamente os geradores do plano.`,
         },
       ],
     },
@@ -604,12 +853,24 @@ export const sistemas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um sistema linear é um conjunto de equações do primeiro grau. Ele vira uma equação matricial $Ax=b$: $A$ guarda os coeficientes (cada linha é uma equação), $x$ as incógnitas e $b$ os termos independentes.`,
+          text: r`Resolver um sistema de $2$ equações por substituição é rápido, mas com $4$ ou $5$ equações sair isolando letras vira um campo minado de erros de sinal. Para sistematizar, traduzimos qualquer sistema linear para a forma matricial $Ax=b$: assim deixamos de carregar letras repetidas e operamos apenas com os números que importam.`,
         },
         {
           type: "formula",
-          title: "Exemplo",
-          text: r`$$\begin{cases}2x-y+z=1\\x+3z=4\end{cases}\iff ${m([2, -1, 1], [1, 0, 3])}${col("x", "y", "z")}=${col(1, 4)}$$ A **matriz aumentada** é $[A\,|\,b]=${m([2, -1, 1, "|", 1], [1, 0, 3, "|", 4])}$.`,
+          title: "Do sistema para Ax = b e matriz aumentada [A | b]",
+          text: r`$$\begin{cases}2x-y+z=1\\x+3z=4\end{cases}\iff ${m([2, -1, 1], [1, 0, 3])}${col("x", "y", "z")}=${col(1, 4)}$$ A **matriz aumentada** junta $A$ e $b$ numa única tabela: $$[A\,|\,b]=${m([2, -1, 1, "|", 1], [1, 0, 3, "|", 4])}.$$`,
+        },
+        {
+          type: "list",
+          items: [
+            r`Cada **linha** de $A$ representa uma equação do sistema.`,
+            r`Cada **coluna** de $A$ corresponde a uma incógnita ($x$, $y$, $z$, nessa ordem).`,
+            r`O vetor $b$ à direita da barra vertical guarda os termos independentes.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Se uma variável não aparece numa equação (como o $y$ em $x+3z=4$), você **precisa colocar $0$** na coluna dela! Também alinhe todas as incógnitas na mesma ordem à esquerda do sinal de igual antes de montar a matriz.`,
         },
       ],
     },
@@ -619,25 +880,48 @@ export const sistemas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Escalonar é transformar a matriz aumentada numa forma "em escada", em que cada linha começa (tem seu primeiro número não nulo, o **pivô**) mais à direita que a de cima. Três operações não mudam as soluções:`,
+          text: r`**Escalonar** significa transformar a matriz aumentada numa forma "em escada", onde o primeiro número não nulo de cada linha — chamado de **pivô** — aparece sempre **mais à direita** do que o pivô da linha de cima (e eventuais linhas inteiras de zeros ficam lá embaixo).`,
         },
         {
-          type: "list",
-          items: [
-            r`Trocar duas linhas de lugar.`,
-            r`Multiplicar uma linha por um número diferente de zero.`,
-            r`Somar a uma linha um múltiplo de outra (a mais usada: zera o que está abaixo do pivô).`,
+          type: "intuition",
+          title: "Por que as operações elementares não mudam a resposta?",
+          text: r`Existem três operações permitidas sobre as linhas da matriz: **1)** trocar duas linhas de lugar; **2)** multiplicar uma linha por um número diferente de zero; **3)** somar a uma linha um múltiplo de outra. Cada uma delas apenas reescreve as mesmas equações de outro jeito — nenhuma solução é criada nem perdida no caminho.`,
+        },
+        {
+          type: "recipe",
+          title: "Passo a passo do escalonamento (eliminação gaussiana)",
+          steps: [
+            r`Escolha o pivô da 1ª linha na 1ª coluna (se for $0$, troque com uma linha de baixo que tenha número não nulo ali).`,
+            r`Use operações do tipo $L_i \leftarrow L_i - m\,L_{\text{pivô}}$ para **zerar tudo o que estiver abaixo** desse pivô.`,
+            r`Desça um degrau (próxima linha, próxima coluna com entradas não nulas) e repita até terminar a escada.`,
+            r`Quando chegar à forma em escada, resolva as variáveis **de baixo para cima** (substituição regressiva).`,
           ],
         },
         {
           type: "example",
-          statement: r`Resolva $\begin{cases}x+2y+z=4\\2x+y-z=2\\x-y+2z=2\end{cases}$.`,
+          title: "Exemplo guiado 1 — Resolvendo um sistema 3×3 por escalonamento",
+          open: true,
+          statement: r`Resolva o sistema $\begin{cases}x+2y+z=4\\2x+y-z=2\\x-y+2z=2\end{cases}$.`,
+          understand: r`Montamos a matriz aumentada $[A\,|\,b]$ e zeramos os coeficientes abaixo do primeiro pivô ($1$) na coluna 1; depois zeramos abaixo do pivô da linha 2 na coluna 2.`,
           steps: [
-            r`$L_2\leftarrow L_2-2L_1$ e $L_3\leftarrow L_3-L_1$: $${m([1, 2, 1, "|", 4], [0, -3, -3, "|", -6], [0, -3, 1, "|", -2])}$.`,
-            r`$L_3\leftarrow L_3-L_2$: $${m([1, 2, 1, "|", 4], [0, -3, -3, "|", -6], [0, 0, 4, "|", 4])}$.`,
-            r`De baixo para cima: $4z=4\Rightarrow z=1$; $-3y-3=-6\Rightarrow y=1$; $x+2+1=4\Rightarrow x=1$.`,
+            r`**Escreva a matriz aumentada:** $$[A\,|\,b]=${m([1, 2, 1, "|", 4], [2, 1, -1, "|", 2], [1, -1, 2, "|", 2])}.$$`,
+            r`**Zere a 1ª coluna abaixo do pivô $1$** fazendo $L_2\leftarrow L_2-2L_1$ e $L_3\leftarrow L_3-L_1$:
+- Em $L_2$: $(2-2,\ 1-4,\ -1-2\mid 2-8) = (0,-3,-3\mid -6)$.
+- Em $L_3$: $(1-1,\ -1-2,\ 2-1\mid 2-4) = (0,-3,1\mid -2)$.
+$${m([1, 2, 1, "|", 4], [0, -3, -3, "|", -6], [0, -3, 1, "|", -2])}.$$`,
+            r`**Zere a 2ª coluna abaixo do pivô $-3$** fazendo $L_3\leftarrow L_3-L_2$:
+- Em $L_3$: $(0-0,\ -3-(-3),\ 1-(-3)\mid -2-(-6)) = (0,0,4\mid 4)$.
+$${m([1, 2, 1, "|", 4], [0, -3, -3, "|", -6], [0, 0, 4, "|", 4])}.$$`,
+            r`**Resolva de baixo para cima:**
+- Da 3ª linha: $4z=4 \implies z=1$.
+- Da 2ª linha: $-3y - 3(1) = -6 \implies -3y=-3 \implies y=1$.
+- Da 1ª linha: $x + 2(1) + 1 = 4 \implies x=1$.`,
           ],
           answer: r`$(x,y,z)=(1,1,1)$`,
+          pitfalls: [
+            r`Esquecer de aplicar a operação na coluna depois da barra $|b$! A linha inteira, inclusive o termo independente, precisa ser alterada.`,
+            r`Errar sinal ao subtrair números negativos (como $1-(-3)=4$ em $L_3-L_2$).`,
+          ],
         },
       ],
     },
@@ -647,29 +931,79 @@ export const sistemas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Depois de escalonar, o sistema cai em um de três casos. O **posto** de uma matriz é o número de pivôs (linhas não nulas) depois de escalonada.`,
+          text: r`Depois de escalonar, basta olhar para os **pivôs** e para a última coluna para saber tudo sobre o sistema. Chamamos de **posto** de uma matriz o número total de pivôs (isto é, de linhas não nulas) após o escalonamento.`,
         },
         {
           type: "list",
           items: [
-            r`**Impossível (SI):** aparece uma linha $[0\ \cdots\ 0\,|\,c]$ com $c\ne0$, ou seja, "$0=c$". Equivale a $\operatorname{posto}(A)<\operatorname{posto}([A|b])$.`,
-            r`**Possível e determinado (SPD):** posto $=$ número de incógnitas. Solução única.`,
-            r`**Possível e indeterminado (SPI):** posto $<$ número de incógnitas. Infinitas soluções; sobram $n-\text{posto}$ variáveis livres.`,
+            r`**Sistema Impossível (SI) — nenhuma solução:** aparece uma linha absurda do tipo $[0\ \cdots\ 0\,|\,c]$ com $c\ne 0$, que significa "$0=c$". Em termos de posto: $\operatorname{posto}(A) < \operatorname{posto}([A|b])$.`,
+            r`**Possível e Determinado (SPD) — solução única:** não há linha absurda e $\operatorname{posto}(A) = n$ (todas as $n$ incógnitas têm pivô).`,
+            r`**Possível e Indeterminado (SPI) — infinitas soluções:** não há linha absurda e $\operatorname{posto}(A) < n$. Sobram exatamente $n - \operatorname{posto}(A)$ variáveis livres (parâmetros).`,
           ],
+        },
+        {
+          type: "compare",
+          title: "Variáveis pivô vs. Variáveis livres (num sistema possível)",
+          left: {
+            label: "Variável com pivô",
+            tone: "good",
+            items: [
+              r`Sua coluna tem um pivô na matriz escalonada.`,
+              r`Fica **presa** (determinada) em função das variáveis livres na substituição de baixo para cima.`,
+              r`Se todas as variáveis têm pivô, a solução é **única** (SPD).`,
+            ],
+          },
+          right: {
+            label: "Variável livre (parâmetro)",
+            tone: "neutral",
+            items: [
+              r`Sua coluna **não** tem pivô.`,
+              r`Pode assumir **qualquer valor real** ($s, t, \dots$), gerando infinitas soluções (SPI).`,
+              r`Quantidade de variáveis livres = $n - \operatorname{posto}(A)$.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`Um sistema linear nunca tem exatamente $2$ (ou $3$, ou $10$) soluções: ou nenhuma, ou uma, ou infinitas. Se você achou duas, achou infinitas: todo o segmento entre elas também é solução.`,
+          text: r`Um sistema linear **nunca** tem exatamente $2$, $3$ ou $10$ soluções: sempre são $0$, $1$ ou $\infty$. Se você encontrou duas soluções distintas $x_1$ e $x_2$, toda a reta que passa por elas também resolve o sistema.`,
         },
         {
           type: "example",
-          statement: r`Classifique, conforme $k$: $\begin{cases}x+y+z=1\\x+2y+3z=2\\x+3y+kz=3\end{cases}$.`,
+          title: "Exemplo guiado 2 — Classificando um sistema com parâmetro k",
+          open: true,
+          statement: r`Classifique conforme o valor de $k$: $\begin{cases}x+y+z=1\\x+2y+3z=2\\x+3y+kz=3\end{cases}$.`,
+          understand: r`Não tente adivinhar valores de $k$ antes da hora: escalone normalmente tratando $k$ como um número qualquer até isolá-lo na última linha.`,
           steps: [
-            r`$L_2-L_1$ e $L_3-L_1$: linhas $(0,1,2\,|\,1)$ e $(0,2,k-1\,|\,2)$.`,
-            r`$L_3-2L_2$: $(0,0,k-5\,|\,0)$.`,
-            r`Se $k\ne5$: três pivôs, SPD (com $z=0$, $y=1$, $x=0$). Se $k=5$: a última linha some, dois pivôs para três incógnitas, SPI.`,
+            r`**Monte a aumentada e zere a 1ª coluna** ($L_2\leftarrow L_2-L_1$ e $L_3\leftarrow L_3-L_1$): $${m([1, 1, 1, "|", 1], [0, 1, 2, "|", 1], [0, 2, "k-1", "|", 2])}.$$`,
+            r`**Zere a 2ª coluna** fazendo $L_3\leftarrow L_3-2L_2$:
+- Na coluna de $z$: $(k-1)-2(2) = k-5$.
+- No termo independente: $2-2(1) = 0$.
+$${m([1, 1, 1, "|", 1], [0, 1, 2, "|", 1], [0, 0, "k-5", "|", 0])}.$$`,
+            r`**Analise a última linha $(0,0,k-5\mid 0)$:**
+- Se $k\ne 5$: então $k-5\ne 0$, há $3$ pivôs para $3$ incógnitas — **SPD** (solução única: $z=0, y=1, x=0$).
+- Se $k=5$: a última linha vira $(0,0,0\mid 0)$, que é $0=0$ (sem contradição!). Ficam $2$ pivôs para $3$ incógnitas — **SPI** (infinitas soluções com $1$ variável livre).`,
           ],
-          answer: r`$k\ne5$: SPD; $k=5$: SPI. Nunca é SI.`,
+          answer: r`$k\ne 5$: SPD; $k=5$: SPI. Nunca é SI.`,
+          takeaway: r`Na última linha $(0,0,\text{expressão}_1\mid \text{expressão}_2)$, o caso SI só aparece quando o lado esquerdo zera e o direito **não** zera. Aqui o direito já é $0$, então nunca fica impossível.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao escalonar um sistema de $3$ equações e $3$ incógnitas, você chega na matriz $${m([1, 2, -1, "|", 3], [0, 1, 4, "|", 2], [0, 0, 0, "|", 5])}$. Como esse sistema se classifica?`,
+          options: [
+            {
+              label: r`SI (Sistema Impossível)`,
+              correct: true,
+              feedback: r`Certo! A última linha traduz para $0x+0y+0z=5$, isto é, $0=5$, o que é impossível para quaisquer $x,y,z$.`,
+            },
+            {
+              label: r`SPI (Possível e Indeterminado)`,
+              feedback: r`Cuidado! Só seria SPI se a última linha fosse $[0\ 0\ 0\mid 0]$. Como do lado direito há um $5\ne 0$, a equação exige $0=5$.`,
+            },
+            {
+              label: r`SPD (Possível e Determinado)`,
+              feedback: r`Para ser SPD, todas as $3$ colunas da esquerda precisariam de pivô (sem linha nula na esquerda). Além disso, $0=5$ inviabiliza qualquer solução.`,
+            },
+          ],
         },
       ],
     },
@@ -679,22 +1013,46 @@ export const sistemas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um sistema **homogêneo** $Ax=0$ sempre tem a solução $x=0$ (a "trivial"); a pergunta é se tem outras. Ele tem soluções não triviais exatamente quando o posto é menor que o número de incógnitas — em particular, sempre que há mais incógnitas do que equações.`,
+          text: r`Um sistema **homogêneo** tem a forma $Ax=0$ (todos os termos independentes são zero). Ele **nunca é impossível**, pois $x=0$ sempre funciona — é a chamada **solução trivial**. A pergunta interessante é: *quando existem soluções além do zero?* Exatamente quando sobra alguma variável livre ($\operatorname{posto}(A) < n$), o que sempre acontece se houver mais incógnitas do que equações ($n > m$).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a solução geral é 'particular + homogênea'?",
+          text: r`As soluções de $Ax=0$ formam uma reta ou um plano passando pela origem. Quando trocamos $0$ por $b$, não mudamos a matriz $A$ — logo a inclinação da reta ou do plano de soluções continua idêntica! A única diferença é que todo o conjunto é deslocado (transladado) da origem até passar por uma solução particular $x_p$.`,
         },
         {
           type: "formula",
-          title: "Solução geral",
-          text: r`Se $x_p$ é **uma** solução de $Ax=b$, todas as soluções são $x=x_p+x_h$, em que $x_h$ percorre as soluções de $Ax=0$. Geometricamente: o conjunto de soluções é o "conjunto do homogêneo" transladado até $x_p$.`,
+          title: "Estrutura da solução geral de Ax = b",
+          text: r`$$x = x_p + x_h$$ onde $x_p$ é **uma** solução particular qualquer de $Ax=b$, e $x_h$ percorre todas as soluções do sistema homogêneo associado $Ax=0$. De fato: $A(x_p+x_h) = Ax_p + Ax_h = b + 0 = b$.`,
         },
         {
           type: "example",
-          statement: r`Resolva $\begin{cases}x+y-z=2\\x-y+z=0\end{cases}$.`,
+          title: "Exemplo guiado 3 — Separando particular e homogênea",
+          open: true,
+          statement: r`Resolva $\begin{cases}x+y-z=2\\x-y+z=0\end{cases}$ e escreva a solução na forma $x_p+x_h$.`,
+          understand: r`Temos $2$ equações e $3$ incógnitas, então haverá pelo menos uma variável livre. Resolvemos normalmente escolhendo um parâmetro e depois separamos o pedaço constante ($x_p$) do pedaço que multiplica o parâmetro ($x_h$).`,
           steps: [
-            r`Somando: $2x=2\Rightarrow x=1$. Então $y-z=1$, ou seja, $y=1+z$.`,
-            r`Com $z=t$: $(1,\ 1+t,\ t)=(1,1,0)+t(0,1,1)$.`,
-            r`$(1,1,0)$ é uma solução particular; $t(0,1,1)$ são as soluções do homogêneo.`,
+            r`**Some as duas equações** para eliminar $y$ e $z$ de uma vez: $$2x = 2 \implies x = 1.$$`,
+            r`**Substitua $x=1$ na primeira equação** para relacionar $y$ e $z$: $$1+y-z=2 \implies y = 1 + z.$$`,
+            r`**Escolha $z=t$ como variável livre** e separe constante e parâmetro: $$(x,y,z) = (1,\ 1+t,\ t) = (1,1,0) + t(0,1,1).$$`,
+            r`**Identifique as partes:** $x_p=(1,1,0)$ (testando: $1+1-0=2$ e $1-1+0=0$ ✓) e $x_h=t(0,1,1)$ (testando no homogêneo: $0+t-t=0$ e $0-t+t=0$ ✓).`,
           ],
           answer: r`$(1,1,0)+t(0,1,1)$, $t\in\mathbb R$`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um sistema linear homogêneo $Ax=0$ tem $3$ equações e $5$ incógnitas. Ele pode ter como única solução o vetor $x=0$?`,
+          options: [
+            {
+              label: r`Sim, se os coeficientes das equações forem todos diferentes`,
+              feedback: r`Mesmo que os coeficientes sejam todos diferentes, o posto de uma matriz $3\times 5$ é no máximo $3$ (só há $3$ linhas!). Logo sobram pelo menos $5-3=2$ variáveis livres.`,
+            },
+            {
+              label: r`Não, pois o posto é no máximo $3<5$, então sempre há pelo menos $2$ variáveis livres`,
+              correct: true,
+              feedback: r`Exato! Um sistema homogêneo com mais incógnitas do que equações sempre tem infinitas soluções não triviais.`,
+            },
+          ],
         },
       ],
     },
@@ -884,25 +1242,42 @@ export const nucleoImagem: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O **núcleo** (ou espaço nulo) de uma matriz $A$, $m\times n$, é o conjunto dos vetores que $A$ manda no zero: $N(A)=\{x\in\mathbb R^n:\ Ax=0\}$. Ou seja, é o conjunto de soluções do sistema homogêneo.`,
+          text: r`Toda matriz $A$ de tamanho $m\times n$ funciona como uma máquina que recebe um vetor $x\in\mathbb R^n$ e devolve o vetor $Ax\in\mathbb R^m$. Duas perguntas naturais surgem sobre essa máquina: *"o que ela esmaga para o zero?"* (o **núcleo**) e *"quais saídas ela consegue produzir?"* (a **imagem**).`,
         },
         {
-          type: "list",
-          items: [
-            r`Escalone $A$ (não precisa da coluna de zeros: ela não muda).`,
-            r`Identifique as variáveis livres (colunas sem pivô).`,
-            r`Escreva as outras em função delas e separe por parâmetro: os vetores que aparecem formam uma base do núcleo.`,
+          type: "formula",
+          title: "Definição de núcleo (espaço nulo)",
+          text: r`$$N(A)=\{x\in\mathbb R^n:\ Ax=0\}$$ Ou seja, o núcleo de $A$ é exatamente o conjunto de soluções do sistema homogêneo $Ax=0$. Ele vive no espaço de **entrada** $\mathbb R^n$.`,
+        },
+        {
+          type: "intuition",
+          title: "O que o núcleo mede?",
+          text: r`Se $N(A)=\{0\}$, nenhum vetor não nulo se perde no caminho — entradas diferentes sempre dão saídas diferentes. Já se $N(A)$ é uma reta ou um plano, significa que $A$ "colapsa" essa direção inteira no zero.`,
+        },
+        {
+          type: "recipe",
+          title: "Como achar uma base do núcleo N(A)",
+          steps: [
+            r`Escalone $A$ (não precisa escrever a coluna $|0$, pois ela não muda com operações de linha).`,
+            r`Identifique quais colunas têm pivô (variáveis presas) e quais não têm (variáveis livres).`,
+            r`Escreva cada variável presa em função das livres e dê nomes de parâmetros ($s,t,\dots$) às livres.`,
+            r`Separe o vetor solução por parâmetro: os vetores que multiplicam cada parâmetro formam uma base de $N(A)$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Encontre $N(A)$ para $A=${m([1, 1, 1], [2, 2, 2])}$.`,
+          title: "Exemplo guiado 1 — Calculando base e dimensão de N(A)",
+          open: true,
+          statement: r`Encontre uma base e a dimensão de $N(A)$ para $A=${m([1, 1, 1], [2, 2, 2])}$.`,
+          understand: r`Como $A$ é $2\times 3$, o núcleo está em $\mathbb R^3$. Vamos escalonar $A$ para descobrir as variáveis livres e escrever a solução geral de $Ax=0$.`,
           steps: [
-            r`$L_2-2L_1$ zera a segunda linha. Sobra $x+y+z=0$.`,
-            r`Livres: $y=s$, $z=t$; $x=-s-t$.`,
-            r`$(-s-t,\ s,\ t)=s(-1,1,0)+t(-1,0,1)$.`,
+            r`**Escalone $A$** fazendo $L_2\leftarrow L_2-2L_1$: $${m([1, 1, 1], [0, 0, 0])}.$$`,
+            r`**Leia as variáveis:** há apenas $1$ pivô (na coluna 1, de $x$). A única equação é $x+y+z=0$, e $y,z$ são variáveis livres.`,
+            r`**Isole $x$ e parametrize com $y=s$, $z=t$:** $$x = -y-z = -s-t \implies (x,y,z) = (-s-t,\ s,\ t).$$`,
+            r`**Separe por parâmetro:** $$(-s-t,\ s,\ t) = s(-1,1,0) + t(-1,0,1).$$`,
           ],
-          answer: r`$N(A)=\operatorname{span}\{(-1,1,0),(-1,0,1)\}$, de dimensão $2$`,
+          answer: r`$N(A)=\operatorname{span}\{(-1,1,0),(-1,0,1)\}$, de dimensão $2$.`,
+          takeaway: r`A dimensão de $N(A)$ é sempre igual ao número de **variáveis livres** (colunas sem pivô).`,
         },
       ],
     },
@@ -912,25 +1287,66 @@ export const nucleoImagem: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A **imagem** de $A$ é o conjunto de todos os resultados $Ax$. Como $Ax$ é uma combinação das colunas de $A$, a imagem é o **espaço gerado pelas colunas**: $C(A)=\operatorname{span}\{\text{colunas de }A\}\subseteq\mathbb R^m$.`,
+          text: r`A **imagem** de $A$ é o conjunto de todos os resultados possíveis $Ax$. Como já vimos que $Ax$ é uma combinação linear das colunas de $A$ com pesos dados pelas entradas de $x$, a imagem nada mais é do que o **espaço gerado pelas colunas de $A$**: $$C(A)=\operatorname{span}\{\text{colunas de }A\}\subseteq\mathbb R^m.$$`,
         },
         {
           type: "formula",
-          title: "Como achar uma base",
-          text: r`Escalone $A$ e veja em quais colunas ficaram os pivôs. As colunas **originais** de $A$ nessas posições formam uma base de $C(A)$. O número delas é o posto.`,
+          title: "Como achar uma base da imagem C(A)",
+          text: r`Escalone $A$ e identifique **quais colunas ficaram com pivô**. As colunas **da matriz original $A$** nessas mesmas posições formam uma base de $C(A)$, e o número delas é $\dim C(A) = \operatorname{posto}(A)$.`,
         },
         {
           type: "warning",
-          text: r`Use as colunas da matriz **original**, não as da escalonada. O escalonamento preserva as relações entre as colunas, mas muda as colunas em si.`,
+          text: r`Armadilha clássica: **use as colunas da matriz ORIGINAL $A$**, e **nunca** as da matriz escalonada! As operações de linha preservam quais colunas são independentes entre si, mas mudam completamente os vetores coluna.`,
+        },
+        {
+          type: "compare",
+          title: "Núcleo N(A) vs. Imagem C(A)",
+          left: {
+            label: "Núcleo N(A)",
+            tone: "neutral",
+            items: [
+              r`Vive no espaço de **entrada** ($\mathbb R^n$, número de colunas).`,
+              r`Lido direto das equações da **matriz escalonada**.`,
+              r`Dimensão = número de colunas **sem pivô** (livres).`,
+            ],
+          },
+          right: {
+            label: "Imagem C(A)",
+            tone: "neutral",
+            items: [
+              r`Vive no espaço de **saída** ($\mathbb R^m$, número de linhas).`,
+              r`Base formada pelas colunas pivô da **matriz original** $A$.`,
+              r`Dimensão = número de colunas **com pivô** (posto).`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Base e equação de $C(A)$ para $A=${m([1, 2, 1], [0, 1, 1], [1, 3, 2])}$.`,
+          title: "Exemplo guiado 2 — Base e equação cartesiana de C(A)",
+          open: true,
+          statement: r`Encontre uma base e a equação de $C(A)$ para $A=${m([1, 2, 1], [0, 1, 1], [1, 3, 2])}$.`,
+          understand: r`Vamos escalonar $A$ para localizar as colunas com pivô (que apontam os vetores da base na $A$ original) e também descobrir a relação linear que todo $b=(b_1,b_2,b_3)$ na imagem precisa obedecer.`,
           steps: [
-            r`$L_3-L_1=(0,1,1)$, e $L_3-L_2$ zera. Pivôs nas colunas 1 e 2: base $\{(1,0,1),(2,1,3)\}$.`,
-            r`Repare que a linha 3 é a soma das linhas 1 e 2. Então todo $b=Ax$ satisfaz $b_3=b_1+b_2$.`,
+            r`**Escalone $A$:** primeiro $L_3\leftarrow L_3-L_1$ dá $(0,1,1)$; depois $L_3\leftarrow L_3-L_2$ zera a 3ª linha: $${m([1, 2, 1], [0, 1, 1], [0, 0, 0])}.$$`,
+            r`**Identifique as colunas com pivô:** os pivôs ficaram nas colunas **1 e 2**. Voltando para a **matriz original $A$**, pegamos a 1ª e a 2ª colunas: $(1,0,1)$ e $(2,1,3)$. (Note que a 3ª coluna original $(1,1,2)$ é igual a $(2,1,3)-(1,0,1)$, então é redundante.)`,
+            r`**Ache a equação do plano $C(A)$:** olhando para $A$, a 3ª linha é exatamente a soma da 1ª com a 2ª. Logo, para qualquer $b=Ax$, teremos $b_3 = b_1 + b_2$.`,
           ],
-          answer: r`$C(A)=\operatorname{span}\{(1,0,1),(2,1,3)\}$, o plano $b_3=b_1+b_2$`,
+          answer: r`$C(A)=\operatorname{span}\{(1,0,1),(2,1,3)\}$, que é o plano $b_3=b_1+b_2$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para a matriz $A=${m([1, 2], [2, 4])}$, a escalonada é ${m([1, 2], [0, 0])}$. Qual é uma base correta para a imagem $C(A)$?`,
+          options: [
+            {
+              label: r`$\{(1,0)\}$ (a 1ª coluna da escalonada)`,
+              feedback: r`Opa! Essa é a armadilha clássica: a escalonada diz que o pivô está na coluna $1$, mas você deve pegar a 1ª coluna da matriz **original** $A$.`,
+            },
+            {
+              label: r`$\{(1,2)\}$ (a 1ª coluna da matriz original $A$)`,
+              correct: true,
+              feedback: r`Exato! A escalonada indica pivô na coluna $1$, então pegamos a coluna $1$ da $A$ original: $(1,2)$. Note que $(2,4)=2(1,2)$, então todas as saídas são múltiplos de $(1,2)$.`,
+            },
+          ],
         },
       ],
     },
@@ -940,12 +1356,38 @@ export const nucleoImagem: Lesson = {
       blocks: [
         {
           type: "formula",
-          title: "Teorema do núcleo e da imagem",
-          text: r`$$\dim N(A)+\dim C(A)=n\quad(\text{número de colunas})$$ Cada coluna ou tem pivô (conta na imagem) ou é livre (conta no núcleo).`,
+          title: "Teorema do núcleo e da imagem (Teorema do Posto)",
+          text: r`$$\dim N(A)+\dim C(A)=n\qquad\text{(onde }n\text{ é o número de colunas de }A\text{)}$$ Como $\dim C(A)=\operatorname{posto}(A)$, também escrevemos $\dim N(A)+\operatorname{posto}(A)=n$.`,
+        },
+        {
+          type: "intuition",
+          title: "Nenhuma coluna fica sem destino",
+          text: r`Depois de escalonar uma matriz com $n$ colunas, cada coluna cai em exatamente um de dois grupos: **ou ela tem pivô** (e entra na contagem de $\dim C(A)$), **ou ela não tem pivô** (e vira uma variável livre em $\dim N(A)$). Somando os dois grupos, você inevitavelmente recupera todas as $n$ colunas!`,
         },
         {
           type: "text",
-          text: r`Consequências rápidas: se $A$ é $3\times5$ com posto $3$, o núcleo tem dimensão $2$. Se $A$ é $n\times n$ e $Ax=0$ só tem a solução trivial, o posto é $n$, a imagem é $\mathbb R^n$ inteiro e $A$ é inversível.`,
+          text: r`Esse teorema dá atalhos imediatos de prova:
+- Se $A$ é $3\times 5$ com posto $3$, então sem fazer nenhuma conta do núcleo já sabemos que $\dim N(A)=5-3=2$.
+- Se $A$ é **quadrada** ($n\times n$) e $Ax=0$ só tem a solução trivial ($N(A)=\{0\}$, dimensão $0$), então $\operatorname{posto}(A)=n$: a imagem preenche $\mathbb R^n$ inteiro ($C(A)=\mathbb R^n$) e $A$ é **inversível**.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma matriz $A$ tem tamanho $4\times 6$ e $\dim N(A)=2$. Qual é o posto de $A$ e $C(A)$ é igual a $\mathbb R^4$?`,
+          options: [
+            {
+              label: r`Posto $2$; não é igual a $\mathbb R^4$`,
+              feedback: r`Lembre do Teorema do Posto: $\dim N(A) + \operatorname{posto}(A) = n$ (número de **colunas**, que é $6$, não o número de linhas $4$).`,
+            },
+            {
+              label: r`Posto $4$; sim, $C(A)=\mathbb R^4$`,
+              correct: true,
+              feedback: r`Perfeito! $\operatorname{posto}(A) = 6 - 2 = 4$. Como $C(A)$ é um subespaço de $\mathbb R^4$ com dimensão $4$, ele precisa ser todo o $\mathbb R^4$.`,
+            },
+            {
+              label: r`Posto $4$; não, pois $C(A)\subseteq \mathbb R^6$`,
+              feedback: r`O posto $4$ está certo, mas cuidado com o espaço ambiente: como $A$ tem $4$ linhas, as colunas têm $4$ coordenadas, logo $C(A)\subseteq \mathbb R^4$.`,
+            },
+          ],
         },
       ],
     },
@@ -954,16 +1396,40 @@ export const nucleoImagem: Lesson = {
       title: "Ligação com sistemas",
       blocks: [
         {
+          type: "text",
+          text: r`Núcleo e imagem reúnem tudo o que vimos sobre sistemas lineares $Ax=b$ em três frases curtas:`,
+        },
+        {
           type: "list",
           items: [
-            r`$Ax=b$ tem solução $\iff b\in C(A)$.`,
-            r`Se tem solução, ela é única $\iff N(A)=\{0\}$.`,
-            r`O conjunto de soluções é $x_p+N(A)$: uma solução particular mais o núcleo.`,
+            r`**Existência:** $Ax=b$ tem solução $\iff b\in C(A)$ (ou seja, $b$ consegue ser escrito como combinação das colunas de $A$).`,
+            r`**Unicidade:** quando tem solução, ela é única $\iff N(A)=\{0\}$ (não existem direções livres para somar sem alterar $Ax$).`,
+            r`**Formato completo:** quando existe ao menos uma solução particular $x_p$, o conjunto de todas as soluções é $x_p + N(A)$.`,
           ],
         },
         {
-          type: "text",
-          text: r`Para descobrir **para quais** $b$ o sistema tem solução, escalone $[A\,|\,b]$ com $b=(b_1,\dots,b_m)$ genérico: as linhas que zeram do lado de $A$ dão as condições sobre $b$ (são as equações da imagem).`,
+          type: "recipe",
+          title: "Como achar as equações que b precisa satisfazer para Ax = b ter solução",
+          steps: [
+            r`Monte a matriz aumentada $[A\,|\,b]$ com um vetor genérico $b=(b_1,\dots,b_m)^T$.`,
+            r`Escalone usando exatamente as operações de linha que zeram $A$.`,
+            r`Toda linha que ficar com apenas zeros do lado de $A$ dá $[0\ \cdots\ 0\mid \text{expressão em }b]$: imponha essa expressão igual a $0$ para que não haja contradição. Essas igualdades são as equações de $C(A)$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Descobrindo para quais b o sistema tem solução",
+          open: true,
+          statement: r`Para quais vetores $b=(b_1,b_2,b_3)$ o sistema $Ax=b$ tem solução, sendo $A=${m([1, 2, 1], [0, 1, 1], [1, 3, 2])}$?`,
+          understand: r`É a mesma matriz do Exemplo 2! Agora vamos escalonar $[A\,|\,b]$ carregando $b_1, b_2, b_3$ do lado direito para ver exatamente qual condição evita uma linha absurda $[0\ 0\ 0\mid c\ne 0]$.`,
+          steps: [
+            r`**Monte $[A\,|\,b]$:** $${m([1, 2, 1, "|", "b_1"], [0, 1, 1, "|", "b_2"], [1, 3, 2, "|", "b_3"])}.$$`,
+            r`**Faça $L_3\leftarrow L_3-L_1$:** $${m([1, 2, 1, "|", "b_1"], [0, 1, 1, "|", "b_2"], [0, 1, 1, "|", "b_3-b_1"])}.$$`,
+            r`**Faça $L_3\leftarrow L_3-L_2$:** $${m([1, 2, 1, "|", "b_1"], [0, 1, 1, "|", "b_2"], [0, 0, 0, "|", "b_3-b_1-b_2"])}.$$`,
+            r`**Imponha consistência:** para a última linha não virar $0=\text{algo}\ne 0$, precisamos de $b_3-b_1-b_2=0$.`,
+          ],
+          answer: r`$Ax=b$ tem solução se, e somente se, $b_3=b_1+b_2$.`,
+          takeaway: r`Repare na conexão: a condição $b_3=b_1+b_2$ encontrada no escalonamento de $[A\,|\,b]$ é exatamente a equação do plano $C(A)$!`,
         },
       ],
     },

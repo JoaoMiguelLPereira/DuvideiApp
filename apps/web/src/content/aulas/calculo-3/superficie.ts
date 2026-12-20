@@ -40,7 +40,7 @@ export const parametrizacaoSuperficies: Lesson = {
             r`**Plano $ax+by+cz=d$:** é um gráfico disfarçado! Isole uma das variáveis (a que tiver coeficiente mais simples, em geral $z$) e use as outras duas como parâmetros. O domínio $D$ vem das restrições do enunciado (ex.: primeiro octante ou dentro de um cilindro).`,
             r`**Cilindro $x^2+y^2=R^2$ (raio $R$ fixo):** em cada altura $z$, o corte é uma circunferência de raio $R$, então o ângulo $\theta$ e a altura $z$ variam livremente: $\mathbf r(\theta,z)=(R\cos\theta,\ R\sen\theta,\ z)$, com $0\le\theta\le2\pi$ e $z$ entre os cortes dados.`,
             r`**Cone $z=\sqrt{x^2+y^2}$:** aqui o raio da circunferência cresce junto com a altura ($r=z$). Você pode usar $\mathbf r(r,\theta)=(r\cos\theta,\ r\sen\theta,\ r)$ com $r\ge0$ e $0\le\theta\le2\pi$ (o que evita raízes quadradas chatas no domínio circular).`,
-            r`**Esfera de raio $a$ ($x^2+y^2+z^2=a^2$):** use os dois ângulos das coordenadas esféricas com raio fixo $\rho=a$: $\mathbf r(\varphi,\theta)=(a\sen\varphi\cos\theta,\ a\sen\varphi\sen\theta,\ a\cos\varphi)$, onde $\varphi\in[0,\pi]$ mede a inclinação a partir do polo norte (eixo $z+$) e $\theta\in[0,2\pi]$ dá a volta completa em torno do eixo $z$.`,
+            r`**Esfera de raio $a$ ($x^2+y^2+z^2=a^2$):** use os dois ângulos das coordenadas esféricas com raio fixo $\rho=a$: $\mathbf r(\varphi,\theta)=(a\sen\varphi\cos\theta,\ a\sen\varphi\sen\theta,\ a\cos\varphi)$, onde $\varphi\in[0,\pi]$ mede a inclinação a partir do polo norte (eixo $z$ positivo) e $\theta\in[0,2\pi]$ dá a volta completa em torno do eixo $z$.`,
           ],
         },
         {
@@ -377,6 +377,16 @@ export const integralSuperficie: Lesson = {
 $$\iint_S F\cdot\mathbf n\,dS = \iint_D \big(-Pf_x - Qf_y + R\big)\,dA$$ Se o enunciado pedir orientação **para baixo**, basta trocar o sinal de tudo: use $(f_x,\ f_y,\ -1)$.`,
         },
         {
+          type: "recipe",
+          title: "Roteiro para calcular fluxo pelo método direto",
+          steps: [
+            r`**Parametrize $S$:** escreva $\mathbf r(u,v)$ e ache o domínio $D$ (ou use a forma de gráfico $z=f(x,y)$).`,
+            r`**Calcule $\mathbf N = \mathbf r_u\times\mathbf r_v$:** não divida pelo módulo!`,
+            r`**Confira a orientação:** teste um ponto fácil de $D$ para ver se $\mathbf N$ aponta para o lado pedido (para cima/baixo, para fora/dentro). Se apontar para o lado oposto, troque para $-\mathbf N$.`,
+            r`**Substitua e integre:** calcule $F(\mathbf r(u,v))\cdot\mathbf N$ e integre sobre $D$.`,
+          ],
+        },
+        {
           type: "compare",
           title: "Integral escalar vs. Fluxo de um campo",
           left: {
@@ -624,6 +634,10 @@ export const stokes: Lesson = {
       id: "teorema",
       title: "O Teorema de Stokes e a troca de superfície",
       blocks: [
+        {
+          type: "text",
+          text: r`Imagine fatiar uma superfície curva $S$ em milhares de quadradinhos microscópicos. Cada quadradinho tem um pequeno giro local medido por $(\nabla\times F)\cdot\mathbf n$. Quando você soma a circulação ao redor de todos os quadradinhos, os lados compartilhados entre quadradinhos vizinhos são percorridos em sentidos opostos e **se cancelam aos pares** — sobrando apenas a circulação na borda externa $\partial S$.`,
+        },
         {
           type: "formula",
           title: "Teorema de Stokes",
@@ -885,7 +899,7 @@ export const gauss: Lesson = {
         {
           type: "formula",
           title: "Teorema de Gauss (da Divergência)",
-          text: r`$$\oiint_{\partial E} F\cdot\mathbf n\,dS = \iiint_E \operatorname{div}F\,dV$$ Aqui, $E$ é um sólido 3D, $\partial E$ é a superfície **fechada** que envolve $E$, $\mathbf n$ aponta **para fora** de $E$, e $F$ tem derivadas contínuas em todo o sólido $E$.`,
+          text: r`$$\iint_{\partial E} F\cdot\mathbf n\,dS = \iiint_E \operatorname{div}F\,dV$$ Aqui, $E$ é um sólido 3D, $\partial E$ é a superfície **fechada** que envolve $E$, $\mathbf n$ aponta **para fora** de $E$, e $F$ tem derivadas contínuas em todo o sólido $E$.`,
         },
         {
           type: "intuition",
@@ -935,7 +949,7 @@ export const gauss: Lesson = {
           understand: r`O cubo é uma superfície fechada (com 6 faces planas) e $F$ é suave em todo lugar, com normal pedido para fora. Em vez de parametrizar as 6 faces, aplicamos Gauss diretamente.`,
           steps: [
             r`**Calcule $\operatorname{div}F$:** $$\operatorname{div}F = \frac{\partial}{\partial x}(x) + \frac{\partial}{\partial y}(2y) + \frac{\partial}{\partial z}(3z) = 1 + 2 + 3 = 6.$$`,
-            r`**Aplique o Teorema de Gauss:** como $6$ é constante, ela sai da integral tripla: $$\oiint_{\partial E} F\cdot\mathbf n\,dS = \iiint_{[0,1]^3} 6\,dV = 6\cdot\text{Volume}(E) = 6\cdot(1\cdot 1\cdot 1) = 6.$$`,
+            r`**Aplique o Teorema de Gauss:** como $6$ é constante, ela sai da integral tripla: $$\iint_{\partial E} F\cdot\mathbf n\,dS = \iiint_{[0,1]^3} 6\,dV = 6\cdot\text{Volume}(E) = 6\cdot(1\cdot 1\cdot 1) = 6.$$`,
           ],
           answer: r`$6$`,
           takeaway: r`Quando $\operatorname{div}F$ é uma constante $k$, o fluxo para fora de qualquer superfície fechada é simplesmente $k\times\text{Volume}(E)$.`,

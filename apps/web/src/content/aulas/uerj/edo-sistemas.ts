@@ -21,39 +21,143 @@ export const introducaoAosSistemas: Lesson = {
   sections: [
     {
       id: "notacao",
-      title: "O que é um sistema",
+      title: "O que é um sistema de EDOs e como lê-lo no plano de fase",
       blocks: [
         {
           type: "text",
-          text: r`Um **sistema de EDOs** descreve várias quantidades que variam juntas, como duas populações, dois tanques ligados ou posição e velocidade. O caso linear com coeficientes constantes se escreve com matrizes: $$\begin{cases}x'=ax+by\\y'=cx+dy\end{cases}\quad\Longleftrightarrow\quad \mathbf x'=A\mathbf x,\ \ A=\begin{pmatrix}a&b\\c&d\end{pmatrix}.$$`,
+          text: r`Até aqui você resolveu EDOs com uma única função incógnita $y(t)$. Na prática, porém, quase tudo varia em conjunto: dois tanques de mistura ligados entre si, populações de predadores e presas, circuitos acoplados ou até posição e velocidade de um mesmo corpo. Um **sistema de EDOs** descreve essas várias quantidades variando ao mesmo tempo, em que a derivada de uma depende do valor das outras.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense em duas contas bancárias interligadas",
+          text: r`Se a conta $x(t)$ transfere dinheiro continuamente para a conta $y(t)$ e vice-versa, não dá para descobrir o saldo de $x$ olhando só para $x$: você precisa acompanhar o par $\mathbf x(t)=\begin{pmatrix}x(t)\\y(t)\end{pmatrix}$ como um único estado que evolui junto no tempo.`,
+        },
+        {
+          type: "formula",
+          title: "Forma matricial de um sistema linear 2 × 2",
+          text: r`$$\begin{cases}x'=ax+by\\y'=cx+dy\end{cases}\quad\Longleftrightarrow\quad \mathbf x'(t)=A\mathbf x(t),\quad \mathbf x=\begin{pmatrix}x\\y\end{pmatrix},\quad A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$$ Aqui $t$ é a variável independente (em geral o tempo), $x'=dx/dt$ e $y'=dy/dt$ são as derivadas de cada componente, e a matriz $A$ guarda os coeficientes constantes: a primeira linha vem da equação de $x'$ e a segunda, da equação de $y'$.`,
         },
         {
           type: "text",
-          text: r`Cada solução $(x(t),y(t))$ é uma curva no **plano de fase** $xy$, a **órbita**. O conjunto das órbitas é o **retrato de fase**.`,
+          text: r`Em vez de desenhar gráficos separados de $x(t)$ e $y(t)$ contra $t$, costumamos marcar o ponto $(x(t),y(t))$ no **plano de fase** $xy$. Conforme $t$ cresce, esse ponto traça uma curva orientada chamada **órbita** (ou trajetória), e o conjunto dessas curvas forma o **retrato de fase**. Os pontos onde $x'=0$ e $y'=0$ ao mesmo tempo são os **pontos de equilíbrio**: se o sistema começa neles, não sai mais do lugar.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Montando a matriz e conferindo uma solução",
+          open: true,
+          statement: r`Considere o sistema $x'=2x-y$, $y'=x$. (a) Escreva-o na forma $\mathbf x'=A\mathbf x$. (b) Verifique se $\mathbf x(t)=e^t\begin{pmatrix}1\\1\end{pmatrix}$ é solução.`,
+          understand: r`Para montar $A$, alinhamos os coeficientes de $x$ na 1ª coluna e os de $y$ na 2ª coluna. Para conferir uma candidata $\mathbf x(t)$, calculamos $\mathbf x'(t)$ de um lado, $A\mathbf x(t)$ do outro, e comparamos.`,
+          steps: [
+            r`**Monte a matriz $A$ linha por linha:** escrevendo $x'=2x+(-1)y$ e $y'=1x+0y$, temos $$A=\begin{pmatrix}2&-1\\1&0\end{pmatrix}.$$`,
+            r`**Derive a candidata componente a componente:** como $\mathbf x(t)=\begin{pmatrix}e^t\\e^t\end{pmatrix}$, derivar em $t$ dá $$\mathbf x'(t)=\begin{pmatrix}e^t\\e^t\end{pmatrix}=e^t\begin{pmatrix}1\\1\end{pmatrix}.$$`,
+            r`**Calcule $A\mathbf x(t)$:** $$A\mathbf x(t)=e^t\begin{pmatrix}2&-1\\1&0\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=e^t\begin{pmatrix}2\cdot 1-1\cdot 1\\1\cdot 1+0\cdot 1\end{pmatrix}=e^t\begin{pmatrix}1\\1\end{pmatrix}.$$`,
+            r`**Compare os dois lados:** como $\mathbf x'(t)=A\mathbf x(t)$ para todo $t$, a função dada satisfaz o sistema.`,
+          ],
+          answer: r`$A=\begin{pmatrix}2&-1\\1&0\end{pmatrix}$; sim, $\mathbf x(t)=e^t(1,1)$ é solução`,
+          takeaway: r`Para conferir qualquer solução de sistema linear, basta derivar cada entrada e checar se $\mathbf x'=A\mathbf x$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`No sistema $x'=3y-x$ e $y'=4x$, qual é a matriz $A$ em $\mathbf x'=A\mathbf x$?`,
+          options: [
+            {
+              label: r`$A=\begin{pmatrix}3&-1\\4&0\end{pmatrix}$`,
+              feedback: r`Atenção à ordem das variáveis! Em $3y-x=-1x+3y$, o coeficiente de $x$ (1ª coluna) é $-1$ e o de $y$ (2ª coluna) é $3$.`,
+            },
+            {
+              label: r`$A=\begin{pmatrix}-1&3\\4&0\end{pmatrix}$`,
+              correct: true,
+              feedback: r`Exato! Organizando sempre como $ax+by$, a 1ª linha é $(-1,\;3)$ e a 2ª linha, de $4x+0y$, é $(4,\;0)$.`,
+            },
+            {
+              label: r`$A=\begin{pmatrix}-1&4\\3&0\end{pmatrix}$`,
+              feedback: r`Você colocou as equações nas colunas em vez das linhas. Cada equação do sistema forma uma linha da matriz $A$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "conversao",
-      title: "EDO de ordem alta vira sistema",
+      title: "EDO de ordem alta vira sistema (e como resolver por eliminação)",
       blocks: [
         {
+          type: "text",
+          text: r`Existe uma ponte direta nos dois sentidos entre EDOs de ordem alta e sistemas de 1ª ordem. Por um lado, **toda EDO de ordem $n$ pode virar um sistema de $n$ equações de 1ª ordem** — é assim que algoritmos numéricos no computador resolvem EDOs de 2ª ou 3ª ordem. Por outro, sistemas $2\times 2$ simples podem ser resolvidos **por eliminação**, voltando para uma única EDO de 2ª ordem.`,
+        },
+        {
           type: "formula",
-          title: "Troca de variáveis",
-          text: r`Para $y''+p\,y'+q\,y=0$, chame $x_1=y$ e $x_2=y'$: $$x_1'=x_2,\qquad x_2'=-q\,x_1-p\,x_2.$$ Uma EDO de ordem $n$ vira um sistema de $n$ equações de 1ª ordem.`,
+          title: "Convertendo EDO de ordem n em sistema de 1ª ordem",
+          text: r`Para $y''+p\,y'+q\,y=g(t)$, defina as novas variáveis $x_1=y$ e $x_2=y'$. Derivando cada uma: $$x_1'=x_2,\qquad x_2'=-q\,x_1-p\,x_2+g(t).$$ Em geral, para ordem $n$, chame $x_1=y,\; x_2=y',\;\dots,\;x_n=y^{(n-1)}$: as $n-1$ primeiras equações são sempre $x_k'=x_{k+1}$, e a última sai isolando $y^{(n)}$ na EDO original.`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver um sistema 2 × 2 simples na prática",
+          steps: [
+            r`**Veja se já está desacoplado ou triangular:** se uma equação tem só $y$ (ou só $x$), resolva essa primeiro e substitua na outra.`,
+            r`**Se estiver acoplado, use eliminação:** isole uma variável (por exemplo, $y$ em função de $x$ e $x'$), derive os dois lados e substitua na outra equação para cair numa EDO de 2ª ordem só em $x$.`,
+            r`**Use a superposição em sistemas homogêneos ($\mathbf x'=A\mathbf x$):** se $\mathbf x_1$ e $\mathbf x_2$ são soluções linearmente independentes, a solução geral é $\mathbf x=c_1\mathbf x_1+c_2\mathbf x_2$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Resolva $x'=y$, $y'=x$ com $x(0)=1$, $y(0)=0$.`,
+          title: "Exemplo guiado 2 — Resolvendo um PVI por eliminação",
+          open: true,
+          statement: r`Resolva $x'=y$, $y'=x$ com $x(0)=1$, $y(0)=0$ e identifique a órbita no plano de fase.`,
+          understand: r`As duas equações dependem uma da outra. Como a primeira já entrega $y=x'$, derivá-la e usar $y'=x$ elimina $y$ na hora e deixa uma EDO de 2ª ordem só para $x(t)$.`,
           steps: [
-            r`Derivando a primeira: $x''=y'=x$, então $x=c_1e^t+c_2e^{-t}$ e $y=x'=c_1e^t-c_2e^{-t}$.`,
-            r`$c_1+c_2=1$ e $c_1-c_2=0$: $c_1=c_2=\frac12$.`,
+            r`**Elimine $y$:** derivando $x'=y$, obtemos $x''=y'$. Trocando $y'$ por $x$ (da segunda equação), vem $x''=x$, isto é, $x''-x=0$.`,
+            r`**Resolva a EDO em $x$:** a equação característica $r^2-1=0$ tem raízes $r=\pm 1$, logo $$x(t)=c_1e^t+c_2e^{-t}.$$`,
+            r`**Recupere $y(t)$ pela 1ª equação ($y=x'$):** derivando $x(t)$, encontramos $$y(t)=c_1e^t-c_2e^{-t}.$$`,
+            r`**Aplique as condições iniciais em $t=0$:** $x(0)=c_1+c_2=1$ e $y(0)=c_1-c_2=0$. Somando as duas equações, $2c_1=1\implies c_1=\frac12$ e $c_2=\frac12$.`,
+            r`**Reconheça as funções hiperbólicas:** $x(t)=\dfrac{e^t+e^{-t}}{2}=\cosh t$ e $y(t)=\dfrac{e^t-e^{-t}}{2}=\senh t$.`,
           ],
-          answer: r`$x=\cosh t$, $y=\sinh t$ (órbita na hipérbole $x^2-y^2=1$)`,
+          answer: r`$x(t)=\cosh t$, $y(t)=\senh t$ (como $\cosh^2 t-\senh^2 t=1$, a órbita percorre a hipérbole $x^2-y^2=1$)`,
+          pitfalls: [
+            r`Não crie constantes novas para $y(t)$ depois de achar $x(t)$! Como $y$ e $x$ estão ligados por $y=x'$, as constantes $c_1,c_2$ são as mesmas nos dois componentes.`,
+          ],
         },
         {
           type: "warning",
-          text: r`Soluções de $\mathbf x'=A\mathbf x$ se combinam: se $\mathbf x_1$ e $\mathbf x_2$ são soluções, $c_1\mathbf x_1+c_2\mathbf x_2$ também é. Num sistema $2\times2$, duas soluções independentes geram todas.`,
+          text: r`Soluções de um sistema homogêneo $\mathbf x'=A\mathbf x$ se combinam linearmente: se $\mathbf x_1$ e $\mathbf x_2$ são soluções, $c_1\mathbf x_1+c_2\mathbf x_2$ também é. Num sistema $2\times 2$, duas soluções linearmente independentes geram todas as soluções.`,
+        },
+        {
+          type: "compare",
+          title: "Sistema homogêneo vs. Não homogêneo",
+          left: {
+            label: "Vale somar soluções (x' = Ax)",
+            tone: "good",
+            items: [
+              r`Se $\mathbf x_1$ e $\mathbf x_2$ resolvem $\mathbf x'=A\mathbf x$, qualquer combinação $c_1\mathbf x_1+c_2\mathbf x_2$ também resolve.`,
+              r`A função nula $\mathbf x(t)\equiv\mathbf 0$ é sempre ponto de equilíbrio.`,
+            ],
+          },
+          right: {
+            label: "Não vale somar direto se houver termo + g(t)",
+            tone: "bad",
+            items: [
+              r`Se $\mathbf x_1$ e $\mathbf x_2$ resolvem $\mathbf x'=A\mathbf x+\mathbf g(t)$, a soma $\mathbf x_1+\mathbf x_2$ resolve o sistema com $2\mathbf g(t)$, e não com $\mathbf g(t)$.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao converter a EDO $y''-5y'+6y=0$ usando $x_1=y$ e $x_2=y'$, qual é a segunda equação do sistema?`,
+          options: [
+            {
+              label: r`$x_2'=5x_2-6x_1$`,
+              correct: true,
+              feedback: r`Isso! Isolando $y''=5y'-6y$ e trocando $y$ por $x_1$ e $y'$ por $x_2$, obtemos $x_2'=-6x_1+5x_2$.`,
+            },
+            {
+              label: r`$x_2'=-5x_2+6x_1$`,
+              feedback: r`Você esqueceu de inverter os sinais ao passar $-5y'+6y$ para o outro lado da igualdade.`,
+            },
+            {
+              label: r`$x_2'=5x_1-6x_2$`,
+              feedback: r`Atenção às variáveis: $5$ multiplica $y'=x_2$ e $6$ multiplica $y=x_1$.`,
+            },
+          ],
         },
       ],
     },
@@ -168,37 +272,135 @@ export const sistemaNaoHomogeneo: Lesson = {
   sections: [
     {
       id: "estrutura",
-      title: "Homogênea mais particular",
+      title: "A estrutura da solução: homogênea mais particular",
       blocks: [
         {
-          type: "formula",
-          title: "Solução geral",
-          text: r`$$\mathbf x'=A\mathbf x+\mathbf g(t)\qquad \mathbf x=\underbrace{c_1\mathbf x_1+c_2\mathbf x_2}_{\text{homogênea}}+\mathbf x_p$$ É a mesma ideia da EDO de 2ª ordem não homogênea.`,
+          type: "text",
+          text: r`Quando um sistema sofre uma ação externa que não depende do estado atual $\mathbf x$ — como uma bomba injetando salmoura a taxa fixa num tanque ou uma fonte de tensão variando no tempo — surge um termo $\mathbf g(t)$ somado à equação. O sistema passa a ser **não homogêneo**: $\mathbf x'=A\mathbf x+\mathbf g(t)$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que basta achar UMA solução particular?",
+          text: r`Imagine duas soluções quaisquer $\mathbf x$ e $\mathbf x_p$ do sistema não homogêneo. Ao subtrair uma da outra, o termo externo $\mathbf g(t)$ cancela na hora: $(\mathbf x-\mathbf x_p)'=A(\mathbf x-\mathbf x_p)$. Ou seja, a diferença entre qualquer solução e uma particular $\mathbf x_p$ resolve o sistema homogêneo! Por isso, achando uma única $\mathbf x_p$ e somando a solução geral da homogênea $\mathbf x_h$, você já obtém todas as soluções.`,
         },
         {
           type: "formula",
-          title: "g constante",
-          text: r`Se $\mathbf g=\mathbf b$ é constante e $A$ é inversível, tente $\mathbf x_p$ constante: $0=A\mathbf x_p+\mathbf b$, ou seja, $$\mathbf x_p=-A^{-1}\mathbf b.$$ É o **ponto de equilíbrio** do sistema.`,
+          title: "Solução geral do sistema não homogêneo",
+          text: r`$$\mathbf x'=A\mathbf x+\mathbf g(t) \quad\Longrightarrow\quad \mathbf x(t)=\underbrace{c_1\mathbf x_1(t)+c_2\mathbf x_2(t)}_{\mathbf x_h(t)\text{ (homogênea)}}+\mathbf x_p(t)$$ Aqui $\mathbf x_h(t)$ é a solução geral do sistema homogêneo $\mathbf x'=A\mathbf x$ (com as constantes $c_1,c_2$) e $\mathbf x_p(t)$ é **uma** solução específica do sistema completo (sem constantes arbitrárias).`,
+        },
+        {
+          type: "formula",
+          title: "Caso mais cobrado: termo externo constante",
+          text: r`Se $\mathbf g(t)=\mathbf b$ é um vetor constante e $A$ é inversível ($\det A\ne 0$), tente $\mathbf x_p$ constante ($\mathbf x_p'=\mathbf 0$): $$\mathbf 0=A\mathbf x_p+\mathbf b \quad\Longleftrightarrow\quad A\mathbf x_p=-\mathbf b \quad\Longleftrightarrow\quad \mathbf x_p=-A^{-1}\mathbf b.$$ Esse vetor é o **ponto de equilíbrio** do sistema: se todos os autovalores de $A$ têm parte real negativa, $\mathbf x_h(t)\to\mathbf 0$ e toda solução tende a $\mathbf x_p$ quando $t\to\infty$.`,
+        },
+        {
+          type: "warning",
+          text: r`Em um PVI, só substitua as condições iniciais $\mathbf x(t_0)=\mathbf x_0$ **depois** de montar a soma completa $\mathbf x(t)=\mathbf x_h(t)+\mathbf x_p(t)$. Calcular $c_1,c_2$ usando apenas $\mathbf x_h(t_0)=\mathbf x_0$ e somar $\mathbf x_p$ no final é erro clássico.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é a solução particular constante $\mathbf x_p$ do sistema $\mathbf x'=\begin{pmatrix}2&0\\0&-3\end{pmatrix}\mathbf x+\begin{pmatrix}4\\6\end{pmatrix}$?`,
+          options: [
+            {
+              label: r`$\mathbf x_p=(-2,\;2)$`,
+              correct: true,
+              feedback: r`Certo! Fazendo $\mathbf x'=\mathbf 0$, temos $2x+4=0\implies x=-2$ e $-3y+6=0\implies y=2$.`,
+            },
+            {
+              label: r`$\mathbf x_p=(2,\;-2)$`,
+              feedback: r`Cuidado com o sinal: em $A\mathbf x_p+\mathbf b=\mathbf 0$, precisamos de $\mathbf x_p=-A^{-1}\mathbf b$, e você usou $+A^{-1}\mathbf b$.`,
+            },
+            {
+              label: r`$\mathbf x_p=(-4,\;-6)$`,
+              feedback: r`Você igualou a $-\mathbf b$, mas esqueceu de resolver o sistema dividindo pelos coeficientes $2$ e $-3$ da matriz $A$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "metodos",
-      title: "Exemplo completo e variação dos parâmetros",
+      title: "Como encontrar a particular: equilíbrio, chute e variação dos parâmetros",
       blocks: [
         {
+          type: "text",
+          text: r`Para encontrar $\mathbf x_p(t)$ na prática, você tem dois caminhos: para termos simples (constantes, polinômios, exponenciais, senos e cossenos) usamos um chute organizado (**coeficientes a determinar**); para casos gerais ou quando há **ressonância** com a homogênea, usamos a **variação dos parâmetros**.`,
+        },
+        {
           type: "example",
-          statement: r`Resolva $\mathbf x'=\begin{pmatrix}-2&1\\1&-2\end{pmatrix}\mathbf x+\begin{pmatrix}3\\0\end{pmatrix}$.`,
+          title: "Exemplo guiado 1 — Sistema completo com entrada constante",
+          open: true,
+          statement: r`Resolva $\mathbf x'=\begin{pmatrix}-2&1\\1&-2\end{pmatrix}\mathbf x+\begin{pmatrix}3\\0\end{pmatrix}$ e diga para onde a solução vai quando $t\to\infty$.`,
+          understand: r`Primeiro resolvemos a parte homogênea $\mathbf x'=A\mathbf x$ achando autovalores e autovetores. Depois encontramos a particular constante resolvendo $A\mathbf x_p=-\mathbf b$ e somamos as duas partes.`,
           steps: [
-            r`Autovalores $-1$ (autovetor $(1,1)$) e $-3$ (autovetor $(1,-1)$).`,
-            r`$\mathbf x_p=-A^{-1}\mathbf b$: $A^{-1}=\frac13\begin{pmatrix}-2&-1\\-1&-2\end{pmatrix}$, $A^{-1}\mathbf b=(-2,-1)$, então $\mathbf x_p=(2,1)$.`,
+            r`**Ache os autovalores da homogênea:** $\det(A-\lambda I)=(-2-\lambda)^2-1=\lambda^2+4\lambda+3=(\lambda+1)(\lambda+3)=0$, então $\lambda_1=-1$ e $\lambda_2=-3$.`,
+            r`**Ache os autovetores:** para $\lambda_1=-1$, $(A+I)\mathbf v=\begin{pmatrix}-1&1\\1&-1\end{pmatrix}\mathbf v=\mathbf 0\implies\mathbf v_1=\begin{pmatrix}1\\1\end{pmatrix}$. Para $\lambda_2=-3$, $(A+3I)\mathbf v=\begin{pmatrix}1&1\\1&1\end{pmatrix}\mathbf v=\mathbf 0\implies\mathbf v_2=\begin{pmatrix}1\\-1\end{pmatrix}$. Logo $\mathbf x_h(t)=c_1e^{-t}\begin{pmatrix}1\\1\end{pmatrix}+c_2e^{-3t}\begin{pmatrix}1\\-1\end{pmatrix}$.`,
+            r`**Ache a particular constante ($A\mathbf x_p=-\mathbf b$):** montando o sistema $\begin{cases}-2x+y=-3\\x-2y=0\end{cases}$, da segunda vem $x=2y$; substituindo na primeira, $-4y+y=-3\implies y=1$ e $x=2$. Assim $\mathbf x_p=\begin{pmatrix}2\\1\end{pmatrix}$. (O mesmo resultado sai por $\mathbf x_p=-A^{-1}\mathbf b$ com $A^{-1}=\frac13\begin{pmatrix}-2&-1\\-1&-2\end{pmatrix}$.)`,
+            r`**Junte e analise $t\to\infty$:** somando $\mathbf x_h+\mathbf x_p$, como $-1<0$ e $-3<0$, os termos $e^{-t}$ e $e^{-3t}$ vão a zero e sobra o equilíbrio $(2,1)$.`,
           ],
-          answer: r`$\mathbf x=c_1e^{-t}(1,1)+c_2e^{-3t}(1,-1)+(2,1)$`,
+          answer: r`$\mathbf x(t)=c_1e^{-t}\begin{pmatrix}1\\1\end{pmatrix}+c_2e^{-3t}\begin{pmatrix}1\\-1\end{pmatrix}+\begin{pmatrix}2\\1\end{pmatrix}$; tende a $(2,1)$ quando $t\to\infty$`,
+          takeaway: r`Para entrada constante $\mathbf b$, resolver o sistema linear $A\mathbf x_p=-\mathbf b$ diretamente costuma ser mais rápido e seguro do que calcular $A^{-1}$.`,
         },
         {
           type: "formula",
           title: "Variação dos parâmetros",
-          text: r`Com a **matriz fundamental** $\Phi(t)$ (as soluções da homogênea como colunas), procure $\mathbf x_p=\Phi(t)\,\mathbf u(t)$: $$\Phi\,\mathbf u'=\mathbf g\quad\Rightarrow\quad\mathbf u=\int\Phi^{-1}\mathbf g\,dt.$$ Funciona para qualquer $\mathbf g$, inclusive quando o chute falha por ressonância.`,
+          text: r`Monte a **matriz fundamental** $\Phi(t)=\begin{pmatrix}\mathbf x_1(t)&\mathbf x_2(t)\end{pmatrix}$, cujas colunas são duas soluções independentes da homogênea. Trocando as constantes $\mathbf c$ por funções $\mathbf u(t)$, procuramos $\mathbf x_p(t)=\Phi(t)\,\mathbf u(t)$: $$\Phi(t)\,\mathbf u'(t)=\mathbf g(t)\quad\Longrightarrow\quad\mathbf u(t)=\int\Phi(t)^{-1}\mathbf g(t)\,dt\quad\Longrightarrow\quad\mathbf x_p(t)=\Phi(t)\,\mathbf u(t).$$ Como cada coluna de $\Phi$ já resolve a homogênea ($\Phi'=A\Phi$), ao derivar $\Phi\mathbf u$ o termo $\Phi'\mathbf u=A\Phi\mathbf u$ cancela com $A\mathbf x_p$, restando só $\Phi\mathbf u'=\mathbf g$.`,
+        },
+        {
+          type: "compare",
+          title: "Coeficientes a determinar vs. Variação dos parâmetros",
+          left: {
+            label: "Coeficientes a determinar (chute)",
+            tone: "neutral",
+            items: [
+              r`Muito rápido para $\mathbf g(t)$ constante, polinômio, $e^{kt}$ ou $\sen/\cos$.`,
+              r`**Cuidado na ressonância:** se $e^{kt}$ já é autovalor de $A$, o chute $\mathbf a e^{kt}$ falha — em sistemas é preciso tentar $(\mathbf a t+\mathbf b)e^{kt}$ (incluindo o vetor constante $\mathbf b$!).`,
+            ],
+          },
+          right: {
+            label: "Variação dos parâmetros",
+            tone: "good",
+            items: [
+              r`Funciona para **qualquer** $\mathbf g(t)$ contínua (ex.: $\tg t$, $1/t$, etc.).`,
+              r`Resolve casos de **ressonância automaticamente**, produzindo o fator $t$ pela própria integral.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Variação dos parâmetros vencendo a ressonância",
+          open: true,
+          statement: r`Encontre uma solução particular $\mathbf x_p(t)$ de $x'=x+e^t$, $y'=-y$.`,
+          understand: r`Aqui $\mathbf g(t)=\begin{pmatrix}e^t\\0\end{pmatrix}$ repete o fator $e^t$ da solução homogênea (ressonância). Com variação dos parâmetros, resolvemos $\Phi(t)\mathbf u'(t)=\mathbf g(t)$ e integramos diretamente.`,
+          steps: [
+            r`**Monte a matriz fundamental $\Phi(t)$:** a homogênea $x'=x$, $y'=-y$ é desacoplada e tem soluções $\mathbf x_1=\begin{pmatrix}e^t\\0\end{pmatrix}$ e $\mathbf x_2=\begin{pmatrix}0\\e^{-t}\end{pmatrix}$, logo $$\Phi(t)=\begin{pmatrix}e^t&0\\0&e^{-t}\end{pmatrix}.$$`,
+            r`**Resolva $\Phi(t)\mathbf u'(t)=\mathbf g(t)$:** $$\begin{pmatrix}e^t&0\\0&e^{-t}\end{pmatrix}\begin{pmatrix}u_1'\\u_2'\end{pmatrix}=\begin{pmatrix}e^t\\0\end{pmatrix}\implies \begin{cases}e^t u_1'=e^t\implies u_1'=1\\e^{-t}u_2'=0\implies u_2'=0.\end{cases}$$`,
+            r`**Integre para achar $\mathbf u(t)$** (escolhendo constantes de integração nulas, pois queremos apenas *uma* particular): $u_1(t)=t$ e $u_2(t)=0$.`,
+            r`**Multiplique $\mathbf x_p(t)=\Phi(t)\mathbf u(t)$:** $$\mathbf x_p(t)=\begin{pmatrix}e^t&0\\0&e^{-t}\end{pmatrix}\begin{pmatrix}t\\0\end{pmatrix}=\begin{pmatrix}t\,e^t\\0\end{pmatrix}.$$`,
+          ],
+          answer: r`$\mathbf x_p(t)=\begin{pmatrix}t\,e^t\\0\end{pmatrix}$`,
+          pitfalls: [
+            r`Não pare em $\mathbf u(t)$! Depois de integrar $\mathbf u'(t)$, você ainda precisa fazer a multiplicação final $\mathbf x_p(t)=\Phi(t)\mathbf u(t)$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Na variação dos parâmetros para $\mathbf x'=A\mathbf x+\mathbf g(t)$ com matriz fundamental $\Phi(t)$, qual equação determina $\mathbf u'(t)$?`,
+          options: [
+            {
+              label: r`$\Phi(t)\,\mathbf u'(t)=\mathbf g(t)$`,
+              correct: true,
+              feedback: r`Exato! Depois de achar $\mathbf u'(t)=\Phi(t)^{-1}\mathbf g(t)$ e integrar para obter $\mathbf u(t)$, você monta $\mathbf x_p(t)=\Phi(t)\mathbf u(t)$.`,
+            },
+            {
+              label: r`$\Phi(t)\,\mathbf u(t)=\mathbf g(t)$`,
+              feedback: r`Faltou a derivada em $\mathbf u$: a regra do produto em $(\Phi\mathbf u)'=\Phi'\mathbf u+\Phi\mathbf u'$ deixa $\Phi\mathbf u'$ igual a $\mathbf g(t)$.`,
+            },
+            {
+              label: r`$A\Phi(t)\,\mathbf u'(t)=\mathbf g(t)$`,
+              feedback: r`A matriz $A$ já se cancelou usando $\Phi'=A\Phi$. A equação que sobra é apenas $\Phi(t)\mathbf u'(t)=\mathbf g(t)$.`,
+            },
+          ],
         },
       ],
     },
@@ -317,21 +519,25 @@ export const pontosCriticosERetratoDeFase: Lesson = {
   sections: [
     {
       id: "linear",
-      title: "Sistemas lineares: os autovalores mandam",
+      title: "Sistemas lineares: o que os autovalores contam sobre o retrato de fase",
       blocks: [
+        {
+          type: "text",
+          text: r`Muitas vezes você não precisa da fórmula exata de $x(t)$ e $y(t)$: o que importa é saber **o destino das órbitas** perto de um ponto de equilíbrio. Se o sistema sofrer um pequeno empurrão a partir do equilíbrio, ele volta (estável) ou foge (instável)? Ele gira ou segue em frente? Num sistema linear $\mathbf x'=A\mathbf x$ com $\det A\ne 0$ (onde a origem $(0,0)$ é o único equilíbrio), quem decide tudo são os **autovalores** $\lambda_1,\lambda_2$ de $A$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que parte real e parte imaginária separam os papéis?",
+          text: r`Cada autovalor $\lambda=\alpha+\beta i$ gera termos com $e^{\lambda t}=e^{\alpha t}(\cos\beta t+i\sen\beta t)$. O número **$\alpha$ (parte real) controla o tamanho**: se $\alpha<0$, $e^{\alpha t}\to 0$ e tudo encolhe rumo à origem; se $\alpha>0$, $e^{\alpha t}\to\infty$ e tudo foge; se $\alpha=0$, o raio nem cresce nem encolhe. Já **$\beta$ (parte imaginária) controla o giro**: sempre que $\beta\ne 0$, o seno e o cosseno fazem as órbitas girarem em volta da origem.`,
+        },
         {
           type: "list",
           items: [
-            r`**Reais, mesmo sinal:** **nó**. Negativos: estável (tudo entra). Positivos: instável (tudo sai).`,
-            r`**Reais, sinais opostos:** **sela**, sempre instável.`,
-            r`**Complexos $\alpha\pm\beta i$:** **espiral**; estável se $\alpha<0$, instável se $\alpha>0$.`,
-            r`**Imaginários puros $\pm\beta i$:** **centro**: órbitas fechadas em volta do equilíbrio.`,
+            r`**Autovalores reais, mesmo sinal → Nó:** sem giro ($\beta=0$), as órbitas entram ou saem direto. Se ambos são negativos: **nó estável** (tudo converge para a origem). Se ambos são positivos: **nó instável** (tudo foge da origem).`,
+            r`**Autovalores reais, sinais opostos ($\lambda_1<0<\lambda_2$) → Sela:** numa direção as órbitas entram, na outra elas fogem. Como quase toda perturbação tem componente na direção que foge, a **sela é sempre instável**.`,
+            r`**Complexos conjugados $\alpha\pm\beta i$ ($\alpha\ne 0,\;\beta\ne 0$) → Espiral (ou foco):** há giro e variação de raio ao mesmo tempo. Se $\alpha<0$: **espiral estável** (gira caindo na origem). Se $\alpha>0$: **espiral instável** (gira se afastando).`,
+            r`**Imaginários puros $\pm\beta i$ ($\alpha=0$) → Centro:** sem fator exponencial crescendo ou caindo, as órbitas são **elipses fechadas** que circulam a origem indefinidamente.`,
           ],
-        },
-        {
-          type: "formula",
-          title: "Atalho pelo traço e pelo determinante",
-          text: r`$$\lambda^2-(\operatorname{tr}A)\,\lambda+\det A=0$$ $\det A<0$: sela. $\det A>0$ e $\operatorname{tr}A<0$: estável; $\operatorname{tr}A>0$: instável. Complexos quando $(\operatorname{tr}A)^2<4\det A$.`,
         },
         {
           type: "plot",
@@ -345,19 +551,123 @@ export const pontosCriticosERetratoDeFase: Lesson = {
             points: [{ x: 0, y: 0 }],
           },
         },
+        {
+          type: "formula",
+          title: "Atalho rápido pelo traço e pelo determinante",
+          text: r`Para toda matriz $2\times 2$, a equação característica é: $$\lambda^2-(\operatorname{tr} A)\,\lambda+\det A=0, \qquad \operatorname{tr} A=a_{11}+a_{22}=\lambda_1+\lambda_2,\quad \det A=\lambda_1\lambda_2.$$ Sem resolver Bhaskara, você já classifica quase tudo: **$\det A<0$** significa autovalores reais de sinais opostos (**sela**). Para **$\det A>0$**, o sinal de **$\operatorname{tr} A$** dá a estabilidade (**$\operatorname{tr} A<0$**: estável; **$\operatorname{tr} A>0$**: instável; **$\operatorname{tr} A=0$**: centro), e o discriminante $\Delta=(\operatorname{tr} A)^2-4\det A$ separa **nó** ($\Delta\ge 0$) de **espiral** ($\Delta<0$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Classificando a origem pelo atalho de traço e determinante",
+          open: true,
+          statement: r`Classifique o ponto crítico $(0,0)$ de $\mathbf x'=\begin{pmatrix}-1&-2\\2&-1\end{pmatrix}\mathbf x$ e de $\mathbf x'=\begin{pmatrix}1&3\\2&1\end{pmatrix}\mathbf x$.`,
+          understand: r`Em vez de expandir $\det(A-\lambda I)$ do zero, calculamos apenas $\operatorname{tr} A$ (soma da diagonal principal) e $\det A$ para ler o tipo e a estabilidade.`,
+          steps: [
+            r`**1ª matriz $A_1=\begin{pmatrix}-1&-2\\2&-1\end{pmatrix}$:** $\operatorname{tr} A_1=-1+(-1)=-2$ e $\det A_1=(-1)(-1)-(-2)(2)=1+4=5>0$.`,
+            r`**Leia o discriminante de $A_1$:** como $\det A_1>0$ e $\operatorname{tr} A_1<0$, a origem é estável. Além disso, $\Delta=(\operatorname{tr} A_1)^2-4\det A_1=(-2)^2-4(5)=-16<0$ indica raízes complexas ($\lambda=-1\pm 2i$): **espiral estável**.`,
+            r`**2ª matriz $A_2=\begin{pmatrix}1&3\\2&1\end{pmatrix}$:** calcule primeiro o determinante: $\det A_2=1\cdot 1-3\cdot 2=-5<0$.`,
+            r`**Conclua imediatamente:** produto negativo $\lambda_1\lambda_2<0$ obriga os autovalores a serem reais de sinais opostos, logo é **sela (instável)**.`,
+          ],
+          answer: r`1ª matriz: **espiral estável**; 2ª matriz: **sela (instável)**`,
+          takeaway: r`Sempre calcule $\det A$ primeiro! Se der negativo, você nem precisa do traço: já é sela.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma matriz $A$ de ordem $2\times 2$ tem $\operatorname{tr} A=0$ e $\det A=9$. Qual é a classificação da origem?`,
+          options: [
+            {
+              label: r`Centro`,
+              correct: true,
+              feedback: r`Perfeito! A equação característica é $\lambda^2+9=0$, dando $\lambda=\pm 3i$ (imaginários puros): órbitas fechadas em torno da origem.`,
+            },
+            {
+              label: r`Sela`,
+              feedback: r`Sela só ocorre quando $\det A<0$. Aqui $\det A=9>0$.`,
+            },
+            {
+              label: r`Espiral estável`,
+              feedback: r`Espiral estável exige parte real negativa ($\operatorname{tr} A<0$). Com $\operatorname{tr} A=0$, não há amortecimento nem explosão.`,
+            },
+          ],
+        },
       ],
     },
     {
       id: "nao-linear",
-      title: "Sistemas não lineares",
+      title: "Sistemas não lineares: linearização pela jacobiana",
       blocks: [
         {
           type: "text",
-          text: r`Para $x'=f(x,y)$, $y'=g(x,y)$: ache os equilíbrios ($f=g=0$) e, em cada um, classifique a **jacobiana** $J=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix}$. Nós, selas e espirais da linearização valem para o sistema original perto do ponto.`,
+          text: r`Na maioria dos modelos reais — pêndulos, competição entre espécies, reações químicas — o sistema é **não linear**: $x'=f(x,y)$, $y'=g(x,y)$. Não existe uma única matriz $A$ para o plano inteiro, mas se você der um zoom bem perto de um ponto de equilíbrio, uma curva suave parece uma reta, e o sistema não linear se comporta como o sistema linear dado pela **matriz jacobiana**.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para classificar equilíbrios de um sistema não linear",
+          steps: [
+            r`**1. Ache todos os equilíbrios:** resolva $f(x,y)=0$ e $g(x,y)=0$ ao mesmo tempo (cuidado ao fatorar para não esquecer soluções nos eixos!).`,
+            r`**2. Calcule a matriz jacobiana geral:** $$J(x,y)=\begin{pmatrix}f_x & f_y\\ g_x & g_y\end{pmatrix}.$$`,
+            r`**3. Avalie $J$ em cada equilíbrio $(x_0,y_0)$:** substitua $(x_0,y_0)$ em $J(x,y)$ e classifique a matriz numérica resultante pelos autovalores (ou por $\operatorname{tr}$ e $\det$).`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Quando a linearização acerta vs. Quando é duvidosa",
+          left: {
+            label: "Vale perto do equilíbrio (pode cravar)",
+            tone: "good",
+            items: [
+              r`**Nó, sela e espiral** (todos os autovalores têm parte real $\ne 0$).`,
+              r`O retrato de fase não linear perto do ponto tem o mesmo tipo qualitativo que a linearização.`,
+            ],
+          },
+          right: {
+            label: "Caso duvidoso (parte real zero)",
+            tone: "bad",
+            items: [
+              r`**Centro** na linearização ($\lambda=\pm\beta i$) ou autovalor nulo ($\lambda=0$).`,
+              r`Os termos não lineares desprezados podem transformar um centro linearizado numa **espiral** estável ou instável!`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Centro** na linearização não garante centro no sistema não linear: os termos desprezados podem transformá-lo numa espiral. É o caso duvidoso.`,
+          text: r`**Centro** na linearização não garante centro no sistema não linear: os termos de ordem mais alta podem fazer as órbitas espiralarem para dentro ou para fora. Além disso, um sistema não linear costuma ter **vários** equilíbrios, e você precisa testar a jacobiana em cada um deles separadamente.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Linearizando o pêndulo sem atrito",
+          open: true,
+          statement: r`O pêndulo sem atrito obedece a $x'=y$, $y'=-\sen x$ ($x$ é o ângulo e $y$ a velocidade angular). Ache os equilíbrios para $x\in[0,2\pi)$ e classifique $(0,0)$ e $(\pi,0)$ pela linearização.`,
+          understand: r`Igualamos $x'=0$ e $y'=0$ para achar as posições de repouso do pêndulo, calculamos a jacobiana $J(x,y)$ e depois substituímos cada equilíbrio na matriz.`,
+          steps: [
+            r`**Ache os equilíbrios ($x'=0$ e $y'=0$):** $y=0$ e $-\sen x=0$. No intervalo $[0,2\pi)$, $\sen x=0$ dá $x=0$ (pêndulo pendurado para baixo) e $x=\pi$ (equilibrado de cabeça para cima). Os pontos são $(0,0)$ e $(\pi,0)$.`,
+            r`**Monte a jacobiana $J(x,y)$:** para $f(x,y)=y$ e $g(x,y)=-\sen x$, temos $f_x=0$, $f_y=1$, $g_x=-\cos x$ e $g_y=0$: $$J(x,y)=\begin{pmatrix}0&1\\-\cos x&0\end{pmatrix}.$$`,
+            r`**Classifique $(0,0)$:** como $\cos 0=1$, $J(0,0)=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. Aqui $\operatorname{tr}=0$ e $\det=1$, logo $\lambda^2+1=0\implies\lambda=\pm i$: **centro** na linearização (pequenas oscilações embaixo).`,
+            r`**Classifique $(\pi,0)$:** como $\cos\pi=-1$, $J(\pi,0)=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Aqui $\det=-1<0$ ($\lambda=\pm 1$): **sela (instável)** — qualquer toque derruba o pêndulo de cabeça para cima.`,
+          ],
+          answer: r`$(0,0)$ centro (na linearização); $(\pi,0)$ sela`,
+          pitfalls: [
+            r`Não troque as linhas da jacobiana: a 1ª linha tem as derivadas de $f$ (equação de $x'$), e a 2ª linha tem as derivadas de $g$ (equação de $y'$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao linearizar um sistema não linear num ponto de equilíbrio, a jacobiana tem autovalores $\lambda=\pm 2i$. O que você pode afirmar com certeza sobre o sistema original perto desse ponto?`,
+          options: [
+            {
+              label: r`Que ele certamente tem um centro perto do equilíbrio`,
+              feedback: r`Cuidado! Autovalores imaginários puros são o caso fronteiriço. Os termos não lineares ignorados pela jacobiana podem transformar o centro em espiral.`,
+            },
+            {
+              label: r`Apenas que a linearização dá um centro, mas o sistema não linear é duvidoso (pode ser centro ou espiral)`,
+              correct: true,
+              feedback: r`Exato! Quando a parte real é zero, a linearização sozinha não decide se a órbita fecha ou espirala.`,
+            },
+            {
+              label: r`Que o ponto é uma sela instável`,
+              feedback: r`Sela exige autovalores reais de sinais opostos ($\det J<0$), e aqui $\lambda=\pm 2i$ são imaginários puros.`,
+            },
+          ],
         },
       ],
     },
@@ -474,40 +784,140 @@ export const equacaoDeDiferenca: Lesson = {
   sections: [
     {
       id: "primeira",
-      title: "1ª ordem",
+      title: "O primo discreto da EDO: recorrências de 1ª ordem",
       blocks: [
         {
           type: "text",
-          text: r`Uma **equação de diferença** liga cada termo de uma sequência aos anteriores, como $y_{n+1}=a\,y_n+b$. É o que aparece quando o tempo anda em passos: meses de uma aplicação, gerações de uma população, iterações de um método numérico.`,
+          text: r`Nem tudo muda de forma contínua a cada instante. O saldo mensal de uma aplicação, o tamanho de uma população medido a cada geração ou os passos de um algoritmo no computador avançam em **etapas discretas** ($n=0,1,2,\dots$). Uma **equação de diferença** liga cada termo $y_{n+1}$ da sequência aos termos anteriores.`,
+        },
+        {
+          type: "intuition",
+          title: "Como ler y_{n+1} = a y_n + b sem decorar",
+          text: r`Imagine uma conta bancária ou um reservatório: a cada passo $n\to n+1$, o valor atual $y_n$ é multiplicado por um fator $a$ (por exemplo, $1{,}01$ para juros de $1\%$, ou $0{,}5$ se metade se perde) e entra um valor fixo $b$. Se existir um valor mágico $y^*$ em que o novo valor fica igual ao anterior ($y^*=a y^*+b$), o sistema para de mudar ali: esse é o **equilíbrio**.`,
         },
         {
           type: "formula",
-          title: "y_{n+1} = a y_n + b (a ≠ 1)",
-          text: r`$$y^*=\frac b{1-a}\qquad y_n=y^*+a^n\,(y_0-y^*)$$ O equilíbrio $y^*$ é **estável** se $|a|<1$ (as soluções se aproximam dele) e instável se $|a|>1$. Com $a<0$, a aproximação ou o afastamento é **alternado** (oscila).`,
+          title: "Equação de diferença linear de 1ª ordem (a ≠ 1)",
+          text: r`$$y_{n+1}=a\,y_n+b \quad\Longrightarrow\quad y^*=\frac{b}{1-a},\qquad y_n=y^*+a^n\,(y_0-y^*)$$ *(Se $a=1$, cada passo apenas soma $b$: é uma progressão aritmética $y_n=y_0+nb$.)* Note o significado da fórmula: $y_0-y^*$ é o desvio inicial em relação ao equilíbrio, e a cada passo esse desvio é multiplicado por $a$, pois $y_{n+1}-y^*=a(y_n-y^*)$.`,
+        },
+        {
+          type: "compare",
+          title: "Estabilidade e comportamento pelo valor de a",
+          left: {
+            label: "Estável: converge para y* (|a| < 1)",
+            tone: "good",
+            items: [
+              r`Como $|a|<1$, $a^n\to 0$ quando $n\to\infty$, logo $y_n\to y^*$.`,
+              r`Se $0<a<1$: aproxima-se de $y^*$ sempre pelo mesmo lado.`,
+              r`Se $-1<a<0$: $a^n$ troca de sinal a cada passo, então $y_n$ converge **oscilando** em zigue-zague em torno de $y^*$.`,
+            ],
+          },
+          right: {
+            label: "Instável: foge de y* (|a| > 1)",
+            tone: "bad",
+            items: [
+              r`Como $|a|>1$, $|a|^n\to\infty$, então todo $y_0\ne y^*$ se afasta.`,
+              r`Se $a>1$: dispara direto para $+\infty$ ou $-\infty$.`,
+              r`Se $a<-1$: salta de um lado para o outro de $y^*$ com saltos cada vez maiores!`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Resolva $y_{n+1}=0{,}5\,y_n+3$ com $y_0=0$.`,
+          title: "Exemplo guiado 1 — Equilíbrio, fórmula fechada e comportamento no infinito",
+          open: true,
+          statement: r`Resolva $y_{n+1}=0{,}5\,y_n+3$ com $y_0=0$ e descreva o que acontece quando $n\to\infty$.`,
+          understand: r`Aqui $a=0{,}5\ne 1$ e $b=3$. Primeiro encontramos o equilíbrio $y^*$ trocando $y_{n+1}$ e $y_n$ por $y^*$, e depois aplicamos $y_n=y^*+a^n(y_0-y^*)$.`,
           steps: [
-            r`$y^*=\frac3{0{,}5}=6$.`,
-            r`$y_n=6+0{,}5^n(0-6)$.`,
+            r`**Ache o equilíbrio ($y_{n+1}=y_n=y^*$):** $$y^*=0{,}5\,y^*+3\implies 0{,}5\,y^*=3\implies y^*=\frac{3}{0{,}5}=6.$$`,
+            r`**Monte a fórmula fechada:** com $y^*=6$, $a=0{,}5$ e $y_0=0$, temos $$y_n=6+0{,}5^n(0-6)=6-6\cdot 0{,}5^n.$$`,
+            r`**Confira os primeiros termos:** $y_0=6-6=0$; $y_1=6-3=3$ (bate com $0{,}5\cdot 0+3=3$); $y_2=6-1{,}5=4{,}5$ (bate com $0{,}5\cdot 3+3=4{,}5$).`,
+            r`**Analise $n\to\infty$:** como $|0{,}5|<1$, $0{,}5^n\to 0$, então $y_n\to 6$ monotonicamente (sem oscilar, pois $a>0$).`,
           ],
-          answer: r`$y_n=6-6\cdot0{,}5^n\to6$`,
+          answer: r`$y_n=6-6\cdot 0{,}5^n\to 6$ (equilíbrio estável)`,
+          takeaway: r`Se esquecer $y^*=\frac{b}{1-a}$, não chute: iguale $y_{n+1}=y_n=y^*$ direto na recorrência e isole $y^*$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Considere $y_{n+1}=-0{,}8\,y_n+9$ com $y_0=1$. Qual é o comportamento de $y_n$ quando $n\to\infty$?`,
+          options: [
+            {
+              label: r`Converge para $5$ sem oscilar`,
+              feedback: r`O equilíbrio de fato é $y^*=\frac{9}{1-(-0{,}8)}=\frac{9}{1{,}8}=5$ e $|-0{,}8|<1$, mas como $a=-0{,}8$ é negativo, $(-0{,}8)^n$ troca de sinal a cada passo!`,
+            },
+            {
+              label: r`Converge para $5$ oscilando em torno de $5$`,
+              correct: true,
+              feedback: r`Perfeito! Temos $y^*=\frac{9}{1{,}8}=5$. Como $|-0{,}8|<1$, a distância até $5$ cai a zero; como $a<0$, ela alterna de sinal a cada passo.`,
+            },
+            {
+              label: r`Diverge oscilando porque $a<0$`,
+              feedback: r`O sinal de $a$ decide se oscila, mas quem decide se converge ou diverge é o módulo $|a|$. Como $|-0{,}8|=0{,}8<1$, converge.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "segunda",
-      title: "2ª ordem",
+      title: "2ª ordem: mesma lógica da EDO, trocando e^(λt) por r^n",
       blocks: [
         {
+          type: "text",
+          text: r`Quando o termo $y_{n+2}$ depende dos dois termos anteriores — como na sequência de Fibonacci $F_{n+2}=F_{n+1}+F_n$ — temos uma **equação de diferença linear homogênea de 2ª ordem**: $y_{n+2}+p\,y_{n+1}+q\,y_n=0$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que tentar y_n = r^n em vez de e^(λt)?",
+          text: r`Na EDO contínua, derivar $e^{\lambda t}$ multiplica a função por $\lambda$. No caso discreto, avançar um passo em $r^n$ dá $r^{n+1}=r\cdot r^n$ — ou seja, **multiplica por $r$**! Por isso, o chute $y_n=r^n$ transforma os deslocamentos de índice em potências de $r$ e gera a mesma equação característica quadrática que você já conhece das EDOs.`,
+        },
+        {
           type: "formula",
-          title: "y_{n+2} + p y_{n+1} + q y_n = 0",
-          text: r`Tente $y_n=r^n$: $$r^2+p\,r+q=0.$$ Raízes distintas: $y_n=c_1r_1^n+c_2r_2^n$. Raiz dupla: $y_n=(c_1+c_2n)\,r^n$. Raízes complexas $\rho e^{\pm i\theta}$: $y_n=\rho^n(c_1\cos n\theta+c_2\sin n\theta)$.`,
+          title: "Equação característica de y_{n+2} + p y_{n+1} + q y_n = 0",
+          text: r`Substituindo $y_n=r^n$ ($r\ne 0$) e dividindo por $r^n$, obtemos $$r^2+p\,r+q=0.$$ Conforme as raízes $r_1,r_2$:
+- **Reais distintas ($r_1\ne r_2$):** $y_n=c_1r_1^n+c_2r_2^n$.
+- **Raiz real dupla ($r_1=r_2=r$):** $y_n=(c_1+c_2n)\,r^n$.
+- **Complexas conjugadas** na forma polar $r=\rho\,e^{\pm i\theta}$ (onde $\rho=\sqrt{a^2+b^2}$, $\cos\theta=\frac{a}{\rho}$, $\sen\theta=\frac{b}{\rho}$): $y_n=\rho^n\big(c_1\cos(n\theta)+c_2\sen(n\theta)\big)$.`,
         },
         {
           type: "warning",
-          text: r`É igualzinho à EDO de 2ª ordem, trocando $e^{\lambda t}$ por $r^n$. A diferença: aqui quem decide se cresce é $|r|>1$ (e não o sinal de $\lambda$).`,
+          text: r`O método é idêntico ao da EDO de 2ª ordem, mas **não confunda a condição de crescimento**: na EDO contínua, quem manda é o sinal de $\operatorname{Re}(\lambda)$ ($<0$ decai, $>0$ cresce). Aqui, quem decide se $r^n$ cresce ou vai a zero é **o módulo $|r|$** ($|r|<1$ decai para zero, $|r|>1$ explode).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Recorrência de 2ª ordem com condições iniciais",
+          open: true,
+          statement: r`Ache a fórmula fechada para $y_{n+2}-5y_{n+1}+6y_n=0$ com $y_0=0$ e $y_1=1$.`,
+          understand: r`Trocamos $y_{n+k}$ por $r^k$ para montar a equação característica, escrevemos a solução geral e usamos $y_0$ e $y_1$ para determinar $c_1$ e $c_2$.`,
+          steps: [
+            r`**Monte e resolva a equação característica:** $r^2-5r+6=0\implies(r-2)(r-3)=0$, logo $r_1=2$ e $r_2=3$.`,
+            r`**Escreva a solução geral:** como as raízes são reais e distintas, $$y_n=c_1\,2^n+c_2\,3^n.$$`,
+            r`**Aplique $y_0=0$ e $y_1=1$:** $$\begin{cases}n=0:\; c_1\cdot 2^0+c_2\cdot 3^0=c_1+c_2=0\\n=1:\; c_1\cdot 2^1+c_2\cdot 3^1=2c_1+3c_2=1.\end{cases}$$`,
+            r`**Resolva o sistema:** da primeira vem $c_1=-c_2$. Substituindo na segunda, $-2c_2+3c_2=1\implies c_2=1$, e portanto $c_1=-1$.`,
+          ],
+          answer: r`$y_n=3^n-2^n$`,
+          pitfalls: [
+            r`No caso de raízes complexas $a\pm bi$, lembre de passar para a forma polar $\rho(\cos\theta\pm i\sen\theta)$ antes de montar $\rho^n(c_1\cos n\theta+c_2\sen n\theta)$ — nunca coloque a parte imaginária $b$ direto dentro do seno/cosseno sem dividir por $\rho$!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Para $y_{n+2}-4y_{n+1}+4y_n=0$, qual é a forma da solução geral e seu comportamento quando $n\to\infty$?`,
+          options: [
+            {
+              label: r`$y_n=(c_1+c_2n)\,2^n$, que explode quando $n\to\infty$ (para constantes não nulas)`,
+              correct: true,
+              feedback: r`Exato! A equação característica $(r-2)^2=0$ tem raiz dupla $r=2$. Como $|2|>1$, $2^n$ cresce sem limite.`,
+            },
+            {
+              label: r`$y_n=(c_1+c_2t)\,e^{2t}$, que explode quando $t\to\infty$`,
+              feedback: r`Atenção: essa é a solução da EDO contínua! Em equação de diferença o passo é discreto $n$ e a base é $r^n=2^n$, não $e^{2t}$.`,
+            },
+            {
+              label: r`$y_n=c_1\,2^n+c_2\,(-2)^n$, que oscila quando $n\to\infty$`,
+              feedback: r`Confira a fatoração: $r^2-4r+4=(r-2)^2=0$ tem raiz dupla $r=2$, e não raízes $\pm 2$.`,
+            },
+          ],
         },
       ],
     },

@@ -5,7 +5,8 @@ import { courses, type Course } from "@/content/aulas";
 import type { Lesson } from "@/content/aulas/types";
 import { calculo1, type Topic } from "@/content/calculo-1";
 import { deckOf, type Flashcard } from "@/content/flashcards";
-import { examsOf, type Exam } from "@/content/provas";
+import { loadExamsOf } from "@/content/provas/loader";
+import type { Exam } from "@/content/provas/types";
 import { simuladosOf, type Simulado } from "@/content/simulados";
 
 export type MaterialKind =
@@ -153,13 +154,14 @@ export const resolveLessonByToken = cache(function resolveLessonByToken(
   );
 });
 
-export const resolveExamByToken = cache(function resolveExamByToken(
+export const resolveExamByToken = cache(async function resolveExamByToken(
   userId: string,
   courseSlug: string,
   token: string,
-): Exam | undefined {
+): Promise<Exam | undefined> {
   if (!SHA256_HEX_RE.test(token)) return undefined;
-  return examsOf(courseSlug).find((exam) =>
+  const exams = await loadExamsOf(courseSlug);
+  return exams.find((exam) =>
     matchesToken(
       materialToken(userId, "exam", `${courseSlug}\0${exam.slug}`),
       token,

@@ -23,25 +23,84 @@ export const f1ForcaCampoGravitacional: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Newton percebeu que a força que derruba a maçã é a **mesma** que segura a Lua em órbita. Toda massa atrai toda massa. Entre objetos do dia a dia a força é ridícula de pequena (por isso você não sente a atração da pessoa ao lado); ela só fica grande quando uma das massas é um planeta.`,
+          text: r`Newton teve uma sacada que mudou a física: a força que faz a maçã cair no chão é exatamente a **mesma** que segura a Lua em órbita ao redor da Terra. Toda massa no universo atrai toda outra massa. Entre dois objetos do dia a dia (como duas pessoas numa sala), essa força é ridícula de pequena; ela só fica perceptível quando pelo menos um dos corpos tem massa de planeta ou estrela.`,
         },
         {
           type: "formula",
           title: "Lei de Newton da gravitação",
-          text: r`$$F=\frac{GMm}{r^2},\qquad G=6{,}67\times10^{-11}\ \text{N·m}^2/\text{kg}^2$$ A força é sempre **atrativa**, ao longo da reta que liga as massas, e $r$ é a distância entre os **centros**.`,
+          text: r`$$F = \frac{GMm}{r^2}, \qquad G = 6{,}67 \times 10^{-11}\ \text{N}\cdot\text{m}^2/\text{kg}^2$$ Aqui $M$ e $m$ são as massas (em $\text{kg}$), $G$ é a constante da gravitação universal e $r$ é a distância entre os **centros** dos dois corpos (em $\text{m}$). A força é sempre **atrativa**, ao longo da reta que liga os centros.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que cai com o quadrado da distância?",
+          text: r`Imagine uma lâmpada acesa irradiando luz igualmente para todos os lados: a uma distância $r$, a luz se espalha por uma esfera de área $4\pi r^2$. Dobrando a distância ($2r$), a mesma energia se espalha por uma área $4$ vezes maior. A gravidade se espalha no espaço 3D da mesma maneira: **dobrou $r$, a força cai para $\dfrac{1}{4}$**; triplicou $r$, cai para $\dfrac{1}{9}$.`,
         },
         {
           type: "list",
           items: [
-            r`**Proporcional às duas massas:** dobrou uma das massas, dobrou a força.`,
-            r`**Inverso do quadrado da distância:** dobrou a distância, a força cai para $\frac14$; triplicou, cai para $\frac19$.`,
-            r`**Ação e reação:** cada massa puxa a outra com a **mesma** força. A Terra puxa você com o seu peso, e você puxa a Terra com a mesma força; ela quase não se mexe porque a massa dela é enorme.`,
-            r`**Várias massas:** some as forças **como vetores** (superposição), cada uma calculada como se as outras não existissem.`,
+            r`**Proporcional às massas ($Mm$):** dobrou uma das massas, dobrou a força.`,
+            r`**Ação e reação (3ª lei de Newton):** a força que $M$ faz em $m$ tem o **mesmo módulo** que a força que $m$ faz em $M$, em sentidos opostos. A Terra puxa você com o seu peso, e você puxa a Terra com exatamente a mesma força; ela quase não acelera porque $M_T$ é gigantesca ($a = F/M_T$).`,
+            r`**Várias massas (superposição):** calcule a força de cada massa separadamente e faça a **soma vetorial** — atenção aos ângulos e sinais.`,
           ],
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** "dobrou a distância, a força cai pela metade?" Não: cai para $\frac14$, por causa do quadrado. E a distância é entre **centros**: para um satélite a uma altura $h$, use $r=R+h$, não $h$.`,
+          type: "compare",
+          title: "O que fazer sempre vs. Erros clássicos de prova",
+          left: {
+            label: "Jeito certo",
+            tone: "good",
+            items: [
+              r`Medir $r$ de **centro a centro**: para um satélite a altura $h$, use $r = R + h$.`,
+              r`Lembrar que as forças do par ação-reação são **iguais**, mesmo quando um corpo é enorme e o outro é pequeno.`,
+              r`Somar forças de vários corpos como **vetores**.`,
+            ],
+          },
+          right: {
+            label: "Armadilha clássica",
+            tone: "bad",
+            items: [
+              r`Achar que dobrar a distância reduz a força à **metade** (na verdade cai para $\dfrac{1}{4}$).`,
+              r`Colocar só a altitude $h$ no denominador em vez de $R + h$.`,
+              r`Achar que o planeta puxa o satélite com mais força do que o satélite puxa o planeta.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Ponto de força nula entre Terra e Lua",
+          open: true,
+          statement: r`A massa da Terra é $M_T = 81\,M_L$ ($81$ vezes a massa da Lua), e a distância entre seus centros é $d$. A que distância do centro da Terra, na reta que liga Terra e Lua, uma sonda espacial sente força gravitacional resultante **nula**?`,
+          understand: r`Entre a Terra e a Lua, a Terra puxa a sonda para um lado e a Lua puxa para o outro. Para a resultante zerar, os módulos das duas forças têm que empatar. Como a Terra é muito mais massiva, esse ponto deve ficar bem mais perto da Lua.`,
+          steps: [
+            r`**Defina as distâncias:** chame de $x$ a distância da sonda ao centro da Terra ($0 < x < d$). Logo, a distância ao centro da Lua é $d - x$.`,
+            r`**Iguale os módulos das forças:** $$\frac{GM_T m}{x^2} = \frac{GM_L m}{(d-x)^2}.$$ Repare que $G$ e a massa $m$ da sonda cancelam dos dois lados.`,
+            r`**Substitua $M_T = 81\,M_L$ e simplifique $M_L$:** $$\frac{81}{x^2} = \frac{1}{(d-x)^2} \implies \left(\frac{x}{d-x}\right)^2 = 81.$$`,
+            r`**Tire a raiz quadrada** (usando a raiz positiva, já que $x$ e $d-x$ são positivos entre os dois astros): $$\frac{x}{d-x} = 9 \implies x = 9(d-x) = 9d - 9x \implies 10x = 9d \implies x = 0{,}9\,d.$$`,
+          ],
+          answer: r`$x = 0{,}9\,d$ do centro da Terra (a $0{,}1\,d$ do centro da Lua)`,
+          pitfalls: [
+            r`Esquecer de tirar a raiz quadrada de $81$ e resolver $\frac{x}{d-x} = 81$.`,
+          ],
+          takeaway: r`Em problemas de equilíbrio gravitacional, $G$ e a massa de prova $m$ cancelam na hora; basta igualar $\dfrac{M_1}{r_1^2} = \dfrac{M_2}{r_2^2}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um satélite $A$ está pousado na superfície de um planeta de raio $R$ ($r_A = R$), e um satélite idêntico $B$ está a uma altitude $h = 2R$ acima da superfície. Qual é a razão $F_A / F_B$ entre as forças gravitacionais sobre eles?`,
+          options: [
+            {
+              label: r`$4$`,
+              feedback: r`Cuidado! Você usou $r_B = 2R$, mas $2R$ é apenas a **altitude** $h$. A distância até o **centro** do planeta é $r_B = R + h = 3R$.`,
+            },
+            {
+              label: r`$9$`,
+              correct: true,
+              feedback: r`Exato! A distância de $B$ ao centro é $r_B = R + 2R = 3R$. Como a distância triplicou, a força cai por $3^2 = 9$, então $F_A = 9F_B$.`,
+            },
+            {
+              label: r`$3$`,
+              feedback: r`Atenção ao expoente: a distância ao centro triplicou ($R + 2R = 3R$), e a força varia com $1/r^2$, caindo por um fator $3^2 = 9$.`,
+            },
+          ],
         },
       ],
     },
@@ -51,25 +110,42 @@ export const f1ForcaCampoGravitacional: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Em vez de calcular a força para cada objeto, dá para descrever o que o planeta "faz ao espaço" em volta dele: o **campo** $g$ é a força por kg. Qualquer massa $m$ colocada ali sente $F=mg$. É o mesmo $g$ de "$P=mg$", só que agora você sabe de onde ele vem.`,
+          text: r`Em vez de recalcular $\frac{GMm}{r^2}$ do zero para cada objeto que aparece, vale a pena descrever o que o planeta faz no espaço ao redor dele: o **campo gravitacional** $g$ mede a força por quilograma ($g = F/m$). Qualquer massa $m$ colocada naquele ponto sente $F = mg$. É exatamente o mesmo $g$ de "$P = mg$" que você usa desde o ensino médio — só que agora você sabe de onde ele vem.`,
         },
         {
           type: "formula",
-          title: "Campo de um corpo esférico",
-          text: r`$$g=\frac Fm=\frac{GM}{r^2}\quad(r\ge R)$$ Na superfície, $g_0=\dfrac{GM}{R^2}$, o que dá $GM=g_0R^2$: um atalho para não decorar $G$ e $M$. Acima da superfície, $g=g_0\left(\dfrac{R}{R+h}\right)^2$.`,
+          title: "Campo gravitacional de um corpo esférico (para r ≥ R)",
+          text: r`$$g(r) = \frac{F}{m} = \frac{GM}{r^2}, \qquad \text{na superfície: } g_0 = \frac{GM}{R^2}$$ Da fórmula na superfície sai um **atalho de ouro**: $GM = g_0 R^2$. Trocando $GM$ por $g_0 R^2$, o campo a qualquer altura $h$ acima da superfície ($r = R + h$) vira: $$g(h) = g_0\left(\frac{R}{R+h}\right)^2$$ sem precisar decorar nem multiplicar $G$ e $M$!`,
         },
         {
-          type: "text",
-          text: r`**Atalho para altura pequena:** se $h\ll R$, $\dfrac{g}{g_0}\approx1-\dfrac{2h}{R}$. Subir alguns km muda $g$ em menos de $1\%$, por isso tratamos $g$ como constante nos problemas do dia a dia.`,
+          type: "intuition",
+          title: "Por que tratamos g como constante no dia a dia?",
+          text: r`Para alturas pequenas comparadas ao raio do planeta ($h \ll R$), a aproximação binomial $(1 + h/R)^{-2} \approx 1 - 2h/R$ dá $\dfrac{g}{g_0} \approx 1 - \dfrac{2h}{R}$. Mesmo no topo do Everest ($h = 8{,}85\ \text{km}$ diante de $R_T = 6\,370\ \text{km}$), $g$ diminui menos de $0{,}3\%$. Por isso $g \approx 9{,}8\ \text{m/s}^2$ funciona tão bem perto do chão.`,
+        },
+        {
+          type: "recipe",
+          title: "Qual fórmula de g usar na hora da prova",
+          steps: [
+            r`**O enunciado deu $G$ e $M$ (ou pediu a massa $M$)?** Use direto $g = \dfrac{GM}{r^2}$, lembrando que $r = R + h$.`,
+            r`**O enunciado deu $g_0$, $R$ e a altura $h$ (ou pediu comparação)?** Use o atalho $g = g_0\left(\dfrac{R}{R+h}\right)^2$: as constantes cancelam e você evita potências de $10$.`,
+            r`**A altura é minúscula ($h \ll R$) e pediu a queda percentual?** Use $\dfrac{\Delta g}{g_0} \approx -\dfrac{2h}{R}$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`A que altura acima da superfície $g$ vale a metade do valor na superfície?`,
+          title: "Exemplo guiado 2 — Onde a gravidade cai pela metade?",
+          open: true,
+          statement: r`A que altura $h$ acima da superfície da Terra o campo gravitacional $g$ vale a metade do valor na superfície ($g_0/2$)? (Considere $R_T = 6{,}37 \times 10^6\ \text{m}$.)`,
+          understand: r`Como o problema compara $g$ com $g_0$ e não exige usar $G$ ou $M_T$, o atalho $g/g_0 = (R_T/r)^2$ resolve tudo em três linhas. Só cuidado no fim para passar de distância ao centro ($r$) para altitude ($h = r - R_T$).`,
           steps: [
-            r`$\dfrac{g}{g_0}=\left(\dfrac{R}{r}\right)^2=\dfrac12\Rightarrow r=\sqrt2\,R$.`,
-            r`$h=r-R=(\sqrt2-1)R\approx0{,}41\cdot6370$ km.`,
+            r`**Monte a razão entre o ponto e a superfície:** $$\frac{g}{g_0} = \left(\frac{R_T}{r}\right)^2 = \frac{1}{2}.$$`,
+            r`**Inverta a fração e tire a raiz quadrada:** $$\left(\frac{r}{R_T}\right)^2 = 2 \implies r = \sqrt{2}\,R_T \approx 1{,}414\,R_T.$$`,
+            r`**Subtraia o raio da Terra para achar a altitude $h$:** $$h = r - R_T = (\sqrt{2}-1)R_T \approx 0{,}414 \times 6{,}37 \times 10^6\ \text{m} \approx 2{,}64 \times 10^6\ \text{m}.$$`,
           ],
-          answer: r`$h\approx2{,}6\times10^3$ km`,
+          answer: r`$h = (\sqrt{2}-1)R_T \approx 2{,}6 \times 10^3\ \text{km}$`,
+          pitfalls: [
+            r`Parar em $r = \sqrt{2}\,R_T \approx 1{,}41\,R_T$ e esquecer de subtrair $R_T$: $r$ é a distância ao centro, enquanto $h$ é a altura acima da superfície.`,
+          ],
         },
       ],
     },
@@ -79,16 +155,61 @@ export const f1ForcaCampoGravitacional: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Teorema das cascas:** uma casca esférica uniforme atrai quem está **fora** como se toda a massa estivesse no centro, e **não exerce força nenhuma** em quem está dentro (as partes da casca puxam para lados opostos e se cancelam).`,
+          text: r`Todas as fórmulas anteriores valem **do lado de fora** do planeta ($r \ge R$). Se você cavar um túnel até o interior da Terra ($r < R$), a fórmula $GM/r^2$ não pode continuar valendo — senão $g$ iria para infinito no centro! Para saber o campo lá dentro, usamos o **Teorema das Cascas Esféricas** de Newton:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Quem está fora da casca:** uma casca esférica uniforme atrai qualquer corpo externo exatamente como se toda a massa da casca estivesse concentrada no centro.`,
+            r`**Quem está dentro da casca:** uma casca esférica uniforme exerce **força resultante zero** em qualquer ponto do seu interior. A parte da casca mais perto de você puxa mais forte, mas tem menos massa; a parte oposta está mais longe, mas tem uma área maior puxando — pelo fator $1/r^2$, os dois lados se cancelam exatamente.`,
+          ],
+        },
+        {
+          type: "intuition",
+          title: "Só conta a massa abaixo dos seus pés",
+          text: r`Imagine estar a uma distância $r < R$ do centro de um planeta esférico de densidade uniforme $\rho$. Toda a matéria em raios maiores que $r$ forma cascas acima de você — e pelo teorema das cascas, toda ela se cancela! Só atrai você a esfera interna de raio $r$, cuja massa cresce com o volume ($M_{\text{int}} = M(r/R)^3$). Dividindo por $r^2$, sobra $g(r) \propto \dfrac{r^3}{r^2} = r$.`,
         },
         {
           type: "formula",
-          title: "Planeta de densidade uniforme",
-          text: r`$$g(r)=g_0\frac rR\quad(r\le R),\qquad g(r)=g_0\frac{R^2}{r^2}\quad(r\ge R)$$ Dentro, só conta a massa "abaixo" de você, que cresce como $r^3$; dividindo por $r^2$, sobra $g\propto r$. O campo é máximo na superfície e zero no centro.`,
+          title: "Campo de um planeta de densidade uniforme (dentro e fora)",
+          text: r`$$g(r) = \begin{cases} g_0\,\dfrac{r}{R}, & r \le R \quad (\text{cresce linearmente com } r) \\[8pt] g_0\,\dfrac{R^2}{r^2}, & r \ge R \quad (\text{cai com } 1/r^2) \end{cases}$$ O campo é **zero** no centro ($r=0$), cresce em linha reta até atingir o máximo $g_0$ na superfície ($r=R$) e depois cai para fora.`,
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Gráfico de g(r)/g0 em função de r/R: cresce linearmente de 0 até 1 para r/R entre 0 e 1, e depois decai como 1/(r/R)^2 para r/R maior que 1.",
+            caption: "Dentro do planeta (r ≤ R), g cresce em linha reta até g0 na superfície; do lado de fora (r ≥ R), cai como 1/r².",
+            x: [0, 3],
+            y: [0, 1.2],
+            curves: [
+              { f: (x) => (x <= 1 ? x : 1 / (x * x)), label: "g(r) / g0", color: 1 },
+            ],
+            points: [{ x: 1, y: 1, label: "superfície (r = R)" }],
+            guides: [{ x: 1 }],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "no centro da Terra a gravidade é enorme?" Não: é **zero**. Há massa puxando para todos os lados igualmente. A fórmula $\frac{GM}{r^2}$ só vale **fora** do planeta.`,
+          text: r`**Armadilha clássica:** "no centro da Terra a gravidade esmaga tudo porque $r = 0$?" **Não — no centro a gravidade é zero!** Há massa puxando igualmente em todas as direções. A fórmula $\dfrac{GM}{r^2}$ só vale **fora** do planeta ($r \ge R$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Num planeta esférico de densidade uniforme e gravidade superficial $g_0$, em qual(is) distância(s) $r$ a partir do centro o campo vale $g_0 / 4$?`,
+          options: [
+            {
+              label: r`Apenas fora, em $r = 2R$`,
+              feedback: r`Em $r = 2R$ realmente vale $g_0(R/2R)^2 = g_0/4$, mas você esqueceu do lado de dentro! Como $g$ sobe linearmente de $0$ até $g_0$, também passa por $g_0/4$ lá dentro.`,
+            },
+            {
+              label: r`Em $r = R/4$ (dentro) e em $r = 2R$ (fora)`,
+              correct: true,
+              feedback: r`Perfeito! Dentro vale $g_0(r/R) = g_0/4 \implies r = R/4$. Fora vale $g_0(R/r)^2 = g_0/4 \implies r = 2R$. Olhe no gráfico: a altura $0{,}25$ corta a curva duas vezes.`,
+            },
+            {
+              label: r`Apenas dentro, em $r = R/2$`,
+              feedback: r`Em $r = R/2$ (dentro) o campo vale $g_0/2$, e não $g_0/4$. Além disso, também existe a solução externa $r = 2R$.`,
+            },
+          ],
         },
       ],
     },
@@ -190,11 +311,36 @@ export const f1OrbitasCirculares: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Ele **cai**, o tempo todo. Imagine atirar uma pedra horizontalmente do alto de uma montanha: quanto mais rápido, mais longe ela cai. Se for rápido o bastante, a Terra "se curva para baixo" na mesma medida em que a pedra cai, e ela nunca chega ao chão. Isso é uma órbita: queda livre que nunca termina.`,
+          text: r`Muita gente imagina que os satélites flutuam porque "não existe gravidade no espaço". Na verdade, na altitude da Estação Espacial Internacional a gravidade ainda é quase $90\%$ da que sentimos no chão! O satélite **está caindo o tempo todo** em direção à Terra — só que ele também anda para o lado tão rápido que, enquanto cai, a superfície curva da Terra "foge" na mesma medida.`,
         },
         {
-          type: "text",
-          text: r`Numa órbita circular, a gravidade é a força **centrípeta**: $\dfrac{GMm}{r^2}=\dfrac{mv^2}{r}$. A massa $m$ do satélite cancela, então a velocidade orbital só depende de $M$ e de $r$.`,
+          type: "intuition",
+          title: "O canhão de Newton",
+          text: r`Imagine atirar uma pedra horizontalmente do alto de uma montanha altíssima, sem resistência do ar. Quanto maior a velocidade do lançamento, mais longe a pedra cai. Se você disparar rápido o bastante (cerca de $7{,}9\ \text{km/s}$ perto da Terra), a trajetória da queda acompanha exatamente a curvatura do planeta: a pedra entra em **queda livre perpétua** em volta da Terra. Isso é uma órbita circular.`,
+        },
+        {
+          type: "formula",
+          title: "Condição de órbita circular",
+          text: r`$$\underbrace{\frac{GMm}{r^2}}_{\text{força gravitacional}} = \underbrace{\frac{mv^2}{r}}_{\text{resultante centrípeta}}$$ Lembre-se: "centrípeta" não é uma força extra, é só o papel que a gravidade faz para curvar a trajetória. Repare que a massa $m$ do satélite aparece dos dois lados e **cancela** — uma estação espacial e um parafuso solto na mesma órbita andam na mesma velocidade.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois satélites, um de $200\ \text{kg}$ e outro de $2\,000\ \text{kg}$, descrevem a mesma órbita circular de raio $r$ em torno da Terra. Como se comparam suas velocidades?`,
+          options: [
+            {
+              label: r`O mais leve anda mais rápido, porque exige menos força para fazer a curva`,
+              feedback: r`Ele recebe uma força menor, mas sua inércia ($m$) também é menor na mesma proporção. Na igualdade $\frac{GMm}{r^2} = \frac{mv^2}{r}$, a massa $m$ cancela!`,
+            },
+            {
+              label: r`Os dois têm exatamente a mesma velocidade orbital`,
+              correct: true,
+              feedback: r`Isso mesmo! Como a aceleração gravitacional $g(r) = GM/r^2$ é igual para qualquer corpo naquele raio, a velocidade $v = \sqrt{GM/r}$ só depende da massa $M$ da Terra e do raio $r$.`,
+            },
+            {
+              label: r`O mais pesado precisa ser mais rápido para vencer a gravidade`,
+              feedback: r`Assim como na queda livre, a massa do corpo que orbita não entra na conta da velocidade.`,
+            },
+          ],
         },
       ],
     },
@@ -204,25 +350,53 @@ export const f1OrbitasCirculares: Lesson = {
       blocks: [
         {
           type: "formula",
-          title: "Órbita circular de raio r",
-          text: r`$$v=\sqrt{\frac{GM}{r}},\qquad T=\frac{2\pi r}{v}=2\pi\sqrt{\frac{r^3}{GM}}$$ Quanto mais longe, **mais devagar** e com período maior.`,
+          title: "Velocidade e período em órbita circular de raio r",
+          text: r`$$v = \sqrt{\frac{GM}{r}}, \qquad T = \frac{2\pi r}{v} = 2\pi\sqrt{\frac{r^3}{GM}} \qquad \left(\text{ou } T^2 = \frac{4\pi^2}{GM}\,r^3\right)$$ Aqui $M$ é a massa do **corpo central**, $r$ é o raio medido do **centro** ($r = R + h$), $v$ é a velocidade tangencial e $T$ é o período (tempo de uma volta completa, em segundos no SI).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Roteiro:** (1) ache o raio $r$ da órbita a partir do **centro**; (2) gravidade = centrípeta; (3) isole o que pede.`,
-            r`**Massa do corpo central:** de $T^2=\frac{4\pi^2r^3}{GM}$ sai $M=\frac{4\pi^2r^3}{GT^2}$. Basta observar uma lua ou um planeta orbitando.`,
-            r`**Comparações:** $v\propto r^{-1/2}$ e $T\propto r^{3/2}$. Use razões para não fazer conta com $G$.`,
+          type: "intuition",
+          title: "Órbitas mais altas são mais lentas",
+          text: r`Quanto maior o raio $r$, mais fraca fica a gravidade, então o satélite precisa de menos velocidade para continuar na curva ($v \propto r^{-1/2}$). Como ele anda mais devagar e ainda tem uma circunferência $2\pi r$ maior para percorrer, o período cresce bem rápido ($T \propto r^{3/2}$).`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para problemas de órbita circular",
+          steps: [
+            r`**Ache o raio real $r$:** some o raio do planeta com a altitude ($r = R + h$). Nunca use só a altitude $h$!`,
+            r`**Use a fórmula certa:** para velocidade, $v = \sqrt{GM/r}$ (ou $v = \sqrt{g_0 R}$ em órbita rasante); para período, $T = \frac{2\pi r}{v}$ ou $T^2 = \frac{4\pi^2}{GM}r^3$.`,
+            r`**Comparando duas órbitas em volta do mesmo astro?** Não faça conta com $G$: use proporções $v \propto r^{-1/2}$ e $T \propto r^{3/2}$.`,
+            r`**Pediu a massa $M$ do planeta ou da estrela?** Isole o corpo central na equação do período: $M = \dfrac{4\pi^2 r^3}{GT^2}$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Qual é a velocidade de um satélite em órbita rasante (logo acima da superfície, sem ar) e o seu período?`,
+          title: "Exemplo guiado 1 — Órbita rasante em volta da Terra",
+          open: true,
+          statement: r`Qual é a velocidade e o período de um satélite em **órbita rasante** ao redor da Terra (logo acima da superfície, desprezando o ar)? Use $g_0 = 9{,}8\ \text{m/s}^2$ e $R_T = 6{,}37 \times 10^6\ \text{m}$.`,
+          understand: r`Órbita rasante significa altitude desprezível ($r = R_T$). Como conhecemos $g_0$ e $R_T$, trocar $GM$ por $g_0 R_T^2$ evita mexer com potências gigantes de $G$ e $M_T$.`,
           steps: [
-            r`Com $r=R$ e $GM=gR^2$: $v=\sqrt{gR}=\sqrt{9{,}8\cdot6{,}37\times10^6}\approx7{,}9$ km/s.`,
-            r`$T=\frac{2\pi R}{v}=\frac{2\pi\cdot6{,}37\times10^6}{7{,}9\times10^3}\approx5{,}1\times10^3$ s.`,
+            r`**Substitua $GM = g_0 R_T^2$ na fórmula de $v$:** $$v = \sqrt{\frac{GM}{R_T}} = \sqrt{\frac{g_0 R_T^2}{R_T}} = \sqrt{g_0 R_T}.$$`,
+            r`**Calcule o valor numérico:** $$v = \sqrt{9{,}8 \times 6{,}37 \times 10^6} = \sqrt{6{,}24 \times 10^7} \approx 7{,}9 \times 10^3\ \text{m/s} = 7{,}9\ \text{km/s}.$$`,
+            r`**Calcule o período** dividindo uma volta completa ($2\pi R_T$) por $v$: $$T = \frac{2\pi R_T}{v} = \frac{2\pi \times 6{,}37 \times 10^6}{7{,}9 \times 10^3} \approx 5{,}07 \times 10^3\ \text{s} \approx 84\ \text{min}.$$`,
           ],
-          answer: r`$v\approx7{,}9$ km/s e $T\approx84$ min`,
+          answer: r`$v \approx 7{,}9\ \text{km/s}$ e $T \approx 84\ \text{min}$`,
+          takeaway: r`Órbitas baixas em torno da Terra (como a da Estação Espacial a $400\ \text{km}$) têm sempre velocidade perto de $7{,}7\text{–}7{,}9\ \text{km/s}$ e período perto de $90\ \text{min}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Pesando o Sol com a órbita da Terra",
+          open: true,
+          statement: r`A Terra orbita o Sol num raio médio $r = 1{,}50 \times 10^{11}\ \text{m}$ em $T = 1\ \text{ano} = 3{,}16 \times 10^7\ \text{s}$. Estime a massa $M_S$ do Sol.`,
+          understand: r`Uma órbita observada permite "pesar" o **corpo central** (o Sol), nunca o satélite (a Terra). Isolamos $M_S$ em $T^2 = \dfrac{4\pi^2 r^3}{GM_S}$ com tudo no SI.`,
+          steps: [
+            r`**Isole $M_S$ na equação do período:** $$M_S = \frac{4\pi^2 r^3}{G T^2}.$$`,
+            r`**Calcule as potências separadas:** $r^3 = (1{,}50 \times 10^{11})^3 = 3{,}38 \times 10^{33}\ \text{m}^3$, $\;T^2 = (3{,}16 \times 10^7)^2 \approx 9{,}99 \times 10^{14}\ \text{s}^2\;$ e $\;4\pi^2 \approx 39{,}5$.`,
+            r`**Substitua e divida:** $$M_S \approx \frac{39{,}5 \times 3{,}38 \times 10^{33}}{6{,}67 \times 10^{-11} \times 9{,}99 \times 10^{14}} = \frac{1{,}34 \times 10^{35}}{6{,}66 \times 10^4} \approx 2{,}0 \times 10^{30}\ \text{kg}.$$`,
+          ],
+          answer: r`$M_S \approx 2{,}0 \times 10^{30}\ \text{kg}$`,
+          pitfalls: [
+            r`Esquecer de converter $T$ para **segundos** antes de substituir junto com $G$ (que está no SI).`,
+          ],
         },
       ],
     },
@@ -232,15 +406,56 @@ export const f1OrbitasCirculares: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um satélite **geoestacionário** fica parado sobre um ponto do equador: o período dele é de um dia. Isso fixa o raio da órbita em cerca de $4{,}2\times10^7$ m, uns $36\,000$ km de altitude.`,
+          text: r`Um satélite **geoestacionário** fica parado sobre o mesmo ponto da Terra (por isso as antenas parabólicas não precisam ficar girando). Para conseguir isso, ele precisa girar no plano do **equador**, no mesmo sentido da rotação da Terra e com exatamente o mesmo período: $T = 1\ \text{dia} = 86\,400\ \text{s}$. Pela fórmula $r^3 = GMT^2/(4\pi^2)$, esse período trava o raio em $r \approx 4{,}22 \times 10^7\ \text{m}$, cerca de $36\,000\ \text{km}$ de altitude.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que os astronautas flutuam na Estação Espacial?",
+          text: r`Imagine estar dentro de um elevador cujo cabo arrebentou (sem atrito): você e o elevador caem com a **mesma** aceleração $g$, então o piso não empurra seus pés e você flutua dentro da cabine. Na órbita acontece exatamente a mesma coisa: a nave, o astronauta e qualquer objeto ali dentro estão em **queda livre juntos** ao redor da Terra. Como ninguém pressiona o piso, a força normal é zero ($N = 0$) — isso é a **imponderabilidade**.`,
+        },
+        {
+          type: "compare",
+          title: "Imponderabilidade real vs. Mito da 'gravidade zero'",
+          left: {
+            label: "O que realmente ocorre",
+            tone: "good",
+            items: [
+              r`A gravidade na Estação Espacial ($h = 400\ \text{km}$) ainda vale $\approx 8{,}7\ \text{m/s}^2$, quase $90\%$ da superfície.`,
+              r`Nave e astronauta caem juntos com a mesma aceleração centrípeta.`,
+              r`O peso real $P = mg$ existe; o que zera é o peso aparente (normal $N = 0$).`,
+            ],
+          },
+          right: {
+            label: "Mito clássico",
+            tone: "bad",
+            items: [
+              r`Achar que "no espaço não tem gravidade". Sem gravidade, a nave escaparia em linha reta pela tangente!`,
+              r`Confundir ausência de contato com o chão ($N = 0$) com ausência de força gravitacional.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "no espaço não tem gravidade, por isso os astronautas flutuam?" Não. Na Estação Espacial, $g$ ainda é quase $90\%$ do valor na superfície. Eles flutuam porque eles e a nave estão **em queda livre juntos**: nada empurra um contra o outro, então a balança marcaria zero.`,
+          text: r`Na fórmula $T = 2\pi\sqrt{r^3/GM}$, confira sempre duas coisas: **$r$ é medido do centro da Terra** ($R_T + h$, não a altitude $h$), e **$T$ entra em segundos** ($1\ \text{h} = 3\,600\ \text{s}$; $1\ \text{dia} = 86\,400\ \text{s}$).`,
         },
         {
-          type: "warning",
-          text: r`Na fórmula $T=2\pi\sqrt{r^3/GM}$, $r$ é o raio da órbita (do centro da Terra), não a altitude. E use o período em segundos.`,
+          type: "checkpoint",
+          question: r`Um satélite $B$ gira em órbita circular com raio $4$ vezes maior que o do satélite $A$ ($r_B = 4\,r_A$) ao redor do mesmo planeta. Qual é a razão $T_B / T_A$ entre os períodos?`,
+          options: [
+            {
+              label: r`$4$`,
+              feedback: r`O período não cresce na mesma razão que o raio: lembre que $T^2 \propto r^3$, portanto $T \propto r^{3/2}$.`,
+            },
+            {
+              label: r`$8$`,
+              correct: true,
+              feedback: r`Perfeito! Como $T \propto r^{3/2}$, multiplicar $r$ por $4$ multiplica o período por $4^{3/2} = (\sqrt{4})^3 = 2^3 = 8$.`,
+            },
+            {
+              label: r`$16$`,
+              feedback: r`Quase: $4^2 = 16$ seria se $T$ fosse proporcional a $r^2$, mas na órbita vale $T^2 \propto r^3$, logo $4^{3/2} = 8$.`,
+            },
+          ],
         },
       ],
     },
@@ -337,16 +552,54 @@ export const f1EnergiaOrbitas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O $mgh$ que você conhece só vale perto do chão, onde $g$ é constante. Longe da superfície, $g$ muda com a distância, e a energia potencial precisa de outra fórmula. A escolha natural é pôr o **zero no infinito**, onde a gravidade some.`,
+          text: r`A fórmula $U = mgh$ que você usa perto do chão pressupõe que $g$ é constante. Mas quando um foguete sobe milhares de quilômetros, a gravidade enfraquece com $1/r^2$ e $mgh$ deixa de valer. Integrando o trabalho da força gravitacional até um ponto infinitamente distante, obtemos a fórmula geral da energia potencial.`,
         },
         {
           type: "formula",
-          title: "Energia potencial",
-          text: r`$$U=-\frac{GMm}{r}$$ com o zero no infinito. Ela é **negativa** e cresce (fica menos negativa) quando o corpo se afasta. Perto da superfície, $\Delta U\approx mgh$ volta a valer.`,
+          title: "Energia potencial gravitacional (zero no infinito)",
+          text: r`$$U(r) = -\frac{GMm}{r}$$ Por convenção, escolhemos $U = 0$ no **infinito** (onde os corpos estão tão afastados que a atração desaparece). Para qualquer distância finita $r$, $U(r)$ é **negativa**, e fica **menos negativa** (ou seja, **aumenta**) conforme $r$ cresce.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense em um poço gravitacional",
+          text: r`Imagine a gravidade do planeta como um **poço** fundo. O nível do solo bem longe dali é o zero ($U = 0$). Quanto mais perto do planeta você está, mais fundo dentro do poço se encontra (energia mais negativa). Para sair do poço até o infinito ($U = 0$), é preciso **dar** energia positiva ao corpo.`,
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Gráfico de U(r) = -GMm/r em função de r/R: começa em -1 na superfície (r = R) e sobe assintoticamente para 0 conforme r cresce.",
+            caption: "Com o zero no infinito, U(r) é sempre negativa e sobe em direção a 0 quando o corpo se afasta — sair do planeta é escalar esse poço.",
+            x: [1, 4.5],
+            y: [-1.2, 0.2],
+            curves: [
+              { f: (x) => -1 / x, label: "U(r) / (GMm/R)", color: 1 },
+            ],
+            points: [{ x: 1, y: -1, label: "superfície (r = R)" }],
+            guides: [{ x: 1 }, { y: 0 }],
+          },
+        },
+        {
+          type: "text",
+          text: r`E o velho $mgh$? Ele continua valendo como caso particular perto da superfície! Para $h \ll R$, a variação de energia é $\Delta U = U(R+h) - U(R) = \dfrac{GMmh}{R(R+h)} \approx \dfrac{GM}{R^2}mh = mgh$.`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "energia negativa não faz sentido!" Faz: o que importa são **diferenças** de energia. O sinal negativo só diz que o corpo está "preso no poço": para levá-lo ao infinito (onde $U=0$) você precisa **dar** energia.`,
+          text: r`**Não estranhe o sinal negativo:** em física, o que importa são **diferenças** ($\Delta U = U_f - U_i$). Se você sobe de $r_i = R$ para $r_f = 2R$, $\Delta U = -\dfrac{GMm}{2R} - \left(-\dfrac{GMm}{R}\right) = +\dfrac{GMm}{2R} > 0$: a energia potencial **cresceu**, como sempre acontece ao subir.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um satélite passa de uma órbita de raio $2R$ para outra de raio $4R$. O que acontece com sua energia potencial $U = -GMm/r$?`,
+          options: [
+            {
+              label: r`Diminui pela metade, porque $4R$ é o dobro de $2R$`,
+              feedback: r`O **módulo** $|U|$ cai pela metade, mas como $U$ é negativa, passar de $-\frac{1}{2}$ para $-\frac{1}{4}$ significa **aumentar**! Afinal, foi preciso subir contra a gravidade.`,
+            },
+            {
+              label: r`Aumenta (fica menos negativa), passando de $-\frac{GMm}{2R}$ para $-\frac{GMm}{4R}$`,
+              correct: true,
+              feedback: r`Exato! Como $-\frac{1}{4} > -\frac{1}{2}$, a energia potencial aumentou em $\Delta U = +\frac{GMm}{4R}$.`,
+            },
+          ],
         },
       ],
     },
@@ -355,16 +608,62 @@ export const f1EnergiaOrbitas: Lesson = {
       title: "Velocidade de escape",
       blocks: [
         {
+          type: "text",
+          text: r`Se você joga uma pedra para cima, ela perde velocidade, para e volta. Mas como a gravidade enfraquece com $1/r^2$, existe uma velocidade inicial crítica com a qual o objeto nunca mais volta: ele vai desacelerando até parar apenas no infinito ($r \to \infty$, $v_\infty = 0$). Essa é a **velocidade de escape**.`,
+        },
+        {
           type: "formula",
-          title: "Velocidade de escape",
-          text: r`É a menor velocidade para chegar ao infinito com velocidade zero ($E=0$): $$\tfrac12mv^2-\frac{GMm}{R}=0\Rightarrow v_e=\sqrt{\frac{2GM}{R}}=\sqrt{2gR}$$ Para a Terra, $v_e\approx11{,}2$ km/s. Não depende da massa nem da direção do lançamento.`,
+          title: "Velocidade de escape a partir do raio R",
+          text: r`$$E = K + U = \frac{1}{2}mv_e^2 - \frac{GMm}{R} = 0 \implies v_e = \sqrt{\frac{2GM}{R}} = \sqrt{2g_0 R}$$ Na superfície da Terra, $v_e \approx 11{,}2\ \text{km/s}$ (sem contar o ar nem a rotação). Note que $v_e$ **não depende da massa $m$** do foguete e **não depende do ângulo** de lançamento (desde que não colida com o planeta).`,
+        },
+        {
+          type: "intuition",
+          title: "O sinal da energia total E = K + U decide o destino",
+          text: r`Basta olhar se a energia cinética inicial paga ou não o "débito" do poço gravitacional:`,
         },
         {
           type: "list",
           items: [
-            r`$E<0$: o corpo está **preso** (volta ou fica em órbita).`,
-            r`$E=0$: escapa no limite, chegando ao infinito parado.`,
-            r`$E>0$: escapa e sobra velocidade: $v_\infty^2=v^2-v_e^2$.`,
+            r`**$E < 0$ (preso):** o corpo não sai do poço — ou cai de volta no planeta ou fica em órbita fechada (círculo/elipse).`,
+            r`**$E = 0$ (escape exato):** atinge o infinito com velocidade zero (trajetória parabólica).`,
+            r`**$E > 0$ (sobra velocidade):** escapa e chega longe ainda em movimento (trajetória hiperbólica), com $v_\infty^2 = v^2 - v_e^2$.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Órbita rasante vs. Velocidade de escape (no mesmo raio R)",
+          left: {
+            label: "Ficar em órbita circular",
+            tone: "neutral",
+            items: [
+              r`$v_{\text{órb}} = \sqrt{\dfrac{GM}{R}} = \sqrt{g_0 R} \approx 7{,}9\ \text{km/s}$ na Terra.`,
+              r`Energia total negativa ($E = -\dfrac{GMm}{2R} < 0$): preso em volta do planeta.`,
+            ],
+          },
+          right: {
+            label: "Escapar para o infinito",
+            tone: "neutral",
+            items: [
+              r`$v_e = \sqrt{\dfrac{2GM}{R}} = \sqrt{2}\,v_{\text{órb}} \approx 11{,}2\ \text{km/s}$ na Terra.`,
+              r`Energia total zero ($E = 0$): sai definitivamente do poço.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Lançamento com metade da velocidade de escape",
+          open: true,
+          statement: r`Um projétil é lançado verticalmente da superfície de um planeta de raio $R$ com velocidade inicial $v_0 = \dfrac{v_e}{2}$. Desprezando o atrito, que altura máxima $h$ ele atinge acima da superfície?`,
+          understand: r`Como $v_0 < v_e$, o projétil não escapa, mas atinge uma altura comparável ao raio $R$ do planeta — logo **não** podemos usar $mgh$. Vamos conservar a energia mecânica usando $U = -GMm/r$.`,
+          steps: [
+            r`**Relacione $v_0^2$ com $GM/R$:** como $v_e^2 = \dfrac{2GM}{R}$, temos $$v_0^2 = \left(\frac{v_e}{2}\right)^2 = \frac{v_e^2}{4} = \frac{GM}{2R}.$$`,
+            r`**Calcule a energia inicial na superfície ($r_i = R$):** $$E_i = \frac{1}{2}mv_0^2 - \frac{GMm}{R} = \frac{1}{2}m\left(\frac{GM}{2R}\right) - \frac{GMm}{R} = \frac{GMm}{4R} - \frac{GMm}{R} = -\frac{3GMm}{4R}.$$`,
+            r`**Iguale à energia no ponto mais alto ($r_f = R + h$, onde $v_f = 0$):** $$E_f = 0 - \frac{GMm}{r_f} = -\frac{3GMm}{4R} \implies \frac{1}{r_f} = \frac{3}{4R} \implies r_f = \frac{4}{3}R.$$`,
+            r`**Subtraia $R$ para achar a altitude $h$:** $$h = r_f - R = \frac{4}{3}R - R = \frac{R}{3}.$$`,
+          ],
+          answer: r`$h = \dfrac{R}{3}$ (cerca de $2{,}1 \times 10^3\ \text{km}$ na Terra)`,
+          pitfalls: [
+            r`Usar $\frac{1}{2}mv_0^2 = mgh$: como a altura é grande, $g$ cai durante a subida e a fórmula $mgh$ daria um valor errado ($R/4$).`,
           ],
         },
       ],
@@ -374,27 +673,63 @@ export const f1EnergiaOrbitas: Lesson = {
       title: "Energia de uma órbita",
       blocks: [
         {
-          type: "formula",
-          title: "Órbita circular de raio r",
-          text: r`$$K=\frac{GMm}{2r},\qquad U=-\frac{GMm}{r},\qquad E=K+U=-\frac{GMm}{2r}=-K$$`,
+          type: "text",
+          text: r`Em uma órbita circular de raio $r$, a condição $\dfrac{GMm}{r^2} = \dfrac{mv^2}{r}$ fixa $mv^2 = \dfrac{GMm}{r}$, o que dá imediatamente a energia cinética $K = \frac{1}{2}mv^2 = \dfrac{GMm}{2r}$. Somando com a energia potencial $U = -\dfrac{GMm}{r} = -2K$, aparece uma relação super elegante:`,
         },
         {
-          type: "text",
-          text: r`De onde vem $K$: gravidade = centrípeta dá $mv^2=\frac{GMm}{r}$, então $K=\frac12mv^2=\frac{GMm}{2r}$. Repare que $U=-2K$.`,
+          type: "formula",
+          title: "Energias de uma órbita circular de raio r",
+          text: r`$$K = \frac{GMm}{2r}, \qquad U = -\frac{GMm}{r}, \qquad E = K + U = -\frac{GMm}{2r} = -K = \frac{U}{2}$$`,
         },
         {
           type: "warning",
-          text: r`**O paradoxo do satélite:** como $E=-K$, um satélite que **perde** energia (atrito com o ar) desce para uma órbita mais baixa e fica **mais rápido**. Para subir de órbita, é preciso dar energia, e no fim o satélite anda mais devagar.`,
+          text: r`**O paradoxo do satélite (clássico de prova!):** como $E = -\dfrac{GMm}{2r} = -K$, quando um satélite **perde** energia por atrito com a alta atmosfera, $E$ fica mais negativa $\implies$ o raio $r$ diminui (ele desce) $\implies$ $K = -E$ **aumenta**, então o satélite fica **mais rápido**! Ao cair para um raio menor, $U$ cai o dobro do que $K$ sobe: parte paga o atrito e o resto vira velocidade.`,
+        },
+        {
+          type: "recipe",
+          title: "Energia para lançar ou mudar de órbita",
+          steps: [
+            r`**Parado na superfície ($r_i = R$):** não há movimento orbital ainda, então $E_i = U_i = -\dfrac{GMm}{R}$ (sem o fator $2$!).`,
+            r`**Em órbita circular de raio $r$:** use a energia total de órbita $E = -\dfrac{GMm}{2r}$, que já soma $K$ e $U$.`,
+            r`**Energia mínima gasta:** faça $\Delta E = E_{\text{final}} - E_{\text{inicial}}$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Que energia é preciso dar a um satélite de $1000$ kg para levá-lo da superfície a uma órbita circular de raio $2R_T$ (despreze a rotação da Terra)?`,
+          title: "Exemplo guiado 2 — Da superfície para uma órbita de raio 2R",
+          open: true,
+          statement: r`Que energia mínima é preciso fornecer a um satélite de $1\,000\ \text{kg}$, inicialmente parado na superfície da Terra ($R_T$), para colocá-lo em órbita circular de raio $r_f = 2R_T$? (Despreze a rotação da Terra. Dado: $\frac{GM_T m}{R_T} = 6{,}26 \times 10^{10}\ \text{J}$.)`,
+          understand: r`O erro mais comum aqui é usar $-\frac{GMm}{2R_T}$ no início. No chão o satélite está **parado** ($K_i = 0$), então sua energia inicial é só $U_i = -\frac{GMm}{R_T}$. Só no destino ele está em órbita circular, com $E_f = -\frac{GMm}{2r_f}$.`,
           steps: [
-            r`$\frac{GMm}{R}=\frac{3{,}99\times10^{14}\cdot1000}{6{,}37\times10^6}=6{,}26\times10^{10}$ J.`,
-            r`Início: $E_i=-\frac{GMm}{R}$. Fim: $E_f=-\frac{GMm}{4R}$.`,
-            r`$\Delta E=\frac34\cdot6{,}26\times10^{10}$.`,
+            r`**Energia inicial no chão (parado):** $$E_i = 0 - \frac{GM_T m}{R_T} = -\frac{GM_T m}{R_T}.$$`,
+            r`**Energia final na órbita de raio $r_f = 2R_T$:** $$E_f = -\frac{GM_T m}{2r_f} = -\frac{GM_T m}{2(2R_T)} = -\frac{GM_T m}{4R_T}.$$`,
+            r`**Calcule a energia necessária ($\Delta E = E_f - E_i$):** $$\Delta E = -\frac{GM_T m}{4R_T} - \left(-\frac{GM_T m}{R_T}\right) = \frac{3}{4}\frac{GM_T m}{R_T}.$$`,
+            r`**Substitua o valor dado:** $$\Delta E = \frac{3}{4} \times 6{,}26 \times 10^{10}\ \text{J} \approx 4{,}70 \times 10^{10}\ \text{J}.$$`,
           ],
-          answer: r`$\approx4{,}7\times10^{10}$ J`,
+          answer: r`$\Delta E \approx 4{,}7 \times 10^{10}\ \text{J}$`,
+          pitfalls: [
+            r`Usar $-\frac{GMm}{2R_T}$ na superfície (isso só valeria se o satélite já estivesse em órbita rasante a $7{,}9\ \text{km/s}$!).`,
+            r`Esquecer o fator $2$ em $E_f$ e calcular apenas $\Delta U$, ignorando que o satélite precisa ganhar energia cinética para orbitar.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um satélite em órbita circular perde energia mecânica aos poucos por causa do atrito com o ar residual. O que acontece com o raio da órbita e com a velocidade dele?`,
+          options: [
+            {
+              label: r`O raio diminui e a velocidade diminui`,
+              feedback: r`Parece intuitivo, mas é a armadilha clássica! Como $E = -GMm/(2r)$, perder energia ($E$ mais negativa) reduz $r$, e em órbitas menores $v = \sqrt{GM/r}$ é **maior**.`,
+            },
+            {
+              label: r`O raio diminui e a velocidade aumenta`,
+              correct: true,
+              feedback: r`Exato! O satélite cai para uma órbita mais baixa ($r$ menor), onde a gravidade é mais forte e a velocidade orbital $v = \sqrt{GM/r}$ é maior.`,
+            },
+            {
+              label: r`O raio aumenta e a velocidade diminui`,
+              feedback: r`Subir de órbita exige **fornecer** energia (ligar os motores), nunca perder energia por atrito.`,
+            },
+          ],
         },
       ],
     },
@@ -492,24 +827,43 @@ export const f1LeisDeKepler: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Kepler descobriu essas leis olhando dados de astronomia, décadas antes de Newton. Depois Newton mostrou que todas saem da lei da gravitação. Na prova, pense nelas como **atalhos**: cada uma resume uma lei de conservação ou a condição de órbita.`,
+          text: r`Décadas antes de Newton formular a gravitação, Johannes Kepler descobriu três leis olhando dados astronômicos detalhados dos planetas. Depois, Newton provou que todas saem diretamente da lei do inverso do quadrado e da conservação do momento angular. Na prova, encare as leis de Kepler como **atalhos poderosos** que funcionam também para órbitas elípticas, e não apenas circulares.`,
         },
         {
           type: "list",
           items: [
-            r`**1ª lei (órbitas):** os planetas descrevem **elipses**, com o Sol num dos focos. O círculo é o caso particular de elipse com os dois focos no centro.`,
-            r`**2ª lei (áreas):** a reta Sol–planeta varre **áreas iguais em tempos iguais**. Logo o planeta é mais rápido perto do Sol (periélio) e mais lento longe (afélio).`,
-            r`**3ª lei (períodos):** $T^2$ é proporcional ao cubo do semieixo maior $a$, com a mesma constante para tudo que orbita o mesmo corpo.`,
+            r`**1ª lei (Lei das Órbitas):** os planetas descrevem **elipses**, com o Sol ocupando **um dos focos** (o outro foco fica vazio). O círculo é apenas o caso particular em que os dois focos coincidem no centro.`,
+            r`**2ª lei (Lei das Áreas):** a reta que liga o Sol ao planeta varre **áreas iguais em tempos iguais**. Consequência imediata: perto do Sol (**periélio**) o planeta precisa percorrer um arco maior no mesmo tempo, logo anda **mais rápido**; longe (**afélio**), anda **mais devagar**.`,
+            r`**3ª lei (Lei dos Períodos):** o quadrado do período $T$ é proporcional ao cubo do semieixo maior $a$, com a mesma constante para tudo que orbita o **mesmo** corpo central.`,
           ],
         },
         {
           type: "formula",
-          title: "Terceira lei",
-          text: r`$$T^2=\frac{4\pi^2}{GM}a^3$$ Em anos e unidades astronômicas (UA, o raio da órbita da Terra), para o Sistema Solar: $T^2=a^3$.`,
+          title: "Terceira lei de Kepler",
+          text: r`$$T^2 = \frac{4\pi^2}{GM}\,a^3$$ Onde $M$ é a massa do astro central e $a$ é o **semieixo maior** da elipse (metade do eixo comprido; num círculo, $a = r$). Para corpos orbitando o **Sol**, se medirmos $T$ em **anos** e $a$ em **unidades astronômicas** ($\text{UA}$, o raio médio da órbita da Terra), a constante vale $1$ (já que para a Terra $T=1$ e $a=1$): $$T^2 = a^3 \qquad (T\text{ em anos},\; a\text{ em UA,\; apenas ao redor do Sol})$$`,
         },
         {
           type: "warning",
-          text: r`A constante da 3ª lei depende da massa do corpo **central**. Ela é uma para os planetas (Sol) e outra para as luas de Júpiter. Só compare órbitas em volta do **mesmo** corpo.`,
+          text: r`**Nunca misture sistemas diferentes em $T^2 = a^3$!** A constante $\dfrac{4\pi^2}{GM}$ depende da massa $M$ do corpo central: uma para os planetas em torno do Sol, outra para as luas em torno de Júpiter, outra para satélites em torno da Terra. Só compare $\dfrac{T_1^2}{a_1^3} = \dfrac{T_2^2}{a_2^3}$ para órbitas em volta do **mesmo** astro.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um exoplaneta orbita uma estrela idêntica ao Sol com semieixo maior $a = 4\ \text{UA}$. Qual é o período orbital desse planeta?`,
+          options: [
+            {
+              label: r`$4\ \text{anos}$`,
+              feedback: r`Período e semieixo não são iguais: a 3ª lei relaciona $T^2 = a^3$, e não $T = a$.`,
+            },
+            {
+              label: r`$8\ \text{anos}$`,
+              correct: true,
+              feedback: r`Exato! Como a estrela tem a mesma massa do Sol, vale $T^2 = a^3 = 4^3 = 64$, logo $T = \sqrt{64} = 8\ \text{anos}$.`,
+            },
+            {
+              label: r`$16\ \text{anos}$`,
+              feedback: r`Cuidado com a raiz: $4^3 = 64$, e $\sqrt{64} = 8$, não $16$.`,
+            },
+          ],
         },
       ],
     },
@@ -519,25 +873,78 @@ export const f1LeisDeKepler: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A 2ª lei é a **conservação do momento angular**: a gravidade aponta para o Sol, então não faz torque. No periélio e no afélio a velocidade é perpendicular ao raio, e $r_pv_p=r_av_a$.`,
+          text: r`Por que a 2ª lei de Kepler funciona? Porque a força gravitacional aponta sempre para o Sol (é uma **força central**), logo **não exerce torque** em relação ao Sol. Sem torque, o momento angular $\vec L = \vec r \times m\vec v$ se conserva! Como a taxa com que o raio varre área é $\dfrac{dA}{dt} = \dfrac{L}{2m}$, essa taxa permanece constante em toda a órbita.`,
+        },
+        {
+          type: "intuition",
+          title: "Nos extremos da elipse a conta fica imediata",
+          text: r`Em um ponto qualquer da elipse, o momento angular vale $L = mrv\sen\theta$, onde $\theta$ é o ângulo entre o raio e a velocidade. Mas exatamente no **periélio** (distância mínima $r_p$) e no **afélio** (distância máxima $r_a$), a velocidade é perpendicular ao raio ($\theta = 90^\circ$): $$r_p v_p = r_a v_a \implies \frac{v_p}{v_a} = \frac{r_a}{r_p}.$$ Metade da distância significa o dobro da velocidade!`,
         },
         {
           type: "formula",
-          title: "Semieixo, excentricidade e energia",
-          text: r`$$a=\frac{r_p+r_a}2,\qquad e=\frac{r_a-r_p}{r_a+r_p},\qquad E=-\frac{GMm}{2a},\qquad v^2=GM\left(\frac2r-\frac1a\right)$$ A última é a equação *vis-viva*: dá a velocidade em qualquer ponto da elipse.`,
+          title: "Geometria, energia e equação vis-viva da elipse",
+          text: r`$$a = \frac{r_p + r_a}{2}, \qquad e = \frac{r_a - r_p}{r_a + r_p}, \qquad E = -\frac{GMm}{2a}, \qquad v^2 = GM\left(\frac{2}{r} - \frac{1}{a}\right)$$ Entenda cada termo: $a$ é a **média** entre $r_p$ e $r_a$ (já que o eixo maior inteiro vale $2a = r_p + r_a$); $e$ é a **excentricidade** ($0$ no círculo, perto de $1$ numa elipse bem esticada); $E$ mostra que a energia depende só de $a$; e a última é a equação **vis-viva** (conservação de energia reescrita), que dá a velocidade em qualquer ponto da elipse.`,
+        },
+        {
+          type: "compare",
+          title: "O que depende só de a vs. O que muda ao longo da elipse",
+          left: {
+            label: "Depende só do semieixo maior a",
+            tone: "good",
+            items: [
+              r`Período orbital: $T = 2\pi\sqrt{\dfrac{a^3}{GM}}$.`,
+              r`Energia mecânica total: $E = -\dfrac{GMm}{2a}$.`,
+              r`Uma órbita circular de raio $a$ e uma elipse esticada de semieixo $a$ têm **mesmo $T$** e **mesma $E$**!`,
+            ],
+          },
+          right: {
+            label: "Varia durante a volta",
+            tone: "neutral",
+            items: [
+              r`Distância ao foco ($r_p$ mínima no periélio, $r_a$ máxima no afélio).`,
+              r`Velocidade ($v_p$ máxima, $v_a$ mínima).`,
+              r`Energias cinética $K$ e potencial $U$ trocam entre si continuamente, mantendo $K + U = E$.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** $r_pv_p=r_av_a$ só vale no periélio e no afélio, onde $\vec v\perp\vec r$. Em outros pontos, o momento angular é $mrv\sin\theta$. E o semieixo é a **média** de $r_p$ e $r_a$ (medidos do Sol), não a soma.`,
+          text: r`**Duas armadilhas clássicas:** (1) $r_p v_p = r_a v_a$ só vale no **periélio e no afélio**, onde $\vec v \perp \vec r$; nos demais pontos entra $\sen\theta$. (2) O semieixo maior $a$ é a **média** $\dfrac{r_p + r_a}{2}$, nunca a soma, e $r_p$ e $r_a$ são sempre medidos a partir do **centro do astro central** (foco), não da superfície.`,
         },
         {
           type: "example",
-          statement: r`Um cometa tem periélio a $0{,}5$ UA e afélio a $35$ UA. Ache o período e a razão entre as velocidades no periélio e no afélio.`,
+          title: "Exemplo guiado — Cometa em órbita bem alongada",
+          open: true,
+          statement: r`Um cometa orbita o Sol com periélio $r_p = 0{,}5\ \text{UA}$ e afélio $r_a = 35\ \text{UA}$. Ache o período orbital $T$ e a razão $v_p / v_a$ entre as velocidades no periélio e no afélio.`,
+          understand: r`Para a 3ª lei de Kepler precisamos do semieixo maior $a$ (a média entre $r_p$ e $r_a$), e como o cometa gira em volta do Sol e as distâncias estão em $\text{UA}$, podemos usar direto $T^2 = a^3$. Para comparar as velocidades nos dois extremos, usamos conservação do momento angular ($r_p v_p = r_a v_a$).`,
           steps: [
-            r`$a=\frac{0{,}5+35}2=17{,}75$ UA; $T=a^{3/2}=17{,}75\cdot4{,}21$.`,
-            r`$\frac{v_p}{v_a}=\frac{r_a}{r_p}=\frac{35}{0{,}5}$.`,
+            r`**Calcule o semieixo maior $a$:** $$a = \frac{r_p + r_a}{2} = \frac{0{,}5 + 35}{2} = \frac{35{,}5}{2} = 17{,}75\ \text{UA}.$$`,
+            r`**Aplique a 3ª lei de Kepler em anos e $\text{UA}$:** $$T = a^{3/2} = a\sqrt{a} = 17{,}75\sqrt{17{,}75} \approx 17{,}75 \times 4{,}213 \approx 74{,}8\ \text{anos}.$$`,
+            r`**Compare as velocidades nos extremos:** como $\vec v \perp \vec r$ no periélio e no afélio, $r_p v_p = r_a v_a$, logo $$\frac{v_p}{v_a} = \frac{r_a}{r_p} = \frac{35}{0{,}5} = 70.$$`,
           ],
-          answer: r`$T\approx75$ anos; $v_p=70\,v_a$`,
+          answer: r`$T \approx 75\ \text{anos}$ e $v_p = 70\,v_a$`,
+          pitfalls: [
+            r`Usar o afélio ($35\ \text{UA}$) como se fosse o semieixo $a$: o eixo maior inteiro vai do periélio ao afélio, então $a = (r_p + r_a)/2$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um satélite em torno da Terra tem perigeu em $r_p = 7\,000\ \text{km}$ e apogeu em $r_a = 13\,000\ \text{km}$ (ambos do centro). Comparado a uma órbita circular de raio $r = 10\,000\ \text{km}$, o período da órbita elíptica é:`,
+          options: [
+            {
+              label: r`Exatamente igual`,
+              correct: true,
+              feedback: r`Perfeito! O semieixo maior da elipse é $a = \frac{7\,000 + 13\,000}{2} = 10\,000\ \text{km}$, igual ao raio da órbita circular. Como $T = 2\pi\sqrt{a^3/(GM)}$ depende apenas de $a$, os períodos são idênticos.`,
+            },
+            {
+              label: r`Maior, porque o satélite vai bem mais longe no apogeu`,
+              feedback: r`Ele fica mais lento perto do apogeu ($13\,000\ \text{km}$), mas compensa andando bem mais rápido perto do perigeu ($7\,000\ \text{km}$). Quem manda no período é só a média $a = \frac{r_p + r_a}{2} = 10\,000\ \text{km}$.`,
+            },
+            {
+              label: r`Menor, porque ele passa muito rápido perto da Terra`,
+              feedback: r`O trecho lento no apogeu compensa exatamente o trecho rápido no perigeu: mesmo semieixo maior $a$ significa exatamente o mesmo período $T$.`,
+            },
+          ],
         },
       ],
     },

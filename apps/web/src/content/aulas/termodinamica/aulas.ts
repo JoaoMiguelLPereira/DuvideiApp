@@ -19,24 +19,67 @@ export const sistemasVolumesControle: Lesson = {
       title: "Sistema, volume de controle e propriedades",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Sistema fechado** (massa de controle): quantidade fixa de matéria. Energia atravessa a fronteira, massa não. Exemplo: o gás num cilindro com pistão.`,
-            r`**Volume de controle** (sistema aberto): uma região do espaço; massa e energia atravessam a superfície de controle. Exemplos: turbina, bocal, compressor.`,
-            r`**Sistema isolado:** nem massa nem energia atravessam a fronteira.`,
+          type: "text",
+          text: r`Antes de aplicar qualquer lei da Termodinâmica, você precisa tomar uma decisão prática: **onde está a fronteira do seu problema?** Escolher bem essa fronteira separa uma conta fácil de uma dor de cabeça. Acompanhar um gás preso dentro de um cilindro é simples, mas acompanhar um pedaço específico de vapor passando por uma turbina a $300$ m/s seria inviável — nesse caso, olhamos para uma região fixa do espaço.`,
+        },
+        {
+          type: "compare",
+          title: "Sistema fechado vs. Volume de controle",
+          left: {
+            label: "Sistema fechado (massa de controle)",
+            tone: "neutral",
+            items: [
+              r`A fronteira **não deixa massa atravessar**; apenas energia (calor e trabalho) pode entrar ou sair.`,
+              r`A massa interna é sempre a mesma ($m = \text{cte}$), mesmo que o volume mude.`,
+              r`Exemplos: gás num cilindro com pistão móvel, pneu aquecendo, tanque fechado.`,
+            ],
+          },
+          right: {
+            label: "Volume de controle (sistema aberto)",
+            tone: "neutral",
+            items: [
+              r`Você escolhe uma **região fixa no espaço** cercada por uma superfície de controle.`,
+              r`**Massa e energia** atravessam a fronteira continuamente.`,
+              r`Exemplos: turbina, compressor, bocal, bomba, trocador de calor.`,
+            ],
+          },
+        },
+        {
+          type: "text",
+          text: r`Existe ainda um caso extremo: o **sistema isolado**, em que nem massa nem energia cruzam a fronteira (como uma garrafa térmica ideal ou o universo inteiro).`,
+        },
+        {
+          type: "intuition",
+          title: "Como distinguir propriedades intensivas e extensivas",
+          text: r`Faça um teste mental: imagine dividir o sistema ao meio por uma parede imaginária. O que **não muda** de valor em cada metade é **intensivo** — temperatura $T$, pressão $P$ e massa específica $\rho$. O que **cai pela metade** porque depende do tamanho é **extensivo** — massa $m$, volume $V$ e energia interna $U$. Para trabalhar com números independentes do tamanho do equipamento, dividimos a propriedade extensiva pela massa e criamos a propriedade **específica** (em letra minúscula): $v = V/m$, $u = U/m$, $h = H/m$.`,
+        },
+        {
+          type: "formula",
+          title: "Postulado de estado",
+          text: r`O estado de uma substância simples compressível fica completamente determinado por **duas propriedades intensivas independentes**.`,
+        },
+        {
+          type: "warning",
+          text: r`Durante uma mudança de fase (água fervendo numa panela, por exemplo), **$T$ e $P$ NÃO são independentes**: fixada a pressão, a temperatura de ebulição já fica travada ($T = T_{sat}(P)$). Por isso, saber apenas $T$ e $P$ de uma mistura líquido-vapor não basta para achar $v$ ou $h$ — você precisa de uma terceira informação, como o título $x$ ou o próprio $v$.`,
+        },
+        {
+          type: "text",
+          text: r`Quando o sistema sai de um estado e vai a outro, dizemos que ele passou por um **processo**: **isotérmico** ($T$ constante), **isobárico** ($P$ constante), **isocórico** ($v$ constante) ou **adiabático** (sem troca de calor, $Q = 0$). Se o processo é lento o bastante para o sistema ficar praticamente uniforme a cada instante, chamamos de **processo de quase-equilíbrio**. E quando ele retorna ao estado inicial, completou um **ciclo** — no qual a variação líquida de qualquer propriedade ($U, H, S, T, P$) é zero.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Num tanque há água em equilíbrio líquido-vapor a $150$ °C e $476$ kPa. Apenas com $T$ e $P$, é possível determinar a entalpia específica $h$ do tanque pela tabela?`,
+          options: [
+            {
+              label: r`Sim, porque o postulado de estado pede duas propriedades intensivas`,
+              feedback: r`Quase! O postulado exige duas propriedades intensivas **independentes**. Na região de saturação, $476$ kPa já implica $150$ °C — elas dizem a mesma coisa.`,
+            },
+            {
+              label: r`Não, porque na mudança de fase $T$ e $P$ são dependentes entre si`,
+              correct: true,
+              feedback: r`Exato! Como $T$ e $P$ estão amarradas pela curva de saturação, você precisa de uma propriedade independente (como $v$ ou o título $x$) para saber quanto é líquido e quanto é vapor.`,
+            },
           ],
-        },
-        {
-          type: "text",
-          text: r`**Propriedades intensivas** não dependem do tamanho ($T$, $P$, $\rho$); **extensivas** dependem ($m$, $V$, $U$). Dividindo uma extensiva pela massa obtém-se uma **específica**: $v=V/m$, $u=U/m$, $h=H/m$.`,
-        },
-        {
-          type: "text",
-          text: r`**Postulado de estado:** o estado de uma substância simples compressível fica definido por **duas** propriedades intensivas independentes. Atenção: na região de mudança de fase, $T$ e $P$ **não** são independentes (uma fixa a outra).`,
-        },
-        {
-          type: "text",
-          text: r`Um **processo** leva de um estado a outro: isotérmico ($T$ constante), isobárico ($P$), isocórico ($v$), adiabático (sem calor). Um **ciclo** volta ao estado inicial. Processo de **quase-equilíbrio** é lento o bastante para o sistema passar só por estados de equilíbrio.`,
         },
       ],
     },
@@ -46,30 +89,51 @@ export const sistemasVolumesControle: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Aquecendo água a pressão constante: **líquido comprimido** → **líquido saturado** (f) → **mistura saturada** → **vapor saturado** (g) → **vapor superaquecido**. Na mistura, a temperatura fica na $T_{sat}(P)$ até tudo evaporar.`,
+          text: r`Diferente de um gás ideal, substâncias que mudam de fase — como água em caldeiras ou fluido refrigerante em geladeiras — têm comportamento complexo demais para caber numa única equação simples. Por isso, usamos **tabelas termodinâmicas** para ler $v$, $u$, $h$ e $s$.`,
+        },
+        {
+          type: "intuition",
+          title: "Acompanhando a água ferver a pressão constante",
+          text: r`Imagine aquecer água líquida a $1$ atm ($101{,}3$ kPa): abaixo de $100$ °C ela é **líquido comprimido** (ainda longe de ferver). Ao chegar em $100$ °C, está prestes a soltar a primeira bolha: é **líquido saturado** (índice $f$, com propriedades $v_f, u_f, h_f$). Enquanto ferve, temos uma **mistura saturada** de líquido e vapor convivendo na mesma $T_{sat}(P)$ — o calor entra apenas para romper ligações e aumentar a fração de vapor. Quando a última gota evapora, temos **vapor saturado** (índice $g$). Se continuar aquecendo, a temperatura volta a subir e entramos no **vapor superaquecido**.`,
         },
         {
           type: "formula",
           title: "Título da mistura saturada",
-          text: r`$$x=\frac{m_{vapor}}{m_{total}},\qquad y=y_f+x\,(y_g-y_f)=y_f+x\,y_{fg}$$ para $y=v,u,h,s$.`,
+          text: r`$$x=\frac{m_{vapor}}{m_{total}},\qquad y=y_f+x\,(y_g-y_f)=y_f+x\,y_{fg}$$ válido dentro da região de mistura ($0\le x\le 1$) para qualquer propriedade específica $y \in \{v, u, h, s\}$, onde $y_f$ é o valor do líquido saturado, $y_g$ o do vapor saturado e $y_{fg} = y_g - y_f$.`,
         },
         {
-          type: "list",
-          items: [
-            r`Dado $P$ (ou $T$) e $v$: se $v<v_f$, líquido comprimido; se $v_f<v<v_g$, mistura; se $v>v_g$, superaquecido.`,
-            r`Para **líquido comprimido** sem tabela, aproxime pelo líquido saturado na mesma temperatura: $v\approx v_f(T)$, $u\approx u_f(T)$.`,
-            r`Ponto crítico da água: $374$ °C e $22{,}06$ MPa. Acima dele, não há distinção entre líquido e vapor.`,
+          type: "recipe",
+          title: "Como identificar a região na tabela sem chutar",
+          steps: [
+            r`**Entre na tabela de saturação** pela propriedade dada ($P$ ou $T$) e anote $T_{sat}$ (ou $P_{sat}$) junto com os limites $v_f$ e $v_g$ (ou $h_f$ e $h_g$).`,
+            r`**Compare a segunda propriedade:** se você tem $T$ e $P$, $T < T_{sat}$ indica **líquido comprimido** e $T > T_{sat}$ indica **vapor superaquecido**. Se você tem $v$ (ou $u, h, s$), compare com os limites: $v < v_f$ é líquido comprimido, $v_f \le v \le v_g$ é **mistura saturada**, e $v > v_g$ é vapor superaquecido.`,
+            r`**Calcule ou leia na tabela certa:** se for mistura, encontre $x = \dfrac{y - y_f}{y_{fg}}$ (e lembre que $T = T_{sat}$); se for superaquecido, abra a tabela de vapor superaquecido; se for líquido comprimido sem tabela, aproxime pelo líquido saturado na **mesma temperatura**: $y \approx y_f(T)$.`,
           ],
+        },
+        {
+          type: "warning",
+          text: r`Quando não houver tabela de líquido comprimido, **nunca** aproxime por $y_f(P)$! Propriedades de líquido quase não mudam com a pressão, mas variam bastante com a temperatura — a aproximação correta é sempre $v \approx v_f(T)$, $u \approx u_f(T)$ e $h \approx h_f(T)$ na temperatura dada.`,
+        },
+        {
+          type: "text",
+          text: r`Se você subir muito a pressão e a temperatura, chega ao **ponto crítico** (na água: $374$ °C e $22{,}06$ MPa). Acima dele, não existe mais mudança de fase brusca nem diferença entre líquido e vapor.`,
         },
         {
           type: "example",
-          statement: r`Um tanque rígido de $0{,}5$ m³ contém $2$ kg de água a $100$ kPa ($v_f=0{,}001043$, $v_g=1{,}694$ m³/kg). Qual o estado e o título?`,
+          title: "Exemplo guiado — Achando o estado e o título num tanque",
+          open: true,
+          statement: r`Um tanque rígido de $0{,}5$ m³ contém $2$ kg de água a $100$ kPa. Pela tabela de saturação a $100$ kPa, temos $T_{sat}=99{,}6$ °C, $v_f=0{,}001043$ m³/kg e $v_g=1{,}694$ m³/kg. Qual é o estado da água e o seu título?`,
+          understand: r`Para localizar o estado na tabela, precisamos de duas propriedades intensivas independentes. Já temos a pressão ($100$ kPa); podemos calcular a segunda dividindo o volume total do tanque pela massa total.`,
           steps: [
-            r`$v=\frac{0{,}5}{2}=0{,}25$ m³/kg.`,
-            r`$v_f<v<v_g$: mistura saturada.`,
-            r`$x=\frac{0{,}25-0{,}001043}{1{,}694-0{,}001043}=\frac{0{,}249}{1{,}693}$.`,
+            r`**Calcule o volume específico $v$:** $$v = \frac{V}{m} = \frac{0{,}5}{2} = 0{,}25\text{ m}^3/\text{kg}.$$`,
+            r`**Compare $v$ com $v_f$ e $v_g$ a $100$ kPa:** como $0{,}001043 < 0{,}25 < 1{,}694$, ou seja, $v_f < v < v_g$, a água está dentro da região de **mistura saturada**, e sua temperatura é obrigatoriamente $T = T_{sat} = 99{,}6$ °C.`,
+            r`**Isole o título $x$ na fórmula $v = v_f + x(v_g - v_f)$:** $$x = \frac{v - v_f}{v_g - v_f} = \frac{0{,}25 - 0{,}001043}{1{,}694 - 0{,}001043} = \frac{0{,}249}{1{,}693} \approx 0{,}147.$$`,
           ],
-          answer: r`Mistura saturada a $99{,}6$ °C com $x\approx0{,}147$`,
+          answer: r`Mistura saturada a $99{,}6$ °C com título $x \approx 0{,}147$ ($14{,}7\%$ de vapor em massa).`,
+          pitfalls: [
+            r`Achar que $x$ é fração em *volume* ($V_{vapor}/V_{total}$). Não é! O título é sempre fração em **massa** — embora $14{,}7\%$ da massa seja vapor, esse vapor ocupa mais de $99\%$ do volume do tanque.`,
+          ],
+          takeaway: r`Em tanques rígidos com massa conhecida, o primeiro passo é sempre calcular $v = V/m$ para poder entrar na tabela.`,
         },
       ],
     },
@@ -78,18 +142,41 @@ export const sistemasVolumesControle: Lesson = {
       title: "Gás ideal",
       blocks: [
         {
+          type: "text",
+          text: r`Quando um gás está a **pressão baixa** e **temperatura alta** em relação ao seu ponto crítico, suas moléculas ficam bem afastadas e quase não interagem. Nesse regime, não precisamos de tabelas: uma equação simples amarra pressão, volume específico e temperatura.`,
+        },
+        {
           type: "formula",
-          title: "Equação do gás ideal",
-          text: r`$$Pv=RT,\qquad PV=mRT=n\bar R T,\qquad R=\frac{\bar R}{M},\quad \bar R=8{,}314\ \text{kJ/(kmol·K)}$$`,
+          title: "Equação de estado do gás ideal",
+          text: r`$$Pv=RT,\qquad PV=mRT=n\bar R T,\qquad R=\frac{\bar R}{M}$$ onde $\bar R = 8{,}314\text{ kJ/(kmol}\cdot\text{K)}$ é a constante universal dos gases, $M$ é a massa molar (kg/kmol) e $R$ é a constante particular do gás. Para o ar, $R = 0{,}287\text{ kJ/(kg}\cdot\text{K)}$.`,
+        },
+        {
+          type: "warning",
+          text: r`**Duas regras de ouro nas unidades:** $T$ precisa estar sempre em **kelvin** ($T(\text{K}) = T(°\text{C}) + 273{,}15$), nunca em °C; e $P$ deve ser a **pressão absoluta** ($P_{abs} = P_{man} + P_{atm}$), nunca a manométrica. Quando $P$ está em kPa e $v$ em m³/kg, o produto $Pv$ já sai em kJ/kg, batendo com $R$ em kJ/(kg·K).`,
         },
         {
           type: "text",
-          text: r`Ar: $R=0{,}287$ kJ/(kg·K). A temperatura sempre em **kelvin**. O gás ideal funciona bem a pressão baixa e temperatura alta em relação ao ponto crítico.`,
+          text: r`Mas e se o gás estiver a pressão alta ou perto de condensar? Aí o comportamento real se afasta do gás ideal, e medimos esse desvio com o **fator de compressibilidade $Z$**.`,
         },
         {
           type: "formula",
           title: "Fator de compressibilidade",
-          text: r`$$Z=\frac{Pv}{RT},\qquad P_R=\frac{P}{P_{cr}},\quad T_R=\frac{T}{T_{cr}}$$ $Z=1$ é gás ideal; o diagrama generalizado dá $Z(P_R,T_R)$ para qualquer gás.`,
+          text: r`$$Z=\frac{Pv}{RT},\qquad P_R=\frac{P}{P_{cr}},\quad T_R=\frac{T}{T_{cr}}$$ $Z=1$ representa o gás ideal exato; usando as coordenadas reduzidas $(P_R, T_R)$, o diagrama de compressibilidade generalizado estima $Z$ para qualquer gás.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um cilindro de volume fixo contém gás ideal a $27$ °C e $200$ kPa absolutos. Se aquecermos até $327$ °C, qual será a nova pressão?`,
+          options: [
+            {
+              label: r`$400$ kPa`,
+              correct: true,
+              feedback: r`Perfeito! Convertendo para kelvin: $T_1 = 300{,}15$ K e $T_2 = 600{,}15$ K (praticamente o dobro). Como $V$ e $m$ são constantes, $P_2 = P_1(T_2/T_1) \approx 400$ kPa.`,
+            },
+            {
+              label: r`Mais de $2400$ kPa`,
+              feedback: r`Atenção! Esse número vem de dividir $327/27 \approx 12{,}1$ em Celsius. Na equação do gás ideal, a temperatura absoluta em kelvin é obrigatória.`,
+            },
+          ],
         },
       ],
     },
@@ -98,17 +185,36 @@ export const sistemasVolumesControle: Lesson = {
       title: "Balanço de massa no volume de controle",
       blocks: [
         {
-          type: "formula",
-          title: "Conservação da massa",
-          text: r`$$\frac{dm_{VC}}{dt}=\sum \dot m_e-\sum \dot m_s,\qquad \dot m=\rho A V=\frac{AV}{v}$$`,
+          type: "text",
+          text: r`Num volume de controle — como um chuveiro, um bocal ou uma turbina — o fluido entra e sai continuamente. O princípio da conservação da massa diz que a massa dentro do equipamento só aumenta se entrar mais massa por segundo do que sai.`,
         },
         {
-          type: "text",
-          text: r`Em **regime permanente**, nada muda dentro do VC com o tempo: $\sum\dot m_e=\sum\dot m_s$. Com uma entrada e uma saída, $\rho_1A_1V_1=\rho_2A_2V_2$.`,
+          type: "formula",
+          title: "Conservação da massa e vazão mássica",
+          text: r`$$\frac{dm_{VC}}{dt}=\sum \dot m_e-\sum \dot m_s,\qquad \dot m=\rho A V=\frac{AV}{v}$$ onde $\dot m$ é a vazão mássica (kg/s), $\rho$ é a massa específica (kg/m³), $A$ é a área da seção transversal (m²), $V$ é a velocidade média do escoamento (m/s) e $v = 1/\rho$ é o volume específico (m³/kg).`,
+        },
+        {
+          type: "intuition",
+          title: "O que significa regime permanente?",
+          text: r`Imagine uma caixa d'água onde entram $2$ kg/s e saem $2$ kg/s: há movimento o tempo todo, mas o nível lá dentro não muda com o tempo ($\frac{dm_{VC}}{dt} = 0$). Em **regime permanente** (estacionário), nada acumula dentro do volume de controle, então $\sum\dot m_e = \sum\dot m_s$. Com apenas uma entrada e uma saída, $\dot m_1 = \dot m_2$, ou seja: $\rho_1 A_1 V_1 = \rho_2 A_2 V_2$.`,
         },
         {
           type: "warning",
-          text: r`O volume específico $v$ e a velocidade $V$ usam letras parecidas. Em $\dot m=AV/v$, $V$ é velocidade (m/s) e $v$ é volume específico (m³/kg).`,
+          text: r`Cuidado para não trocar letras parecidas: na fórmula $\dot m = AV/v$, o **$V$ maiúsculo** é a **velocidade** (m/s), enquanto o **$v$ minúsculo** é o **volume específico** (m³/kg). Conferir as unidades na hora evita qualquer confusão.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Continuidade num duto que se estreita",
+          open: true,
+          statement: r`Ar entra em regime permanente num bocal com área $A_1 = 0{,}04$ m², velocidade $V_1 = 15$ m/s, pressão $P_1 = 200$ kPa e temperatura $T_1 = 300$ K ($R = 0{,}287$ kJ/(kg·K)). Na saída, a área é $A_2 = 0{,}01$ m² e o volume específico é $v_2 = 0{,}5$ m³/kg. Calcule a vazão mássica e a velocidade de saída $V_2$.`,
+          understand: r`Como o bocal opera em regime permanente com uma entrada e uma saída, a vazão mássica $\dot m$ que entra é exatamente igual à que sai. Precisamos achar o volume específico na entrada pelo gás ideal para descobrir $\dot m$, e depois usar essa mesma $\dot m$ na saída.`,
+          steps: [
+            r`**Ache o volume específico na entrada** pela equação do gás ideal: $$v_1 = \frac{RT_1}{P_1} = \frac{0{,}287 \cdot 300}{200} = 0{,}4305\text{ m}^3/\text{kg}.$$`,
+            r`**Calcule a vazão mássica $\dot m$** na entrada: $$\dot m = \frac{A_1 V_1}{v_1} = \frac{0{,}04 \cdot 15}{0{,}4305} \approx 1{,}394\text{ kg/s}.$$`,
+            r`**Isole $V_2$ na saída** usando $\dot m = \dfrac{A_2 V_2}{v_2}$: $$V_2 = \frac{\dot m\,v_2}{A_2} = \frac{1{,}394 \cdot 0{,}5}{0{,}01} \approx 69{,}7\text{ m/s}.$$`,
+          ],
+          answer: r`$\dot m \approx 1{,}39$ kg/s e $V_2 \approx 69{,}7$ m/s`,
+          takeaway: r`Em regime permanente com uma entrada e uma saída, $\dot m$ é o elo de ligação entre os dois lados do equipamento.`,
         },
       ],
     },
@@ -164,17 +270,61 @@ export const primeiraLei: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Calor** é energia transferida por diferença de temperatura; **trabalho** é qualquer outra transferência de energia na fronteira (eixo, fronteira móvel, elétrico). Nenhum dos dois é propriedade: dependem do caminho. Convenção usada aqui: $Q>0$ entrando no sistema, $W>0$ saindo (trabalho feito pelo sistema).`,
+          text: r`A Primeira Lei da Termodinâmica é o balanço de conservação da energia. Antes de escrevê-la, precisamos distinguir os dois modos pelos quais a energia atravessa a fronteira de um sistema: **calor ($Q$)**, que só acontece por causa de uma diferença de temperatura, e **trabalho ($W$)**, que engloba toda outra transferência de energia na fronteira (um pistão se movendo, um eixo girando, energia elétrica).`,
+        },
+        {
+          type: "text",
+          text: r`Adotamos a convenção clássica das máquinas térmicas: **$Q > 0$** quando o calor **entra** no sistema ($Q < 0$ se sai), e **$W > 0$** quando o trabalho **sai**, isto é, é realizado *pelo* sistema ($W < 0$ se o ambiente comprime ou realiza trabalho sobre o sistema).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que calor e trabalho dependem do caminho?",
+          text: r`Num diagrama $P \times V$, o trabalho de fronteira $W_b = \int_1^2 P\,dV$ é literalmente a **área sob a curva** do processo. Dois caminhos diferentes ligando os mesmos estados 1 e 2 delimitam áreas diferentes — por isso $Q$ e $W$ **não são propriedades** do estado (escrevemos $\delta Q$ e $\delta W$, e não $\Delta Q$ ou $\Delta W$). Já a energia interna $U$ depende só dos extremos ($\Delta U = U_2 - U_1$).`,
+        },
+        {
+          type: "compare",
+          title: "Propriedade de estado vs. Transferência na fronteira",
+          left: {
+            label: "Propriedade (ex.: U, H, T, P)",
+            tone: "neutral",
+            items: [
+              r`Depende apenas dos estados inicial e final ($\Delta U = U_2 - U_1$).`,
+              r`Num ciclo fechado (estado final = inicial), a variação é sempre zero: $\oint dU = 0$.`,
+            ],
+          },
+          right: {
+            label: "Energia em trânsito (Q e W)",
+            tone: "neutral",
+            items: [
+              r`Só existe enquanto atravessa a fronteira; depende do caminho percorrido.`,
+              r`Num ciclo fechado, não se anula: $\sum Q = \sum W \ne 0$ (é assim que um motor produz trabalho líquido!).`,
+            ],
+          },
         },
         {
           type: "formula",
-          title: "Trabalho de fronteira",
-          text: r`$$W_b=\int_1^2 P\,dV$$ Isobárico: $W_b=P(V_2-V_1)$. Isotérmico de gás ideal: $W_b=mRT\ln\frac{V_2}{V_1}$.`,
+          title: "Trabalho de fronteira móvel",
+          text: r`$$W_b=\int_1^2 P\,dV$$ Casos mais comuns: **isocórico** ($dV=0 \implies W_b=0$); **isobárico** ($W_b=P(V_2-V_1)$); e **isotérmico de gás ideal** ($P=mRT/V \implies W_b=mRT\ln\dfrac{V_2}{V_1}=P_1V_1\ln\dfrac{V_2}{V_1}$).`,
         },
         {
           type: "formula",
           title: "Processo politrópico",
-          text: r`$$PV^n=\text{cte},\qquad W_b=\frac{P_2V_2-P_1V_1}{1-n}\quad(n\neq1)$$ $n=0$ isobárico, $n=1$ isotérmico (gás ideal), $n=k$ adiabático reversível.`,
+          text: r`$$PV^n=\text{cte},\qquad W_b=\frac{P_2V_2-P_1V_1}{1-n}\quad(n\neq1)$$ onde o expoente $n$ resume vários processos num só modelo: $n=0$ é isobárico, $n=1$ é isotérmico de gás ideal (onde cai no caso do $\ln$), $n=k$ é adiabático reversível e $n\to\infty$ é isocórico.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um gás dentro de um tanque rígido (volume constante) é aquecido por uma chama, fazendo sua pressão dobrar. Quanto vale o trabalho de fronteira $W_b$?`,
+          options: [
+            {
+              label: r`$W_b = 0$, porque o volume não varia`,
+              correct: true,
+              feedback: r`Isso mesmo! Sem deslocamento da fronteira ($dV = 0$), a integral $\int P\,dV$ é zero, mesmo que a pressão suba bastante.`,
+            },
+            {
+              label: r`$W_b = V\,(P_2 - P_1)$, porque a pressão variou`,
+              feedback: r`Cuidado! A área no diagrama $P\times V$ é $\int P\,dV$, não $\int V\,dP$. Numa parede rígida não há movimento, então não há trabalho de fronteira.`,
+            },
+          ],
         },
       ],
     },
@@ -183,28 +333,60 @@ export const primeiraLei: Lesson = {
       title: "Primeira lei para sistema fechado",
       blocks: [
         {
-          type: "formula",
-          title: "Balanço de energia",
-          text: r`$$Q-W=\Delta U+\Delta EC+\Delta EP$$ Em geral, sistemas fechados parados: $Q-W=m(u_2-u_1)$.`,
+          type: "text",
+          text: r`Com calor e trabalho definidos, o balanço de energia num sistema fechado diz que a diferença entre o calor que entra e o trabalho que sai fica armazenada como variação da energia total do sistema.`,
         },
         {
           type: "formula",
-          title: "Calores específicos",
-          text: r`$$\Delta u=c_v\Delta T,\qquad \Delta h=c_p\Delta T,\qquad c_p-c_v=R,\qquad k=\frac{c_p}{c_v}$$ Ar: $c_p=1{,}005$, $c_v=0{,}718$ kJ/(kg·K), $k=1{,}4$. Sólidos e líquidos: $c_p\approx c_v=c$.`,
+          title: "Balanço de energia (sistema fechado)",
+          text: r`$$Q-W=\Delta U+\Delta EC+\Delta EP$$ Na grande maioria dos problemas, o sistema está parado ($\Delta EC=0$, $\Delta EP=0$), restando $Q-W=\Delta U=m(u_2-u_1)$.`,
         },
         {
           type: "text",
-          text: r`Para gás ideal, $u$ e $h$ dependem só de $T$. Por isso, num processo isotérmico de gás ideal, $\Delta U=0$ e $Q=W$.`,
+          text: r`Para água ou refrigerantes, lemos $u_1$ e $u_2$ nas tabelas. Mas para **gases ideais**, há um atalho enorme: $u$ e $h$ dependem **exclusivamente da temperatura $T$**. Com calores específicos aproximadamente constantes:`,
+        },
+        {
+          type: "formula",
+          title: "Calores específicos e relação de Mayer",
+          text: r`$$\Delta u=c_v\Delta T,\qquad \Delta h=c_p\Delta T,\qquad c_p-c_v=R,\qquad k=\frac{c_p}{c_v}$$ Para o ar perto de $300$ K: $c_p=1{,}005\text{ kJ/(kg}\cdot\text{K)}$, $c_v=0{,}718\text{ kJ/(kg}\cdot\text{K)}$ e $k=1{,}4$. Para sólidos e líquidos (incompressíveis): $c_p\approx c_v=c$, logo $\Delta u\approx c\Delta T$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que $c_p$ é sempre maior que $c_v$?",
+          text: r`Imagine aquecer $1$ kg de gás em $1$ K dentro de um **tanque rígido** ($v$ constante): como não há expansão, toda a energia vai só para aumentar a energia interna ($\Delta u = c_v\Delta T$). Agora faça o mesmo aquecimento num **cilindro a pressão constante**: ao esquentar, o gás se expande e empurra o pistão, realizando trabalho $P\Delta v = R\Delta T$. Para pagar a energia interna *mais* esse trabalho de expansão, você precisa fornecer mais calor — exatamente $c_p = c_v + R$!`,
         },
         {
           type: "example",
-          statement: r`$1$ kg de ar a $100$ kPa e $300$ K é aquecido a pressão constante até $600$ K. Calcule $W_b$ e $Q$.`,
+          title: "Exemplo guiado — Aquecimento isobárico de ar",
+          open: true,
+          statement: r`$1$ kg de ar a $100$ kPa e $300$ K é aquecido a pressão constante até $600$ K ($R=0{,}287$, $c_v=0{,}718$, $c_p=1{,}005$ kJ/(kg·K)). Calcule o trabalho de fronteira $W_b$ e o calor fornecido $Q$.`,
+          understand: r`Como o ar é tratado como gás ideal e o processo é isobárico ($P$ constante), podemos expressar $P\Delta V$ usando $PV = mRT$ sem nem precisar achar os volumes $V_1$ e $V_2$ separados.`,
           steps: [
-            r`$W_b=P\Delta V=mR\Delta T=1\cdot0{,}287\cdot300=86{,}1$ kJ.`,
-            r`$\Delta U=mc_v\Delta T=0{,}718\cdot300=215{,}4$ kJ.`,
-            r`$Q=\Delta U+W_b=301{,}5$ kJ (igual a $mc_p\Delta T$).`,
+            r`**Calcule o trabalho de fronteira $W_b$:** a pressão é constante, então $$W_b = P(V_2 - V_1) = mR(T_2 - T_1) = 1 \cdot 0{,}287 \cdot (600 - 300) = 86{,}1\text{ kJ}.$$`,
+            r`**Calcule a variação de energia interna $\Delta U$:** para gás ideal, $$\Delta U = m c_v \Delta T = 1 \cdot 0{,}718 \cdot 300 = 215{,}4\text{ kJ}.$$`,
+            r`**Aplique a Primeira Lei** ($Q - W_b = \Delta U$) para achar o calor: $$Q = \Delta U + W_b = 215{,}4 + 86{,}1 = 301{,}5\text{ kJ}.$$ Note que o atalho $Q = \Delta H = mc_p\Delta T = 1\cdot 1{,}005\cdot 300 = 301{,}5\text{ kJ}$ dá exatamente o mesmo valor porque $Q = \Delta U + P\Delta V = \Delta H$ em processos isobáricos!`,
           ],
-          answer: r`$W_b\approx86$ kJ e $Q\approx301{,}5$ kJ`,
+          answer: r`$W_b \approx 86{,}1$ kJ e $Q \approx 301{,}5$ kJ`,
+          takeaway: r`Num sistema fechado a pressão constante (sem outro trabalho além de fronteira), o calor trocado é igual à variação de entalpia: $Q = \Delta H$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um gás ideal passa por uma expansão **isotérmica** ($T$ constante) realizando $45$ kJ de trabalho de fronteira. Quanto vale o calor trocado $Q$?`,
+          options: [
+            {
+              label: r`$Q = 0$, pois a temperatura não mudou`,
+              feedback: r`Armadilha clássica! $\Delta T = 0$ zera a variação de energia interna ($\Delta U = mc_v\Delta T = 0$), mas pela Primeira Lei $Q - W = \Delta U \implies Q = W$.`,
+            },
+            {
+              label: r`$Q = +45$ kJ (entra calor no sistema)`,
+              correct: true,
+              feedback: r`Exato! Como $u$ do gás ideal só depende de $T$, $\Delta U = 0$, então toda a energia que sai como trabalho ($W = +45$ kJ) precisa entrar como calor ($Q = +45$ kJ).`,
+            },
+            {
+              label: r`$Q = -45$ kJ (sai calor do sistema)`,
+              feedback: r`Verifique os sinais em $Q - W = \Delta U$: com $\Delta U = 0$ e $W = +45$ kJ, temos $Q = W = +45$ kJ.`,
+            },
+          ],
         },
       ],
     },
@@ -213,23 +395,44 @@ export const primeiraLei: Lesson = {
       title: "Primeira lei para volume de controle",
       blocks: [
         {
-          type: "formula",
-          title: "Regime permanente, uma entrada e uma saída",
-          text: r`$$\dot Q-\dot W=\dot m\left[(h_2-h_1)+\frac{V_2^2-V_1^2}{2}+g(z_2-z_1)\right]$$ A entalpia $h=u+Pv$ já inclui o trabalho de empurrar o fluido para dentro e para fora.`,
+          type: "text",
+          text: r`Num volume de controle onde entra e sai fluido continuamente, aparece uma parcela nova de energia: para entrar no equipamento, o fluido de fora precisa empurrar a massa vencendo a pressão local (trabalho de escoamento $P_1 v_1$); na saída, o sistema empurra o fluido para fora ($P_2 v_2$). Juntando essa energia de escoamento $Pv$ com a energia interna $u$, nasce a **entalpia $h = u + Pv$** — por isso volumes de controle usam $h$, e não $u$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Bocal e difusor:** $\dot Q\approx0$, $\dot W=0$: $h_1+\frac{V_1^2}{2}=h_2+\frac{V_2^2}{2}$.`,
-            r`**Turbina:** $\dot W=\dot m(h_1-h_2)$ (adiabática, variações de velocidade pequenas).`,
-            r`**Compressor e bomba:** $\dot W_{in}=\dot m(h_2-h_1)$. Bomba de líquido: $\dot W\approx\dot m\,v\,\Delta P$.`,
-            r`**Válvula de estrangulamento:** $h_2=h_1$ (isentálpica).`,
-            r`**Trocador de calor:** a energia que um fluido perde, o outro ganha: $\dot m_q(h_{q1}-h_{q2})=\dot m_f(h_{f2}-h_{f1})$.`,
+          type: "formula",
+          title: "Regime permanente, uma entrada e uma saída",
+          text: r`$$\dot Q-\dot W=\dot m\left[(h_2-h_1)+\frac{V_2^2-V_1^2}{2}+g(z_2-z_1)\right]$$ onde $\dot Q$ e $\dot W$ são potências/taxas (em kW = kJ/s) e $\dot m$ é a vazão mássica (em kg/s).`,
+        },
+        {
+          type: "recipe",
+          title: "Como simplificar a equação para cada equipamento clássico",
+          steps: [
+            r`**Bocal e difusor:** sem eixo ($\dot W=0$), quase adiabáticos ($\dot Q\approx0$) e variação de altura desprezível → $h_1+\frac{V_1^2}{2}=h_2+\frac{V_2^2}{2}$. O bocal acelera o fluido trocando entalpia por energia cinética; o difusor faz o inverso.`,
+            r`**Turbina:** gera potência ($\dot W > 0$), em geral adiabática e com $\Delta EC \approx 0$ → $\dot W=\dot m(h_1-h_2)$.`,
+            r`**Compressor e bomba:** consomem potência ($\dot W < 0$, ou escrevemos $\dot W_{in}=\dot m(h_2-h_1)$). Para uma bomba ideal de líquido incompressível, $\dot W_{in}\approx\dot m\,v\,(P_2-P_1)$.`,
+            r`**Válvula de estrangulamento:** queda brusca de pressão sem trabalho ($\dot W=0$) nem tempo para trocar calor ($\dot Q\approx0$) → $h_2=h_1$ (processo **isentálpico**).`,
+            r`**Trocador de calor:** sem trabalho ($\dot W=0$) e isolado do ambiente externo → a energia cedida pelo fluido quente vai para o frio: $\dot m_q(h_{q1}-h_{q2})=\dot m_f(h_{f2}-h_{f1})$.`,
           ],
         },
         {
           type: "warning",
-          text: r`Energia cinética em m²/s² vira J/kg. Para somar com $h$ em kJ/kg, divida por $1000$: $\frac{V^2}{2}$ com $V=100$ m/s dá $5$ kJ/kg.`,
+          text: r`**Atenção máxima às unidades!** $h$ vem da tabela em **kJ/kg**, mas $\frac{V^2}{2}$ (com $V$ em m/s) e $g\Delta z$ saem em **J/kg** ($\text{m}^2/\text{s}^2 = \text{J/kg}$). Sempre divida $\frac{V^2}{2}$ e $g\Delta z$ por **$1000$** para passar para kJ/kg! Por exemplo, $V = 100$ m/s equivale a $\frac{100^2}{2\cdot 1000} = 5$ kJ/kg.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Conversão de unidades num bocal",
+          open: true,
+          statement: r`Ar entra num bocal adiabático a $V_1 = 50$ m/s com $h_1 = 300$ kJ/kg e sai com $h_2 = 280$ kJ/kg. Qual é a velocidade de saída $V_2$?`,
+          understand: r`Num bocal adiabático horizontal, $\dot Q = 0$, $\dot W = 0$ e $\Delta z \approx 0$. A queda de entalpia se converte diretamente em ganho de energia cinética, mas precisamos colocar tudo na mesma unidade (J/kg ou kJ/kg).`,
+          steps: [
+            r`**Escreva o balanço de energia por unidade de massa:** $$h_1 + \frac{V_1^2}{2} = h_2 + \frac{V_2^2}{2} \implies \frac{V_2^2}{2} = \frac{V_1^2}{2} + (h_1 - h_2).$$`,
+            r`**Converta $\Delta h$ para J/kg** (multiplicando kJ/kg por $1000$): $$h_1 - h_2 = 300 - 280 = 20\text{ kJ/kg} = 20\,000\text{ J/kg}.$$`,
+            r`**Resolva para $V_2$:** $$V_2^2 = V_1^2 + 2(h_1 - h_2) = 50^2 + 2 \cdot 20\,000 = 2500 + 40\,000 = 42\,500\text{ m}^2/\text{s}^2.$$ Logo, $V_2 = \sqrt{42\,500} \approx 206{,}2$ m/s.`,
+          ],
+          answer: r`$V_2 \approx 206$ m/s`,
+          pitfalls: [
+            r`Esquecer de multiplicar $20$ kJ/kg por $1000$: daria $\sqrt{2500 + 40} \approx 50{,}4$ m/s, errando por falta de conversão de kJ para J.`,
+          ],
         },
       ],
     },

@@ -24,45 +24,145 @@ export const c4Fourier: Lesson = {
   ],
   sections: [
     {
+      id: "ideia-de-fourier",
+      title: "A ideia por trás da Série de Fourier",
+      blocks: [
+        {
+          type: "text",
+          text: r`Em muitos problemas de física e engenharia — como vibração de cordas, sinais elétricos em circuitos e distribuição de temperatura — você precisa lidar com funções periódicas que **não** são senoides puras (como uma onda quadrada ou um dente de serra). A **Série de Fourier** resolve isso escrevendo praticamente qualquer função periódica como uma soma infinita de senos e cossenos.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense como um acorde musical",
+          text: r`Uma nota pura de diapasão é um único seno. Já o som de um violão tocando a mesma nota é uma mistura da frequência fundamental com vários harmônicos mais agudos ($2\times$, $3\times$, $4\times$ a frequência base). A Série de Fourier faz o caminho inverso de um acorde: ela descobre **quanto** de cada frequência ($\cos$ e $\sen$) precisa ser somado para reconstruir a função original $f(x)$.`,
+        },
+        {
+          type: "formula",
+          title: "Extensão periódica de período 2L",
+          text: r`Se $f(x)$ é dada originalmente no intervalo $(-L, L)$, a série representa a **extensão periódica** de período $2L$, isto é, a função repetida indefinidamente com $$f(x+2L)=f(x).$$ No caso mais clássico, $L=\pi$ e o intervalo base é $(-\pi,\pi)$, de período $2\pi$.`,
+        },
+      ],
+    },
+    {
       id: "coeficientes",
-      title: "Os coeficientes",
+      title: "Os coeficientes de Fourier e a paridade",
       blocks: [
         {
           type: "formula",
           title: "Série de Fourier de período 2L",
-          text: r`$$f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}\left[a_n\cos\frac{n\pi x}{L}+b_n\sen\frac{n\pi x}{L}\right]$$ $$a_n=\frac1L\int_{-L}^{L}f(x)\cos\frac{n\pi x}{L}dx,\qquad b_n=\frac1L\int_{-L}^{L}f(x)\sen\frac{n\pi x}{L}dx$$`,
+          text: r`$$f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}\left[a_n\cos\left(\frac{n\pi x}{L}\right)+b_n\sen\left(\frac{n\pi x}{L}\right)\right]$$ onde os coeficientes são dados pelas integrais de Euler-Fourier: $$a_n=\frac{1}{L}\int_{-L}^{L}f(x)\cos\left(\frac{n\pi x}{L}\right)dx\quad (n\ge 0), \qquad b_n=\frac{1}{L}\int_{-L}^{L}f(x)\sen\left(\frac{n\pi x}{L}\right)dx\quad (n\ge 1).$$`,
         },
         {
           type: "text",
-          text: r`A ideia: senos e cossenos de frequências diferentes são **ortogonais** (a integral do produto no período é zero), então cada coeficiente se isola multiplicando $f$ pela função correspondente e integrando.`,
+          text: r`Repare em dois detalhes da fórmula: usamos o símbolo $\sim$ porque, antes de conferir a convergência, a série é apenas a expansão formal de $f$. E escrevemos $\frac{a_0}{2}$ (em vez de $a_0$) para que a mesma fórmula integral de $a_n$ funcione para $n=0$: com $n=0$, $\cos(0)=1$, logo $\frac{a_0}{2}=\frac{1}{2L}\int_{-L}^L f(x)\,dx$, que é exatamente o **valor médio** de $f$ no intervalo.`,
         },
         {
-          type: "list",
-          items: [
-            r`$f$ **par** ($f(-x)=f(x)$): $b_n=0$; só cossenos (série de cossenos).`,
-            r`$f$ **ímpar** ($f(-x)=-f(x)$): $a_n=0$; só senos (série de senos).`,
-            r`Função dada só em $(0,L)$: estenda como par (cossenos) ou ímpar (senos): são as séries de **meio período**.`,
+          type: "intuition",
+          title: "Por que essas integrais isolam um único coeficiente?",
+          text: r`Senos e cossenos de frequências diferentes são **ortogonais** em $[-L,L]$: se você multiplicar duas funções distintas da lista $\left\{1,\cos\frac{\pi x}{L},\sen\frac{\pi x}{L},\cos\frac{2\pi x}{L},\dots\right\}$ e integrar de $-L$ a $L$, o resultado é sempre **$0$**. Só não dá zero quando você multiplica uma função por ela mesma — e aí a integral vale $L$ (ou $2L$ no caso da constante $1$). Dividir por $L$ cancela esse fator e deixa apenas o coeficiente que você queria.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para calcular a Série de Fourier sem se perder",
+          steps: [
+            r`**Identifique $L$:** o intervalo dado é $(-L,L)$ (ou qualquer intervalo de comprimento $2L$). Por exemplo, em $(-1,1)$ temos $L=1$; em $(-\pi,\pi)$ temos $L=\pi$.`,
+            r`**Cheque a paridade antes de integrar:** veja se $f(-x)=f(x)$ (par) ou $f(-x)=-f(x)$ (ímpar). Isso zera metade dos coeficientes na hora.`,
+            r`**Calcule $a_0$ separado:** não tente jogar $n=0$ dentro de uma integral por partes com $n$ no denominador! Faça $a_0=\frac{1}{L}\int_{-L}^L f(x)\,dx$ à parte.`,
+            r`**Calcule $a_n$ e $b_n$ para $n\ge 1$:** simplifique sempre usando $\sen(n\pi)=0$ e $\cos(n\pi)=(-1)^n$ para todo inteiro $n$.`,
           ],
+        },
+        {
+          type: "compare",
+          title: "Paridade e séries de meio período",
+          left: {
+            label: "Função dada em (−L, L) com simetria",
+            tone: "good",
+            items: [
+              r`**$f$ par ($f(-x)=f(x)$):** $b_n=0$ para todo $n$; só aparecem cossenos e $a_n=\dfrac{2}{L}\displaystyle\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx$.`,
+              r`**$f$ ímpar ($f(-x)=-f(x)$):** $a_0=0$ e $a_n=0$; só aparecem senos e $b_n=\dfrac{2}{L}\displaystyle\int_0^L f(x)\sen\frac{n\pi x}{L}\,dx$.`,
+              r`Lembre: $\text{par}\times\text{ímpar}=\text{ímpar}$, cuja integral em $[-L,L]$ é zero.`,
+            ],
+          },
+          right: {
+            label: "Função dada só em (0, L): meio período",
+            tone: "neutral",
+            items: [
+              r`**Série de cossenos:** estenda $f$ para $(-L,0)$ de forma **par**; calcule apenas $a_n=\dfrac{2}{L}\displaystyle\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx$ ($n\ge 0$).`,
+              r`**Série de senos:** estenda $f$ para $(-L,0)$ de forma **ímpar**; calcule apenas $b_n=\dfrac{2}{L}\displaystyle\int_0^L f(x)\sen\frac{n\pi x}{L}\,dx$ ($n\ge 1$).`,
+              r`É exatamente isso que usaremos nas EDPs do calor e da onda!`,
+            ],
+          },
+        },
+        {
+          type: "warning",
+          text: r`Em provas, o erro mais comum ao integrar por partes é esquecer os sinais de $\cos(n\pi)=(-1)^n$ ou confundir $(-1)^n$ com $(-1)^{n+1}$. Escreva passo a passo a substituição do limite superior $x=L$ e do limite inferior $x=0$ antes de simplificar.`,
         },
         {
           type: "example",
-          statement: r`Série de Fourier de $f(x)=x$ em $(-\pi,\pi)$.`,
+          title: "Exemplo guiado 1 — Série de Fourier de f(x) = x em (−π, π)",
+          open: true,
+          statement: r`Encontre a Série de Fourier de $f(x)=x$ no intervalo $(-\pi,\pi)$.`,
+          understand: r`O intervalo é simétrico com $L=\pi$. Como $f(-x)=-x=-f(x)$, a função é **ímpar**, então todos os $a_n$ (inclusive $a_0$) zeram imediatamente e sobra apenas uma série de senos.`,
           steps: [
-            r`$f$ é ímpar: $a_n=0$.`,
-            r`$b_n=\dfrac1\pi\displaystyle\int_{-\pi}^{\pi}x\sen nx\,dx=\dfrac{2(-1)^{n+1}}{n}$.`,
+            r`**Use a paridade:** como $f(x)=x$ é ímpar, $a_0=0$ e $a_n=0$ para todo $n\ge 1$. Além disso, $x\sen(nx)$ é $\text{ímpar}\times\text{ímpar}=\text{par}$, então podemos dobrar a integral de $0$ a $\pi$: $$b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}x\sen(nx)\,dx=\frac{2}{\pi}\int_0^{\pi}x\sen(nx)\,dx.$$`,
+            r`**Integre por partes:** escolha $u=x$ ($du=dx$) e $dv=\sen(nx)\,dx$ ($v=-\frac{\cos(nx)}{n}$): $$\int_0^{\pi}x\sen(nx)\,dx=\left[-x\frac{\cos(nx)}{n}\right]_0^{\pi}+\frac{1}{n}\int_0^{\pi}\cos(nx)\,dx.$$`,
+            r`**Avalie os dois pedaços:** o termo $\frac{1}{n}\int_0^\pi\cos(nx)\,dx=\left[\frac{\sen(nx)}{n^2}\right]_0^\pi=0$ porque $\sen(n\pi)=\sen(0)=0$. No primeiro termo, em $x=0$ zera e em $x=\pi$ fica: $$-\pi\frac{\cos(n\pi)}{n}=-\pi\frac{(-1)^n}{n}=\frac{\pi(-1)^{n+1}}{n}.$$`,
+            r`**Multiplique por $\frac{2}{\pi}$:** $$b_n=\frac{2}{\pi}\cdot\frac{\pi(-1)^{n+1}}{n}=\frac{2(-1)^{n+1}}{n}.$$`,
           ],
-          answer: r`$x=2\left(\sen x-\dfrac{\sen2x}{2}+\dfrac{\sen3x}{3}-\cdots\right)$`,
+          answer: r`$x\sim 2\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sen(nx)=2\left(\sen x-\frac{\sen 2x}{2}+\frac{\sen 3x}{3}-\cdots\right)$`,
+          pitfalls: [
+            r`Trocar o sinal de $-\,(-1)^n$: lembre que $-(-1)^n=(-1)^1(-1)^n=(-1)^{n+1}$. Para $n=1$ dá $+1$, para $n=2$ dá $-1$.`,
+          ],
+          takeaway: r`Identificar a paridade logo no início corta metade das integrais e permite trocar $\int_{-L}^L$ por $2\int_0^L$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Série de cossenos (meio período) de f(x) = x em (0, π)",
+          open: true,
+          statement: r`Encontre a série de cossenos de meio período para $f(x)=x$ em $(0,\pi)$.`,
+          understand: r`A função só foi dada em $(0,\pi)$, então $L=\pi$. Como o enunciado pede **série de cossenos**, imaginamos a extensão par de $x$ para $(-\pi,\pi)$ (que é $|x|$), zeramos todos os $b_n$ e calculamos $a_0$ e $a_n$ usando $2\int_0^\pi$.`,
+          steps: [
+            r`**Calcule $a_0$ separado:** $$a_0=\frac{2}{\pi}\int_0^{\pi}x\,dx=\frac{2}{\pi}\left[\frac{x^2}{2}\right]_0^{\pi}=\frac{2}{\pi}\cdot\frac{\pi^2}{2}=\pi\quad\Longrightarrow\quad \frac{a_0}{2}=\frac{\pi}{2}.$$`,
+            r`**Monte $a_n$ para $n\ge 1$ e integre por partes:** com $u=x$ ($du=dx$) e $dv=\cos(nx)\,dx$ ($v=\frac{\sen(nx)}{n}$): $$a_n=\frac{2}{\pi}\int_0^{\pi}x\cos(nx)\,dx=\frac{2}{\pi}\left(\left[x\frac{\sen(nx)}{n}\right]_0^{\pi}-\frac{1}{n}\int_0^{\pi}\sen(nx)\,dx\right).$$`,
+            r`**Simplifique os limites:** o termo $\left[x\frac{\sen(nx)}{n}\right]_0^{\pi}$ é $0$ nos dois extremos. Integrando $-\sen(nx)$: $$a_n=\frac{2}{\pi}\left[\frac{\cos(nx)}{n^2}\right]_0^{\pi}=\frac{2}{\pi n^2}\left(\cos(n\pi)-\cos 0\right)=\frac{2\left((-1)^n-1\right)}{\pi n^2}.$$`,
+            r`**Separe $n$ par e $n$ ímpar:** se $n$ é par, $(-1)^n-1=1-1=0$, então $a_n=0$. Se $n$ é ímpar, $(-1)^n-1=-2$, então $a_n=-\dfrac{4}{\pi n^2}$.`,
+          ],
+          answer: r`$x\sim\dfrac{\pi}{2}-\dfrac{4}{\pi}\displaystyle\sum_{k=0}^{\infty}\frac{\cos((2k+1)x)}{(2k+1)^2}=\dfrac{\pi}{2}-\dfrac{4}{\pi}\left(\cos x+\frac{\cos 3x}{9}+\frac{\cos 5x}{25}+\cdots\right)$`,
+          takeaway: r`Na extensão par de $x$, os coeficientes dos termos pares desaparecem e o termo constante $\frac{a_0}{2}=\frac{\pi}{2}$ é a altura média de $x$ em $(0,\pi)$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para a função $f(x)=x^2+\cos(3x)$ definida em $(-\pi,\pi)$, o que você pode afirmar sobre os coeficientes da sua Série de Fourier?`,
+          options: [
+            {
+              label: r`Todos os $a_n$ são zero`,
+              feedback: r`Pelo contrário! Tanto $x^2$ quanto $\cos(3x)$ são funções **pares** ($f(-x)=f(x)$), então quem zera são os coeficientes dos senos ($b_n$).`,
+            },
+            {
+              label: r`Todos os $b_n$ são zero`,
+              correct: true,
+              feedback: r`Exato! A soma de duas funções pares é par, logo $b_n=0$ para todo $n\ge 1$ — a série terá apenas o termo constante e cossenos.`,
+            },
+            {
+              label: r`$a_0=0$, mas existem $a_n$ e $b_n$ não nulos`,
+              feedback: r`Como $x^2\ge 0$ em $(-\pi,\pi)$ e a média de $\cos(3x)$ é zero, a integral de $f$ é positiva ($a_0>0$), e por ser par todos os $b_n$ se anulam.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "convergencia",
-      title: "Convergência",
+      title: "Convergência, fenômeno de Gibbs e Parseval",
       blocks: [
         {
+          type: "text",
+          text: r`Calculamos os coeficientes, mas fica a pergunta: somando todos os infinitos senos e cossenos, a série converge exatamente para $f(x)$? E o que acontece nos pontos em que $f$ dá um "salto"? O **Teorema de Dirichlet** dá a resposta completa.`,
+        },
+        {
           type: "formula",
-          title: "Teorema de Dirichlet",
-          text: r`Se $f$ e $f'$ são contínuas por partes, a série converge para $f(x)$ onde $f$ é contínua e para a **média** $\dfrac{f(x^+)+f(x^-)}{2}$ nos saltos.`,
+          title: "Teorema de Dirichlet (convergência pontual)",
+          text: r`Se a extensão periódica de $f$ e sua derivada $f'$ são contínuas por partes, então a Série de Fourier de $f$ converge em **todo** ponto $x$ para: $$\begin{cases} f(x), & \text{se } f \text{ é contínua em } x,\\[6pt] \dfrac{f(x^+)+f(x^-)}{2}, & \text{se } f \text{ tem um salto em } x. \end{cases}$$ Nos extremos do intervalo ($x=-L$ e $x=L$), lembre de olhar para o salto da **extensão periódica**, então a série converge para $\dfrac{f(-L^+)+f(L^-)}{2}$.`,
         },
         {
           type: "plot",
@@ -78,13 +178,47 @@ export const c4Fourier: Lesson = {
           },
         },
         {
-          type: "text",
-          text: r`Perto dos saltos as somas parciais sempre passam um pouco do valor (cerca de $9\%$ do salto): é o **fenômeno de Gibbs**.`,
+          type: "intuition",
+          title: "O fenômeno de Gibbs: por que sobram aquelas pontinhas?",
+          text: r`Cada soma parcial finita é uma soma de senos e cossenos, portanto é sempre uma curva **contínua e suave**. Ao tentar imitar um degrau vertical instantâneo (como na onda quadrada de $-1$ para $+1$ em $x=0$), a curva contínua "passa do ponto" em cerca de $9\%$ da altura do salto logo antes e logo depois da descontinuidade. Mesmo aumentando de $15$ para $1000$ termos, esse pico de $\sim 9\%$ **não diminui de altura** — ele apenas fica mais estreito e espremido contra o salto.`,
         },
         {
           type: "formula",
           title: "Identidade de Parseval",
-          text: r`$$\frac1L\int_{-L}^{L}f^2\,dx=\frac{a_0^2}{2}+\sum_{n=1}^{\infty}\left(a_n^2+b_n^2\right)$$`,
+          text: r`$$\frac{1}{L}\int_{-L}^{L}\left[f(x)\right]^2\,dx=\frac{a_0^2}{2}+\sum_{n=1}^{\infty}\left(a_n^2+b_n^2\right)$$ Em linguagem de sinais, o lado esquerdo mede a energia (ou potência média) da função no espaço, e o lado direito soma a energia contida em cada harmônico.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Somando 1 + 1/4 + 1/9 + ... com Parseval",
+          open: true,
+          statement: r`Use a Série de Fourier de $f(x)=x$ em $(-\pi,\pi)$ e a Identidade de Parseval para calcular $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^2}$.`,
+          understand: r`No Exemplo 1 já achamos que, para $f(x)=x$ em $(-\pi,\pi)$, temos $L=\pi$, $a_n=0$ e $b_n=\frac{2(-1)^{n+1}}{n}$. A Identidade de Parseval relaciona a integral de $x^2$ diretamente com $\sum b_n^2$.`,
+          steps: [
+            r`**Calcule o lado esquerdo de Parseval** ($\frac{1}{L}\int_{-L}^L f^2\,dx$ com $L=\pi$): $$\frac{1}{\pi}\int_{-\pi}^{\pi}x^2\,dx=\frac{1}{\pi}\left[\frac{x^3}{3}\right]_{-\pi}^{\pi}=\frac{1}{\pi}\cdot\frac{2\pi^3}{3}=\frac{2\pi^2}{3}.$$`,
+            r`**Monte o lado direito de Parseval** usando $a_0=a_n=0$ e $b_n^2=\dfrac{4}{n^2}$: $$\frac{a_0^2}{2}+\sum_{n=1}^{\infty}(a_n^2+b_n^2)=\sum_{n=1}^{\infty}\frac{4}{n^2}=4\sum_{n=1}^{\infty}\frac{1}{n^2}.$$`,
+            r`**Iguale os dois lados e isole a série:** $$\frac{2\pi^2}{3}=4\sum_{n=1}^{\infty}\frac{1}{n^2}\quad\Longrightarrow\quad \sum_{n=1}^{\infty}\frac{1}{n^2}=\frac{2\pi^2}{12}=\frac{\pi^2}{6}.$$`,
+          ],
+          answer: r`$\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^2}=\dfrac{\pi^2}{6}$`,
+          takeaway: r`Para calcular somas numéricas em prova, você tem duas armas na Série de Fourier: substituir um ponto estratégico $x$ usando o Teorema de Dirichlet, ou aplicar a Identidade de Parseval.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A série do Exemplo 1 ($f(x)=x$ em $(-\pi,\pi)$, estendida periodicamente) converge para qual valor em $x=\pi$?`,
+          options: [
+            {
+              label: r`$\pi$`,
+              feedback: r`Cuidado! Logo à esquerda de $\pi$ a função tende a $\pi$, mas logo à direita começa o próximo período em $-\pi$. Há um salto em $x=\pi$, então a série não converge para $\pi$.`,
+            },
+            {
+              label: r`$0$`,
+              correct: true,
+              feedback: r`Isso! Pelo Teorema de Dirichlet, no salto em $x=\pi$ a série converge para a média dos limites laterais: $\dfrac{f(\pi^-)+f(\pi^+)}{2}=\dfrac{\pi+(-\pi)}{2}=0$ (o que bate com $\sen(n\pi)=0$ em todos os termos!).`,
+            },
+            {
+              label: r`Não converge em $x=\pi$`,
+              feedback: r`A série converge sim! O Teorema de Dirichlet garante convergência mesmo nos saltos, para o ponto médio entre o limite à esquerda e o limite à direita.`,
+            },
+          ],
         },
       ],
     },
@@ -133,33 +267,114 @@ export const c4ValorContorno: Lesson = {
   ],
   sections: [
     {
+      id: "pvi-vs-pvc",
+      title: "PVI vs. PVC: o que muda na prática?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Em EDOs anteriores, você resolvia Problemas de Valor Inicial (PVI): recebia $y(0)$ e $y'(0)$ no **mesmo ponto** $t=0$ e achava uma única solução. Num **Problema de Valor de Contorno (PVC)**, as condições são impostas em **pontos diferentes**, como as duas extremidades $x=0$ e $x=L$ de uma barra ou corda — e isso muda tudo: o problema pode ter **nenhuma**, **uma única** ou **infinitas** soluções.`,
+        },
+        {
+          type: "compare",
+          title: "Valor Inicial (PVI) vs. Valor de Contorno (PVC)",
+          left: {
+            label: "PVI (condições no mesmo ponto)",
+            tone: "neutral",
+            items: [
+              r`Ex.: $y''+y=0$, com $y(0)=1$ e $y'(0)=0$.`,
+              r`Com coeficientes contínuos, existe **solução única**.`,
+              r`Representa evolução no tempo a partir de um estado inicial.`,
+            ],
+          },
+          right: {
+            label: "PVC (condições nas pontas do intervalo)",
+            tone: "neutral",
+            items: [
+              r`Ex.: $y''+\lambda y=0$, com $y(0)=0$ e $y(L)=0$.`,
+              r`Sempre admite a solução nula $y\equiv 0$ (trivial).`,
+              r`Só existem soluções **não nulas** (autofunções) para valores especiais de $\lambda$ (autovalores).`,
+            ],
+          },
+        },
+        {
+          type: "intuition",
+          title: "Pense numa corda de violão presa nas duas pontas",
+          text: r`Se você prender uma corda em $x=0$ e $x=L$ e tentar fazê-la vibrar em forma de onda estacionária, ela não aceita qualquer frequência: só "encaixam" entre as pontas exatamente $1, 2, 3, \dots$ meios comprimentos de onda. Esses formatos permitidos são as **autofunções**, e os parâmetros $\lambda$ que os produzem são os **autovalores**.`,
+        },
+      ],
+    },
+    {
       id: "autovalores",
       title: "Autovalores e autofunções",
       blocks: [
         {
           type: "text",
-          text: r`Num **problema de valor de contorno**, as condições são dadas em pontos diferentes (as pontas de um intervalo). Ele pode não ter solução, ter uma ou ter infinitas. O caso central é $y''+\lambda y=0$: só alguns valores de $\lambda$ (os **autovalores**) dão solução não nula (as **autofunções**).`,
+          text: r`O PVC mais importante de Cálculo 4 é $y''+\lambda y=0$ em $[0,L]$ com condições homogêneas (iguais a zero) nas extremidades. Como o formato da solução geral da EDO muda conforme o sinal da constante $\lambda$, você **precisa analisar os três regimes**: $\lambda<0$, $\lambda=0$ e $\lambda>0$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para resolver y'' + λy = 0 sem deixar escapar nenhum autovalor",
+          steps: [
+            r`**Teste $\lambda<0$:** escreva $\lambda=-\mu^2$ (com $\mu>0$). A EDO fica $y''-\mu^2 y=0$, cuja solução geral é $y(x)=c_1\cosh(\mu x)+c_2\senh(\mu x)$ (use $\cosh$ e $\senh$ em vez de $e^{\pm\mu x}$: em $x=0$, $\cosh 0=1$ e $\senh 0=0$ simplificam muito!).`,
+            r`**Teste $\lambda=0$:** a EDO vira $y''=0$, cuja solução é a reta $y(x)=c_1+c_2x$. Aplique as condições de contorno para ver se $c_1$ e $c_2$ são forçados a zero ou se sobra alguma constante/reta não nula.`,
+            r`**Teste $\lambda>0$:** escreva $\lambda=\mu^2$ (com $\mu>0$). A EDO é $y''+\mu^2 y=0$, com solução $y(x)=c_1\cos(\mu x)+c_2\sen(\mu x)$. Imponha as condições e procure os valores de $\mu>0$ que permitem $c_1$ ou $c_2$ diferente de zero.`,
+          ],
         },
         {
           type: "formula",
-          title: "Casos clássicos em [0, L]",
-          text: r`$$\begin{array}{lll}y(0)=y(L)=0: & \lambda_n=\left(\dfrac{n\pi}{L}\right)^2, & y_n=\sen\dfrac{n\pi x}{L},\ n\ge1\\ y'(0)=y'(L)=0: & \lambda_n=\left(\dfrac{n\pi}{L}\right)^2, & y_n=\cos\dfrac{n\pi x}{L},\ n\ge0\\ y(0)=0,\ y'(L)=0: & \lambda_n=\left(\dfrac{(2n-1)\pi}{2L}\right)^2, & y_n=\sen\dfrac{(2n-1)\pi x}{2L}\end{array}$$`,
+          title: "Os três casos clássicos em [0, L]",
+          text: r`$$\begin{array}{l|l|l}\text{Condições de contorno} & \text{Autovalores }\lambda_n & \text{Autofunções }y_n(x)\\\hline y(0)=0,\ y(L)=0\text{ (Dirichlet)} & \lambda_n=\left(\dfrac{n\pi}{L}\right)^2,\ n\ge 1 & \sen\left(\dfrac{n\pi x}{L}\right)\\[8pt] y'(0)=0,\ y'(L)=0\text{ (Neumann)} & \lambda_n=\left(\dfrac{n\pi}{L}\right)^2,\ n\ge 0 & \cos\left(\dfrac{n\pi x}{L}\right)\ (\text{inclui }y_0=1)\\[8pt] y(0)=0,\ y'(L)=0\text{ (Mista)} & \lambda_n=\left(\dfrac{(2n-1)\pi}{2L}\right)^2,\ n\ge 1 & \sen\left(\dfrac{(2n-1)\pi x}{2L}\right)\end{array}$$`,
         },
         {
-          type: "list",
-          items: [
-            r`Analise sempre $\lambda<0$, $\lambda=0$ e $\lambda>0$ separadamente.`,
-            r`Com Dirichlet nas duas pontas, $\lambda\le0$ só dá a solução nula.`,
-          ],
+          type: "warning",
+          text: r`Nunca pule o teste de $\lambda=0$! No caso de **Neumann** ($y'(0)=y'(L)=0$), $\lambda=0$ **é** um autovalor, com autofunção constante $y_0(x)=1$. Se você esquecer dele, vai perder o termo constante nas expansões em cossenos (como a temperatura média de uma barra isolada).`,
         },
         {
           type: "example",
-          statement: r`Autovalores de $y''+\lambda y=0$, $y(0)=y(\pi)=0$.`,
+          title: "Exemplo guiado 1 — Dirichlet: y'' + λy = 0, y(0) = y(π) = 0",
+          open: true,
+          statement: r`Determine todos os autovalores e autofunções de $y''+\lambda y=0$ com $y(0)=0$ e $y(\pi)=0$.`,
+          understand: r`Temos condições de Dirichlet nas duas pontas de $[0,\pi]$. Vamos testar os três sinais de $\lambda$ para garantir que só $\lambda>0$ gera soluções não nulas.`,
           steps: [
-            r`$\lambda=\mu^2>0$: $y=c_1\cos\mu x+c_2\sen\mu x$; $y(0)=0$ dá $c_1=0$.`,
-            r`$y(\pi)=c_2\sen\mu\pi=0$ com $c_2\ne0$: $\mu=n$.`,
+            r`**Para $\lambda=-\mu^2<0$ ($\mu>0$):** $y(x)=c_1\cosh(\mu x)+c_2\senh(\mu x)$. De $y(0)=0$, vem $c_1\cdot 1+c_2\cdot 0=0\Rightarrow c_1=0$. De $y(\pi)=0$, vem $c_2\senh(\mu\pi)=0$. Como $\mu\pi>0$ e $\senh(z)=0\iff z=0$, temos $\senh(\mu\pi)\ne 0$, logo $c_2=0$. Só solução trivial.`,
+            r`**Para $\lambda=0$:** $y(x)=c_1+c_2x$. De $y(0)=0\Rightarrow c_1=0$; de $y(\pi)=0\Rightarrow c_2\pi=0\Rightarrow c_2=0$. Só solução trivial.`,
+            r`**Para $\lambda=\mu^2>0$ ($\mu>0$):** $y(x)=c_1\cos(\mu x)+c_2\sen(\mu x)$. De $y(0)=0$, obtemos $c_1=0$, sobrando $y(x)=c_2\sen(\mu x)$.`,
+            r`**Aplique $y(\pi)=0$:** precisamos de $c_2\sen(\mu\pi)=0$. Para não cair na solução nula ($c_2=0$), exigimos $\sen(\mu\pi)=0$, o que ocorre para $\mu\pi=n\pi$, isto é, $\mu=n$ ($n=1,2,3,\dots$, pois $\mu>0$).`,
           ],
-          answer: r`$\lambda_n=n^2$, $y_n=\sen nx$`,
+          answer: r`Autovalores $\lambda_n=n^2$ e autofunções $y_n(x)=\sen(nx)$, para $n=1,2,3,\dots$`,
+          takeaway: r`Usar $\cosh$ e $\senh$ no caso $\lambda<0$ torna a aplicação da condição em $x=0$ imediata e evita resolver sistemas de exponenciais.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Condição mista: y(0) = 0 e y'(L) = 0",
+          open: true,
+          statement: r`Encontre os autovalores e autofunções de $y''+\lambda y=0$ com $y(0)=0$ e $y'(L)=0$.`,
+          understand: r`Aqui fixamos o valor em $x=0$ e zeramos a derivada em $x=L$ (fisicamente, uma corda presa em $x=0$ e livre em $x=L$). O roteiro dos três casos continua idêntico.`,
+          steps: [
+            r`**$\lambda=-\mu^2<0$:** $y=c_1\cosh(\mu x)+c_2\senh(\mu x)$. Como $y(0)=0$, $c_1=0$ e sobra $y'(x)=c_2\mu\cosh(\mu x)$. Em $x=L$, $c_2\mu\cosh(\mu L)=0$; como $\cosh(\mu L)\ge 1>0$ e $\mu>0$, força $c_2=0$.`,
+            r`**$\lambda=0$:** $y=c_1+c_2x$ com $y(0)=0\Rightarrow c_1=0$, e $y'(L)=c_2=0$. Novamente só $y\equiv 0$.`,
+            r`**$\lambda=\mu^2>0$:** $y=c_1\cos(\mu x)+c_2\sen(\mu x)$. De $y(0)=0\Rightarrow c_1=0$. Derivando $y=c_2\sen(\mu x)$, temos $y'(x)=c_2\mu\cos(\mu x)$.`,
+            r`**Aplique $y'(L)=0$ com $c_2\ne 0$:** exigimos $\cos(\mu L)=0$. O cosseno zera nos múltiplos ímpares de $\frac{\pi}{2}$: $$\mu L=\frac{(2n-1)\pi}{2}\quad (n=1,2,3,\dots)\quad\Longrightarrow\quad \mu_n=\frac{(2n-1)\pi}{2L}.$$`,
+          ],
+          answer: r`$\lambda_n=\left(\dfrac{(2n-1)\pi}{2L}\right)^2$ e $y_n(x)=\sen\left(\dfrac{(2n-1)\pi x}{2L}\right)$, para $n=1,2,3,\dots$`,
+          pitfalls: [
+            r`Escrever $\frac{n\pi}{2L}$ em vez de $\frac{(2n-1)\pi}{2L}$: para $n=2$, $\frac{2\pi}{2L}=\frac{\pi}{L}$ daria $\cos(\pi)=-1\ne 0$!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`No PVC $y''+\lambda y=0$ em $[0,L]$ com condições de Neumann $y'(0)=0$ e $y'(L)=0$, o valor $\lambda=0$ é autovalor?`,
+          options: [
+            {
+              label: r`Não, porque $\lambda=0$ sempre dá apenas a solução nula $y\equiv 0$`,
+              feedback: r`Isso vale quando pelo menos uma ponta tem $y=0$. Com derivada nula nas duas pontas, a constante sobrevive!`,
+            },
+            {
+              label: r`Sim, com autofunção constante $y_0(x)=1$`,
+              correct: true,
+              feedback: r`Correto! Para $\lambda=0$, $y(x)=c_1+c_2x$ tem $y'(x)=c_2$. Impondo $y'(0)=y'(L)=0$, obtemos apenas $c_2=0$, deixando $c_1$ livre ($y_0=1$ é solução não nula).`,
+            },
+          ],
         },
       ],
     },
@@ -168,13 +383,37 @@ export const c4ValorContorno: Lesson = {
       title: "Ortogonalidade (Sturm-Liouville)",
       blocks: [
         {
-          type: "formula",
-          title: "Ortogonalidade",
-          text: r`$$\int_0^L\sen\frac{m\pi x}{L}\sen\frac{n\pi x}{L}dx=\begin{cases}0,&m\ne n\\\frac L2,&m=n\end{cases}$$`,
+          type: "text",
+          text: r`Por que todo problema de contorno como esses gera famílias de funções que funcionam igualzinho à Série de Fourier? Porque eles são exemplos de **problemas de Sturm-Liouville**, que têm a forma geral $\big(p(x)y'\big)'+q(x)y+\lambda w(x)y=0$ com condições homogêneas nas pontas ($p,w>0$). Sempre que um PVC tem essa estrutura, os autovalores são reais e autofunções de autovalores diferentes são **ortogonais**.`,
         },
         {
-          type: "text",
-          text: r`Em problemas de Sturm-Liouville, os autovalores são reais e as autofunções de autovalores diferentes são ortogonais. Por isso qualquer $f$ razoável se expande nelas, com coeficientes $c_n=\dfrac{\int fy_n}{\int y_n^2}$: é a mesma ideia da série de Fourier.`,
+          type: "formula",
+          title: "Ortogonalidade e expansão em autofunções",
+          text: r`Para o caso clássico dos senos em $[0,L]$: $$\int_0^L\sen\left(\frac{m\pi x}{L}\right)\sen\left(\frac{n\pi x}{L}\right)dx=\begin{cases}0,&m\ne n\\[6pt]\dfrac{L}{2},&m=n\end{cases}$$ Mais geralmente, se $\{y_n\}$ são autofunções ortogonais (com peso $w(x)=1$), expandimos $f(x)=\displaystyle\sum c_n y_n(x)$ calculando cada coeficiente por projeção: $$c_n=\frac{\displaystyle\int_0^L f(x)y_n(x)\,dx}{\displaystyle\int_0^L \left[y_n(x)\right]^2\,dx}.$$`,
+        },
+        {
+          type: "intuition",
+          title: "Pense em vetores perpendiculares",
+          text: r`Imagine cada autofunção $y_n(x)$ como um eixo perpendicular aos outros no espaço das funções, onde o "produto escalar" é a integral $\langle f,g\rangle=\int_0^L f(x)g(x)\,dx$. Para descobrir quanto de $y_n$ existe dentro de $f(x)$, fazemos exatamente a projeção ortogonal $\frac{\langle f,y_n\rangle}{\langle y_n,y_n\rangle}$: todos os outros modos $m\ne n$ dão integral zero e somem!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é o valor de $\displaystyle\int_0^\pi \sen(2x)\sen(5x)\,dx$?`,
+          options: [
+            {
+              label: r`$0$`,
+              correct: true,
+              feedback: r`Exato! Como $y_2=\sen(2x)$ e $y_5=\sen(5x)$ são autofunções de autovalores distintos ($\lambda_2=4\ne\lambda_5=25$) do mesmo problema de Sturm-Liouville em $[0,\pi]$, elas são ortogonais e a integral do produto é zero.`,
+            },
+            {
+              label: r`$\dfrac{\pi}{2}$`,
+              feedback: r`$\frac{\pi}{2}$ seria o resultado se as frequências fossem iguais ($m=n$, como $\int_0^\pi\sen^2(2x)\,dx$). Para $m\ne n$, a ortogonalidade dá $0$.`,
+            },
+            {
+              label: r`$\pi$`,
+              feedback: r`Não! Pelo teorema de Sturm-Liouville (ou pela identidade de produto para soma), senos de frequências inteiras diferentes integram zero em $[0,\pi]$.`,
+            },
+          ],
         },
       ],
     },
@@ -223,49 +462,160 @@ export const c4Calor: Lesson = {
   ],
   sections: [
     {
+      id: "modelo-calor",
+      title: "O que a equação do calor descreve?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Imagine uma barra metálica fina de comprimento $L$, com as laterais isoladas, onde a temperatura na posição $x$ e no instante $t$ é $u(x,t)$. Se uma região está mais quente que as vizinhas, o calor escoa naturalmente do quente para o frio até suavizar as diferenças — e a **equação do calor** traduz exatamente essa lei de difusão.`,
+        },
+        {
+          type: "formula",
+          title: "Problema clássico da barra com pontas a 0°C",
+          text: r`$$u_t=k\,u_{xx},\qquad 0<x<L,\ t>0$$ com **condições de contorno** $u(0,t)=0$, $u(L,t)=0$ (pontas mantidas a $0$ grau) e **condição inicial** $u(x,0)=f(x)$ (perfil de temperatura em $t=0$). A constante $k>0$ é a **difusividade térmica** do material: quanto maior $k$, mais rápido o calor se espalha.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que u_xx decide se o ponto esquenta ou esfria?",
+          text: r`Lembre do Cálculo 1: a segunda derivada $u_{xx}$ mede a **concavidade** do gráfico de temperatura ao longo da barra. Onde o gráfico forma um "vale" ($u_{xx}>0$), aquele ponto está mais frio que os vizinhos dos dois lados, então recebe calor e esquenta ($u_t>0$). Onde forma um "pico" ($u_{xx}<0$), está mais quente que os vizinhos, então perde calor e esfria ($u_t<0$).`,
+        },
+      ],
+    },
+    {
       id: "separacao",
       title: "Separação de variáveis",
       blocks: [
         {
-          type: "formula",
-          title: "Equação do calor numa barra",
-          text: r`$$u_t=k\,u_{xx},\quad0<x<L,\ t>0,\qquad u(0,t)=u(L,t)=0,\qquad u(x,0)=f(x)$$`,
+          type: "text",
+          text: r`Não existe uma fórmula pronta para atacar derivadas em $t$ e em $x$ misturadas de uma só vez. O truque da **separação de variáveis** é procurar soluções especiais em forma de produto $u(x,t)=X(x)T(t)$ — que quebram a EDP em duas EDOs simples — e depois somar infinitos desses blocos (pelo princípio da superposição) para reproduzir a temperatura inicial $f(x)$.`,
         },
         {
-          type: "list",
-          items: [
-            r`Tente $u=X(x)T(t)$: $\dfrac{T'}{kT}=\dfrac{X''}{X}=-\lambda$.`,
-            r`$X''+\lambda X=0$ com $X(0)=X(L)=0$: $\lambda_n=\left(\frac{n\pi}{L}\right)^2$, $X_n=\sen\frac{n\pi x}{L}$.`,
-            r`$T'=-k\lambda T$: $T_n=e^{-k\lambda_nt}$.`,
-            r`Superponha e ajuste a condição inicial com a série de senos de $f$.`,
+          type: "recipe",
+          title: "Os 4 passos da separação de variáveis na equação do calor",
+          steps: [
+            r`**Separe $x$ e $t$:** substitua $u(x,t)=X(x)T(t)$ em $u_t=k\,u_{xx}$, obtendo $X(x)T'(t)=k\,X''(x)T(t)$. Divida tudo por $k\,X(x)T(t)$: $$\frac{T'(t)}{k\,T(t)}=\frac{X''(x)}{X(x)}=-\lambda.$$ Como o lado esquerdo só depende de $t$ e o direito só de $x$, os dois precisam ser iguais a uma mesma constante $-\lambda$.`,
+            r`**Resolva o PVC espacial:** as condições $u(0,t)=u(L,t)=0$ viram $X(0)=X(L)=0$ (senão $T(t)\equiv 0$ daria solução nula). Isso é o problema de Dirichlet da aula anterior: só há solução não nula para $\lambda_n=\left(\frac{n\pi}{L}\right)^2$, com $X_n(x)=\sen\left(\frac{n\pi x}{L}\right)$ ($n\ge 1$).`,
+            r`**Resolva a EDO temporal:** para cada $\lambda_n$, temos $T_n'=-k\lambda_n T_n$, cuja solução é o decaimento exponencial $T_n(t)=e^{-k(n\pi/L)^2 t}$.`,
+            r`**Superponha e ajuste $u(x,0)=f(x)$:** some todos os modos $u(x,t)=\sum_{n=1}^{\infty}b_n e^{-k(n\pi/L)^2 t}\sen\frac{n\pi x}{L}$. Em $t=0$, a exponencial vale $1$ e sobra $f(x)=\sum_{n=1}^{\infty}b_n\sen\frac{n\pi x}{L}$, que é a **série de senos de meio período** de $f(x)$!`,
           ],
         },
         {
           type: "formula",
-          title: "Solução",
-          text: r`$$u(x,t)=\sum_{n=1}^{\infty}b_n\,e^{-k(n\pi/L)^2t}\sen\frac{n\pi x}{L},\qquad b_n=\frac2L\int_0^Lf(x)\sen\frac{n\pi x}{L}dx$$`,
+          title: "Solução geral com pontas a 0°C",
+          text: r`$$u(x,t)=\sum_{n=1}^{\infty}b_n\,e^{-k(n\pi/L)^2t}\sen\left(\frac{n\pi x}{L}\right),\qquad b_n=\frac{2}{L}\int_0^L f(x)\sen\left(\frac{n\pi x}{L}\right)dx$$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Condição inicial em modos vs. temperatura constante",
+          open: true,
+          statement: r`Resolva $u_t=k\,u_{xx}$ com $u(0,t)=u(L,t)=0$ em dois casos: (a) $L=1$, $k=1$ e $u(x,0)=\sen(\pi x)-3\sen(2\pi x)$; (b) $u(x,0)=100$.`,
+          understand: r`No item (a), $f(x)$ já está escrita como soma de autofunções $\sen\frac{n\pi x}{L}$, então não precisamos integrar — basta comparar os coeficientes! No item (b), precisamos calcular a integral dos $b_n$.`,
+          steps: [
+            r`**Item (a) — Leitura direta dos coeficientes:** com $L=1$, a série em $t=0$ é $\sum_{n=1}^{\infty}b_n\sen(n\pi x)$. Comparando com $\sen(\pi x)-3\sen(2\pi x)$, temos $b_1=1$, $b_2=-3$ e $b_n=0$ para $n\ge 3$. Multiplicando cada modo pelo seu decaimento $e^{-k(n\pi/L)^2 t}$ (com $k=1$, $L=1$): $$u(x,t)=e^{-\pi^2 t}\sen(\pi x)-3e^{-4\pi^2 t}\sen(2\pi x).$$`,
+            r`**Item (b) — Integrando $f(x)=100$:** aplicamos a fórmula de $b_n$: $$b_n=\frac{2}{L}\int_0^L 100\sen\left(\frac{n\pi x}{L}\right)dx=\frac{200}{L}\left[-\frac{L}{n\pi}\cos\left(\frac{n\pi x}{L}\right)\right]_0^L=\frac{200}{n\pi}\left(1-\cos(n\pi)\right).$$`,
+            r`**Simplifique usando $\cos(n\pi)=(-1)^n$:** se $n$ é par, $1-(-1)^n=0$. Se $n$ é ímpar, $1-(-1)^n=2$, logo $b_n=\dfrac{400}{n\pi}$.`,
+          ],
+          answer: r`(a) $u(x,t)=e^{-\pi^2 t}\sen(\pi x)-3e^{-4\pi^2 t}\sen(2\pi x)$;\quad (b) $u(x,t)=\dfrac{400}{\pi}\displaystyle\sum_{n\text{ ímpar}}\frac{1}{n}e^{-k(n\pi/L)^2 t}\sen\left(\frac{n\pi x}{L}\right)$`,
+          takeaway: r`Sempre olhe para $u(x,0)$ antes de sair integrando: se já for uma combinação finita de $\sen\frac{n\pi x}{L}$, você lê os $b_n$ de cabeça!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Na separação $\dfrac{T'}{kT}=\dfrac{X''}{X}=-\lambda$, por que costumamos escolher $-\lambda$ (e não $+\lambda$)?`,
+          options: [
+            {
+              label: r`Porque o sinal negativo garante que $X''+\lambda X=0$ tenha $\lambda>0$ com soluções oscilatórias ($\sen$) e $T'=-k\lambda T$ decaia no tempo`,
+              correct: true,
+              feedback: r`Perfeito! Com o sinal de menos, os autovalores do problema espacial ficam positivos ($\lambda_n>0$), e isso coloca $-k\lambda_n<0$ no expoente de $T_n(t)=e^{-k\lambda_n t}$, fazendo a temperatura decair fisicamente como esperado.`,
+            },
+            {
+              label: r`Porque se usássemos $+\lambda$ a equação não teria solução alguma`,
+              feedback: r`A constante é arbitrária: usar $+\lambda$ apenas trocaria o sinal de $\lambda$ (os autovalores passariam a ser negativos), mas o resultado final para $u(x,t)$ seria exatamente o mesmo. Usamos $-\lambda$ por conveniência para trabalhar com $\lambda>0$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "variacoes",
-      title: "Outras condições",
+      title: "Extremidades isoladas, temperaturas não nulas e decaimento",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Extremidades isoladas** ($u_x=0$ nas pontas): use cossenos; $u\to\frac{a_0}{2}$, a temperatura média inicial.`,
-            r`**Temperaturas fixas não nulas** $u(0,t)=T_1$, $u(L,t)=T_2$: escreva $u=v+w$, com $w=T_1+(T_2-T_1)\frac xL$ (estado estacionário) e $v$ com pontas zeradas.`,
-            r`Os modos altos decaem muito mais rápido ($e^{-kn^2\pi^2t/L^2}$): depois de um tempo, sobra o primeiro modo.`,
+          type: "text",
+          text: r`Em provas, raramente fica só nas pontas a $0$ grau. Há duas variações clássicas — e você resolve as duas adaptando o mesmo método:`,
+        },
+        {
+          type: "compare",
+          title: "Pontas a temperatura zero vs. Pontas isoladas",
+          left: {
+            label: "Pontas fixas a 0: u(0,t) = u(L,t) = 0",
+            tone: "neutral",
+            items: [
+              r`Autofunções: **senos** $\sen\left(\dfrac{n\pi x}{L}\right)$, $n\ge 1$.`,
+              r`Não existe $\lambda=0$: todos os termos têm fator $e^{-k(n\pi/L)^2 t}$.`,
+              r`Quando $t\to\infty$, todo o calor escapa pelas pontas e **$u(x,t)\to 0$**.`,
+            ],
+          },
+          right: {
+            label: "Pontas isoladas: u_x(0,t) = u_x(L,t) = 0",
+            tone: "neutral",
+            items: [
+              r`Fluxo de calor nulo nas bordas (Neumann). Autofunções: **cossenos** $\cos\left(\dfrac{n\pi x}{L}\right)$, $n\ge 0$.`,
+              r`Inclui $\lambda_0=0$ com termo constante $\dfrac{a_0}{2}$ que **não decai**.`,
+              r`Quando $t\to\infty$, **$u(x,t)\to \dfrac{a_0}{2}=\dfrac{1}{L}\displaystyle\int_0^L f(x)\,dx$** (a temperatura média inicial!).`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Como resolver quando as pontas têm temperaturas fixas não nulas: u(0,t) = T₁, u(L,t) = T₂",
+          steps: [
+            r`**Encontre o estado estacionário $w(x)$:** quando $t\to\infty$, a temperatura estabiliza ($u_t=0$), logo $w''(x)=0$ com $w(0)=T_1$ e $w(L)=T_2$. Integrando duas vezes, obtemos a reta $$w(x)=T_1+\frac{T_2-T_1}{L}x.$$`,
+            r`**Separe o transitório $v(x,t)=u(x,t)-w(x)$:** como $w_t=0$ e $w_{xx}=0$, a diferença $v$ obedece à mesma equação $v_t=k\,v_{xx}$, mas agora com **pontas zeradas** $v(0,t)=v(L,t)=0$ e condição inicial $v(x,0)=f(x)-w(x)$.`,
+            r`**Resolva para $v$ e some $w$:** ache $v(x,t)$ pela série de senos aplicada a $f(x)-w(x)$ e escreva $u(x,t)=w(x)+v(x,t)$.`,
           ],
         },
         {
+          type: "intuition",
+          title: "Por que depois de um tempo só sobra o primeiro modo?",
+          text: r`Olhe para o expoente $e^{-k(n\pi/L)^2 t}$: o número do modo aparece **ao quadrado** ($n^2$). Se o modo $n=1$ decai como $e^{-\alpha t}$, o modo $n=2$ decai como $e^{-4\alpha t}$ (quatro vezes mais rápido) e o modo $n=3$ como $e^{-9\alpha t}$ (nove vezes mais rápido)! É por isso que a condução de calor suaviza quinas e picos agudos quase imediatamente, deixando apenas uma curva suave dominada pelo primeiro modo.`,
+        },
+        {
+          type: "warning",
+          text: r`Se $u(0,t)=T_1\ne 0$ ou $u(L,t)=T_2\ne 0$, **nunca** tente separar variáveis diretamente em $u$! Se você escrever $u(x,t)=X(x)T(t)$ e igualar $X(0)T(t)=10$, o lado esquerdo varia com $t$ e o método quebra. Retire sempre o estado estacionário $w(x)$ primeiro.`,
+        },
+        {
           type: "example",
-          statement: r`Resolva com $L=1$, $k=1$ e $u(x,0)=\sen\pi x$.`,
+          title: "Exemplo guiado 2 — Barra com pontas a 10°C e 50°C",
+          open: true,
+          statement: r`Monte a solução de $u_t=k\,u_{xx}$ em $0<x<L$ com $u(0,t)=10$, $u(L,t)=50$ e $u(x,0)=f(x)$.`,
+          understand: r`Como as pontas não estão a $0$, não podemos separar variáveis direto. Vamos escrever $u(x,t)=w(x)+v(x,t)$ separando o perfil estacionário da parte transitória.`,
           steps: [
-            r`A condição inicial já é o modo $n=1$: $b_1=1$ e os demais são $0$.`,
+            r`**Calcule o estado estacionário $w(x)$:** queremos $w''=0$ com $w(0)=10$ e $w(L)=50$. A reta que liga $(0,10)$ a $(L,50)$ é: $$w(x)=10+\frac{50-10}{L}x=10+\frac{40x}{L}.$$`,
+            r`**Monte o problema homogêneo para $v(x,t)=u(x,t)-w(x)$:** nas pontas, $v(0,t)=10-10=0$ e $v(L,t)=50-50=0$. Em $t=0$, $v(x,0)=f(x)-\left(10+\dfrac{40x}{L}\right)$.`,
+            r`**Aplique a solução padrão de pontas nulas em $v$:** $$v(x,t)=\sum_{n=1}^{\infty}b_n\,e^{-k(n\pi/L)^2 t}\sen\left(\frac{n\pi x}{L}\right),\qquad b_n=\frac{2}{L}\int_0^L\left[f(x)-10-\frac{40x}{L}\right]\sen\left(\frac{n\pi x}{L}\right)dx.$$`,
+            r`**Junte tudo em $u=w+v$:** some a reta estacionária com a série transitória.`,
           ],
-          answer: r`$u=e^{-\pi^2t}\sen\pi x$`,
+          answer: r`$u(x,t)=10+\dfrac{40x}{L}+\displaystyle\sum_{n=1}^{\infty}b_n\,e^{-k(n\pi/L)^2 t}\sen\left(\frac{n\pi x}{L}\right)$, com $b_n=\dfrac{2}{L}\displaystyle\int_0^L\left[f(x)-10-\frac{40x}{L}\right]\sen\left(\frac{n\pi x}{L}\right)dx$`,
+          takeaway: r`Quando $t\to\infty$, toda a série $v(x,t)$ vai a zero e a barra estabiliza exatamente na reta $10+\frac{40x}{L}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma barra de comprimento $L=\pi$ tem **pontas isoladas** ($u_x(0,t)=u_x(\pi,t)=0$) e temperatura inicial $u(x,0)=x$. Para qual temperatura a barra tende quando $t\to\infty$?`,
+          options: [
+            {
+              label: r`$0$`,
+              feedback: r`$0$ só acontece se as pontas forem mantidas a $0$ grau! Como as pontas estão isoladas, o calor não entra nem sai da barra.`,
+            },
+            {
+              label: r`$\dfrac{\pi}{2}$`,
+              correct: true,
+              feedback: r`Isso! Com pontas isoladas, a energia térmica total se conserva e a temperatura se iguala na média inicial: $\dfrac{1}{\pi}\displaystyle\int_0^\pi x\,dx=\dfrac{\pi}{2}$.`,
+            },
+            {
+              label: r`$\pi$`,
+              feedback: r`$\pi$ era apenas a temperatura inicial da ponta direita. Ao longo do tempo, o lado quente esfria e o lado frio esquenta até ambos ficarem na média $\frac{\pi}{2}$.`,
+            },
+          ],
         },
       ],
     },
@@ -314,43 +664,144 @@ export const c4Onda: Lesson = {
   ],
   sections: [
     {
-      id: "corda",
-      title: "Corda com pontas fixas",
+      id: "modelo-onda",
+      title: "Da Segunda Lei de Newton à equação da onda",
       blocks: [
         {
-          type: "formula",
-          title: "Equação da onda",
-          text: r`$$u_{tt}=c^2u_{xx},\qquad u(0,t)=u(L,t)=0,\qquad u(x,0)=f(x),\quad u_t(x,0)=g(x)$$ Numa corda, $c=\sqrt{T/\mu}$ (tensão sobre densidade linear).`,
+          type: "text",
+          text: r`Enquanto o calor se difunde e apaga diferenças (primeira derivada no tempo, $u_t$), uma corda de violão esticada responde com **aceleração** ($u_{tt}$), obedecendo à Segunda Lei de Newton. Por isso, a **equação da onda** não decai para zero: ela transforma deformação em movimento e volta, oscilando indefinidamente (no modelo ideal sem atrito).`,
         },
         {
           type: "formula",
-          title: "Solução por modos",
-          text: r`$$u=\sum_{n=1}^{\infty}\left[A_n\cos\frac{n\pi ct}{L}+B_n\sen\frac{n\pi ct}{L}\right]\sen\frac{n\pi x}{L}$$ $$A_n=\frac2L\int_0^Lf\sen\frac{n\pi x}{L}dx,\qquad B_n=\frac{2}{n\pi c}\int_0^Lg\sen\frac{n\pi x}{L}dx$$`,
+          title: "Equação da onda unidimensional",
+          text: r`$$u_{tt}=c^2\,u_{xx},\qquad c=\sqrt{\frac{T}{\mu}}$$ onde $u(x,t)$ é o deslocamento vertical da corda, $T$ é a tensão, $\mu$ é a densidade linear de massa e $c$ é a **velocidade de propagação** da onda. Como a equação é de **2ª ordem em $t$**, precisamos de **duas condições iniciais**: a posição inicial $u(x,0)=f(x)$ e a velocidade inicial $u_t(x,0)=g(x)$.`,
+        },
+        {
+          type: "compare",
+          title: "Calor vs. Onda: duas físicas totalmente diferentes",
+          left: {
+            label: "Equação do Calor (u_t = k u_xx)",
+            tone: "neutral",
+            items: [
+              r`1ª ordem em $t$ $\Rightarrow$ só precisa de $u(x,0)=f(x)$.`,
+              r`Parte temporal: $e^{-k\lambda_n t}$ (decaimento exponencial).`,
+              r`Suaviza quinas instantaneamente e perde informação do passado.`,
+            ],
+          },
+          right: {
+            label: "Equação da Onda (u_tt = c² u_xx)",
+            tone: "neutral",
+            items: [
+              r`2ª ordem em $t$ $\Rightarrow$ precisa de $u(x,0)=f(x)$ **e** $u_t(x,0)=g(x)$.`,
+              r`Parte temporal: $\cos(\omega_n t)$ e $\sen(\omega_n t)$ (oscilação pura).`,
+              r`Propaga perturbações com velocidade finita $c$ preservando a energia.`,
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "corda",
+      title: "Corda com pontas fixas e modos normais",
+      blocks: [
+        {
+          type: "text",
+          text: r`Para uma corda de comprimento $L$ presa nas extremidades ($u(0,t)=u(L,t)=0$), aplicamos a separação $u(x,t)=X(x)T(t)$ em $u_{tt}=c^2 u_{xx}$. Dividindo por $c^2 X T$, vem $$\frac{T''(t)}{c^2 T(t)}=\frac{X''(x)}{X(x)}=-\lambda.$$ O problema espacial em $x$ é exatamente o mesmo da barra ($X_n=\sen\frac{n\pi x}{L}$, $\lambda_n=\left(\frac{n\pi}{L}\right)^2$), mas no tempo surge $T_n''+\left(\frac{n\pi c}{L}\right)^2 T_n=0$ — a EDO do oscilador harmônico simples!`,
+        },
+        {
+          type: "formula",
+          title: "Solução por modos normais",
+          text: r`$$u(x,t)=\sum_{n=1}^{\infty}\left[A_n\cos\left(\frac{n\pi ct}{L}\right)+B_n\sen\left(\frac{n\pi ct}{L}\right)\right]\sen\left(\frac{n\pi x}{L}\right)$$ onde os coeficientes vêm das duas condições iniciais: $$A_n=\frac{2}{L}\int_0^L f(x)\sen\left(\frac{n\pi x}{L}\right)dx,\qquad B_n=\frac{2}{n\pi c}\int_0^L g(x)\sen\left(\frac{n\pi x}{L}\right)dx.$$`,
+        },
+        {
+          type: "intuition",
+          title: "De onde sai aquele nπc no denominador de B_n?",
+          text: r`Em $t=0$, $\cos(0)=1$ e $\sen(0)=0$, então $u(x,0)=\sum A_n\sen\frac{n\pi x}{L}=f(x)$ dá $A_n$ direto. Já na velocidade $u_t(x,0)$, derivar $\sen\left(\frac{n\pi ct}{L}\right)$ solta o fator $\frac{n\pi c}{L}$ pela regra da cadeia! Logo, $u_t(x,0)=\sum\left(B_n\frac{n\pi c}{L}\right)\sen\frac{n\pi x}{L}=g(x)$. Quando isolamos $B_n$, o $\frac{L}{n\pi c}$ passa multiplicando $\frac{2}{L}$ — o $L$ corta e sobra exatamente $\frac{2}{n\pi c}$!`,
         },
         {
           type: "text",
-          text: r`Cada termo é um **modo normal**, com frequência $f_n=\dfrac{nc}{2L}$. O primeiro é a fundamental; os outros são harmônicos. O modo $n$ tem $n-1$ nós internos.`,
+          text: r`Cada termo $n$ da soma é um **modo normal** (ou harmônico) com frequência angular $\omega_n=\frac{n\pi c}{L}$ e frequência em Hertz $f_n=\frac{\omega_n}{2\pi}=\frac{nc}{2L}$. O modo $n=1$ é o **som fundamental** ($f_1=\frac{c}{2L}$); os modos $n\ge 2$ são os harmônicos, e o modo $n$ possui $n-1$ pontos internos imóveis chamados **nós**.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Corda com posição e velocidade iniciais",
+          open: true,
+          statement: r`Resolva a equação da onda para uma corda com $L=1$, $c=2$, pontas fixas $u(0,t)=u(1,t)=0$, posição inicial $u(x,0)=\sen(\pi x)$ e velocidade inicial $u_t(x,0)=\sen(2\pi x)$.`,
+          understand: r`Tanto $f(x)=\sen(\pi x)$ quanto $g(x)=\sen(2\pi x)$ já são autofunções $\sen(n\pi x)$! Então não precisamos fazer integrais: basta ler $A_n$ de $f$ e lembrar de dividir o coeficiente de $g$ por $\frac{n\pi c}{L}$ para achar $B_n$.`,
+          steps: [
+            r`**Identifique os $A_n$ a partir de $u(x,0)=\sen(\pi x)$:** comparando com $\sum A_n\sen(n\pi x)$, temos $A_1=1$ e todos os outros $A_n=0$.`,
+            r`**Identifique os $B_n$ a partir de $u_t(x,0)=\sen(2\pi x)$:** a série de $u_t(x,0)$ é $\sum \left(B_n\cdot\frac{n\pi c}{L}\right)\sen(n\pi x)$. Só o termo $n=2$ aparece, com coeficiente $1$: $$B_2\cdot\frac{2\pi\cdot 2}{1}=1\quad\Longrightarrow\quad 4\pi B_2=1\quad\Longrightarrow\quad B_2=\frac{1}{4\pi},$$ e todos os outros $B_n=0$.`,
+            r`**Monte a solução $u(x,t)$:** substitua $L=1$, $c=2$, $A_1=1$ e $B_2=\frac{1}{4\pi}$ na fórmula dos modos: $$u(x,t)=1\cdot\cos(2\pi t)\sen(\pi x)+\frac{1}{4\pi}\sen(4\pi t)\sen(2\pi x).$$`,
+          ],
+          answer: r`$u(x,t)=\cos(2\pi t)\sen(\pi x)+\dfrac{1}{4\pi}\sen(4\pi t)\sen(2\pi x)$`,
+          pitfalls: [
+            r`Esquecer de dividir por $\frac{n\pi c}{L}=4\pi$ ao encontrar $B_2$ — é a armadilha nº 1 em prova de Equação da Onda!`,
+          ],
+          takeaway: r`Confira sua resposta derivando $u(x,t)$ em $t$ e jogando $t=0$: o resultado deve bater exatamente com $g(x)$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma corda presa nas pontas é puxada na posição $u(x,0)=f(x)$ e **solta do repouso** ($u_t(x,0)=0$). O que acontece com os coeficientes da série?`,
+          options: [
+            {
+              label: r`Todos os $A_n$ zeram`,
+              feedback: r`Não! Os $A_n$ vêm da posição inicial $f(x)$, que não é zero. É a velocidade inicial $g(x)=0$ que zera os $B_n$.`,
+            },
+            {
+              label: r`Todos os $B_n$ zeram`,
+              correct: true,
+              feedback: r`Exato! Como $g(x)=0$, todas as integrais de $B_n$ dão zero, então a solução contém apenas termos com $\cos\left(\frac{n\pi ct}{L}\right)$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "dalembert",
-      title: "D'Alembert",
+      title: "Fórmula de d'Alembert e ondas viajantes",
       blocks: [
+        {
+          type: "text",
+          text: r`E se a corda for tão longa que as reflexões nas pontas não importam (modelo de corda infinita, $-\infty<x<\infty$)? Nesse caso não precisamos de séries de Fourier! Fazendo a mudança de coordenadas $\xi=x-ct$ e $\eta=x+ct$, a regra da cadeia transforma $u_{tt}=c^2 u_{xx}$ na equação muito simples $u_{\xi\eta}=0$, cuja solução geral é $u(x,t)=F(x-ct)+G(x+ct)$.`,
+        },
         {
           type: "formula",
           title: "Fórmula de d'Alembert (corda infinita)",
           text: r`$$u(x,t)=\frac{f(x-ct)+f(x+ct)}{2}+\frac{1}{2c}\int_{x-ct}^{x+ct}g(s)\,ds$$`,
         },
         {
-          type: "text",
-          text: r`A forma inicial se divide em duas ondas iguais, uma para cada lado, com velocidade $c$. Uma onda estacionária é exatamente a soma de duas ondas viajando em sentidos opostos.`,
+          type: "intuition",
+          title: "Duas metades viajando e a conexão com ondas estacionárias",
+          text: r`Se você solta um pulso $f(x)$ do repouso ($g=0$), ele se divide exatamente ao meio: $\frac{1}{2}f(x-ct)$ viaja para a **direita** com velocidade $c$, e $\frac{1}{2}f(x+ct)$ viaja para a **esquerda** com velocidade $c$. E na corda finita? Pela identidade trigonométrica $\sen\alpha\cos\beta=\frac{1}{2}[\sen(\alpha-\beta)+\sen(\alpha+\beta)]$, toda onda estacionária $\cos\left(\frac{n\pi ct}{L}\right)\sen\left(\frac{n\pi x}{L}\right)$ é na verdade a soma de duas ondas idênticas viajando em sentidos opostos!`,
         },
         {
           type: "example",
-          statement: r`Corda com $L=1$, $c=1$, $u(x,0)=\sen\pi x$ e $u_t(x,0)=0$.`,
-          steps: [r`Só o modo $1$, com $A_1=1$ e $B_1=0$.`],
-          answer: r`$u=\cos(\pi t)\sen(\pi x)$`,
+          title: "Exemplo guiado 2 — Usando d'Alembert com velocidade inicial não nula",
+          open: true,
+          statement: r`Resolva o problema da corda infinita $u_{tt}=9u_{xx}$ com $u(x,0)=e^{-x^2}$ e $u_t(x,0)=\cos x$.`,
+          understand: r`Aqui temos $-\infty<x<\infty$, logo aplicamos a fórmula de d'Alembert. Primeiro identificamos $c$ olhando para $c^2=9$, e depois substituímos $f$ e $g$ diretamente.`,
+          steps: [
+            r`**Identifique a velocidade $c$:** comparando $u_{tt}=9u_{xx}$ com $u_{tt}=c^2u_{xx}$, temos $c^2=9\Rightarrow c=3$.`,
+            r`**Calcule o termo da posição inicial $f(x)=e^{-x^2}$:** $$\frac{f(x-3t)+f(x+3t)}{2}=\frac{e^{-(x-3t)^2}+e^{-(x+3t)^2}}{2}.$$`,
+            r`**Integre o termo da velocidade inicial $g(s)=\cos s$:** $$\frac{1}{2c}\int_{x-ct}^{x+ct}g(s)\,ds=\frac{1}{6}\int_{x-3t}^{x+3t}\cos s\,ds=\frac{1}{6}\left[\sen(x+3t)-\sen(x-3t)\right].$$ (Se quiser, pela identidade de soma de senos, $\sen(x+3t)-\sen(x-3t)=2\cos x\sen(3t)$, então esse pedaço também se escreve como $\frac{1}{3}\cos x\sen(3t)$.)`,
+          ],
+          answer: r`$u(x,t)=\dfrac{e^{-(x-3t)^2}+e^{-(x+3t)^2}}{2}+\dfrac{\sen(x+3t)-\sen(x-3t)}{6}$`,
+          takeaway: r`Na fórmula de d'Alembert, o primeiro cuidado é extrair a raiz de $c^2$: se a EDP é $u_{tt}=9u_{xx}$, o fator é $c=3$ (não $9$!).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Na fórmula de d'Alembert, para qual direção o termo $\dfrac{1}{2}f(x-ct)$ se desloca conforme o tempo $t>0$ aumenta?`,
+          options: [
+            {
+              label: r`Para a direita (sentido positivo de $x$)`,
+              correct: true,
+              feedback: r`Correto! Para manter a "altura" $f(\text{const})$ fixa enquanto $t$ cresce, $x-ct=\text{const}\implies x=ct+\text{const}$, ou seja, a crista avança para a direita com velocidade $c$.`,
+            },
+            {
+              label: r`Para a esquerda (sentido negativo de $x$)`,
+              feedback: r`Quem vai para a esquerda é $f(x+ct)$! Nele, $x+ct=\text{const}\implies x=-ct+\text{const}$, recuando conforme $t$ aumenta.`,
+            },
+          ],
         },
       ],
     },
@@ -399,46 +850,137 @@ export const c4Laplace2D: Lesson = {
   ],
   sections: [
     {
-      id: "retangulo",
-      title: "No retângulo",
+      id: "harmonicas",
+      title: "O que é a equação de Laplace e onde ela aparece?",
       blocks: [
         {
-          type: "formula",
-          title: "Equação de Laplace",
-          text: r`$$\nabla^2u=u_{xx}+u_{yy}=0$$ Descreve estados estacionários (temperatura que não muda mais, potencial elétrico sem cargas). As soluções são as funções **harmônicas**.`,
+          type: "text",
+          text: r`Imagine uma chapa metálica plana 2D (nas variáveis $x$ e $y$) cujas bordas são mantidas a temperaturas fixas. A evolução da temperatura obedece à equação do calor em 2D, $u_t=k(u_{xx}+u_{yy})$. Depois de muito tempo, a chapa atinge o **equilíbrio térmico** (estado estacionário), quando $u_t=0$ — e o que sobra é a **equação de Laplace**. Ela também governa o potencial elétrico no vácuo e escoamentos irrotacionais de fluidos.`,
         },
         {
-          type: "list",
-          items: [
-            r`Retângulo $0<x<a$, $0<y<b$, com $u=0$ em três lados e $u(x,b)=f(x)$.`,
-            r`$u=XY$: $X''+\lambda X=0$ (com zeros nas pontas) e $Y''-\lambda Y=0$ (com $Y(0)=0$).`,
-            r`Resultado: $u=\sum c_n\sen\frac{n\pi x}{a}\senh\frac{n\pi y}{a}$, com $c_n\senh\frac{n\pi b}{a}=\frac2a\int_0^af\sen\frac{n\pi x}{a}dx$.`,
-            r`Com dados não nulos em mais de um lado, resolva um problema para cada lado e some (superposição).`,
+          type: "formula",
+          title: "Equação de Laplace e funções harmônicas",
+          text: r`$$\nabla^2 u=u_{xx}+u_{yy}=0$$ Toda função com derivadas segundas contínuas que satisfaz essa equação num domínio é chamada de **função harmônica**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que funções harmônicas não têm picos nem vales no interior?",
+          text: r`A equação diz que $u_{xx}=-u_{yy}$: se a superfície curva para cima na direção $x$ ($u_{xx}>0$), ela **obrigatoriamente** curva na mesma intensidade para baixo na direção $y$ ($u_{yy}<0$), como uma sela ou uma película de sabão esticada numa moldura! Por isso, o valor em qualquer ponto é a média dos vizinhos — e os extremos (máximo e mínimo) sempre ficam na **borda**.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual das funções abaixo é **harmônica** (satisfaz $u_{xx}+u_{yy}=0$)?`,
+          options: [
+            {
+              label: r`$u(x,y)=x^2+y^2$`,
+              feedback: r`Quase! Aqui $u_{xx}=2$ e $u_{yy}=2$, então $u_{xx}+u_{yy}=4\ne 0$. Esse paraboloide tem um mínimo no interior $(0,0)$, coisa que função harmônica não pode ter!`,
+            },
+            {
+              label: r`$u(x,y)=x^2-y^2$`,
+              correct: true,
+              feedback: r`Exato! Calculando as derivadas segundas, $u_{xx}=2$ e $u_{yy}=-2$, logo $u_{xx}+u_{yy}=2-2=0$. É uma sela clássica!`,
+            },
           ],
         },
       ],
     },
     {
-      id: "disco",
-      title: "No disco",
+      id: "retangulo",
+      title: "Problema de Dirichlet no retângulo",
       blocks: [
         {
+          type: "text",
+          text: r`No **problema de Dirichlet**, queremos achar uma função harmônica dentro de um retângulo $0<x<a$, $0<y<b$ conhecendo os valores de $u$ nos quatro lados da borda. Começamos pelo caso fundamental: três lados zerados ($u(0,y)=u(a,y)=u(x,0)=0$) e apenas o lado superior com um perfil dado $u(x,b)=f(x)$.`,
+        },
+        {
+          type: "recipe",
+          title: "Separação de variáveis no retângulo",
+          steps: [
+            r`**Separe $u(x,y)=X(x)Y(y)$:** de $X''Y+XY''=0$, divida por $XY$ para isolar as variáveis: $$\frac{X''(x)}{X(x)}=-\frac{Y''(y)}{Y(y)}=-\lambda.$$`,
+            r`**Coloque os autovalores na direção com dois zeros:** como $u(0,y)=u(a,y)=0$, a direção $x$ tem duas condições homogêneas ($X(0)=X(a)=0$). Logo $X''+\lambda X=0$ exige $\lambda_n=\left(\frac{n\pi}{a}\right)^2$ e $X_n(x)=\sen\left(\frac{n\pi x}{a}\right)$ ($n\ge 1$).`,
+            r`**Resolva a outra direção ($Y$):** a EDO fica $Y''-\lambda_n Y=0$ (com sinal **menos**!), cuja solução geral é hiperbólica: $Y_n(y)=A_n\cosh\left(\frac{n\pi y}{a}\right)+B_n\senh\left(\frac{n\pi y}{a}\right)$. Como o lado inferior tem $Y(0)=0$ e $\cosh 0=1$, sobra apenas $Y_n(y)=\senh\left(\frac{n\pi y}{a}\right)$.`,
+            r`**Ajuste a borda não nula $u(x,b)=f(x)$:** superponha $u(x,y)=\sum_{n=1}^{\infty}c_n\sen\left(\frac{n\pi x}{a}\right)\senh\left(\frac{n\pi y}{a}\right)$. Em $y=b$, $c_n\senh\left(\frac{n\pi b}{a}\right)$ precisa ser o $n$-ésimo coeficiente da série de senos de $f(x)$.`,
+          ],
+        },
+        {
           type: "formula",
-          title: "Laplace em polares e o disco",
-          text: r`$$u_{rr}+\frac1ru_r+\frac{1}{r^2}u_{\theta\theta}=0,\qquad u(r,\theta)=\frac{a_0}{2}+\sum r^n\left(a_n\cos n\theta+b_n\sen n\theta\right)$$ No disco unitário, $a_n$ e $b_n$ são os coeficientes de Fourier do valor na borda.`,
+          title: "Solução no retângulo com dado apenas em y = b",
+          text: r`$$u(x,y)=\sum_{n=1}^{\infty}c_n\sen\left(\frac{n\pi x}{a}\right)\senh\left(\frac{n\pi y}{a}\right),\qquad c_n=\frac{2}{a\,\senh\left(\frac{n\pi b}{a}\right)}\int_0^a f(x)\sen\left(\frac{n\pi x}{a}\right)dx$$`,
+        },
+        {
+          type: "warning",
+          text: r`E se houver temperaturas não nulas em **dois, três ou quatro lados** do retângulo? Nunca tente resolver tudo numa única separação! Pela linearidade de $\nabla^2 u=0$, quebre o problema em subproblemas — cada um com dado em **apenas um lado** e $0$ nos outros três —, resolva cada um e **some as soluções** (princípio da superposição).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Quadrado com dado na borda superior",
+          open: true,
+          statement: r`Resolva $\nabla^2 u=0$ no quadrado $0<x<\pi$, $0<y<\pi$ com $u(0,y)=u(\pi,y)=u(x,0)=0$ e $u(x,\pi)=3\sen x-\sen(2x)$.`,
+          understand: r`Temos $a=\pi$ e $b=\pi$, com três lados zerados e dado apenas no topo $y=\pi$. Como $f(x)=3\sen x-\sen(2x)$ já está escrita nos modos $\sen\left(\frac{n\pi x}{\pi}\right)=\sen(nx)$, basta comparar os coeficientes sem precisar integrar.`,
+          steps: [
+            r`**Escreva a forma geral da solução** (com $a=\pi$): $$u(x,y)=\sum_{n=1}^{\infty}c_n\sen(nx)\senh(ny).$$`,
+            r`**Avalie em $y=\pi$ e iguale a $f(x)$:** $$u(x,\pi)=\sum_{n=1}^{\infty}\left[c_n\senh(n\pi)\right]\sen(nx)=3\sen x-\sen(2x).$$`,
+            r`**Compare os coeficientes termo a termo:** para $n=1$, $c_1\senh(\pi)=3\implies c_1=\dfrac{3}{\senh\pi}$. Para $n=2$, $c_2\senh(2\pi)=-1\implies c_2=-\dfrac{1}{\senh(2\pi)}$. Para $n\ge 3$, $c_n=0$.`,
+          ],
+          answer: r`$u(x,y)=\dfrac{3\sen x\,\senh y}{\senh\pi}-\dfrac{\sen(2x)\,\senh(2y)}{\senh(2\pi)}$`,
+          takeaway: r`Na direção com dois zeros aparecem $\sen$ ou $\cos$; na direção que tem um lado não nulo aparecem $\senh$ ou $\cosh$ (com $\senh(n\pi b/a)$ no denominador para normalizar a borda).`,
+        },
+      ],
+    },
+    {
+      id: "disco",
+      title: "No disco (polares), valor médio e princípio do máximo",
+      blocks: [
+        {
+          type: "text",
+          text: r`Quando a região é um círculo de raio $R$ (como o disco unitário $r<1$), coordenadas cartesianas não acompanham a borda curva. Passamos para **coordenadas polares** $(r,\theta)$ e separamos $u(r,\theta)=R(r)\Theta(\theta)$: como $\theta$ dá uma volta completa, $\Theta$ precisa ser **$2\pi$-periódica** (gerando $\cos(n\theta)$ e $\sen(n\theta)$), enquanto a parte radial satisfaz a equação de Cauchy-Euler $r^2 R''+r R'-n^2 R=0$, cujas soluções que não explodem na origem $r=0$ são $r^n$.`,
+        },
+        {
+          type: "formula",
+          title: "Laplace em polares e solução no disco unitário",
+          text: r`$$u_{rr}+\frac{1}{r}u_r+\frac{1}{r^2}u_{\theta\theta}=0,\qquad u(r,\theta)=\frac{a_0}{2}+\sum_{n=1}^{\infty}r^n\left(a_n\cos(n\theta)+b_n\sen(n\theta)\right)$$ Na borda $r=1$, o fator $r^n$ vale $1$, então $a_n$ e $b_n$ são **exatamente os coeficientes de Fourier** da função dada na fronteira $u(1,\theta)=f(\theta)$. (Para um disco de raio $R$, basta trocar $r^n$ por $(r/R)^n$.)`,
         },
         {
           type: "list",
           items: [
-            r`**Valor médio:** o valor no centro é a média dos valores na circunferência.`,
-            r`**Princípio do máximo:** máximo e mínimo de uma função harmônica ficam na fronteira; daí sai a unicidade do problema de Dirichlet.`,
+            r`**Propriedade do valor médio:** fazendo $r=0$ na série, todos os termos com $r^n$ ($n\ge 1$) desaparecem e sobra $u(0,0)=\dfrac{a_0}{2}=\dfrac{1}{2\pi}\displaystyle\int_0^{2\pi}f(\theta)\,d\theta$ — a temperatura no centro do disco é exatamente a média das temperaturas na borda!`,
+            r`**Princípio do máximo (e unicidade):** o máximo e o mínimo de uma função harmônica em uma região limitada sempre ocorrem na fronteira. Por isso, se duas soluções coincidem na borda, sua diferença é harmônica e vale $0$ na borda $\implies$ vale $0$ em toda parte (**solução única**!).`,
           ],
         },
         {
           type: "example",
-          statement: r`Disco unitário com $u(1,\theta)=1+\sen2\theta$.`,
-          steps: [r`Já está em série de Fourier: $\frac{a_0}{2}=1$ e $b_2=1$.`],
-          answer: r`$u=1+r^2\sen2\theta$`,
+          title: "Exemplo guiado 2 — Disco unitário e valor no centro",
+          open: true,
+          statement: r`Resolva $\nabla^2 u=0$ no disco unitário $r<1$ sabendo que na borda $u(1,\theta)=1+2\cos^2\theta+\sen(3\theta)$, e diga quanto vale $u$ no centro do disco.`,
+          understand: r`Para ler os coeficientes de Fourier $a_n$ e $b_n$ diretamente da borda, não podemos deixar $\cos^2\theta$: primeiro linearizamos usando $\cos^2\theta=\frac{1+\cos(2\theta)}{2}$, e depois cada harmônico de frequência $n$ ganha o fator $r^n$.`,
+          steps: [
+            r`**Linearize $u(1,\theta)$:** usando $2\cos^2\theta=1+\cos(2\theta)$: $$u(1,\theta)=1+\left(1+\cos(2\theta)\right)+\sen(3\theta)=2+\cos(2\theta)+\sen(3\theta).$$`,
+            r`**Leia os coeficientes de Fourier e multiplique por $r^n$:** o termo constante $2$ corresponde a $\frac{a_0}{2}=2$ (ganha $r^0=1$); o termo $\cos(2\theta)$ tem $n=2$ (ganha $r^2$); e $\sen(3\theta)$ tem $n=3$ (ganha $r^3$). Portanto: $$u(r,\theta)=2+r^2\cos(2\theta)+r^3\sen(3\theta).$$`,
+            r`**Calcule no centro ($r=0$):** substituindo $r=0$, os termos com $r^2$ e $r^3$ somem e obtemos $u(0,0)=2$ (que é exatamente a média de $u(1,\theta)$ na circunferência).`,
+          ],
+          answer: r`$u(r,\theta)=2+r^2\cos(2\theta)+r^3\sen(3\theta)$, com valor no centro $u(0,0)=2$`,
+          pitfalls: [
+            r`Colocar $r$ em vez de $r^2$ na frente de $\cos(2\theta)$, ou esquecer de linearizar $\cos^2\theta$ antes de multiplicar por $r^n$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Num disco unitário com temperatura na borda $u(1,\theta)=4+3\cos\theta-5\sen(2\theta)$, qual é a temperatura no centro do disco?`,
+          options: [
+            {
+              label: r`$2$`,
+              feedback: r`Atenção: não divida $4$ por $2$! Na série $u(r,\theta)=\frac{a_0}{2}+\sum r^n(\dots)$, o termo constante visível ($4$) já é $\frac{a_0}{2}$ — ou seja, a própria média da borda!`,
+            },
+            {
+              label: r`$4$`,
+              correct: true,
+              feedback: r`Exato! A solução é $u(r,\theta)=4+3r\cos\theta-5r^2\sen(2\theta)$, e em $r=0$ sobra $u(0,0)=4$ (pela propriedade do valor médio, $\cos\theta$ e $\sen(2\theta)$ têm média zero no círculo).`,
+            },
+            {
+              label: r`$0$`,
+              feedback: r`Os termos trigonométricos têm média zero na volta completa, mas a constante $4$ não desaparece: a média de $4+3\cos\theta-5\sen(2\theta)$ em $[0,2\pi]$ é $4$.`,
+            },
+          ],
         },
       ],
     },
@@ -488,41 +1030,120 @@ export const c4EdpQuaisquer: Lesson = {
   sections: [
     {
       id: "classificacao",
-      title: "Classificação",
+      title: "Classificação de EDPs de 2ª ordem",
       blocks: [
         {
-          type: "formula",
-          title: "EDP linear de 2ª ordem",
-          text: r`$$Au_{xx}+Bu_{xy}+Cu_{yy}+\cdots=0:\qquad B^2-4AC\begin{cases}<0&\text{elíptica (Laplace)}\\=0&\text{parabólica (calor)}\\>0&\text{hiperbólica (onda)}\end{cases}$$`,
+          type: "text",
+          text: r`Em provas, muitas EDPs aparecem com termos mistos ($u_{xy}$), coeficientes variáveis ou derivadas extras de 1ª ordem. Antes de tentar resolver qualquer uma, vale saber a qual das três grandes famílias ela pertence — porque cada família tem comportamento físico e método de solução próprios. A regra é idêntica à das cônicas ($Ax^2+Bxy+Cy^2$) da Geometria Analítica: olhamos só para o discriminante $\Delta=B^2-4AC$ das derivadas de **2ª ordem**.`,
         },
         {
-          type: "text",
-          text: r`Se os coeficientes dependem de $x$ e $y$, o tipo pode mudar de uma região para outra. Uma troca de variáveis leva cada tipo à sua **forma canônica**; para a onda, $\xi=x+y$, $\eta=x-y$ transforma $u_{xx}-u_{yy}=0$ em $u_{\xi\eta}=0$.`,
+          type: "formula",
+          title: "Classificação pelo discriminante B² − 4AC",
+          text: r`Para uma EDP linear de 2ª ordem $$A\,u_{xx}+B\,u_{xy}+C\,u_{yy}+D\,u_x+E\,u_y+F\,u=G,$$ calculamos $\Delta=B^2-4AC$: $$\Delta=B^2-4AC\begin{cases}<0 & \text{elíptica (família da equação de Laplace)}\\[4pt]=0 & \text{parabólica (família da equação do calor)}\\[4pt]>0 & \text{hiperbólica (família da equação da onda)}\end{cases}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que os termos de 1ª ordem (D, E, F) não entram na conta?",
+          text: r`Termos como $u_t$ em $u_{tt}+u_t-u_{xx}=0$ (equação do telégrafo) acrescentam atrito ou decaimento, mas quem manda na geometria da propagação — se perturbações viajam ao longo de frentes de onda (hiperbólica), se difundem instantaneamente (parabólica) ou se equilibram suavemente por todo o domínio (elíptica) — são sempre as derivadas de ordem mais alta ($A, B, C$). Uma troca de coordenadas adequada leva cada caso à sua **forma canônica** (como $\xi=x+y$, $\eta=x-y$ levando $u_{xx}-u_{yy}=0$ a $u_{\xi\eta}=0$).`,
+        },
+        {
+          type: "warning",
+          text: r`Dois cuidados clássicos ao identificar $A$, $B$ e $C$: (1) Se a derivada mista $u_{xy}$ não aparece, $B=0$; se uma segunda derivada falta (como na equação do calor $u_{xx}-u_t=0$, onde não há $u_{tt}$), o coeficiente correspondente é $0$! (2) Se $A, B$ ou $C$ dependem de $(x,y)$, a EDP pode ser elíptica numa região do plano e hiperbólica em outra.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Classificando com coeficientes constantes e variáveis",
+          open: true,
+          statement: r`Classifique as EDPs: (a) $u_{xx}+4u_{xy}+u_{yy}+3u_x-u=0$; (b) $y\,u_{xx}+u_{yy}=0$ (equação de Tricomi).`,
+          understand: r`Ignoramos os termos de 1ª ordem e ordem zero, lemos $A$ (coeficiente da 2ª derivada na primeira variável), $B$ (da derivada mista) e $C$ (da 2ª derivada na segunda variável), e analisamos o sinal de $B^2-4AC$.`,
+          steps: [
+            r`**Item (a):** em $u_{xx}+4u_{xy}+u_{yy}+3u_x-u=0$, temos $A=1$, $B=4$ e $C=1$ (os termos $+3u_x-u$ não afetam a classificação). Calculando o discriminante: $$\Delta=B^2-4AC=4^2-4(1)(1)=16-4=12>0.$$ Logo, é **hiperbólica** em todo o plano.`,
+            r`**Item (b):** em $y\,u_{xx}+u_{yy}=0$, temos $A=y$, $B=0$ e $C=1$. O discriminante depende de $y$: $$\Delta=0^2-4(y)(1)=-4y.$$`,
+            r`**Analise os três sinais de $\Delta=-4y$:** para $y>0$, $-4y<0$ (**elíptica**); para $y=0$, $-4y=0$ (**parabólica**); para $y<0$, $-4y>0$ (**hiperbólica**).`,
+          ],
+          answer: r`(a) Hiperbólica;\quad (b) Elíptica para $y>0$, parabólica na reta $y=0$, hiperbólica para $y<0$`,
+          takeaway: r`Se o enunciado der os dois termos da equação em lados opostos (ex.: $u_{tt}=4u_{xx}$), passe tudo para o mesmo lado antes de ler $A$ e $C$ com os sinais corretos!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é a classificação da equação do telégrafo $u_{tt}+2u_t-4u_{xx}=0$?`,
+          options: [
+            {
+              label: r`Parabólica, porque aparece $2u_t$`,
+              feedback: r`Cuidado! Na equação do calor falta $u_{tt}$, por isso ela é parabólica. Aqui **existe** $u_{tt}$ ($A=1$) e $u_{xx}$ ($C=-4$), e o termo $2u_t$ é de 1ª ordem, então não entra em $B^2-4AC$.`,
+            },
+            {
+              label: r`Hiperbólica, porque $B^2-4AC=16>0$`,
+              correct: true,
+              feedback: r`Perfeito! Com as variáveis $(t,x)$, temos $A=1$, $B=0$ e $C=-4$, logo $B^2-4AC=0-4(1)(-4)=16>0$. Ela se comporta como uma onda amortecida!`,
+            },
+            {
+              label: r`Elíptica, porque $B^2-4AC<0$`,
+              feedback: r`Confira o sinal de $C$: em $u_{tt}+2u_t-4u_{xx}=0$, $A=1$ e $C=-4$, então $-4AC=-4(1)(-4)=+16>0$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "primeira-ordem",
-      title: "Primeira ordem e outras técnicas",
+      title: "Primeira ordem (características) e adaptações",
       blocks: [
         {
-          type: "formula",
-          title: "Características",
-          text: r`$$au_x+bu_y=0\ \Rightarrow\ u\text{ é constante nas retas }bx-ay=\text{const}\ \Rightarrow\ u=f(bx-ay)$$ Para $u_t+cu_x=0$: $u=f(x-ct)$, uma onda que só translada.`,
+          type: "text",
+          text: r`Antes das EDPs de 2ª ordem, aparecem com frequência equações de **1ª ordem** como $a\,u_x+b\,u_y=0$ (que modelam transporte e advecção). Elas são resolvidas pelo **método das características**, sem nenhuma série infinita.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Separação** funciona em muitas equações lineares: tente $u=X(x)Y(y)$ e iguale as duas razões a uma constante.`,
-            r`**Termo fonte** que não depende de $t$: tire primeiro o estado estacionário.`,
-            r`**Troca de função:** em $u_t=u_{xx}-u$, faça $u=e^{-t}v$ e caia na equação do calor.`,
+          type: "intuition",
+          title: "Por que a solução é constante nas retas características?",
+          text: r`Escreva $a\,u_x+b\,u_y=0$ como um produto escalar: $\nabla u\cdot (a,b)=0$. Isso diz que a derivada direcional de $u$ ao longo do vetor $(a,b)$ é zero! Ou seja, se você caminhar sobre as curvas tangentes a $(a,b)$ — dadas pela EDO $\dfrac{dy}{dx}=\dfrac{b}{a}$, que para $a,b$ constantes são as retas $bx-ay=\text{const}$ — o valor de $u$ **não muda**. Logo, $u(x,y)$ só depende de em qual reta você está: $u(x,y)=f(bx-ay)$.`,
+        },
+        {
+          type: "formula",
+          title: "Método das características (1ª ordem linear)",
+          text: r`Para $a\,u_x+b\,u_y=0$ com $a,b$ constantes: $$u(x,y)=f(bx-ay)$$ Em particular, na equação do transporte $u_t+c\,u_x=0$, vale $u(x,t)=f(x-ct)$ (o perfil inicial viaja com velocidade $c$ sem mudar de forma). Se $a(x,y)$ e $b(x,y)$ variarem, integre $\dfrac{dy}{dx}=\dfrac{b(x,y)}{a(x,y)}$ para achar a constante $C(x,y)=\text{const}$ ao longo das curvas características: a solução geral é $u(x,y)=f(C(x,y))$.`,
+        },
+        {
+          type: "recipe",
+          title: "Como atacar uma EDP 'fora do padrão' na prova",
+          steps: [
+            r`**1ª ordem ($a\,u_x+b\,u_y=0$ ou com termo direito)?** Resolva a EDO das características $\frac{dy}{dx}=\frac{b}{a}$ para achar $C(x,y)=\text{const}$. Se o lado direito for zero, $u=f(C(x,y))$; se houver termo em $u$ (ex.: $u_t+u_x=-u$), resolva a EDO $\frac{du}{dt}=-u$ ao longo de cada característica ($u=e^{-t}f(x-t)$).`,
+            r`**Tem termo $-k u$ ou fonte independente de $t$?** Faça uma **troca de função** para voltar à equação do calor/onda padrão: $u=e^{-\alpha t}v$ cancela termos proporcionais a $u$ em $u_t=u_{xx}-\alpha u$; já subtrair o estado estacionário $w(x)$ elimina termos-fonte $Q(x)$ que não dependem do tempo.`,
+            r`**É linear homogênea e separável (mesmo em 2D/3D ou coordenadas polares)?** Tente produto $u=X(x)Y(y)$ (ou $X(x)Y(y)T(t)$), isole uma variável de cada vez com constantes de separação e use os autovalores das condições de contorno.`,
           ],
         },
         {
           type: "example",
-          statement: r`Resolva $u_t+3u_x=0$ com $u(x,0)=\sen x$.`,
-          steps: [r`Solução geral $u=f(x-3t)$.`, r`Em $t=0$: $f(x)=\sen x$.`],
-          answer: r`$u=\sen(x-3t)$`,
+          title: "Exemplo guiado 2 — Características não constantes e redução à equação do calor",
+          open: true,
+          statement: r`(a) Resolva $u_x+2x\,u_y=0$ com $u(0,y)=y^2$.\quad (b) Mostre que a troca $u(x,t)=e^{-t}v(x,t)$ transforma $u_t=u_{xx}-u$ na equação do calor $v_t=v_{xx}$.`,
+          understand: r`No item (a), o coeficiente de $u_y$ é $2x$ (depende de $x$), então as características são parábolas em vez de retas, mas a ideia $\frac{dy}{dx}=\frac{b}{a}$ funciona igualzinho. No item (b), aplicamos a regra do produto em $u=e^{-t}v$ para ver o termo $-u$ cancelar.`,
+          steps: [
+            r`**Item (a) — Ache as curvas características:** comparando $u_x+2x\,u_y=0$ com $a\,u_x+b\,u_y=0$, temos $a=1$ e $b=2x$. A EDO das características é: $$\frac{dy}{dx}=\frac{2x}{1}=2x\quad\Longrightarrow\quad y=x^2+C\quad\Longrightarrow\quad y-x^2=C.$$ Logo, a solução geral é $u(x,y)=f(y-x^2)$ para qualquer função diferenciável $f$.`,
+            r`**Aplique a condição inicial $u(0,y)=y^2$:** substituindo $x=0$, temos $u(0,y)=f(y-0^2)=f(y)=y^2$. Portanto $f(\xi)=\xi^2$, o que dá $u(x,y)=(y-x^2)^2$.`,
+            r`**Item (b) — Substitua $u=e^{-t}v$ em $u_t=u_{xx}-u$:** derivando em $t$ (regra do produto) e em $x$: $$u_t=-e^{-t}v+e^{-t}v_t,\qquad u_{xx}=e^{-t}v_{xx}.$$ Substituindo na EDP: $$-e^{-t}v+e^{-t}v_t=e^{-t}v_{xx}-e^{-t}v.$$ Cancelando $-e^{-t}v$ nos dois lados e dividindo por $e^{-t}>0$, resta $v_t=v_{xx}$.`,
+          ],
+          answer: r`(a) $u(x,y)=(y-x^2)^2$;\quad (b) $u=e^{-t}v$ reduz $u_t=u_{xx}-u$ a $v_t=v_{xx}$`,
+          takeaway: r`Para conferir a resposta do método das características, basta derivar $u(x,y)$ e jogar de volta na EDP: em $(y-x^2)^2$, $u_x=2(y-x^2)(-2x)$ e $u_y=2(y-x^2)$, logo $u_x+2x\,u_y=0$ fecha na hora!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é a solução de $u_t+5u_x=0$ satisfazendo a condição inicial $u(x,0)=e^{-x^2}$?`,
+          options: [
+            {
+              label: r`$u(x,t)=e^{-(x+5t)^2}$`,
+              feedback: r`Sinal trocado! Em $u_t+c\,u_x=0$ com $c=+5$, a característica é $x-5t=\text{const}$ (a onda anda para a direita com velocidade $+5$).`,
+            },
+            {
+              label: r`$u(x,t)=e^{-(x-5t)^2}$`,
+              correct: true,
+              feedback: r`Exato! A solução geral é $u(x,t)=f(x-5t)$, e em $t=0$ temos $f(x)=e^{-x^2}$, portanto $u(x,t)=e^{-(x-5t)^2}$.`,
+            },
+            {
+              label: r`$u(x,t)=e^{-5t-x^2}$`,
+              feedback: r`Não confunda transporte ($u_t+5u_x=0$) com decaimento ($u_t=-5u$). No transporte, o tempo entra deslocando a variável espacial para $x-5t$.`,
+            },
+          ],
         },
       ],
     },

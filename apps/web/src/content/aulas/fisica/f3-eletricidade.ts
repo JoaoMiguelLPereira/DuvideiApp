@@ -17,19 +17,49 @@ export const f3Cargas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Toda matéria é feita de prótons (carga $+$), elétrons (carga $-$) e nêutrons (sem carga). Um corpo "neutro" não é um corpo sem cargas: é um corpo com **o mesmo número** de prótons e elétrons. Eletrizar um corpo é quase sempre mexer nos **elétrons**, que são leves e ficam na parte de fora dos átomos; os prótons estão presos no núcleo.`,
+          text: r`Quando você esfrega uma bexiga no cabelo e ela gruda na parede, ou leva um choque na maçaneta em dia seco, está vendo a **carga elétrica** em ação. Toda matéria é formada por prótons (carga positiva), elétrons (carga negativa) e nêutrons (sem carga). Um corpo **neutro** não está vazio de cargas: ele apenas possui exatamente a mesma quantidade de prótons e elétrons, de modo que os efeitos se cancelam.`,
+        },
+        {
+          type: "intuition",
+          title: "Carregar um corpo é mexer nos elétrons",
+          text: r`Os prótons ficam fortemente presos no núcleo atômico, enquanto os elétrons orbitam na parte externa e podem saltar de um corpo para outro. Por isso, eletrizar um objeto significa quase sempre **transferir elétrons**: um corpo fica **negativo** quando recebe elétrons em excesso, e **positivo** quando perde elétrons (sobrando mais prótons do que elétrons).`,
+        },
+        {
+          type: "formula",
+          title: "Quantização e conservação da carga",
+          text: r`$$|q| = n\,e, \qquad e = 1{,}6 \times 10^{-19}\text{ C}, \qquad \sum q_{\text{antes}} = \sum q_{\text{depois}}$$
+Aqui, $e$ é o módulo da **carga elementar** (de um próton ou elétron) e $n \in \mathbb{N}$ é o número inteiro de elétrons em excesso ou em falta. Além disso, em qualquer **sistema isolado**, a soma algébrica das cargas nunca muda — cargas não são criadas nem destruídas, apenas redistribuídas.`,
         },
         {
           type: "list",
           items: [
-            r`Cargas de mesmo sinal se repelem; de sinais opostos se atraem.`,
-            r`**Quantização:** $q=ne$, com $e=1{,}6\times10^{-19}$ C. **Conservação:** a carga total de um sistema isolado não muda.`,
-            r`**Condutores** têm cargas livres (metais); **isolantes**, não. Eletrização por atrito, contato e indução.`,
+            r`**Atração e repulsão:** cargas de mesmo sinal se repelem; cargas de sinais opostos se atraem.`,
+            r`**Ordem de grandeza:** $1\text{ C}$ é uma carga gigantesca (equivale a $6{,}25 \times 10^{18}$ elétrons). Em eletrostática, usamos submúltiplos: $1\,\mu\text{C} = 10^{-6}\text{ C}$, $1\text{ nC} = 10^{-9}\text{ C}$ e $1\text{ pC} = 10^{-12}\text{ C}$.`,
+            r`**Conversão obrigatória:** sempre passe $\mu\text{C}$, $\text{nC}$ ou $\text{cm}$ para o Sistema Internacional ($\text{C}$ e $\text{m}$) antes de substituir nas fórmulas.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** um corpo positivo **perdeu elétrons**, ele não "ganhou prótons". E $1$ C é uma carga enorme ($6{,}25\times10^{18}$ elétrons): em eletrostática as cargas costumam vir em $\mu$C ($10^{-6}$) ou nC ($10^{-9}$). Sempre converta antes de jogar na fórmula.`,
+          text: r`Um corpo eletrizado positivamente **perdeu elétrons** — ele não "ganhou prótons". E lembre-se da quantização: toda carga livre na natureza precisa ser múltipla inteira de $e = 1{,}6 \times 10^{-19}\text{ C}$ (não existe carga de $1{,}5\,e$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma esfera metálica inicialmente neutra passa a ter carga elétrica líquida de $+4{,}8 \times 10^{-19}\text{ C}$. O que aconteceu com ela?`,
+          options: [
+            {
+              label: r`Ganhou $3$ prótons vindos do ambiente`,
+              feedback: r`Quase nunca se transferem prótons, pois eles ficam presos no núcleo dos átomos. A carga positiva surge pela saída de elétrons.`,
+            },
+            {
+              label: r`Perdeu $3$ elétrons`,
+              correct: true,
+              feedback: r`Perfeito! Dividindo $4{,}8 \times 10^{-19}$ por $1{,}6 \times 10^{-19}$, obtemos $n = 3$. Como a carga final é positiva, a esfera ficou com déficit de $3$ elétrons.`,
+            },
+            {
+              label: r`Ganhou $3$ elétrons`,
+              feedback: r`Se tivesse ganhado elétrons (que têm carga negativa), a esfera ficaria com carga $-4{,}8 \times 10^{-19}\text{ C}$.`,
+            },
+          ],
         },
       ],
     },
@@ -38,16 +68,61 @@ export const f3Cargas: Lesson = {
       title: "Como se eletriza um corpo",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Atrito:** dois materiais diferentes trocam elétrons. Os dois ficam com cargas **opostas** e de mesmo módulo.`,
-            r`**Contato:** dois condutores se tocam e a carga se redistribui. Se forem **iguais**, cada um fica com a média: $\frac{q_1+q_2}{2}$ (com sinal!).`,
-            r`**Indução:** aproxima-se um corpo carregado **sem tocar**; as cargas do condutor se separam. Ligando à terra e depois desligando (com o indutor ainda perto), o condutor fica com carga **oposta** à do indutor.`,
+          type: "text",
+          text: r`A forma como as cargas se movem depende do material. Entender a diferença entre condutores e isolantes é o primeiro passo para prever o que acontece quando dois corpos se aproximam ou se encostam.`,
+        },
+        {
+          type: "compare",
+          title: "Condutores vs. Isolantes",
+          left: {
+            label: "Condutores (ex.: metais, grafite)",
+            tone: "good",
+            items: [
+              r`Possuem **elétrons livres** que circulam por todo o material.`,
+              r`A carga em excesso se espalha pela superfície externa.`,
+              r`Podem ser eletrizados por contato e por indução facilmente.`,
+            ],
+          },
+          right: {
+            label: "Isolantes / Dielétricos (ex.: plástico, vidro)",
+            tone: "neutral",
+            items: [
+              r`Os elétrons ficam presos aos seus átomos; não há fluxo livre.`,
+              r`A carga fica parada exatamente onde foi depositada.`,
+              r`Sofrem **polarização** quando expostos a um corpo carregado.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Os três processos de eletrização",
+          steps: [
+            r`**Atrito:** ao esfregar dois materiais diferentes, um arranca elétrons do outro. Eles terminam com cargas de **mesmo módulo e sinais opostos** ($+q$ e $-q$).`,
+            r`**Contato:** dois condutores se tocam e a carga total se redistribui entre eles. Se as esferas forem **idênticas**, cada uma fica com a média aritmética (respeitando os sinais!): $$q_{\text{final}} = \frac{q_1 + q_2}{2}.$$`,
+            r`**Indução:** aproxime um corpo carregado (indutor) de um condutor neutro **sem tocar**; as cargas do condutor se separam. Ligue o condutor à terra (os elétrons sobem ou descem), **desligue o terra com o indutor ainda perto** e só então afaste o indutor. O condutor termina com carga **oposta** à do indutor.`,
           ],
         },
         {
-          type: "text",
-          text: r`**Polarização:** um isolante não tem cargas livres, mas suas moléculas se "esticam": o lado mais perto do corpo carregado fica com carga oposta. Como esse lado está mais perto, a atração vence a repulsão. É por isso que um corpo carregado atrai até objetos **neutros**.`,
+          type: "intuition",
+          title: "Por que um pente carregado atrai papel neutro? (Polarização)",
+          text: r`Mesmo sem cargas livres, as moléculas de um isolante se "esticam" perto de um corpo carregado: o lado mais próximo do pente fica com carga de sinal oposto ao dele, e o lado mais distante fica com o mesmo sinal. Como a força elétrica cai com o quadrado da distância, a **atração** na face próxima vence a **repulsão** na face distante — por isso um corpo carregado sempre atrai objetos neutros.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Contatos sucessivos entre esferas idênticas",
+          open: true,
+          statement: r`Três esferas condutoras idênticas $A$, $B$ e $C$ têm cargas iniciais $q_A = +6\,\mu\text{C}$, $q_B = -2\,\mu\text{C}$ e $q_C = 0$. Primeiro $A$ toca $B$ e é separada; em seguida $B$ toca $C$. Qual é a carga final de cada esfera?`,
+          understand: r`Como as esferas são idênticas, cada contato divide a soma algébrica das cargas igualmente entre as duas esferas envolvidas.`,
+          steps: [
+            r`**Contato entre $A$ e $B$:** somamos as cargas com sinal e dividimos por $2$: $$q_A' = q_B' = \frac{q_A + q_B}{2} = \frac{+6 + (-2)}{2} = \frac{+4}{2} = +2\,\mu\text{C}.$$`,
+            r`**Contato entre $B$ e $C$:** agora $B$ entra no segundo contato com $+2\,\mu\text{C}$ e $C$ com $0$: $$q_B'' = q_C'' = \frac{q_B' + q_C}{2} = \frac{+2 + 0}{2} = +1\,\mu\text{C}.$$`,
+            r`**Conferência pela conservação:** soma final $= q_A' + q_B'' + q_C'' = 2 + 1 + 1 = +4\,\mu\text{C}$, exatamente igual à soma inicial $+6 - 2 + 0 = +4\,\mu\text{C}$.`,
+          ],
+          answer: r`$q_A = +2\,\mu\text{C}$, $q_B = +1\,\mu\text{C}$ e $q_C = +1\,\mu\text{C}$`,
+          pitfalls: [
+            r`Esquecer o sinal negativo de $q_B$ e somar $6+2$ em vez de $6+(-2)$.`,
+            r`Afastar o indutor antes de cortar o fio terra no processo de indução (nesse caso, as cargas voltam e o condutor fica neutro).`,
+          ],
         },
       ],
     },
@@ -56,27 +131,66 @@ export const f3Cargas: Lesson = {
       title: "Lei de Coulomb",
       blocks: [
         {
-          type: "formula",
-          title: "Lei de Coulomb",
-          text: r`$$F=k\frac{|q_1q_2|}{r^2},\qquad k=\frac{1}{4\pi\varepsilon_0}=8{,}99\times10^9\ \text{N·m}^2\text{/C}^2$$ Com várias cargas, a força resultante é a **soma vetorial** (superposição).`,
-        },
-        {
           type: "text",
-          text: r`A fórmula dá só o **módulo**. A direção é a da reta que une as cargas, e o sentido você decide pelos sinais (repulsão ou atração). Repare que é igualzinha à gravitação de Newton, trocando massas por cargas, mas muito mais forte e podendo ser repulsiva.`,
+          text: r`Sabemos quando duas cargas se atraem ou se repelem, mas falta saber **com que intensidade**. A Lei de Coulomb dá o módulo da força elétrica entre duas cargas pontuais em repouso no vácuo (ou no ar).`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** com três ou mais cargas, **não some os módulos**. Calcule cada força separada, desenhe as setas, decomponha em $x$ e $y$ e só então some. E $r$ é a distância **entre os centros**, ao quadrado: dobrar a distância divide a força por $4$.`,
+          type: "formula",
+          title: "Lei de Coulomb e Superposição",
+          text: r`$$F = k\frac{|q_1 q_2|}{r^2}, \qquad k = \frac{1}{4\pi\varepsilon_0} \approx 9{,}0 \times 10^9\text{ N}\cdot\text{m}^2/\text{C}^2$$
+Aqui, $|q_1|$ e $|q_2|$ são os módulos das cargas (em C) e $r$ é a distância entre seus centros (em m). Se houver três ou mais cargas, vale o **Princípio da Superposição**: a força resultante em uma carga é a **soma vetorial** das forças individuais: $\vec{F}_{\text{res}} = \sum \vec{F}_i$.`,
+        },
+        {
+          type: "intuition",
+          title: "Igual à gravidade, só que muito mais forte",
+          text: r`A estrutura matemática é gêmea da Gravitação Universal ($F = G\frac{m_1 m_2}{r^2}$): cai com o quadrado da distância (dobrou $r$, a força cai para $1/4$; triplicou $r$, cai para $1/9$). A diferença é que a carga pode atrair **ou** repelir, e $k$ é tão maior que $G$ que entre dois prótons a força elétrica é cerca de $10^{36}$ vezes mais intensa que a gravitacional.`,
         },
         {
           type: "example",
-          statement: r`Duas cargas de $2\,\mu$C a $3$ cm. Força entre elas?`,
-          steps: [r`$F=9\times10^9\frac{(2\times10^{-6})^2}{(0{,}03)^2}=9\times10^9\cdot\frac{4\times10^{-12}}{9\times10^{-4}}$.`],
-          answer: r`$40$ N (repulsiva)`,
+          title: "Exemplo guiado 2 — Calculando a força com conversão de unidades",
+          open: true,
+          statement: r`Duas cargas pontuais idênticas de $+2\,\mu\text{C}$ estão separadas por $3\text{ cm}$ no vácuo. Calcule o módulo e o sentido da força elétrica entre elas.`,
+          understand: r`Antes de substituir na Lei de Coulomb, convertemos $\mu\text{C}$ para $\text{C}$ e $\text{cm}$ para $\text{m}$. Como ambas são positivas, a força será de repulsão.`,
+          steps: [
+            r`**Converta para o SI:** $q_1 = q_2 = 2\,\mu\text{C} = 2 \times 10^{-6}\text{ C}$, e $r = 3\text{ cm} = 3 \times 10^{-2}\text{ m}$.`,
+            r`**Eleve $q$ e $r$ ao quadrado com cuidado:** $q_1 q_2 = (2 \times 10^{-6})^2 = 4 \times 10^{-12}\text{ C}^2$, e $r^2 = (3 \times 10^{-2})^2 = 9 \times 10^{-4}\text{ m}^2$.`,
+            r`**Substitua na Lei de Coulomb:** $$F = 9 \times 10^9 \cdot \frac{4 \times 10^{-12}}{9 \times 10^{-4}} = \frac{9}{9} \cdot 4 \cdot 10^{9 - 12 - (-4)} = 4 \times 10^1 = 40\text{ N}.$$`,
+          ],
+          answer: r`$40\text{ N}$, repulsiva (ao longo da reta que une as cargas)`,
+          takeaway: r`Separar os números das potências de $10$ evita erros bobos de calculadora.`,
         },
         {
-          type: "text",
-          text: r`**Roteiro para equilíbrio de uma carga entre outras duas:** se as fixas têm **mesmo sinal**, o ponto de equilíbrio fica **entre** elas, mais perto da menor. Se têm sinais **opostos**, fica **fora**, do lado da de menor módulo. Escreva $F_1=F_2$, cancele o que der e tire a raiz.`,
+          type: "recipe",
+          title: "Como achar força resultante e ponto de equilíbrio",
+          steps: [
+            r`**Para 3 ou mais cargas:** calcule o módulo $F_i$ de cada par sem sinal; desenhe cada seta na carga-alvo (repulsão ou atração); decomponha nos eixos $x$ e $y$ e só então some as componentes.`,
+            r`**Equilíbrio entre duas cargas fixas de mesmo sinal:** o ponto onde $\vec{F}_{\text{res}} = \vec{0}$ fica **entre** elas, mais perto da carga de menor módulo.`,
+            r`**Equilíbrio entre duas cargas fixas de sinais opostos:** entre elas as forças apontam para o mesmo lado e nunca se anulam! O ponto de equilíbrio fica **fora** do segmento, do lado da carga de menor módulo.`,
+            r`**Monte a conta:** iguale os módulos $F_1 = F_2$, corte $k$ e a carga de prova $|q_0|$, e tire a raiz quadrada dos dois lados antes de isolar a posição.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Com três cargas formando um triângulo ou quadrado, **nunca some os módulos diretamente** ($F_1 + F_2$): forças são vetores! E não coloque o sinal das cargas dentro da fórmula $F = k\frac{|q_1 q_2|}{r^2}$ — o sinal serve apenas para você desenhar a seta para o lado certo.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma carga $+q$ está fixa em $x = 0$ e uma carga $-4q$ está fixa em $x = d$. Onde devemos colocar uma terceira carga $Q$ para que a força resultante sobre ela seja nula?`,
+          options: [
+            {
+              label: r`Entre $x = 0$ e $x = d$, mais perto de $+q$`,
+              feedback: r`Cuidado! Entre as duas cargas, $+q$ e $-4q$ têm sinais opostos, então uma empurra e a outra puxa $Q$ para o **mesmo** lado — as forças se somam e nunca zeram.`,
+            },
+            {
+              label: r`À esquerda de $+q$ ($x < 0$)`,
+              correct: true,
+              feedback: r`Exato! Como os sinais são opostos, o equilíbrio só ocorre fora do intervalo entre elas e mais perto da carga de menor módulo ($+q$), para compensar a maior intensidade de $-4q$.`,
+            },
+            {
+              label: r`À direita de $-4q$ ($x > d$)`,
+              feedback: r`À direita de $-4q$, você está mais perto justamente da carga **maior** ($4q$): a força dela sempre vencerá a de $+q$.`,
+            },
+          ],
         },
       ],
     },
@@ -177,16 +291,59 @@ export const f3CampoPontual: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Coulomb diz quanto uma carga empurra outra, mas é chato recalcular tudo para cada carga de prova. A ideia do **campo** é separar as coisas: as cargas-fonte "deformam" o espaço ao redor, e qualquer carga que aparecer ali sente uma força $\vec F=q\vec E$. O campo é a força **por unidade de carga**, e existe mesmo sem ninguém para sentir.`,
+          text: r`A Lei de Coulomb funciona muito bem para duas cargas, mas seria exaustivo recalcular todas as interações toda vez que trocássemos a carga colocada em um ponto. A saída brilhante da física foi separar o problema em duas etapas: primeiro, as cargas-fonte criam um **campo elétrico** $\vec{E}$ ao redor delas; depois, qualquer carga de prova $q_0$ que entrar nesse ponto sente uma força dada simplesmente por $\vec{F} = q_0 \vec{E}$.`,
+        },
+        {
+          type: "intuition",
+          title: "O campo existe mesmo sem ninguém para senti-lo",
+          text: r`Pense no campo elétrico como o "clima" de cada ponto da sala: você mede a temperatura do ponto sem precisar colocar ninguém lá, e só depois vê quanto calor uma pessoa sente ao entrar ali. Da mesma forma, $\vec{E}$ pertence ao espaço criado pelas cargas-fonte e **não depende** da carga de prova $q_0$ que você usa para medi-lo.`,
         },
         {
           type: "formula",
-          title: "Definição e carga pontual",
-          text: r`$$\vec E=\frac{\vec F}{q_0},\qquad E=k\frac{|q|}{r^2}$$ Aponta para fora da carga positiva e para dentro da negativa.`,
+          title: "Definição de campo elétrico e campo de carga pontual",
+          text: r`$$\vec{E} = \frac{\vec{F}}{q_0}, \qquad E = k\frac{|q|}{r^2}$$
+No SI, $\vec{E}$ é medido em $\text{N/C}$. Para uma carga-fonte pontual $q$, o campo tem direção radial: aponta **para fora** (afastamento) se $q > 0$ e **para dentro** (aproximação) se $q < 0$.`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** o campo aponta no sentido da força sobre uma carga **positiva**. Num elétron, a força é **oposta** ao campo. E o campo num ponto **não depende** da carga que você coloca lá: dobrar $q_0$ dobra a força, mas $E$ fica igual.`,
+          type: "compare",
+          title: "Não confunda o campo E com a força F",
+          left: {
+            label: "Campo elétrico E",
+            tone: "good",
+            items: [
+              r`Depende apenas da **carga-fonte** $q$ e da distância $r$.`,
+              r`Se dobrar a carga de prova $q_0$, $E$ **não muda** (a força dobra, e a razão $F/q_0$ fica igual).`,
+              r`Sentido fixo: sai da carga positiva e entra na negativa.`,
+            ],
+          },
+          right: {
+            label: "Força elétrica F = q₀E",
+            tone: "neutral",
+            items: [
+              r`Depende da **carga de prova** $q_0$ colocada no ponto.`,
+              r`Se $q_0 > 0$ (ex.: próton), $\vec{F}$ tem o **mesmo sentido** de $\vec{E}$.`,
+              r`Se $q_0 < 0$ (ex.: elétron), $\vec{F}$ tem **sentido oposto** ao de $\vec{E}$.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Em um ponto do espaço, o campo elétrico $\vec{E}$ aponta para a direita com módulo $500\text{ N/C}$. Se colocarmos ali um elétron ($q = -e$), qual será o sentido da força sobre ele?`,
+          options: [
+            {
+              label: r`Para a direita, no mesmo sentido de $\vec{E}$`,
+              feedback: r`Cuidado! $\vec{E}$ sempre aponta no sentido da força sobre uma carga **positiva**. Como o elétron é negativo, o sinal menos em $\vec{F} = q\vec{E}$ inverte a seta.`,
+            },
+            {
+              label: r`Para a esquerda, no sentido oposto a $\vec{E}$`,
+              correct: true,
+              feedback: r`Isso mesmo! Como $q = -e < 0$, $\vec{F} = (-e)\vec{E}$ aponta exatamente contra as linhas de campo.`,
+            },
+            {
+              label: r`Nula, pois o campo não depende da carga colocada`,
+              feedback: r`O campo $\vec{E}$ não depende de $q_0$, mas a **força** $\vec{F} = q_0\vec{E}$ depende! Só seria nula se $q_0 = 0$.`,
+            },
+          ],
         },
       ],
     },
@@ -196,25 +353,44 @@ export const f3CampoPontual: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Com várias cargas, **some os vetores**. O roteiro: (1) calcule o módulo de cada campo com $k|q|/r^2$; (2) desenhe a seta de cada um (sai da positiva, entra na negativa); (3) use simetria para ver quais componentes se cancelam; (4) some o que sobra.`,
+          text: r`Quando há duas ou mais cargas-fonte, o campo resultante em um ponto $P$ também segue a superposição vetorial: $\vec{E}_{\text{res}} = \vec{E}_1 + \vec{E}_2 + \cdots$. Para visualizar o campo no espaço todo, desenhamos **linhas de campo**.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para calcular o campo resultante de várias cargas",
+          steps: [
+            r`Calcule o **módulo** de cada campo com $E_i = k\frac{|q_i|}{r_i^2}$ (sem usar sinal de $q_i$ na conta).`,
+            r`No ponto $P$, desenhe a seta de cada $\vec{E}_i$: **saindo** da carga se ela for positiva, **apontando para** a carga se ela for negativa.`,
+            r`Procure simetrias: se duas setas têm mesmo módulo e inclinações opostas em relação a um eixo, suas componentes perpendiculares se cancelam.`,
+            r`Decomponha o que sobrar em $x$ e $y$ e some as componentes.`,
+          ],
         },
         {
           type: "list",
           items: [
-            r`Linhas de campo saem das positivas e chegam nas negativas; nunca se cruzam; mais juntas onde o campo é mais forte.`,
-            r`**Dipolo** ($\vec p=q\vec d$): num campo uniforme sofre torque $\vec\tau=\vec p\times\vec E$ e tem $U=-\vec p\cdot\vec E$.`,
-            r`Carga em campo uniforme: $\vec a=\frac{q\vec E}{m}$, movimento igual ao de um projétil.`,
+            r`**Regras das linhas de campo:** saem das cargas positivas e chegam nas negativas (ou vão ao infinito); **nunca se cruzam** (senão o campo teria duas direções num mesmo ponto); ficam mais próximas onde o campo é mais intenso.`,
+            r`**Dipolo elétrico:** um par $+q$ e $-q$ separado por $\vec{d}$ (de $-$ para $+$) tem momento de dipolo $\vec{p} = q\vec{d}$. Num campo uniforme $\vec{E}$, sofre torque $\vec{\tau} = \vec{p} \times \vec{E}$ ($\tau = pE\sin\theta$) e tem energia potencial $U = -\vec{p}\cdot\vec{E} = -pE\cos\theta$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Cargas $+2\,\mu$C em $x=0$ e $-2\,\mu$C em $x=2$ m. Campo em $x=1$ m?`,
-          steps: [r`Cada uma dá $9\times10^9\cdot2\times10^{-6}=1{,}8\times10^4$ N/C.`, r`Ambas apontam para $+x$ (sai da positiva, entra na negativa).`],
-          answer: r`$3{,}6\times10^4$ N/C para $+x$`,
+          title: "Exemplo guiado 1 — Campo no ponto médio entre cargas opostas",
+          open: true,
+          statement: r`Uma carga $q_1 = +2\,\mu\text{C}$ está em $x = 0$ e uma carga $q_2 = -2\,\mu\text{C}$ está em $x = 2\text{ m}$. Determine o campo elétrico resultante no ponto médio $x = 1\text{ m}$.`,
+          understand: r`Mesmo que as cargas tenham sinais opostos e valores iguais, seus campos no meio **não** se cancelam! Desenhar as setas primeiro mostra logo que ambos apontam para o mesmo lado.`,
+          steps: [
+            r`**Calcule o módulo de cada campo:** ambas estão a $r = 1\text{ m}$ do ponto médio, e $|q_1| = |q_2| = 2 \times 10^{-6}\text{ C}$: $$E_1 = E_2 = \frac{9 \times 10^9 \cdot 2 \times 10^{-6}}{1^2} = 1{,}8 \times 10^4\text{ N/C}.$$`,
+            r`**Determine os sentidos:** $q_1$ é positiva (à esquerda de $x=1$), logo $\vec{E}_1$ aponta para longe dela, isto é, para **$+x$** (direita). Já $q_2$ é negativa (à direita de $x=1$), logo $\vec{E}_2$ aponta para perto dela, também para **$+x$** (direita)!`,
+            r`**Some os vetores:** como ambos apontam para $+x$: $$E_{\text{res}} = E_1 + E_2 = 1{,}8 \times 10^4 + 1{,}8 \times 10^4 = 3{,}6 \times 10^4\text{ N/C}.$$`,
+          ],
+          answer: r`$3{,}6 \times 10^4\text{ N/C}$ no sentido de $+x$`,
+          pitfalls: [
+            r`Achar que no ponto médio de cargas $+q$ e $-q$ o campo é zero. Ali quem é zero é o **potencial**, não o campo!`,
+          ],
         },
         {
           type: "warning",
-          text: r`Onde o campo é **nulo**? Mesmos sinais: entre as cargas, mais perto da menor. Sinais opostos: fora delas, do lado da de **menor módulo**. É a mesma lógica do equilíbrio em Coulomb.`,
+          text: r`Para encontrar o ponto onde o **campo é nulo**, vale a mesma regra de Coulomb: se as duas cargas têm **mesmo sinal**, o ponto fica entre elas (mais perto da menor); se têm **sinais opostos**, fica fora delas, do lado da de menor módulo.`,
         },
       ],
     },
@@ -224,11 +400,51 @@ export const f3CampoPontual: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Entre placas paralelas o campo é uniforme, então a aceleração $a=\frac{qE}{m}$ é constante: é **lançamento de projétil**, com $qE/m$ no lugar de $g$. Na direção do campo, MUV; na direção perpendicular, velocidade constante. Para elétrons e prótons, o peso é desprezível perto da força elétrica.`,
+          text: r`Entre duas placas planas paralelas carregadas, as linhas de campo são retas paralelas igualmente espaçadas: o campo elétrico $\vec{E}$ é **uniforme** (mesmo módulo, direção e sentido em todo ponto). Uma partícula de carga $q$ e massa $m$ ali dentro sofre uma força constante e, portanto, tem aceleração constante.`,
         },
         {
-          type: "text",
-          text: r`Atalho de energia: a carga solta do repouso que anda $d$ ao longo do campo ganha $\frac12mv^2=qEd$.`,
+          type: "intuition",
+          title: "É um lançamento de projétil disfarçado",
+          text: r`Na direção perpendicular ao campo não há força elétrica, então a partícula anda em **MRU** (velocidade constante). Na direção do campo, a aceleração é constante — exatamente como a gravidade num lançamento oblíquo ou horizontal, só que com $\frac{|q|E}{m}$ no lugar de $g$. Para elétrons e prótons, a aceleração elétrica chega a $10^{12}$–$10^{15}\text{ m/s}^2$, então o peso é completamente desprezível.`,
+        },
+        {
+          type: "formula",
+          title: "Aceleração e atalho de energia",
+          text: r`$$\vec{a} = \frac{q\vec{E}}{m}, \qquad \Delta K = \frac{1}{2}mv^2 - \frac{1}{2}mv_0^2 = |q|E\,d$$
+Use a cinemática ($\vec{a} = q\vec{E}/m$) quando o problema pedir tempo de voo ou desvio lateral; use o atalho de energia quando pedir a velocidade após percorrer uma distância $d$ ao longo do campo.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Deflexão de um elétron entre placas",
+          open: true,
+          statement: r`Um elétron ($m = 9{,}11 \times 10^{-31}\text{ kg}$, $|q| = 1{,}6 \times 10^{-19}\text{ C}$) entra horizontalmente com velocidade $v_0 = 2 \times 10^7\text{ m/s}$ entre duas placas paralelas de comprimento $L = 4\text{ cm}$, onde existe um campo uniforme vertical para baixo de $E = 2{,}0 \times 10^3\text{ N/C}$. Qual o desvio vertical ao sair das placas?`,
+          understand: r`O movimento se divide em dois eixos independentes: horizontal com velocidade constante $v_0$ (que fixa o tempo dentro das placas) e vertical com aceleração constante para cima (pois a carga do elétron é negativa e o campo aponta para baixo).`,
+          steps: [
+            r`**Tempo de travessia (MRU horizontal):** $$t = \frac{L}{v_0} = \frac{0{,}04}{2 \times 10^7} = 2{,}0 \times 10^{-9}\text{ s}.$$`,
+            r`**Aceleração vertical (para cima):** $$a_y = \frac{|q|E}{m} = \frac{1{,}6 \times 10^{-19} \cdot 2{,}0 \times 10^3}{9{,}11 \times 10^{-31}} \approx 3{,}51 \times 10^{14}\text{ m/s}^2.$$`,
+            r`**Desvio vertical (MUV com $v_{0y} = 0$):** $$y = \frac{1}{2}a_y t^2 = 0{,}5 \cdot (3{,}51 \times 10^{14}) \cdot (2{,}0 \times 10^{-9})^2 = 0{,}5 \cdot 3{,}51 \cdot 4 \cdot 10^{-4} \approx 7{,}0 \times 10^{-4}\text{ m} = 0{,}70\text{ mm}.$$`,
+          ],
+          answer: r`$0{,}70\text{ mm}$ para cima`,
+          takeaway: r`No movimento bidimensional em campo uniforme, o eixo perpendicular ao campo dá o **tempo**, e o eixo do campo dá o **desvio**.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um próton e um elétron são soltos do repouso no mesmo campo elétrico uniforme. Após $1\,\mu\text{s}$ (sem bater nas placas), quem tem maior módulo de velocidade?`,
+          options: [
+            {
+              label: r`Os dois têm a mesma velocidade, pois têm cargas de mesmo módulo`,
+              feedback: r`A **força** elétrica ($eE$) tem o mesmo módulo nos dois, mas a aceleração é $a = F/m$. Como as massas são muito diferentes, as velocidades também são.`,
+            },
+            {
+              label: r`O elétron, porque sua massa é cerca de $1836$ vezes menor que a do próton`,
+              correct: true,
+              feedback: r`Correto! Ambos sentem força de módulo $eE$, mas $a = eE/m$ é muito maior para o elétron por ser muito mais leve (e ele acelera no sentido oposto ao do próton).`,
+            },
+            {
+              label: r`O próton, porque sua carga é positiva`,
+              feedback: r`O sinal da carga só decide o sentido do movimento (a favor ou contra $\vec{E}$), não o módulo da aceleração.`,
+            },
+          ],
         },
       ],
     },
@@ -325,24 +541,59 @@ export const f3CampoExtensos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um fio ou um disco carregado tem carga espalhada, não pontual. A estratégia é sempre a mesma: **picote** o objeto em pedacinhos $dq$ tão pequenos que cada um é uma carga pontual, escreva o campo $d\vec E$ de um pedacinho e **some todos** com uma integral.`,
+          text: r`Na prática, quase nunca temos cargas pontuais isoladas — temos fios, barras, anéis, placas e esferas carregadas. Como não dá para usar $E = kQ/r^2$ diretamente quando pontos diferentes do objeto estão a distâncias diferentes do ponto de interesse, a estratégia é **picotar** o corpo em pedacinhos infinitesimais $dq$ tão minúsculos que cada um se comporta como uma carga pontual, e depois somar tudo com uma integral.`,
+        },
+        {
+          type: "intuition",
+          title: "Da soma discreta à integral (com ajuda da simetria)",
+          text: r`Integrar nada mais é do que somar infinitas setinhas $d\vec{E}$ de cada pedacinho $dq$. E a melhor notícia é que **a simetria costuma fazer metade do trabalho antes de você integrar**: no eixo de um anel ou na mediatriz de um fio, cada pedacinho de um lado tem um gêmeo do outro lado que cancela a componente lateral, sobrando apenas a componente ao longo do eixo de simetria.`,
         },
         {
           type: "formula",
-          title: "Distribuição contínua",
-          text: r`$$d\vec E=k\frac{dq}{r^2}\hat r,\qquad dq=\lambda\,dl=\sigma\,dA=\rho\,dV$$ Antes de integrar, use simetria para descobrir quais componentes se cancelam.`,
+          title: "Elemento de campo e densidades de carga",
+          text: r`$$d\vec{E} = k\frac{dq}{r^2}\hat{r}, \qquad dq = \lambda\,dl = \sigma\,dA = \rho\,dV$$
+Use a densidade adequada à geometria do corpo:`,
         },
         {
           type: "list",
           items: [
-            r`$\lambda$ (C/m): carga por comprimento, para fios e barras: $dq=\lambda\,dx$.`,
-            r`$\sigma$ (C/m²): carga por área, para placas e discos: $dq=\sigma\,dA$. Num disco, anel fino de raio $r$: $dA=2\pi r\,dr$.`,
-            r`$\rho$ (C/m³): carga por volume. Numa esfera, casca fina: $dV=4\pi r^2dr$.`,
+            r`**Densidade linear $\lambda$ (C/m):** para fios, barras e arcos ($dq = \lambda\,dx$ em reta, ou $dq = \lambda R\,d\theta$ em arco). Se uniforme, $\lambda = Q/L$.`,
+            r`**Densidade superficial $\sigma$ (C/m²):** para placas, discos e cascas ($dq = \sigma\,dA$). Num disco dividido em anéis finos de raio $r$ e largura $dr$: $dA = 2\pi r\,dr$.`,
+            r`**Densidade volumétrica $\rho$ (C/m³):** para sólidos 3D ($dq = \rho\,dV$). Numa esfera dividida em cascas finas de raio $r$: $dV = 4\pi r^2\,dr$.`,
+          ],
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 4 passos para integrar qualquer distribuição",
+          steps: [
+            r`**Escolha o pedacinho $dq$:** expresse $dq$ em função de uma única variável de integração ao longo do objeto (ex.: $x$, $r$ ou $\theta$).`,
+            r`**Escreva $dE$:** substitua $dq$ e a distância $r$ do pedacinho até o ponto $P$ em $dE = k\frac{dq}{r^2}$.`,
+            r`**Projete nas componentes:** use a simetria para eliminar o que se cancela e multiplique $dE$ por $\cos\alpha$ ou $\sen\alpha$ para ficar só com a componente sobrevivente.`,
+            r`**Integre nos limites do objeto:** lembre que as coordenadas do ponto $P$ (como $z$ ou $a$) são **constantes** durante a integral!`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** **não dá para integrar vetor direto.** Integre componente por componente. E quase sempre a simetria mata uma delas antes de você começar: no eixo de um anel, as componentes laterais de pedacinhos opostos se cancelam e só sobra a componente ao longo do eixo.`,
+          text: r`**Nunca integre o vetor sem projetar antes!** Somar os módulos $\int dE$ só funciona quando todos os pedacinhos apontam exatamente na mesma direção (como ao longo do eixo de uma barra reta). Se as setas apontarem em direções diferentes, você precisa projetar cada $dE$ em $x$, $y$ ou $z$ antes de integrar.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para calcular o campo no eixo de um disco circular carregado com densidade superficial uniforme $\sigma$, dividimos o disco em anéis finos concêntricos de raio $r$ e espessura $dr$. Qual é a carga $dq$ de cada anel?`,
+          options: [
+            {
+              label: r`$dq = \sigma\,dr$`,
+              feedback: r`Falta a circunferência do anel! $\sigma$ tem unidade $\text{C/m}^2$, então precisa ser multiplicada por uma **área** $dA$, não por um comprimento $dr$.`,
+            },
+            {
+              label: r`$dq = \sigma\,(2\pi r\,dr)$`,
+              correct: true,
+              feedback: r`Exato! Um anel fino de comprimento $2\pi r$ e largura $dr$ tem área $dA = 2\pi r\,dr$, logo $dq = \sigma\,2\pi r\,dr$.`,
+            },
+            {
+              label: r`$dq = \sigma\,(\pi r^2)$`,
+              feedback: r`$\pi r^2$ é a área do disco inteiro até o raio $r$, não a área do anel infinitesimal de espessura $dr$.`,
+            },
+          ],
         },
       ],
     },
@@ -351,27 +602,88 @@ export const f3CampoExtensos: Lesson = {
       title: "Os resultados que você precisa saber",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Anel** (raio $R$, carga $Q$) no eixo: $E=\frac{kQz}{(z^2+R^2)^{3/2}}$.`,
-            r`**Fio infinito:** $E=\frac{2k\lambda}{r}=\frac{\lambda}{2\pi\varepsilon_0r}$.`,
-            r`**Disco** no eixo: $E=\frac{\sigma}{2\varepsilon_0}\left(1-\frac{z}{\sqrt{z^2+R^2}}\right)$.`,
-            r`**Plano infinito:** $E=\frac{\sigma}{2\varepsilon_0}$, uniforme.`,
-          ],
+          type: "text",
+          text: r`Quatro geometrias clássicas aparecem em quase todas as listas e provas. Mais importante do que decorar as fórmulas é saber interpretá-las e testar seus casos extremos.`,
         },
         {
-          type: "text",
-          text: r`**Confira sempre os limites:** longe de qualquer objeto finito ($z\gg R$), o campo tem que virar o de uma carga pontual $kQ/z^2$. Muito perto de um disco ($z\ll R$), ele "parece" um plano infinito. Se sua resposta não passa nesses testes, tem erro.`,
+          type: "formula",
+          title: "Campos clássicos no eixo de simetria",
+          text: r`$$\text{Anel (raio }R\text{, carga }Q\text{): } E = \frac{kQz}{(z^2 + R^2)^{3/2}}$$
+$$\text{Fio reto infinito: } E = \frac{2k\lambda}{r} = \frac{\lambda}{2\pi\varepsilon_0 r}$$
+$$\text{Disco (raio }R\text{, densidade }\sigma\text{): } E = \frac{\sigma}{2\varepsilon_0}\left(1 - \frac{z}{\sqrt{z^2 + R^2}}\right)$$
+$$\text{Plano infinito: } E = \frac{\sigma}{2\varepsilon_0}\ \text{(uniforme, independe da distância)}$$`,
+        },
+        {
+          type: "compare",
+          title: "Testes de sanidade: conferindo limites extremos",
+          left: {
+            label: "Muito longe do corpo (z ≫ R)",
+            tone: "good",
+            items: [
+              r`Todo objeto finito visto de longe parece um ponto.`,
+              r`No anel: $(z^2+R^2)^{3/2} \approx z^3$, logo $E \approx \frac{kQz}{z^3} = \frac{kQ}{z^2}$.`,
+              r`Se sua resposta para um corpo finito não virar $kQ/z^2$ longe dele, há um erro de álgebra!`,
+            ],
+          },
+          right: {
+            label: "Muito perto do disco (z ≪ R)",
+            tone: "neutral",
+            items: [
+              r`Pertinho do centro do disco, as bordas somem de vista e ele parece um plano infinito.`,
+              r`A fração $\frac{z}{\sqrt{z^2+R^2}} \to 0$.`,
+              r`O campo do disco vira $E \to \frac{\sigma}{2\varepsilon_0}$, exatamente o do plano infinito.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Barra de comprimento $L$ e carga $Q$ uniforme no eixo $x$ de $0$ a $L$. Campo no ponto $x=L+a$?`,
-          steps: [r`$dE=\frac{k\lambda\,dx}{(L+a-x)^2}$.`, r`$E=k\lambda\left[\frac{1}{a}-\frac{1}{L+a}\right]=\frac{kQ}{a(L+a)}$.`],
-          answer: r`$E=\frac{kQ}{a(L+a)}$ ao longo de $+x$`,
+          title: "Exemplo guiado 1 — Campo no prolongamento de uma barra finita",
+          open: true,
+          statement: r`Uma barra fina de comprimento $L$ e carga total positiva $Q$ uniforme está sobre o eixo $x$, de $x = 0$ até $x = L$. Calcule o campo elétrico no ponto $P$ em $x = L + a$ ($a > 0$).`,
+          understand: r`Como o ponto $P$ está sobre o próprio eixo da barra, todos os pedacinhos $dq$ empurram uma carga de prova positiva para $+x$. Todas as setas têm a mesma direção e sentido, então integramos direto sem precisar decompor.`,
+          steps: [
+            r`**Escreva $dq$ e a distância até $P$:** um pedacinho em posição $x$ de comprimento $dx$ tem carga $dq = \lambda\,dx$ (com $\lambda = Q/L$) e está a uma distância $r = (L + a) - x$ do ponto $P$.`,
+            r`**Monte o elemento de campo $dE$:** $$dE = \frac{k\lambda\,dx}{(L + a - x)^2}.$$`,
+            r`**Integre de $x = 0$ até $x = L$:** fazendo a substituição $u = L + a - x$ ($du = -dx$; quando $x=0$, $u=L+a$; quando $x=L$, $u=a$): $$E = k\lambda \int_0^L \frac{dx}{(L+a-x)^2} = k\lambda \left[\frac{1}{L+a-x}\right]_0^L = k\lambda \left(\frac{1}{a} - \frac{1}{L+a}\right).$$`,
+            r`**Coloque no mesmo denominador e substitua $\lambda = Q/L$:** $$E = k\frac{Q}{L}\left(\frac{(L+a)-a}{a(L+a)}\right) = k\frac{Q}{L}\cdot\frac{L}{a(L+a)} = \frac{kQ}{a(L+a)}.$$`,
+          ],
+          answer: r`$E = \dfrac{kQ}{a(L+a)}$ na direção $+x$`,
+          takeaway: r`Teste de sanidade: se $a \gg L$, então $L+a \approx a$ e $E \approx \frac{kQ}{a^2}$ (carga pontual!). Passou no teste.`,
         },
         {
-          type: "text",
-          text: r`Teste do exemplo: com $a\gg L$, $E\approx\frac{kQ}{a^2}$, uma carga pontual. Passou.`,
+          type: "example",
+          title: "Exemplo guiado 2 — Deduzindo o campo no eixo de um anel",
+          open: true,
+          statement: r`Mostre por integração que o campo no eixo de um anel de raio $R$ e carga uniforme $Q$, a uma distância $z$ do centro, vale $E_z = \dfrac{kQz}{(z^2+R^2)^{3/2}}$.`,
+          understand: r`Por simetria, pedaços opostos do anel cancelam as componentes perpendiculares ao eixo $z$. Só precisamos somar a componente $dE_z = dE\cos\theta$ de todos os pedacinhos.`,
+          steps: [
+            r`**Geometria constante:** todo pedacinho $dq$ do anel está à mesma distância $r = \sqrt{z^2 + R^2}$ do ponto $P$, e faz o mesmo ângulo $\theta$ com o eixo $z$, onde $\cos\theta = \frac{z}{\sqrt{z^2 + R^2}}$.`,
+            r`**Escreva $dE_z$:** $$dE_z = dE\cos\theta = \frac{k\,dq}{z^2 + R^2}\cdot\frac{z}{\sqrt{z^2 + R^2}} = \frac{kz}{(z^2 + R^2)^{3/2}}\,dq.$$`,
+            r`**Integre sobre o anel:** como $k$, $z$ e $R$ não mudam quando percorremos o anel, tudo sai da integral, sobrando apenas $\int dq = Q$: $$E_z = \frac{kz}{(z^2+R^2)^{3/2}}\int dq = \frac{kQz}{(z^2+R^2)^{3/2}}.$$`,
+          ],
+          answer: r`$E_z = \dfrac{kQz}{(z^2+R^2)^{3/2}}$ ao longo do eixo`,
+          pitfalls: [
+            r`Achar que $z$ varia na integral: quem varia ao somar os pedacinhos do anel é a posição no anel, não a coordenada $z$ do ponto onde medimos o campo.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Você está a $10\text{ cm}$ de um plano infinito uniformemente carregado com densidade $\sigma$ e mede um campo $E_0$. Se você se afastar para $30\text{ cm}$ do plano, qual será o novo campo?`,
+          options: [
+            {
+              label: r`$E_0 / 9$, pois o campo cai com $1/r^2$`,
+              feedback: r`$1/r^2$ vale para carga pontual. Em um plano infinito, ao se afastar, a área do plano que contribui efetivamente na direção perpendicular aumenta e compensa a queda pela distância.`,
+            },
+            {
+              label: r`$E_0 / 3$, pois cai com $1/r$`,
+              feedback: r`Queda com $1/r$ é típica de um **fio** infinito, não de um plano infinito.`,
+            },
+            {
+              label: r`$E_0$, exatamente o mesmo valor`,
+              correct: true,
+              feedback: r`Correto! O campo de um plano infinito vale $E = \frac{\sigma}{2\varepsilon_0}$ em qualquer ponto — ele é perfeitamente uniforme e não depende da distância.`,
+            },
+          ],
         },
       ],
     },
@@ -467,16 +779,41 @@ export const f3Gauss: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Pense nas linhas de campo como "água" saindo das cargas positivas. O **fluxo** mede quanto campo atravessa uma superfície: campo forte, área grande e superfície de frente para o campo dão fluxo grande. Superfície "de lado" (paralela ao campo) não é atravessada: fluxo zero.`,
+          text: r`Integrar pela Lei de Coulomb dá trabalho mesmo em figuras simétricas como esferas e cilindros. A **Lei de Gauss** é um atalho poderoso baseado em simetria — e, para entendê-la, precisamos primeiro definir o **fluxo elétrico** $\Phi_E$, que mede "quantas linhas de campo atravessam uma superfície".`,
+        },
+        {
+          type: "intuition",
+          title: "Analogia da janela ao vento",
+          text: r`Imagine o vento soprando com intensidade $E$ atravessando uma janela de área $A$. Entra muito ar quando o vento é forte ($E$ grande), quando a janela é larga ($A$ grande) e quando a janela está **de frente** para o vento. Se você girar a janela até deixá-la paralela ao vento ("de lado"), nenhuma corrente de ar a atravessa — fluxo zero.`,
         },
         {
           type: "formula",
-          title: "Fluxo por uma superfície plana",
-          text: r`$$\Phi_E=EA\cos\theta$$ $\theta$ é o ângulo entre $\vec E$ e a **normal** da superfície (não a superfície em si).`,
+          title: "Fluxo elétrico por uma superfície",
+          text: r`$$\Phi_E = \vec{E}\cdot\vec{A} = E\,A\,\cos\theta \quad (\text{campo uniforme em placa plana}), \qquad \Phi_E = \int \vec{E}\cdot d\vec{A}$$
+O vetor área $\vec{A}$ tem módulo $A$ e aponta na direção **normal** (perpendicular) à superfície. Para superfícies fechadas, a normal aponta sempre **para fora**.`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** o ângulo é com a **normal**. Campo perpendicular à placa ⟹ paralelo à normal ⟹ $\cos0°=1$, fluxo máximo. Muita gente usa o ângulo com a placa e troca seno por cosseno.`,
+          text: r`**Armadilha clássica do ângulo:** $\theta$ é o ângulo entre $\vec{E}$ e a **normal** da superfície — **não** entre $\vec{E}$ e a própria superfície! Se o campo fura a placa perpendicularmente, ele é paralelo à normal ($\theta = 0^\circ$), dando $\cos 0^\circ = 1$ (fluxo máximo).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um campo elétrico uniforme de $200\text{ N/C}$ incide sobre uma placa plana de área $0{,}5\text{ m}^2$ fazendo um ângulo de $30^\circ$ com o **plano da placa**. Qual é o fluxo elétrico?`,
+          options: [
+            {
+              label: r`$200 \cdot 0{,}5 \cdot \cos 30^\circ \approx 86{,}6\text{ N}\cdot\text{m}^2/\text{C}$`,
+              feedback: r`Caiu na pegadinha! $30^\circ$ é o ângulo com a **placa**, não com a normal. A normal é perpendicular à placa, então o ângulo com a normal é $90^\circ - 30^\circ = 60^\circ$.`,
+            },
+            {
+              label: r`$200 \cdot 0{,}5 \cdot \cos 60^\circ = 50\text{ N}\cdot\text{m}^2/\text{C}$`,
+              correct: true,
+              feedback: r`Perfeito! Como o campo faz $30^\circ$ com a placa, ele faz $\theta = 90^\circ - 30^\circ = 60^\circ$ com a normal. Assim, $\Phi_E = 200 \cdot 0{,}5 \cdot \cos 60^\circ = 50\text{ N}\cdot\text{m}^2/\text{C}$.`,
+            },
+            {
+              label: r`$200 \cdot 0{,}5 = 100\text{ N}\cdot\text{m}^2/\text{C}$`,
+              feedback: r`Isso seria o fluxo máximo, quando o campo é perpendicular à placa ($\theta = 0^\circ$ com a normal).`,
+            },
+          ],
         },
       ],
     },
@@ -485,25 +822,48 @@ export const f3Gauss: Lesson = {
       title: "Lei de Gauss",
       blocks: [
         {
-          type: "formula",
-          title: "Fluxo e lei de Gauss",
-          text: r`$$\Phi_E=\oint\vec E\cdot d\vec A=\frac{Q_{int}}{\varepsilon_0}$$ Só a carga **dentro** da superfície fechada importa para o fluxo.`,
-        },
-        {
           type: "text",
-          text: r`A lei vale **sempre**, mas só serve para **calcular** $E$ quando há simetria: você precisa escolher uma superfície fechada (a "gaussiana") onde $E$ seja constante e perpendicular a ela. Aí a integral vira $E\cdot A$ e é só isolar $E$.`,
+          text: r`Imagine agora envolver uma região do espaço com uma superfície fechada imaginária (como uma bexiga transparente — que chamamos de **superfície gaussiana**). Toda linha de campo que nasce dentro dela sai para fora (fluxo positivo); toda linha que vem de fora e apenas atravessa a bexiga entra por um lado e sai pelo outro, somando zero no total. Por isso, o fluxo líquido depende **apenas** da carga que está lá dentro.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Simetria esférica** (esferas, cascas, carga pontual): gaussiana esférica, $A=4\pi r^2$.`,
-            r`**Simetria cilíndrica** (fios, cilindros longos): cilindro de raio $r$ e comprimento $L$; só a lateral conta, $A=2\pi rL$. As tampas têm fluxo zero.`,
-            r`**Simetria plana** (planos infinitos): caixinha atravessando o plano; só as duas tampas contam, $A_{\text{total}}=2A$.`,
+          type: "formula",
+          title: "Lei de Gauss",
+          text: r`$$\Phi_E = \oint \vec{E}\cdot d\vec{A} = \frac{Q_{\text{int}}}{\varepsilon_0}$$
+Aqui, $\oint$ indica integral sobre uma superfície **fechada**, $Q_{\text{int}}$ é a soma algébrica das cargas **dentro** da superfície (com sinal!), e $\varepsilon_0 \approx 8{,}85 \times 10^{-12}\text{ C}^2/(\text{N}\cdot\text{m}^2)$ é a permissividade do vácuo.`,
+        },
+        {
+          type: "recipe",
+          title: "Como usar Gauss para calcular o campo E sem sofrer",
+          steps: [
+            r`**Reconheça a simetria:** Gauss vale sempre, mas só isola $E$ facilmente em três simetrias: **esférica**, **cilíndrica** (fios/cilindros longos) ou **plana**.`,
+            r`**Escolha a gaussiana passando pelo ponto desejado:**
+- Simetria esférica $\to$ esfera concêntrica de raio $r$ ($A = 4\pi r^2$).
+- Simetria cilíndrica $\to$ cilindro coaxial de raio $r$ e comprimento $L$: nas tampas $\vec{E} \perp d\vec{A}$ (fluxo $0$), só conta a lateral ($A = 2\pi r L$).
+- Simetria plana $\to$ caixinha (cilindro ou paralelepípedo) atravessando o plano: só contam as duas tampas ($A_{\text{total}} = 2A$).`,
+            r`**Tire $E$ da integral:** onde o campo é paralelo à normal e tem módulo constante, $\oint \vec{E}\cdot d\vec{A}$ vira simplesmente $E \cdot A_{\text{útil}}$.`,
+            r`**Calcule $Q_{\text{int}}$ e isole $E$:** cuidado! $Q_{\text{int}}$ é só a carga **dentro** da gaussiana (se $r < R$ numa esfera maciça, você pega só uma fração da carga total).`,
           ],
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** fluxo zero **não** quer dizer campo zero. Uma superfície sem carga dentro tem fluxo nulo mesmo com cargas fora: as linhas que entram saem. E $Q_{int}$ é só a carga **dentro da gaussiana**, que pode ser uma parte da carga total (esfera maciça com $r<R$).`,
+          type: "compare",
+          title: "Fluxo zero vs. Campo zero",
+          left: {
+            label: "Fluxo Φ = 0 na superfície",
+            tone: "neutral",
+            items: [
+              r`Garante apenas que $Q_{\text{int}} = 0$ (carga líquida interna nula).`,
+              r`Pode existir um campo forte atravessando a superfície!`,
+              r`As linhas externas que entram saem na mesma quantidade.`,
+            ],
+          },
+          right: {
+            label: "Campo E = 0 em toda a superfície",
+            tone: "good",
+            items: [
+              r`Implica automaticamente que $\Phi_E = 0$ e $Q_{\text{int}} = 0$.`,
+              r`Só podemos concluir $E = 0$ quando a **simetria** garante que $E$ tem o mesmo módulo em toda a gaussiana.`,
+            ],
+          },
         },
       ],
     },
@@ -512,23 +872,36 @@ export const f3Gauss: Lesson = {
       title: "Resultados clássicos",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Esfera** carregada (fora): $E=\frac{kQ}{r^2}$, como se a carga estivesse no centro.`,
-            r`**Esfera maciça uniforme** (dentro): $E=\frac{kQr}{R^3}$.`,
-            r`**Casca esférica** (dentro): $E=0$.`,
-            r`**Cilindro/fio** longo: $E=\frac{\lambda}{2\pi\varepsilon_0r}$.`,
-          ],
+          type: "text",
+          text: r`Aplicando o roteiro da Lei de Gauss às simetrias esférica, cilíndrica e plana, obtemos direto os campos mais importantes da eletrostática:`,
         },
         {
-          type: "text",
-          text: r`De onde vem o $\frac{kQr}{R^3}$? Dentro de uma esfera uniforme, a gaussiana de raio $r$ só "pega" a fração $\frac{r^3}{R^3}$ da carga. Então $E\cdot4\pi r^2=\frac{Q}{\varepsilon_0}\frac{r^3}{R^3}$, e o campo cresce **linearmente** de zero no centro até o máximo na superfície.`,
+          type: "formula",
+          title: "Campos clássicos obtidos pela Lei de Gauss",
+          text: r`$$\text{Esfera carregada (fora, }r \ge R\text{): } E = \frac{kQ}{r^2}$$
+$$\text{Esfera maciça isolante uniforme (dentro, }r < R\text{): } E = \frac{kQr}{R^3} = \frac{\rho r}{3\varepsilon_0}$$
+$$\text{Casca esférica uniforme (dentro, }r < R\text{): } E = 0$$
+$$\text{Fio ou cilindro longo (fora): } E = \frac{\lambda}{2\pi\varepsilon_0 r} = \frac{2k\lambda}{r}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que dentro de uma esfera maciça o campo cresce linearmente com r?",
+          text: r`Dentro de uma esfera maciça uniforme de raio $R$, uma gaussiana de raio $r < R$ envolve apenas a fração de volume $\frac{\frac{4}{3}\pi r^3}{\frac{4}{3}\pi R^3} = \frac{r^3}{R^3}$ da carga total $Q$. Na Lei de Gauss, temos $E\cdot 4\pi r^2 = \frac{Q}{\varepsilon_0}\frac{r^3}{R^3}$: o $r^3$ de cima divide pelo $r^2$ da área e sobra $r$! Assim, $E = 0$ bem no centro e cresce em linha reta até o máximo na superfície.`,
         },
         {
           type: "example",
-          statement: r`Esfera maciça isolante de raio $R=10$ cm com $Q=1\,\mu$C uniforme. Campo a $5$ cm e a $20$ cm do centro.`,
-          steps: [r`Dentro: $\frac{kQr}{R^3}=\frac{9\times10^3\cdot0{,}05}{10^{-3}}=4{,}5\times10^5$ N/C.`, r`Fora: $\frac{9\times10^3}{0{,}04}=2{,}25\times10^5$ N/C.`],
-          answer: r`$4{,}5\times10^5$ N/C e $2{,}25\times10^5$ N/C`,
+          title: "Exemplo guiado — Esfera maciça isolante por dentro e por fora",
+          open: true,
+          statement: r`Uma esfera isolante maciça de raio $R = 10\text{ cm}$ tem carga total $Q = +1\,\mu\text{C}$ distribuída uniformemente em seu volume. Calcule o campo elétrico a $r_1 = 5\text{ cm}$ e a $r_2 = 20\text{ cm}$ do centro.`,
+          understand: r`Em $r_1 = 5\text{ cm} < R$, estamos **dentro** da esfera, então só conta a carga envolvida pela gaussiana de raio $5\text{ cm}$. Em $r_2 = 20\text{ cm} > R$, estamos **fora**, e toda a carga $Q$ está dentro da gaussiana.`,
+          steps: [
+            r`**Para $r_1 = 5\text{ cm} = 0{,}05\text{ m}$ (interior):** a fração de carga dentro da gaussiana é $\left(\frac{r_1}{R}\right)^3 = \left(\frac{5}{10}\right)^3 = \frac{1}{8}$, logo $Q_{\text{int}} = \frac{1\,\mu\text{C}}{8} = 0{,}125\,\mu\text{C}$. Aplicando $E \cdot 4\pi r_1^2 = \frac{Q_{\text{int}}}{\varepsilon_0}$, isto é, $E = k\frac{Q_{\text{int}}}{r_1^2}$ (que equivale a $\frac{k Q r_1}{R^3}$): $$E_1 = \frac{9 \times 10^9 \cdot 10^{-6} \cdot 0{,}05}{(0{,}10)^3} = \frac{450}{10^{-3}} = 4{,}5 \times 10^5\text{ N/C}.$$`,
+            r`**Para $r_2 = 20\text{ cm} = 0{,}20\text{ m}$ (exterior):** toda a carga $Q$ fica dentro da gaussiana, então a esfera age como uma carga pontual no centro: $$E_2 = \frac{kQ}{r_2^2} = \frac{9 \times 10^9 \cdot 10^{-6}}{(0{,}20)^2} = \frac{9 \times 10^3}{0{,}04} = 2{,}25 \times 10^5\text{ N/C}.$$`,
+          ],
+          answer: r`$4{,}5 \times 10^5\text{ N/C}$ (em $5\text{ cm}$) e $2{,}25 \times 10^5\text{ N/C}$ (em $20\text{ cm}$)`,
+          pitfalls: [
+            r`Usar a carga total $Q$ dentro da esfera ($r < R$): se $\rho$ é constante, você precisa multiplicar $Q$ por $(r/R)^3$ (ou integrar $\rho$ se a densidade variar com $r$).`,
+          ],
         },
       ],
     },
@@ -538,15 +911,39 @@ export const f3Gauss: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Condutor em equilíbrio:** $E=0$ dentro do material; toda carga em excesso fica na superfície; o campo logo fora é perpendicular e vale $\frac{\sigma}{\varepsilon_0}$. Uma cavidade sem carga dentro de um condutor tem campo nulo (gaiola de Faraday).`,
+          text: r`Em um condutor metálico existem elétrons livres em abundância. Quando dizemos que o condutor está em **equilíbrio eletrostático**, significa que as cargas pararam de se mover. E para que nenhum elétron livre sinta força ($\vec{F} = q\vec{E} = \vec{0}$), é obrigatório que o campo elétrico seja **nulo em todo o interior do material condutor**.`,
         },
         {
-          type: "text",
-          text: r`Por que $E=0$ dentro? Se houvesse campo, os elétrons livres se moveriam, e "equilíbrio" quer dizer que nada se move. Eles se rearranjam até cancelar o campo interno. Daí sai o resto: uma gaussiana dentro do metal tem $E=0$, então não tem carga dentro: a carga vai toda para a superfície.`,
+          type: "list",
+          items: [
+            r`**$E = 0$ dentro do metal:** se houvesse campo interno, os elétrons se moveriam até criar um campo contrário que o cancelasse.`,
+            r`**Toda carga em excesso vai para a superfície:** desenhando uma gaussiana inteira dentro do metal logo abaixo da superfície, como $E=0$ em toda ela, a Lei de Gauss obriga $Q_{\text{int}} = 0$ — não sobra carga líquida no interior.`,
+            r`**Campo logo fora da superfície:** usando uma caixinha gaussiana que atravessa a superfície (uma tampa no metal com $E=0$, outra tampa logo fora no ar), sai $E_{\text{fora}} = \frac{\sigma}{\varepsilon_0}$, perpendicular à superfície.`,
+            r`**Blindagem (Gaiola de Faraday):** uma cavidade vazia (sem carga dentro) cercada por um condutor tem $E = 0$, protegendo o interior contra campos elétricos externos.`,
+          ],
         },
         {
           type: "warning",
-          text: r`Carga $+q$ dentro de uma cavidade de uma casca condutora: a parede **interna** fica com $-q$ (para zerar o campo no metal) e a **externa** recebe o resto. É a pergunta mais cobrada de Gauss com condutores.`,
+          text: r`**A pergunta mais cobrada de Gauss com condutores:** imagine uma carga $+q$ colocada dentro de uma **cavidade** de uma casca condutora (que tem carga líquida total $Q$). Desenhando uma gaussiana que envolve a cavidade passando por dentro do metal, como $E = 0$ no metal, o fluxo é zero e $Q_{\text{int}}$ precisa ser zero! Logo, a parede **interna** da cavidade atrai uma carga induzida de **$-q$**, e a superfície **externa** fica com o restante, **$Q + q$** (conservando a carga total da casca).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma casca condutora esférica inicialmente neutra (carga total zero) possui uma carga pontual de $+3\,\mu\text{C}$ suspensa no centro de sua cavidade interna, sem tocar a casca. Quais são as cargas nas superfícies interna e externa da casca?`,
+          options: [
+            {
+              label: r`Interna: $0$ e externa: $+3\,\mu\text{C}$`,
+              feedback: r`Se a parede interna tivesse carga zero, uma gaussiana dentro do metal envolveria $+3\,\mu\text{C}$, gerando campo dentro do metal — o que viola o equilíbrio eletrostático.`,
+            },
+            {
+              label: r`Interna: $-3\,\mu\text{C}$ e externa: $+3\,\mu\text{C}$`,
+              correct: true,
+              feedback: r`Exato! A parede interna assume $-3\,\mu\text{C}$ para zerar o fluxo numa gaussiana dentro do metal ($+3 - 3 = 0$). Como a casca era neutra, a superfície externa fica com $+3\,\mu\text{C}$.`,
+            },
+            {
+              label: r`Interna: $-3\,\mu\text{C}$ e externa: $0$`,
+              feedback: r`Cuidado com a conservação da carga! A casca é neutra ($q_{\text{int}} + q_{\text{ext}} = 0$), então se $-3\,\mu\text{C}$ vão para dentro, $+3\,\mu\text{C}$ sobram para fora.`,
+            },
+          ],
         },
       ],
     },
@@ -645,20 +1042,76 @@ export const f3Potencial: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Lembre da gravidade: uma bola no alto tem energia potencial $mgh$ e, solta, desce. O potencial elétrico $V$ é a "altura" para cargas: uma carga **positiva** tende a ir do potencial alto para o baixo, como a bola ladeira abaixo. Uma **negativa** faz o contrário: "sobe".`,
+          text: r`Calcular campos elétricos exige somar vetores, decompor ângulos e cuidar de direções. Assim como na mecânica muitas vezes é bem mais simples usar **energia** ($mgh$) em vez de forças, na eletrostática trocamos o vetor $\vec{E}$ por uma grandeza escalar (um simples número em cada ponto): o **potencial elétrico** $V$.`,
+        },
+        {
+          type: "intuition",
+          title: "A ladeira elétrica",
+          text: r`Pense no potencial elétrico $V$ como a **altitude** de um morro (com referência $V = 0$ no infinito). Uma carga **positiva** solta no espaço funciona como uma bola solta na ladeira: ela tende a "descer" espontaneamente do potencial mais alto para o mais baixo. Já uma carga **negativa** faz o contrário: tende a "subir" para potenciais maiores.`,
         },
         {
           type: "formula",
-          title: "Energia e potencial",
-          text: r`$$U=k\frac{q_1q_2}{r},\qquad V=\frac{U}{q_0},\qquad V_{pontual}=k\frac qr$$ Potencial é escalar: some com sinal, sem vetores. Unidade: volt ($1$ V $=1$ J/C).`,
+          title: "Energia potencial elétrica e potencial",
+          text: r`$$U = k\frac{q_1 q_2}{r}, \qquad V = \frac{U}{q_0}, \qquad V_{\text{pontual}} = k\frac{q}{r}$$
+A unidade de potencial no SI é o **volt** ($1\text{ V} = 1\text{ J/C}$). Para várias cargas pontuais, o potencial total é a soma algébrica simples: $V_{\text{total}} = \sum k\frac{q_i}{r_i}$.`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** aqui o **sinal entra** na conta. Em campo e força você usa $|q|$ e decide o sentido pelo desenho; no potencial você usa $q$ **com sinal** e soma números. Carga negativa dá potencial negativo. E é $1/r$, não $1/r^2$.`,
+          type: "compare",
+          title: "Campo elétrico E (vetor) vs. Potencial V (escalar)",
+          left: {
+            label: "Campo elétrico E",
+            tone: "neutral",
+            items: [
+              r`É **vetor**: exige desenho das setas e decomposição em $x$ e $y$.`,
+              r`Na fórmula $E = k|q|/r^2$, você usa o módulo $|q|$ e cai com $1/r^2$.`,
+              r`O sinal da carga só decide o sentido da seta.`,
+            ],
+          },
+          right: {
+            label: "Potencial elétrico V",
+            tone: "good",
+            items: [
+              r`É **escalar**: só soma números, sem ângulos nem componentes.`,
+              r`Na fórmula $V = kq/r$, você usa $q$ **com sinal** e cai com $1/r$.`,
+              r`Carga positiva dá $V > 0$; carga negativa dá $V < 0$.`,
+            ],
+          },
         },
         {
-          type: "text",
-          text: r`Por que potencial é útil? Porque somar números é muito mais fácil que somar vetores. Muitas vezes é melhor calcular $V$ primeiro e depois tirar $E$ dele.`,
+          type: "example",
+          title: "Exemplo guiado 1 — Somando potenciais com sinal",
+          open: true,
+          statement: r`Uma carga $q_1 = +3\text{ nC}$ está na origem $(0,0)$ e outra $q_2 = -3\text{ nC}$ está em $(4,0)\text{ m}$. Calcule o potencial elétrico resultante no ponto $P = (0,3)\text{ m}$.`,
+          understand: r`Como o potencial é escalar, não precisamos achar ângulos nem decompor vetores: basta descobrir a distância de cada carga até $P$ e somar $k\frac{q_1}{r_1} + k\frac{q_2}{r_2}$ mantendo o sinal de cada carga.`,
+          steps: [
+            r`**Calcule as distâncias até $P = (0,3)$:** de $(0,0)$ até $(0,3)$, temos $r_1 = 3\text{ m}$. De $(4,0)$ até $(0,3)$, pelo teorema de Pitágoras: $$r_2 = \sqrt{(0-4)^2 + (3-0)^2} = \sqrt{16 + 9} = 5\text{ m}.$$`,
+            r`**Escreva o potencial de cada carga (com sinal!):** como $q_1 = +3 \times 10^{-9}\text{ C}$ e $q_2 = -3 \times 10^{-9}\text{ C}$, podemos colocar $k \cdot (3 \times 10^{-9}) = 9 \times 10^9 \cdot 3 \times 10^{-9} = 27\text{ V}\cdot\text{m}$ em evidência: $$V = k\frac{q_1}{r_1} + k\frac{q_2}{r_2} = 27\left(\frac{1}{3} - \frac{1}{5}\right).$$`,
+            r`**Finalize a fração:** $$V = 27\left(\frac{5 - 3}{15}\right) = 27 \cdot \frac{2}{15} = \frac{54}{15} = 3{,}6\text{ V}.$$`,
+          ],
+          answer: r`$V = +3{,}6\text{ V}$`,
+          pitfalls: [
+            r`Esquecer o sinal negativo de $q_2$ e somar $\frac{1}{3} + \frac{1}{5}$ em vez de subtrair.`,
+            r`Elevar as distâncias ao quadrado no denominador ($r^2$ é do campo; no potencial é $r$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas cargas de $+q$ e $-q$ estão fixas em $x = -a$ e $x = +a$. No ponto médio $x = 0$, o que podemos afirmar sobre o potencial $V$ e o campo $E$?`,
+          options: [
+            {
+              label: r`$V = 0$ e $E = 0$`,
+              feedback: r`O potencial realmente zera ($k\frac{q}{a} + k\frac{-q}{a} = 0$), mas o campo não: em $x=0$, o campo de $+q$ aponta para $+x$ e o de $-q$ também aponta para $+x$!`,
+            },
+            {
+              label: r`$V = 0$, mas $E \neq 0$`,
+              correct: true,
+              feedback: r`Exato! Como escalares de sinais opostos a mesma distância, os potenciais se anulam ($V = 0$). Já os campos vetoriais apontam ambos da carga positiva para a negativa, somando-se.`,
+            },
+            {
+              label: r`$V \neq 0$ e $E = 0$`,
+              feedback: r`Isso aconteceria se as duas cargas tivessem o **mesmo sinal** ($+q$ e $+q$), onde os campos se cancelam no meio e os potenciais dobram.`,
+            },
+          ],
         },
       ],
     },
@@ -667,17 +1120,34 @@ export const f3Potencial: Lesson = {
       title: "Relação entre E e V",
       blocks: [
         {
-          type: "formula",
-          title: "Relação com o campo",
-          text: r`$$V_B-V_A=-\int_A^B\vec E\cdot d\vec l,\qquad \vec E=-\nabla V,\qquad \text{campo uniforme: }\Delta V=-Ed$$ O campo aponta para onde $V$ diminui e é perpendicular às equipotenciais.`,
+          type: "text",
+          text: r`Se o potencial $V$ é a "altitude" do relevo elétrico, o campo elétrico $\vec{E}$ é a **inclinação** (declive) da ladeira: ele aponta exatamente na direção em que $V$ diminui mais depressa e é sempre perpendicular às **superfícies equipotenciais** (as "curvas de nível" onde $V$ é constante).`,
         },
         {
-          type: "text",
-          text: r`Leitura prática: andando **a favor** do campo, o potencial **cai**. O campo é a "inclinação da ladeira": onde $V$ varia rápido com a posição, o campo é forte. Por isso a unidade de campo também é V/m.`,
+          type: "formula",
+          title: "Ligação matemática entre campo e potencial",
+          text: r`$$V_B - V_A = -\int_A^B \vec{E}\cdot d\vec{l}, \qquad \vec{E} = -\nabla V = -\left(\frac{\partial V}{\partial x}\hat{i} + \frac{\partial V}{\partial y}\hat{j} + \frac{\partial V}{\partial z}\hat{k}\right)$$
+No caso especial de um **campo uniforme**, a relação fica bem simples: andando uma distância $d$ **a favor** do campo, $\Delta V = -E\,d$ (ou $|\Delta V| = E\,d$). Por isso, $1\text{ N/C} = 1\text{ V/m}$.`,
         },
         {
           type: "warning",
-          text: r`Campo zero **não** significa potencial zero, e vice-versa. No centro de um anel carregado, $E=0$ mas $V=\frac{kQ}{R}\neq0$. No meio de um dipolo, $V=0$ mas $E\neq0$. Um fala da inclinação, o outro da altura.`,
+          text: r`Campo zero **não** implica potencial zero, e potencial zero **não** implica campo zero! O potencial é a altura e o campo é a inclinação: no centro de um anel carregado, o "fundo do vale" é plano ($E=0$), mas fica elevado ($V = kQ/R \neq 0$). Já no meio de um dipolo $+q/-q$, o terreno cruza a altitude zero ($V=0$) descendo uma rampa bem inclinada ($E \neq 0$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Obtendo o campo a partir de V(x,y)",
+          open: true,
+          statement: r`Em certa região do espaço, o potencial elétrico (em volts) varia com as coordenadas (em metros) segundo $V(x,y) = 3x^2 - 2y$. Determine o vetor campo elétrico $\vec{E}$ no ponto $(1, 1)$.`,
+          understand: r`Como sabemos $V(x,y)$, não precisamos integrar nada: basta derivar $V$ parcialmente em relação a $x$ e a $y$ e trocar os sinais ($\vec{E} = -\nabla V$).`,
+          steps: [
+            r`**Calcule as derivadas parciais:** tratando $y$ como constante para derivar em $x$, e $x$ como constante para derivar em $y$: $$\frac{\partial V}{\partial x} = 6x, \qquad \frac{\partial V}{\partial y} = -2.$$`,
+            r`**Aplique o sinal negativo de $\vec{E} = -\nabla V$:** $$E_x = -\frac{\partial V}{\partial x} = -6x, \qquad E_y = -\frac{\partial V}{\partial y} = -(-2) = +2.$$`,
+            r`**Substitua o ponto $(x,y) = (1,1)$:** $$E_x = -6(1) = -6\text{ V/m}, \qquad E_y = +2\text{ V/m}.$$`,
+          ],
+          answer: r`$\vec{E} = (-6\hat{i} + 2\hat{j})\text{ V/m}$`,
+          pitfalls: [
+            r`Esquecer o sinal de menos de $\vec{E} = -\nabla V$: o campo aponta para onde o potencial **cai**, nunca para onde sobe.`,
+          ],
         },
       ],
     },
@@ -687,17 +1157,42 @@ export const f3Potencial: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um condutor em equilíbrio é **equipotencial**. Energia ganha por uma carga acelerada: $\Delta K=-q\Delta V$. Um elétron-volt: $1$ eV $=1{,}6\times10^{-19}$ J.`,
+          text: r`Quando uma carga $q$ se move livremente apenas sob ação do campo elétrico de um ponto $A$ para um ponto $B$, a energia mecânica se conserva ($\Delta K + \Delta U = 0$): logo, $\Delta K = -q\,\Delta V = q(V_A - V_B)$. Em física atômica, é comum medir energia em **elétron-volts** ($1\text{ eV} = 1{,}6 \times 10^{-19}\text{ J}$): um elétron ou próton acelerado por $1\text{ V}$ ganha exatamente $1\text{ eV}$ de energia cinética.`,
         },
         {
-          type: "text",
-          text: r`Para **montar** um sistema de várias cargas trazidas do infinito, a energia é a soma de $\frac{kq_iq_j}{r_{ij}}$ sobre **cada par**, contado uma vez só. Três cargas: três pares. Quatro: seis pares.`,
+          type: "list",
+          items: [
+            r`**Condutor em equilíbrio é equipotencial:** como $\vec{E} = \vec{0}$ dentro do condutor e perpendicular à superfície, caminhar entre dois pontos quaisquer dele dá $\Delta V = -\int \vec{E}\cdot d\vec{l} = 0$. Toda a superfície e todo o interior estão ao **mesmo potencial** ($V = kQ/R$ numa esfera condutora).`,
+            r`**Esferas condutoras ligadas por fio:** viram um único condutor em equilíbrio, logo ficam com o **mesmo potencial** ($k\frac{q_1}{R_1} = k\frac{q_2}{R_2}$). A esfera menor recebe menos carga, mas fica com densidade superficial $\sigma = \frac{q}{4\pi R^2} \propto \frac{1}{R}$ **maior** — é o **poder das pontas** (para-raios).`,
+          ],
         },
         {
-          type: "example",
-          statement: r`$+3$ nC em $(0,0)$ e $-3$ nC em $(4,0)$ m. Potencial em $(0,3)$ m.`,
-          steps: [r`Distâncias: $3$ m e $5$ m.`, r`$V=9\times10^9\cdot3\times10^{-9}\left(\frac13-\frac15\right)=27\cdot\frac{2}{15}$.`],
-          answer: r`$3{,}6$ V`,
+          type: "recipe",
+          title: "Como calcular a energia de montagem de um sistema de cargas",
+          steps: [
+            r`Conte **todos os pares distintos** $(i,j)$ sem repetir nenhum ($3$ cargas $\to 3$ pares; $4$ cargas $\to 6$ pares).`,
+            r`Para cada par, calcule $U_{ij} = k\frac{q_i q_j}{r_{ij}}$ usando os valores de $q_i$ e $q_j$ **com sinal**.`,
+            r`Some todos os pares: esse total é o trabalho necessário para trazer as cargas do infinito até suas posições.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um próton ($q = +e$) é solto do repouso em um ponto onde o potencial é $V_A = 100\text{ V}$ e move-se espontaneamente até outro ponto com $V_B = 40\text{ V}$. Quanto ele ganha de energia cinética?`,
+          options: [
+            {
+              label: r`$60\text{ eV}$`,
+              correct: true,
+              feedback: r`Isso mesmo! Como é positivo, o próton vai espontaneamente do potencial maior ($100\text{ V}$) para o menor ($40\text{ V}$), atravessando $|\Delta V| = 60\text{ V}$. Como sua carga é $1\,e$, o ganho de energia cinética é $\Delta K = 60\text{ eV}$.`,
+            },
+            {
+              label: r`$140\text{ eV}$`,
+              feedback: r`O que importa na energia ganha é a **diferença** de potencial $\Delta V = V_B - V_A = -60\text{ V}$, e não a soma $100 + 40$.`,
+            },
+            {
+              label: r`Não se move, pois cargas positivas vão para potenciais maiores`,
+              feedback: r`É o oposto: cargas **positivas** descem a ladeira (vão para $V$ menor), enquanto cargas **negativas** sobem para $V$ maior.`,
+            },
+          ],
         },
       ],
     },
@@ -792,16 +1287,22 @@ export const f3Capacitores: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um capacitor são dois condutores separados (por ar ou isolante) que guardam cargas $+Q$ e $-Q$. Quanto mais carga você põe, maior a tensão entre eles, sempre na mesma proporção. Essa proporção é a **capacitância**: quanta carga cabe por volt. Ela depende **só da geometria** (e do material entre as placas), não de $Q$ nem de $V$.`,
+          text: r`Um **capacitor** é um dispositivo formado por dois condutores próximos (separados por ar ou por um isolante) projetado para armazenar carga elétrica e energia. Ao ligá-lo a uma bateria de tensão $V$, uma placa acumula $+Q$ e a outra $-Q$. Quanto maior a tensão aplicada, maior a carga acumulada — e a razão entre as duas é sempre constante: essa constante chama-se **capacitância** $C$.`,
+        },
+        {
+          type: "intuition",
+          title: "Analogia do reservatório de água",
+          text: r`Imagine encher um tanque cilíndrico: $Q$ é a quantidade de água, $V$ é a altura que a água atinge e $C$ é a **área da base** do tanque. Se você despejar o dobro de água ($2Q$), o nível dobra ($2V$), mas a área da base do tanque ($C$) continua exatamente a mesma! A capacitância depende **só da geometria** das placas e do material entre elas, nunca de $Q$ ou $V$.`,
         },
         {
           type: "formula",
-          title: "Capacitância",
-          text: r`$$C=\frac QV,\qquad C_{placas}=\frac{\varepsilon_0A}{d},\qquad C_{esfera}=4\pi\varepsilon_0R$$ Unidade: farad ($1$ F $=1$ C/V).`,
+          title: "Definição de capacitância e geometrias básicas",
+          text: r`$$C = \frac{Q}{V}, \qquad C_{\text{placas}} = \frac{\varepsilon_0 A}{d}, \qquad C_{\text{esfera}} = 4\pi\varepsilon_0 R$$
+No SI, mede-se em **farads** ($1\text{ F} = 1\text{ C/V}$). Como $1\text{ F}$ é uma capacitância enorme, circuitos reais usam $\mu\text{F}$ ($10^{-6}\text{ F}$), $\text{nF}$ ($10^{-9}\text{ F}$) e $\text{pF}$ ($10^{-12}\text{ F}$).`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "dobrei a tensão, a capacitância dobrou?" Não: dobra a **carga**. $C$ só muda se você mexer em $A$, $d$ ou no dielétrico. E $1$ F é enorme: na prática aparecem $\mu$F, nF e pF.`,
+          text: r`**Pegadinha clássica:** "se eu dobrar a tensão $V$ aplicada ao capacitor, o que acontece com $C$?" **Nada!** Dobrar $V$ faz dobrar $Q$, mantendo $C = Q/V$ inalterado. Você só muda $C$ alterando a área $A$, a distância $d$ ou o material dielétrico entre as placas.`,
         },
       ],
     },
@@ -810,17 +1311,70 @@ export const f3Capacitores: Lesson = {
       title: "Associações",
       blocks: [
         {
-          type: "formula",
-          title: "Associações",
-          text: r`$$\text{paralelo: }C_{eq}=C_1+C_2,\qquad \text{série: }\frac1{C_{eq}}=\frac1{C_1}+\frac1{C_2}$$ Em paralelo, mesma tensão; em série, mesma carga.`,
-        },
-        {
-          type: "warning",
-          text: r`É o **contrário** dos resistores! Capacitor em paralelo soma direto (é como aumentar a área das placas); em série, soma os inversos (é como aumentar a distância). Para dois em série: $C_{eq}=\frac{C_1C_2}{C_1+C_2}$.`,
-        },
-        {
           type: "text",
-          text: r`Em série, todos têm a **mesma carga** $Q$, e a tensão se divide **ao contrário** da capacitância: o menor capacitor fica com a maior tensão ($V_i=Q/C_i$).`,
+          text: r`Em circuitos, frequentemente combinamos vários capacitores para atingir a capacitância ou a tensão máxima desejada. As regras para **paralelo** e **série** funcionam exatamente ao contrário das regras de resistores.`,
+        },
+        {
+          type: "formula",
+          title: "Associações em paralelo e em série",
+          text: r`$$\text{Paralelo: } C_{\text{eq}} = C_1 + C_2 + \cdots, \qquad \text{Série: } \frac{1}{C_{\text{eq}}} = \frac{1}{C_1} + \frac{1}{C_2} + \cdots$$
+Para apenas dois capacitores em série, vale o atalho produto sobre soma: $C_{\text{eq}} = \dfrac{C_1 C_2}{C_1 + C_2}$.`,
+        },
+        {
+          type: "compare",
+          title: "Capacitores em Paralelo vs. Série",
+          left: {
+            label: "Paralelo (ligados aos mesmos dois nós)",
+            tone: "good",
+            items: [
+              r`**Mesma tensão $V$** em todos os capacitores.`,
+              r`A carga total se soma: $Q_{\text{total}} = Q_1 + Q_2$.`,
+              r`$C_{\text{eq}}$ **aumenta** (é como somar as áreas das placas).`,
+            ],
+          },
+          right: {
+            label: "Série (um atrás do outro, sem ramificação)",
+            tone: "neutral",
+            items: [
+              r`**Mesma carga $Q$** em todos (por indução entre placas internas).`,
+              r`A tensão se divide: $V_{\text{total}} = V_1 + V_2$.`,
+              r`$C_{\text{eq}}$ é **menor** que o menor capacitor (como aumentar $d$).`,
+              r`O **menor** capacitor fica com a **maior** tensão ($V_i = Q/C_i$).`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Divisão de carga e tensão em série",
+          open: true,
+          statement: r`Dois capacitores de $C_1 = 3\,\mu\text{F}$ e $C_2 = 6\,\mu\text{F}$ são ligados em série a uma bateria de $12\text{ V}$. Determine a capacitância equivalente, a carga em cada capacitor e a tensão em cada um.`,
+          understand: r`Em série, calculamos primeiro $C_{\text{eq}}$ pelo inverso da soma, depois achamos a carga $Q$ que sai da bateria (que será a mesma nos dois capacitores) e, por fim, usamos $V_i = Q/C_i$.`,
+          steps: [
+            r`**Capacitância equivalente em série:** usando o atalho produto/soma: $$C_{\text{eq}} = \frac{C_1 C_2}{C_1 + C_2} = \frac{3 \cdot 6}{3 + 6} = \frac{18}{9} = 2\,\mu\text{F}.$$`,
+            r`**Carga armazenada em cada capacitor:** a carga total puxada da bateria é $Q = C_{\text{eq}} V = 2\,\mu\text{F} \cdot 12\text{ V} = 24\,\mu\text{C}$. Como estão em série, ambos ficam com $Q_1 = Q_2 = 24\,\mu\text{C}$.`,
+            r`**Tensão em cada capacitor:** $$V_1 = \frac{Q}{C_1} = \frac{24\,\mu\text{C}}{3\,\mu\text{F}} = 8\text{ V}, \qquad V_2 = \frac{Q}{C_2} = \frac{24\,\mu\text{C}}{6\,\mu\text{F}} = 4\text{ V}.$$`,
+          ],
+          answer: r`$C_{\text{eq}} = 2\,\mu\text{F}$; $Q = 24\,\mu\text{C}$ em cada; $V_1 = 8\text{ V}$ e $V_2 = 4\text{ V}$`,
+          takeaway: r`Conferência rápida: $V_1 + V_2 = 8 + 4 = 12\text{ V}$, e o menor capacitor ($3\,\mu\text{F}$) realmente ficou com a maior tensão!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois capacitores, $C_1 = 2\,\mu\text{F}$ e $C_2 = 10\,\mu\text{F}$, são ligados **em série** a uma fonte de $12\text{ V}$. Qual deles terá maior diferença de potencial entre as placas?`,
+          options: [
+            {
+              label: r`$C_1$ ($2\,\mu\text{F}$), porque em série a carga $Q$ é a mesma e $V = Q/C$`,
+              correct: true,
+              feedback: r`Isso! Com a mesma carga $Q$, quem tem menor capacitância precisa de mais tensão ($V_1 = Q/C_1$) para segurar essa mesma carga.`,
+            },
+            {
+              label: r`$C_2$ ($10\,\mu\text{F}$), porque tem maior capacitância`,
+              feedback: r`Maior capacitância significa que ele guarda a mesma carga gastando **menos** tensão. Em série, a divisão de tensão é inversamente proporcional a $C$.`,
+            },
+            {
+              label: r`Os dois ficam com $12\text{ V}$`,
+              feedback: r`Ficar com a mesma tensão da fonte acontece na ligação em **paralelo**, não em série.`,
+            },
+          ],
         },
       ],
     },
@@ -829,19 +1383,68 @@ export const f3Capacitores: Lesson = {
       title: "Energia e dielétricos",
       blocks: [
         {
-          type: "formula",
-          title: "Energia e dielétrico",
-          text: r`$$U=\frac12CV^2=\frac{Q^2}{2C},\qquad u=\frac12\varepsilon_0E^2,\qquad C=\kappa C_0$$ O dielétrico de constante $\kappa$ multiplica a capacitância.`,
+          type: "text",
+          text: r`Enquanto carregamos um capacitor, a tensão começa em zero e sobe linearmente até $V$, por isso o trabalho médio por unidade de carga é $\frac{1}{2}V$, e a energia armazenada vale $U = \frac{1}{2}QV$. Essa energia fica guardada no próprio **campo elétrico** entre as placas. Além disso, preencher o espaço entre as placas com um material isolante (**dielétrico** de constante $\kappa > 1$) polariza o material, reduz o campo interno e aumenta a capacitância para $C = \kappa C_0$.`,
         },
         {
-          type: "text",
-          text: r`**Ligado ou desligado da bateria?** Essa é a pergunta que decide tudo. **Ligado:** $V$ fica fixo (a bateria garante); use $U=\frac12CV^2$. **Desligado:** $Q$ fica fixo (não tem para onde ir); use $U=\frac{Q^2}{2C}$. Escolher a fórmula com a grandeza que **não muda** evita erro de sinal.`,
+          type: "formula",
+          title: "Energia armazenada, densidade de energia e dielétrico",
+          text: r`$$U = \frac{1}{2}QV = \frac{1}{2}CV^2 = \frac{Q^2}{2C}, \qquad u = \frac{1}{2}\varepsilon_0 E^2\ \text{(no vácuo)}, \qquad C = \kappa C_0$$
+As três formas de $U$ são equivalentes (trocando $Q = CV$), mas escolher a certa evita erros quando mexemos nas placas ou inserimos um dielétrico.`,
+        },
+        {
+          type: "compare",
+          title: "O teste decisivo: ligado ou desligado da bateria?",
+          left: {
+            label: "Ligado à bateria (V constante)",
+            tone: "good",
+            items: [
+              r`A bateria mantém $V$ fixo nos terminais.`,
+              r`Use $U = \frac{1}{2}CV^2$ (pois $V$ não muda!).`,
+              r`Se inserir dielétrico ($C \to \kappa C_0$), entram mais cargas ($Q$ sobe) e $U$ **aumenta** $\kappa$ vezes.`,
+            ],
+          },
+          right: {
+            label: "Desligado da bateria (Q constante)",
+            tone: "neutral",
+            items: [
+              r`A carga $Q$ fica presa nas placas sem ter para onde ir.`,
+              r`Use $U = \frac{Q^2}{2C}$ (pois $Q$ não muda!).`,
+              r`Se inserir dielétrico ($C \to \kappa C_0$), $V = Q/C$ cai e $U$ **diminui** $\kappa$ vezes.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Placas de $0{,}01$ m² a $1$ mm, ligadas a $100$ V. Capacitância, carga e energia.`,
-          steps: [r`$C=\frac{8{,}85\times10^{-12}\cdot0{,}01}{10^{-3}}=88{,}5$ pF.`, r`$Q=8{,}85$ nC; $U=\frac12\cdot88{,}5\times10^{-12}\cdot10^4$.`],
-          answer: r`$C=88{,}5$ pF, $Q=8{,}85$ nC, $U\approx0{,}44\,\mu$J`,
+          title: "Exemplo guiado 2 — Capacitor de placas paralelas completo",
+          open: true,
+          statement: r`Um capacitor de placas paralelas a vácuo tem área $A = 0{,}01\text{ m}^2$ e separação $d = 1\text{ mm}$, e é conectado a uma bateria de $100\text{ V}$. Calcule sua capacitância, a carga armazenada e a energia acumulada.`,
+          understand: r`Convertemos $d = 1\text{ mm} = 10^{-3}\text{ m}$, usamos a fórmula geométrica $C = \varepsilon_0 A/d$ e depois $Q = CV$ e $U = \frac{1}{2}CV^2$.`,
+          steps: [
+            r`**Calcule a capacitância:** usando $\varepsilon_0 = 8{,}85 \times 10^{-12}\text{ C}^2/(\text{N}\cdot\text{m}^2)$: $$C = \frac{8{,}85 \times 10^{-12} \cdot 0{,}01}{10^{-3}} = 8{,}85 \times 10^{-12} \cdot 10^1 = 88{,}5 \times 10^{-12}\text{ F} = 88{,}5\text{ pF}.$$`,
+            r`**Calcule a carga armazenada:** $$Q = C\,V = 88{,}5 \times 10^{-12}\text{ F} \cdot 100\text{ V} = 8{,}85 \times 10^{-9}\text{ C} = 8{,}85\text{ nC}.$$`,
+            r`**Calcule a energia armazenada:** $$U = \frac{1}{2}CV^2 = \frac{1}{2} \cdot 88{,}5 \times 10^{-12} \cdot (100)^2 = 44{,}25 \times 10^{-12} \cdot 10^4 \approx 0{,}44 \times 10^{-6}\text{ J} = 0{,}44\,\mu\text{J}.$$`,
+          ],
+          answer: r`$C = 88{,}5\text{ pF}$, $Q = 8{,}85\text{ nC}$ e $U \approx 0{,}44\,\mu\text{J}$`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um capacitor é carregado por uma bateria, depois **desligado** dela, e só então inserimos um dielétrico de constante $\kappa = 3$ entre suas placas. O que acontece com $Q$, $V$ e $U$?`,
+          options: [
+            {
+              label: r`$V$ permanece igual, enquanto $Q$ e $U$ triplicam`,
+              feedback: r`Isso aconteceria se o capacitor continuasse **ligado** à bateria! Desligado, as cargas não têm como entrar nem sair, então $Q$ é que fica constante.`,
+            },
+            {
+              label: r`$Q$ permanece igual, enquanto $V$ e $U$ caem para $1/3$ do valor inicial`,
+              correct: true,
+              feedback: r`Perfeito! Desligado $\Rightarrow Q$ constante. Como $C$ triplica ($3C_0$), temos $V = Q/C \to V_0/3$ e $U = Q^2/(2C) \to U_0/3$ (o dielétrico é puxado para dentro, realizando trabalho).`,
+            },
+            {
+              label: r`$Q$ permanece igual, $V$ cai para $1/3$ e $U$ triplica`,
+              feedback: r`Olhe para $U = \frac{Q^2}{2C}$: como $Q$ é fixo e $C$ está no **denominador**, triplicar $C$ divide a energia por $3$!`,
+            },
+          ],
         },
       ],
     },
@@ -938,20 +1541,34 @@ export const f3Corrente: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Imagine que você fica parado olhando uma seção do fio e conta quanta carga passa por segundo. Isso é a **corrente**. $1$ A quer dizer $1$ C por segundo, ou seja, uns $6\times10^{18}$ elétrons atravessando a seção a cada segundo.`,
+          text: r`Até aqui estudamos cargas paradas (eletrostática). Agora vamos colocá-las em movimento ao longo de um fio condutor: quando você aplica uma diferença de potencial nas pontas de um metal, o campo elétrico interno empurra os elétrons livres. A **corrente elétrica** $i$ mede exatamente a taxa com que a carga elétrica atravessa uma seção reta do fio a cada segundo.`,
         },
         {
           type: "formula",
-          title: "Corrente e deriva",
-          text: r`$$i=\frac{dq}{dt},\qquad J=\frac iA=nqv_d$$ $n$ é o número de portadores por volume e $v_d$ a velocidade de deriva. Unidade: ampère ($1$ A $=1$ C/s).`,
+          title: "Corrente elétrica e densidade de corrente",
+          text: r`$$i = \frac{dq}{dt}, \qquad i_{\text{const}} = \frac{\Delta q}{\Delta t}, \qquad J = \frac{i}{A} = n\,|q|\,v_d$$
+A unidade de corrente no SI é o **ampère** ($1\text{ A} = 1\text{ C/s}$): uma corrente de $1\text{ A}$ significa cerca de $6{,}25 \times 10^{18}$ elétrons passando por segundo. Já $J$ (em $\text{A/m}^2$) é a **densidade de corrente** (corrente por unidade de área $A$), $n$ é a concentração de portadores por volume ($\text{m}^{-3}$) e $v_d$ é a **velocidade de deriva**.`,
         },
         {
           type: "list",
           items: [
-            r`Corrente constante: $q=it$. Corrente variando: $q=\int i\,dt$ (área sob o gráfico $i\times t$).`,
-            r`**Densidade de corrente** $J$: corrente por área. Mesma corrente num fio mais fino ⟹ $J$ maior.`,
-            r`Bateria em "Ah" (ampère-hora) mede **carga**, não corrente: $1$ Ah $=3600$ C.`,
+            r`**Corrente constante vs. variável:** se $i$ é constante, $q = i\,\Delta t$. Se $i(t)$ varia no tempo, $q = \int_{t_1}^{t_2} i(t)\,dt$ (numericamente igual à área sob o gráfico $i \times t$).`,
+            r`**Ampère-hora (Ah):** baterias de celular ou carro vêm especificadas em $\text{mAh}$ ou $\text{Ah}$. Isso mede **carga elétrica** (e não corrente!), pois $1\text{ Ah} = 1\text{ A} \cdot 3600\text{ s} = 3600\text{ C}$.`,
+            r`**Conservação da carga:** em regime estacionário num fio sem ramificações, a carga não se acumula em lugar nenhum — logo a corrente $i$ é exatamente a mesma em toda seção do fio.`,
           ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Carga transportada por corrente variável",
+          open: true,
+          statement: r`A corrente elétrica em um fio varia com o tempo segundo $i(t) = 6t^2 + 2$ (com $i$ em ampères e $t$ em segundos). Quanta carga atravessa uma seção reta do fio entre $t = 0$ e $t = 2\text{ s}$?`,
+          understand: r`Como a corrente não é constante, não podemos fazer simplesmente $i\cdot\Delta t$. Precisamos integrar $i(t)$ no intervalo de tempo pedido.`,
+          steps: [
+            r`**Monte a integral a partir de $i = dq/dt$:** $$q = \int_0^2 i(t)\,dt = \int_0^2 (6t^2 + 2)\,dt.$$`,
+            r`**Calcule a primitiva e aplique os limites:** $$q = \left[6\frac{t^3}{3} + 2t\right]_0^2 = \left[2t^3 + 2t\right]_0^2 = (2\cdot 2^3 + 2\cdot 2) - 0 = 16 + 4 = 20\text{ C}.$$`,
+          ],
+          answer: r`$20\text{ C}$`,
+          takeaway: r`Dada $q(t)$, **derive** para achar $i(t)$. Dada $i(t)$, **integre** para achar $q$.`,
         },
       ],
     },
@@ -961,21 +1578,67 @@ export const f3Corrente: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O **sentido convencional** da corrente é o de movimento das cargas positivas; nos metais, os elétrons andam ao contrário. A velocidade de deriva é minúscula (frações de mm/s), mas o sinal elétrico se propaga perto da velocidade da luz: os elétrons em todo o fio começam a se mover quase juntos.`,
+          text: r`Por convenção histórica, adotamos como **sentido convencional** da corrente o sentido em que se moveriam **cargas positivas** (do potencial maior para o menor). Nos fios metálicos, quem realmente anda são os elétrons (negativos), que se deslocam no sentido **oposto** ao convencional — e com uma velocidade média surpreendentemente baixa, da ordem de décimos de milímetro por segundo!`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** "se o elétron anda a $0{,}1$ mm/s, por que a luz acende na hora?" Porque o fio já está **cheio** de elétrons. Ligar o interruptor é como abrir uma mangueira já cheia de água: a água sai na hora na ponta, mesmo que cada gota ande devagar. O que corre rápido é o campo elétrico, não os elétrons.`,
+          type: "intuition",
+          title: "Por que a lâmpada acende na hora se o elétron anda tão devagar?",
+          text: r`Pense em uma mangueira já **totalmente cheia de água**: quando você abre a torneira, a água sai na outra ponta no mesmo instante, mesmo que cada gotinha dentro da mangueira caminhe devagar. No fio é igual: ele já está lotado de elétrons livres. Ao fechar o interruptor, o **campo elétrico** se propaga pelo fio quase à velocidade da luz e empurra todos os elétrons do circuito ao mesmo tempo.`,
+        },
+        {
+          type: "compare",
+          title: "Fio grosso vs. Fio fino ligados em série",
+          left: {
+            label: "O que fica IGUAL",
+            tone: "good",
+            items: [
+              r`A **corrente elétrica $i$** é exatamente a mesma nos dois trechos.`,
+              r`Toda carga que entra no trecho grosso precisa sair pelo trecho fino.`,
+            ],
+          },
+          right: {
+            label: "O que MUDA com a área A",
+            tone: "neutral",
+            items: [
+              r`A **densidade de corrente $J = i/A$** é maior no trecho fino.`,
+              r`A **velocidade de deriva $v_d = \frac{i}{n\,|q|\,A}$** é maior no trecho fino (os elétrons aceleram no estreitamento, como água no bico da mangueira).`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Fio de cobre de $1$ mm² com $2$ A ($n=8{,}5\times10^{28}$ m⁻³). Velocidade de deriva?`,
-          steps: [r`$v_d=\frac{i}{nqA}=\frac{2}{8{,}5\times10^{28}\cdot1{,}6\times10^{-19}\cdot10^{-6}}$.`],
-          answer: r`$\approx1{,}5\times10^{-4}$ m/s ($0{,}15$ mm/s)`,
+          title: "Exemplo guiado 2 — Calculando a velocidade de deriva no cobre",
+          open: true,
+          statement: r`Um fio de cobre de área transversal $A = 1\text{ mm}^2$ conduz uma corrente constante de $2\text{ A}$. Sabendo que a densidade de elétrons livres do cobre é $n = 8{,}5 \times 10^{28}\text{ m}^{-3}$, calcule a velocidade de deriva $v_d$ dos elétrons.`,
+          understand: r`Isolamos $v_d$ na relação $i = n\,e\,A\,v_d$. O único cuidado crítico é converter $1\text{ mm}^2$ para $\text{m}^2$ antes de jogar na conta.`,
+          steps: [
+            r`**Converta a área para o SI:** como $1\text{ mm} = 10^{-3}\text{ m}$, temos $A = 1\text{ mm}^2 = (10^{-3}\text{ m})^2 = 10^{-6}\text{ m}^2$.`,
+            r`**Isole $v_d$:** $$v_d = \frac{i}{n\,e\,A} = \frac{2}{8{,}5 \times 10^{28} \cdot 1{,}6 \times 10^{-19} \cdot 10^{-6}}.$$`,
+            r`**Agrupe os números e as potências de $10$:** no denominador, $8{,}5 \cdot 1{,}6 = 13{,}6$ e $10^{28 - 19 - 6} = 10^3$: $$v_d = \frac{2}{13{,}6 \times 10^3} \approx 0{,}147 \times 10^{-3}\text{ m/s} \approx 1{,}5 \times 10^{-4}\text{ m/s}.$$`,
+          ],
+          answer: r`$v_d \approx 1{,}5 \times 10^{-4}\text{ m/s}$ ($0{,}15\text{ mm/s}$)`,
+          pitfalls: [
+            r`Converter $1\text{ mm}^2$ como $10^{-3}\text{ m}^2$ em vez de $10^{-6}\text{ m}^2$ (erro de um fator $1000$!).`,
+          ],
         },
         {
-          type: "text",
-          text: r`Em regime estacionário, a **mesma corrente** passa por todas as seções do fio, fino ou grosso (a carga não se acumula no caminho). O que muda com a área é $J$ e $v_d$: no trecho fino, os elétrons andam mais rápido, como a água num estreitamento.`,
+          type: "checkpoint",
+          question: r`Um fio cilíndrico conduz uma corrente $i$ constante e se estreita até ficar com a **metade do diâmetro** original. O que acontece com a velocidade de deriva $v_d$ no trecho mais fino?`,
+          options: [
+            {
+              label: r`Dobra ($2v_d$)` ,
+              feedback: r`Atenção! A área da seção circular é $A = \frac{\pi d^2}{4}$: se o diâmetro cai à metade, a área cai para **$1/4$**, não para metade.`,
+            },
+            {
+              label: r`Quadruplica ($4v_d$)`,
+              correct: true,
+              feedback: r`Perfeito! Como a corrente $i$ se mantém e $A \propto d^2$ cai para $1/4$, temos $v_d = \frac{i}{n\,e\,A}$ aumentando $4$ vezes.`,
+            },
+            {
+              label: r`Permanece igual, pois a corrente é a mesma`,
+              feedback: r`A corrente $i$ é a mesma, mas ela precisa passar por uma área $4$ vezes menor — logo os elétrons precisam derivar $4$ vezes mais rápido.`,
+            },
+          ],
         },
       ],
     },
@@ -1071,24 +1734,63 @@ export const f3ResistenciaOhm: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A tensão é o "empurrão" e a resistência é a "dificuldade" de passar. Para o mesmo empurrão, mais resistência dá menos corrente. A **resistência** $R$ é do objeto (depende do tamanho e da forma); a **resistividade** $\rho$ é do **material** (cobre conduz bem, borracha não).`,
+          text: r`Para manter uma corrente $i$ passando por um condutor, é preciso aplicar uma tensão $V$ entre suas pontas, porque os elétrons colidem o tempo todo com os átomos do material. A **resistência elétrica** $R$ mede o quanto o componente dificulta a passagem de corrente; já a **resistividade** $\rho$ é uma propriedade intrínseca do **material** (o cobre tem $\rho$ baixíssima; a borracha, altíssima).`,
         },
         {
           type: "formula",
-          title: "Lei de Ohm e resistividade",
-          text: r`$$V=Ri,\qquad R=\rho\frac LA,\qquad \vec J=\sigma\vec E,\qquad \rho(T)=\rho_0[1+\alpha(T-T_0)]$$ Cobre: $\rho\approx1{,}7\times10^{-8}$ Ω·m. Componentes ôhmicos têm $R$ constante.`,
+          title: "Lei de Ohm e Segunda Lei de Ohm (resistividade)",
+          text: r`$$V = R\,i, \qquad R = \rho\frac{L}{A}, \qquad \vec{J} = \sigma\vec{E}\quad \left(\sigma = \frac{1}{\rho}\right)$$
+Aqui, $R$ é medida em **ohms** ($\Omega$), $L$ é o comprimento do fio (em $\text{m}$), $A$ é a área da seção reta (em $\text{m}^2$) e $\rho$ é a resistividade (em $\Omega\cdot\text{m}$; para o cobre a $20\,^\circ\text{C}$, $\rho \approx 1{,}7 \times 10^{-8}\ \Omega\cdot\text{m}$).`,
         },
         {
-          type: "list",
-          items: [
-            r`Fio mais **comprido** ⟹ mais resistência ($R\propto L$): caminho maior.`,
-            r`Fio mais **grosso** ⟹ menos resistência ($R\propto1/A$): mais "pistas" para a corrente.`,
-            r`Área de fio circular: $A=\frac{\pi d^2}{4}$. Diâmetro dobra ⟹ área $\times4$ ⟹ $R\div4$.`,
-          ],
+          type: "intuition",
+          title: "Por que R cresce com L e cai com A?",
+          text: r`Pense em um corredor cheio de gente: quanto mais **comprido** o corredor ($L$ maior), mais obstáculos você enfrenta — por isso $R \propto L$. Quanto mais **largo** o corredor ($A$ maior), mais faixas livres existem para passar — por isso $R \propto 1/A$. Para fio circular de diâmetro $d$, $A = \frac{\pi d^2}{4}$, então dobrar o diâmetro quadruplica a área e reduz $R$ a $1/4$.`,
+        },
+        {
+          type: "compare",
+          title: "Material ôhmico vs. Não ôhmico",
+          left: {
+            label: "Componente ôhmico",
+            tone: "good",
+            items: [
+              r`Obedece à **Lei de Ohm**: $R$ é **constante** para qualquer $V$ ou $i$ (a temperatura fixa).`,
+              r`O gráfico $V \times i$ é uma **reta** passando pela origem.`,
+              r`Exemplos: resistores comerciais, fios metálicos em temperatura constante.`,
+            ],
+          },
+          right: {
+            label: "Componente não ôhmico",
+            tone: "neutral",
+            items: [
+              r`$R = V/i$ ainda **define** a resistência num ponto, mas $R$ muda conforme a tensão varia.`,
+              r`O gráfico $V \times i$ é curvo.`,
+              r`Exemplos: diodos, LEDs, lâmpadas incandescentes (que esquentam muito).`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** $V=Ri$ não é uma "lei" universal. É a **definição** de $R$; ser "ôhmico" quer dizer que essa razão é **constante**. Lâmpadas, diodos e LEDs não são ôhmicos. E esticar um fio mexe em $L$ **e** em $A$ ao mesmo tempo (o volume fica constante).`,
+          text: r`**Armadilha do fio esticado:** se um fio é esticado até triplicar seu comprimento ($L \to 3L$), seu volume ($V_{\text{vol}} = A\cdot L$) **permanece constante**, o que significa que o fio afina ($A \to A/3$)! Logo, $R = \rho\frac{3L}{A/3} = 9R_0$: esticar $n$ vezes multiplica a resistência por **$n^2$**, e não por $n$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um fio metálico cilíndrico de resistência $R_0 = 5\ \Omega$ é esticado uniformemente até atingir o **triplo** de seu comprimento inicial, mantendo o volume constante. Qual será sua nova resistência?`,
+          options: [
+            {
+              label: r`$15\ \Omega$`,
+              feedback: r`Você multiplicou $L$ por $3$, mas esqueceu que, para manter o volume constante, a área da seção caiu para $A/3$.`,
+            },
+            {
+              label: r`$45\ \Omega$`,
+              correct: true,
+              feedback: r`Exato! $L$ triplica ($\times 3$) e a área $A$ cai para $1/3$ (o que também multiplica $R$ por $3$). No total, $R = 3 \cdot 3 \cdot R_0 = 9 \cdot 5 = 45\ \Omega$.`,
+            },
+            {
+              label: r`$5\ \Omega$, pois a resistividade $\rho$ do metal não mudou`,
+              feedback: r`A resistividade $\rho$ é do material e realmente não muda, mas a **resistência** $R = \rho L/A$ depende das dimensões do fio!`,
+            },
+          ],
         },
       ],
     },
@@ -1097,27 +1799,62 @@ export const f3ResistenciaOhm: Lesson = {
       title: "Série e paralelo",
       blocks: [
         {
-          type: "formula",
-          title: "Associações",
-          text: r`$$\text{série: }R_{eq}=R_1+R_2,\qquad \text{paralelo: }\frac1{R_{eq}}=\frac1{R_1}+\frac1{R_2}$$ Em série, mesma corrente; em paralelo, mesma tensão. O paralelo é sempre menor que o menor resistor.`,
+          type: "text",
+          text: r`Circuitos reais ligam dezenas de resistores juntos. Para analisá-los, substituímos grupos em **série** ou em **paralelo** por um único resistor equivalente $R_{\text{eq}}$ que puxe a mesma corrente da fonte.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Como reconhecer:** em série, a corrente **não tem escolha**: passa por um e depois pelo outro. Em paralelo, os dois estão ligados entre os **mesmos dois pontos**.`,
-            r`Dois em paralelo: $R_{eq}=\frac{R_1R_2}{R_1+R_2}$. $n$ iguais em paralelo: $R/n$.`,
-            r`**Divisor de tensão** (série): $V_i=V\frac{R_i}{R_{\text{total}}}$. O resistor maior fica com a maior tensão.`,
+          type: "formula",
+          title: "Associação de resistores",
+          text: r`$$\text{Série: } R_{\text{eq}} = R_1 + R_2 + \cdots, \qquad \text{Paralelo: } \frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots$$
+Atalhos úteis para o paralelo: para **dois** resistores, $R_{\text{eq}} = \dfrac{R_1 R_2}{R_1 + R_2}$; para **$n$ resistores iguais** de valor $R$, $R_{\text{eq}} = \dfrac{R}{n}$.`,
+        },
+        {
+          type: "compare",
+          title: "Série vs. Paralelo em resistores",
+          left: {
+            label: "Série (mesmo caminho)",
+            tone: "neutral",
+            items: [
+              r`A corrente **não tem escolha**: passa a **mesma corrente $i$** por todos.`,
+              r`A tensão se divide proporcionalmente: $V_k = V_{\text{total}}\frac{R_k}{R_{\text{eq}}}$ (**divisor de tensão**).`,
+              r`$R_{\text{eq}}$ é sempre **maior** que o maior resistor.`,
+            ],
+          },
+          right: {
+            label: "Paralelo (mesmos dois nós)",
+            tone: "good",
+            items: [
+              r`Todos estão ligados aos **mesmos dois pontos**: **mesma tensão $V$**.`,
+              r`A corrente se divide (passa mais corrente pelo **menor** resistor).`,
+              r`$R_{\text{eq}}$ é sempre **menor** que o menor resistor (mais caminhos livres!).`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Como resolver circuitos mistos sem errar",
+          steps: [
+            r`**Marque os nós:** qualquer trecho ligado por fio ideal (sem resistor) tem o mesmo potencial e forma um único nó (dê letras $A, B, C\dots$).`,
+            r`**Reduza de dentro para fora:** identifique blocos puros em série (mesmo fio sem bifurcação) ou paralelo (mesmo par de letras) e substitua pelo equivalente.`,
+            r`**Ache a corrente total** na fonte com $i = V/R_{\text{eq}}$ e depois **volte de trás para frente** desfazendo os blocos para achar cada tensão e corrente parcial.`,
           ],
         },
         {
-          type: "warning",
-          text: r`Em circuitos complicados, **redesenhe**: marque os nós (pontos ligados por fio sem resistor são o mesmo nó) e resolva de dentro para fora, trocando cada bloco série ou paralelo pelo equivalente. Em simetrias, pontos com o mesmo potencial podem ser juntados.`,
-        },
-        {
           type: "example",
-          statement: r`Resistores de $6$ Ω e $3$ Ω em paralelo, em série com $2$ Ω, numa fonte de $12$ V. Corrente total?`,
-          steps: [r`Paralelo: $2$ Ω; total $4$ Ω.`, r`$i=12/4$.`],
-          answer: r`$3$ A`,
+          title: "Exemplo guiado — Circuito misto completo",
+          open: true,
+          statement: r`Resistores de $6\ \Omega$ e $3\ \Omega$ estão ligados em paralelo, e esse conjunto está em série com um resistor de $2\ \Omega$. O circuito inteiro é ligado a uma fonte ideal de $12\text{ V}$. Calcule a corrente total e a corrente que passa pelo resistor de $6\ \Omega$.`,
+          understand: r`Primeiro reduzimos o paralelo ($6\ \Omega \parallel 3\ \Omega$), depois somamos com o de $2\ \Omega$ em série para achar a corrente total, e por fim voltamos ao bloco paralelo para descobrir a tensão nele.`,
+          steps: [
+            r`**Resolva o paralelo de $6\ \Omega$ e $3\ \Omega$:** $$R_p = \frac{6 \cdot 3}{6 + 3} = \frac{18}{9} = 2\ \Omega.$$`,
+            r`**Some com o resistor de $2\ \Omega$ em série:** $$R_{\text{eq}} = R_p + 2 = 2 + 2 = 4\ \Omega.$$`,
+            r`**Calcule a corrente total da fonte:** $$i_{\text{total}} = \frac{V}{R_{\text{eq}}} = \frac{12}{4} = 3\text{ A}.$$`,
+            r`**Volte para o bloco paralelo:** a corrente $i_{\text{total}} = 3\text{ A}$ passa pelo equivalente $R_p = 2\ \Omega$, logo a tensão sobre o paralelo é $V_p = R_p \cdot i_{\text{total}} = 2 \cdot 3 = 6\text{ V}$. Como $6\ \Omega$ e $3\ \Omega$ estão em paralelo, ambos recebem $6\text{ V}$, então: $$i_{6\,\Omega} = \frac{V_p}{6} = \frac{6}{6} = 1\text{ A}\qquad (\text{e } i_{3\,\Omega} = \frac{6}{3} = 2\text{ A}).$$`,
+          ],
+          answer: r`Corrente total $= 3\text{ A}$; corrente no resistor de $6\ \Omega = 1\text{ A}$`,
+          pitfalls: [
+            r`Parar na conta $\frac{1}{R_p} = \frac{1}{6} + \frac{1}{3} = \frac{1}{2}$ e esquecer de inverter no final para achar $R_p = 2\ \Omega$.`,
+          ],
         },
       ],
     },
@@ -1127,7 +1864,32 @@ export const f3ResistenciaOhm: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Nos metais, esquentar faz a rede de átomos vibrar mais, e os elétrons colidem mais: a resistividade **sobe** ($\alpha>0$). Em semicondutores e no carbono acontece o contrário: o calor libera mais portadores e $\rho$ **cai** ($\alpha<0$).`,
+          text: r`A resistência de um componente não depende só da geometria: ela também muda com a temperatura. Nos **metais**, aquecer o fio faz os átomos da rede cristalina vibrarem com maior amplitude, aumentando o número de colisões com os elétrons livres: por isso a resistividade **aumenta** com $T$ ($\alpha > 0$). Já em **semicondutores** e no **carbono**, o aquecimento libera muito mais portadores de carga disponíveis, fazendo a resistividade **diminuir** ($\alpha < 0$).`,
+        },
+        {
+          type: "formula",
+          title: "Variação linear com a temperatura",
+          text: r`$$\rho(T) = \rho_0\big[1 + \alpha(T - T_0)\big], \qquad R(T) = R_0\big[1 + \alpha(T - T_0)\big]$$
+onde $\rho_0$ e $R_0$ são os valores na temperatura de referência $T_0$ e $\alpha$ é o **coeficiente de temperatura da resistividade** (em $^\circ\text{C}^{-1}$ ou $\text{K}^{-1}$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Por que uma lâmpada incandescente comum (filamento metálico de tungstênio, $\alpha > 0$) costuma queimar justamente no instante em que você aperta o interruptor para ligá-la?`,
+          options: [
+            {
+              label: r`Porque frio o filamento tem resistência muito menor, deixando passar um pico de corrente ao ligar`,
+              correct: true,
+              feedback: r`Exato! Como o tungstênio é metal ($\alpha > 0$), em temperatura ambiente sua resistência chega a ser $10$ vezes menor do que quando está aceso a $\sim 2000\,^\circ\text{C}$. Na partida, $i = V/R$ dá um pico intenso que rompe um ponto já desgastado.`,
+            },
+            {
+              label: r`Porque frio o filamento tem resistência muito maior e esquenta mais rápido`,
+              feedback: r`Nos metais, a resistência **sobe** com a temperatura ($\alpha > 0$); logo, quando está frio, a resistência é **menor**, não maior.`,
+            },
+            {
+              label: r`Porque a tensão da tomada sobe para o dobro quando o interruptor fecha`,
+              feedback: r`A tensão da rede permanece a mesma; o que muda bruscamente é a corrente $i = V/R$ devido à resistência baixa do filamento frio.`,
+            },
+          ],
         },
       ],
     },
@@ -1224,17 +1986,57 @@ export const f3PotenciaFem: Lesson = {
       title: "Potência e efeito Joule",
       blocks: [
         {
-          type: "formula",
-          title: "Potência",
-          text: r`$$P=Vi=Ri^2=\frac{V^2}{R}$$ Energia consumida: $E=Pt$ (em kWh na conta de luz).`,
+          type: "text",
+          text: r`Quando uma carga $dq$ atravessa um componente sob tensão $V$, ela transfere energia elétrica igual a $V\,dq$. Dividindo pelo tempo $dt$, obtemos a **potência elétrica** $P = V\,i$: quanta energia por segundo é fornecida por uma fonte ou dissipada em calor num resistor (o chamado **efeito Joule**).`,
         },
         {
-          type: "text",
-          text: r`As três formas são a mesma coisa, trocando $V=Ri$. **Escolha a que usa o que é fixo:** em série (mesma corrente) use $Ri^2$; em paralelo, ou ligado direto na tomada (mesma tensão), use $V^2/R$.`,
+          type: "formula",
+          title: "Potência elétrica e energia consumida",
+          text: r`$$P = V\,i = R\,i^2 = \frac{V^2}{R}, \qquad E = P\,\Delta t$$
+No SI, potência é medida em **watts** ($1\text{ W} = 1\text{ J/s}$). Na conta de luz, a energia $E$ é medida em quilowatt-hora ($1\text{ kWh} = 1000\text{ W} \cdot 3600\text{ s} = 3{,}6 \times 10^6\text{ J}$).`,
+        },
+        {
+          type: "compare",
+          title: "Mais resistência = mais potência ou menos? Escolha pela grandeza fixa!",
+          left: {
+            label: "Em série (mesma corrente i)",
+            tone: "neutral",
+            items: [
+              r`Use $P = R\,i^2$ (como $i$ é igual para todos, $P \propto R$).`,
+              r`O resistor **maior** dissipa **mais** potência e esquenta mais.`,
+            ],
+          },
+          right: {
+            label: "Em paralelo / na tomada (mesma tensão V)",
+            tone: "good",
+            items: [
+              r`Use $P = \frac{V^2}{R}$ (como $V$ é fixo, $P \propto 1/R$).`,
+              r`O resistor **menor** dissipa **mais** potência (é por isso que o chuveiro no modo "inverno" usa uma resistência menor!).`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "mais resistência, mais potência ou menos?" Depende! Com **tensão fixa** (tomada), $P=V^2/R$: resistência **menor** esquenta mais (chuveiro no "inverno" tem $R$ menor). Com **corrente fixa** (série), $P=Ri^2$: resistência **maior** esquenta mais. E kWh é **energia**, não potência: $1$ kWh $=3{,}6\times10^6$ J.`,
+          text: r`$\text{kWh}$ mede **energia** (potência $\times$ tempo), não potência! E quando uma questão liga uma lâmpada nominal ($60\text{ W} / 120\text{ V}$) em outra tensão ou em série, lembre-se de que o que se conserva na lâmpada é a sua **resistência** $R = V_{\text{nom}}^2/P_{\text{nom}}$, não a potência de $60\text{ W}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois resistores, $R_1 = 10\ \Omega$ e $R_2 = 20\ \Omega$, são ligados **em paralelo** a uma bateria de $12\text{ V}$. Qual deles dissipa mais potência?`,
+          options: [
+            {
+              label: r`$R_1$ ($10\ \Omega$), pois ambos estão sob $12\text{ V}$ e $P = V^2/R$`,
+              correct: true,
+              feedback: r`Exato! Em paralelo, os dois têm $V = 12\text{ V}$, logo $P_1 = 12^2/10 = 14{,}4\text{ W}$ e $P_2 = 12^2/20 = 7{,}2\text{ W}$. O menor resistor deixa passar o dobro de corrente e dissipa o dobro de calor.`,
+            },
+            {
+              label: r`$R_2$ ($20\ \Omega$), pois $P = R\,i^2$`,
+              feedback: r`Cuidado! $P = R\,i^2$ só mostra proporcionalidade direta com $R$ quando a **corrente $i$** é a mesma (série). Em paralelo, a corrente é diferente nos dois ramos.`,
+            },
+            {
+              label: r`Os dois dissipam a mesma potência`,
+              feedback: r`Como estão sob a mesma tensão $V = 12\text{ V}$ e têm resistências diferentes, a corrente e a potência são diferentes.`,
+            },
+          ],
         },
       ],
     },
@@ -1244,20 +2046,28 @@ export const f3PotenciaFem: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A **fem** $\varepsilon$ é a tensão que a bateria "gostaria" de dar. Mas toda bateria real tem uma resistência interna $r$, e quando passa corrente parte da tensão fica lá dentro. Por isso a tensão nos terminais cai quando você puxa muita corrente (o farol do carro enfraquece na partida).`,
+          text: r`Uma pilha ou bateria ideal entregaria sempre a mesma tensão nos terminais, qualquer que fosse a corrente puxada. Na vida real, as reações químicas dentro da bateria geram uma **força eletromotriz (fem)** $\varepsilon$, mas o próprio interior da bateria oferece uma **resistência interna** $r$. Quando passa corrente $i$, parte da tensão fica gasta lá dentro ($r\,i$), reduzindo a tensão disponível nos terminais.`,
         },
         {
           type: "formula",
-          title: "Fonte real",
-          text: r`$$V=\varepsilon-ri,\qquad i=\frac{\varepsilon}{R+r}$$ A potência na carga é máxima quando $R=r$.`,
+          title: "Equação da fonte real",
+          text: r`$$V = \varepsilon - r\,i, \qquad i = \frac{\varepsilon}{R + r}$$
+- **Circuito aberto ($i = 0$):** $V = \varepsilon$ (um voltímetro ideal ligado à pilha desconectada mede a fem).
+- **Curto-circuito ($R = 0$):** $i_{\text{máx}} = \varepsilon / r$.
+- **Máxima transferência de potência:** a potência $P = R i^2$ entregue à carga externa $R$ é máxima quando $R = r$ (rendimento de $50\%$, pois metade da energia aquece a própria bateria).`,
         },
         {
-          type: "list",
-          items: [
-            r`Circuito aberto ($i=0$): $V=\varepsilon$. Um voltímetro ideal mede a fem.`,
-            r`Curto-circuito ($R=0$): $i=\varepsilon/r$, a corrente máxima.`,
-            r`Máxima potência na carga ($R=r$) tem rendimento de só $50\%$: metade esquenta a bateria.`,
+          type: "example",
+          title: "Exemplo guiado 1 — Fonte real alimentando um resistor",
+          open: true,
+          statement: r`Uma bateria de fem $\varepsilon = 12\text{ V}$ e resistência interna $r = 0{,}5\ \Omega$ alimenta um resistor de carga $R = 5{,}5\ \Omega$. Calcule a corrente do circuito, a tensão medida nos terminais da bateria e a potência útil entregue ao resistor.`,
+          understand: r`A resistência total do laço é a soma da carga externa com a resistência interna ($R + r$). Depois de achar a corrente, calculamos a queda interna $r\,i$ para saber quanto sobra nos terminais.`,
+          steps: [
+            r`**Calcule a corrente total:** $$i = \frac{\varepsilon}{R + r} = \frac{12}{5{,}5 + 0{,}5} = \frac{12}{6} = 2\text{ A}.$$`,
+            r`**Calcule a tensão nos terminais da bateria:** $$V = \varepsilon - r\,i = 12 - 0{,}5 \cdot 2 = 12 - 1 = 11\text{ V}.$$ (Confira pela carga: $V = R\,i = 5{,}5 \cdot 2 = 11\text{ V}$!)`,
+            r`**Calcule a potência entregue à carga:** $$P = V\,i = 11 \cdot 2 = 22\text{ W}.$$ (A bateria gera $\varepsilon\,i = 24\text{ W}$ no total e desperdiça $r\,i^2 = 2\text{ W}$ internamente.)`,
           ],
+          answer: r`$i = 2\text{ A}$, $V = 11\text{ V}$ e $P = 22\text{ W}$`,
         },
       ],
     },
@@ -1266,25 +2076,35 @@ export const f3PotenciaFem: Lesson = {
       title: "Leis de Kirchhoff",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Lei dos nós:** a soma das correntes que entram num nó é igual à das que saem.`,
-            r`**Lei das malhas:** a soma das tensões numa malha fechada é zero.`,
+          type: "text",
+          text: r`Quando um circuito possui várias malhas e mais de uma bateria em ramos diferentes, muitas vezes não há resistores simplesmente em série ou em paralelo. Para resolver qualquer circuito linear, usamos as duas **Leis de Kirchhoff**.`,
+        },
+        {
+          type: "formula",
+          title: "Leis dos Nós e das Malhas",
+          text: r`$$\text{Lei dos Nós: } \sum i_{\text{entra}} = \sum i_{\text{sai}} \qquad \text{Lei das Malhas: } \sum_{\text{malha}} \Delta V = 0$$
+A primeira expressa a **conservação da carga** (não nasce nem some corrente num nó); a segunda expressa a **conservação da energia** (dar uma volta completa no circuito e voltar ao mesmo ponto dá variação líquida de potencial igual a zero).`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro infalível para aplicar Kirchhoff",
+          steps: [
+            r`**Chute os sentidos das correntes:** dê um nome ($i_1, i_2, i_3$) e desenhe uma seta para a corrente em cada ramo. Não se preocupe se errar o sentido!`,
+            r`**Aplique a Lei dos Nós:** escreva as relações entre as correntes nos nós onde os ramos se encontram.`,
+            r`**Percorra cada malha fechada somando $\Delta V$:**
+- Atravessando um resistor **a favor** da seta da corrente: soma **$-R\,i$** (queda de potencial); **contra** a seta: **$+R\,i$**.
+- Atravessando uma bateria do terminal **$-$ para o $+$**: soma **$+\varepsilon$**; do **$+$ para o $-$**: **$-\varepsilon$**.`,
+            r`**Resolva o sistema:** se alguma corrente der **negativa**, o módulo está perfeito — só quer dizer que o sentido real dela é o oposto ao que você chutou.`,
           ],
         },
         {
-          type: "text",
-          text: r`**Roteiro:** (1) dê um nome e um sentido **chutado** para a corrente de cada ramo; (2) escreva a lei dos nós; (3) percorra cada malha somando: atravessando um resistor **a favor** da corrente, $-Ri$; atravessando uma bateria do $-$ para o $+$, $+\varepsilon$; (4) resolva o sistema. Corrente negativa só quer dizer que o chute do sentido estava errado.`,
+          type: "intuition",
+          title: "Atalho poderoso: método do potencial do nó",
+          text: r`Se vários ramos conectam os mesmos dois nós $A$ e $B$, fixe $V_B = 0$ e chame de $V$ o potencial desconhecido do nó $A$. Cada ramo com bateria $\varepsilon_k$ (apontando para $A$) e resistência $R_k$ joga uma corrente $i_k = \frac{\varepsilon_k - V}{R_k}$ no nó $A$. Somando todas e igualando a zero, você resolve o circuito inteiro com **uma única equação de 1º grau** em $V$, sem sistema!`,
         },
         {
-          type: "text",
-          text: r`**Atalho do potencial do nó:** quando vários ramos ligam os mesmos dois nós, chame de $V$ o potencial de um nó (o outro é $0$). Cada ramo com bateria $\varepsilon$ e resistor $R$ leva corrente $\frac{\varepsilon-V}{R}$. Some e iguale a zero (ou à corrente que sai): uma equação, uma incógnita.`,
-        },
-        {
-          type: "example",
-          statement: r`Bateria de $12$ V e $r=0{,}5$ Ω ligada a $5{,}5$ Ω. Corrente, tensão nos terminais e potência na carga.`,
-          steps: [r`$i=\frac{12}{6}=2$ A.`, r`$V=12-1=11$ V; $P=11\cdot2$.`],
-          answer: r`$2$ A, $11$ V e $22$ W`,
+          type: "warning",
+          text: r`Depois de escolher o sentido das setas das correntes no passo 1, **não troque os sentidos no meio da resolução**! Se o sinal de uma corrente sair negativo no final, apenas interprete que ela flui no sentido contrário.`,
         },
       ],
     },
@@ -1293,17 +2113,68 @@ export const f3PotenciaFem: Lesson = {
       title: "Circuito RC",
       blocks: [
         {
-          type: "formula",
-          title: "Circuito RC",
-          text: r`$$\text{carga: }q=C\varepsilon(1-e^{-t/RC}),\qquad \text{descarga: }q=Q_0e^{-t/RC},\qquad \tau=RC$$`,
-        },
-        {
           type: "text",
-          text: r`Intuição: o capacitor descarregado no início age como **fio** (deixa passar toda a corrente $\varepsilon/R$); totalmente carregado, age como **circuito aberto** (corrente zero). Entre os dois, tudo decai com $e^{-t/\tau}$. Depois de $1\tau$ a carga chega a $63\%$ do final; depois de $5\tau$, praticamente $100\%$.`,
+          text: r`Quando ligamos um resistor $R$ e um capacitor $C$ em série com uma bateria $\varepsilon$, o capacitor não carrega instantaneamente: a corrente começa alta, vai carregando as placas e, conforme a tensão no capacitor cresce e se opõe à bateria, a corrente cai exponencialmente até parar.`,
         },
         {
-          type: "warning",
-          text: r`$\tau=RC$ tem unidade de **segundos** (Ω·F = s). A corrente tanto na carga quanto na descarga é $i=\frac{\varepsilon}{R}e^{-t/RC}$ (em módulo): sempre começa máxima e cai.`,
+          type: "formula",
+          title: "Carga, descarga e constante de tempo τ",
+          text: r`$$\text{Carga: } q(t) = C\varepsilon\left(1 - e^{-t/\tau}\right), \qquad \text{Descarga: } q(t) = Q_0\,e^{-t/\tau}, \qquad \tau = R\,C$$
+A **constante de tempo** $\tau = RC$ tem unidade de segundos ($\Omega\cdot\text{F} = \text{s}$). Tanto na carga quanto na descarga, o módulo da corrente elétrica decai exponencialmente desde o início: $i(t) = \frac{\varepsilon}{R}e^{-t/\tau}$ (na carga) ou $i(t) = \frac{V_0}{R}e^{-t/\tau}$ (na descarga).`,
+        },
+        {
+          type: "compare",
+          title: "Comportamento do capacitor nos extremos do tempo",
+          left: {
+            label: "Logo ao fechar a chave (t = 0, descarregado)",
+            tone: "good",
+            items: [
+              r`Como $q = 0$, a tensão no capacitor é $V_C = 0$.`,
+              r`Ele age como um **fio ideal (curto-circuito)**!`,
+              r`A corrente inicial é máxima: $i(0) = \varepsilon/R$.`,
+            ],
+          },
+          right: {
+            label: "Muito tempo depois (t → ∞, após ~5τ)",
+            tone: "neutral",
+            items: [
+              r`A carga chega praticamente a $100\%$ de $C\varepsilon$ (em $t = 1\tau$, chega a $63{,}2\%$).`,
+              r`Como $V_C = \varepsilon$, o capacitor bloqueia a passagem e age como **circuito aberto** (fio cortado).`,
+              r`A corrente no ramo do capacitor cai a **zero**.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Analisando um circuito RC no instante t = τ",
+          open: true,
+          statement: r`Um resistor $R = 2\text{ k}\Omega$ e um capacitor descarregado $C = 50\,\mu\text{F}$ são ligados em série a uma bateria de $\varepsilon = 10\text{ V}$. Calcule a constante de tempo $\tau$, a corrente inicial $i(0)$ e a carga no capacitor após um tempo $t = \tau$.`,
+          understand: r`Primeiro convertemos $\text{k}\Omega$ e $\mu\text{F}$ para o SI para achar $\tau = RC$. Depois aplicamos a equação de carga com $t/\tau = 1$.`,
+          steps: [
+            r`**Calcule a constante de tempo $\tau$:** com $R = 2 \times 10^3\ \Omega$ e $C = 50 \times 10^{-6}\text{ F}$: $$\tau = R\,C = (2 \times 10^3)(50 \times 10^{-6}) = 100 \times 10^{-3} = 0{,}1\text{ s}.$$`,
+            r`**Corrente inicial ($t = 0$):** no instante inicial o capacitor age como um fio, logo: $$i(0) = \frac{\varepsilon}{R} = \frac{10}{2 \times 10^3} = 5 \times 10^{-3}\text{ A} = 5\text{ mA}.$$`,
+            r`**Carga máxima e carga em $t = \tau$:** a carga final será $Q_{\text{máx}} = C\varepsilon = 50\,\mu\text{F} \cdot 10\text{ V} = 500\,\mu\text{C}$. Como $e^{-1} \approx 0{,}368$: $$q(\tau) = 500\,\mu\text{C}\,(1 - e^{-1}) \approx 500 \cdot (1 - 0{,}368) = 500 \cdot 0{,}632 = 316\,\mu\text{C}.$$`,
+          ],
+          answer: r`$\tau = 0{,}1\text{ s}$, $i(0) = 5\text{ mA}$ e $q(\tau) \approx 316\,\mu\text{C}$`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Em um circuito RC em série com uma bateria de $12\text{ V}$ e um resistor de $4\ \Omega$, o capacitor está inicialmente **descarregado**. Qual é a corrente que passa pelo resistor imediatamente após fechar a chave ($t = 0^+$)?`,
+          options: [
+            {
+              label: r`$0\text{ A}$, pois o capacitor tem placas isoladas entre si`,
+              feedback: r`Isso vale só depois de muito tempo ($t \to \infty$), quando o capacitor está cheio! Em $t = 0$, com $V_C = 0$, as cargas correm livremente para carregar as placas.`,
+            },
+            {
+              label: r`$3\text{ A}$, pois em $t = 0$ o capacitor descarregado age como um fio em curto`,
+              correct: true,
+              feedback: r`Perfeito! Com $q(0) = 0$, a tensão no capacitor é $0\text{ V}$, então toda a tensão da bateria ($12\text{ V}$) fica sobre o resistor de $4\ \Omega$: $i(0) = 12/4 = 3\text{ A}$.`,
+            },
+            {
+              label: r`Depende do valor da capacitância $C$`,
+              feedback: r`A capacitância $C$ determina **quanto tempo** ($\tau = RC$) leva para carregar, mas em $t = 0$ a corrente inicial depende apenas de $\varepsilon$ e $R$ ($i_0 = \varepsilon/R$).`,
+            },
+          ],
         },
       ],
     },

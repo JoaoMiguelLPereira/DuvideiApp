@@ -17,11 +17,38 @@ export const f1LeisNewton: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A intuição do dia a dia diz que "para algo se mover, alguém tem que empurrar". Newton diz outra coisa: **força não é o que mantém o movimento, é o que muda o movimento**. Um disco de hóquei no gelo desliza quase sem parar justamente porque quase nenhuma força age nele. No chão comum, as coisas param porque o **atrito** é uma força que freia, não porque "a força acabou".`,
+          text: r`A intuição do dia a dia costuma enganar: parece que, *"para um objeto continuar se mexendo, alguém tem que ficar empurrando"*. Isaac Newton mostrou que a natureza funciona ao contrário: **força não serve para manter o movimento, e sim para mudar o movimento**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que as coisas param no chão comum?",
+          text: r`Um disco de hóquei no gelo desliza quase sem parar depois da tacada porque quase nenhuma força horizontal age nele. No asfalto ou no carpete, uma caixa para logo depois que você solta porque o **atrito** é uma força que freia — não porque a "força do empurrão acabou".`,
         },
         {
           type: "text",
-          text: r`Por isso, a pergunta certa nunca é "qual força faz ele andar?", e sim "**qual é a aceleração?**". Se a velocidade (módulo **ou direção**) está mudando, existe força resultante. Se não está, a resultante é zero, mesmo que o corpo esteja a $100$ km/h.`,
+          text: r`Por isso, a pergunta certa em dinâmica nunca é *"qual força faz ele andar?"*, e sim ***"a velocidade está mudando?"***. Se a velocidade muda (em tamanho **ou em direção**, como numa curva), existe uma força resultante. Se a velocidade é constante em linha reta, a resultante é zero — mesmo que o corpo esteja a $100\text{ km/h}$.`,
+        },
+        {
+          type: "compare",
+          title: "Intuição comum vs. Física de Newton",
+          left: {
+            label: "Mito do dia a dia",
+            tone: "bad",
+            items: [
+              r`"Se está se movendo, tem uma força resultante para frente."`,
+              r`"Quando para, é porque a força que empurrou acabou."`,
+              r`"Fazer curva com rapidez constante não exige força."`,
+            ],
+          },
+          right: {
+            label: "O que as Leis de Newton dizem",
+            tone: "good",
+            items: [
+              r`Movimento retilíneo uniforme ($\vec v$ constante) tem $\vec F_{\text{res}}=\vec 0$.`,
+              r`Um corpo só desacelera quando uma força age contra o movimento (como o atrito).`,
+              r`Mudar a **direção** da velocidade também é acelerar, logo exige força resultante.`,
+            ],
+          },
         },
       ],
     },
@@ -31,38 +58,71 @@ export const f1LeisNewton: Lesson = {
       blocks: [
         {
           type: "formula",
-          title: "1ª lei (inércia)",
-          text: r`$\vec F_{res}=\vec 0\iff\vec v=\text{constante}$`,
+          title: "1ª Lei de Newton (Inércia)",
+          text: r`$$\vec F_{\text{res}}=\vec 0 \iff \vec v=\text{constante}$$ Sem força resultante, um corpo em repouso continua em repouso, e um corpo em movimento segue em **linha reta com velocidade constante**.`,
         },
         {
           type: "text",
-          text: r`Sem força resultante, o corpo fica como está: parado continua parado, andando em linha reta continua andando em linha reta com a mesma velocidade. **Massa** é a medida dessa "teimosia" (inércia): quanto mais massa, mais difícil mudar a velocidade. A 1ª lei vale em referenciais **inerciais** (que não estão acelerando); dentro de um ônibus freando, você "é jogado para frente" sem força nenhuma te empurrando, porque o ônibus é que não é inercial.`,
+          text: r`**Massa** ($m$) é a medida da inércia — a "teimosia" de um corpo contra mudanças de velocidade: quanto maior a massa, mais difícil acelerar ou frear. Além disso, a 1ª lei só vale em **referenciais inerciais** (que não estão acelerando). Dentro de um ônibus freando, você sente que é "jogado para frente" sem que ninguém te empurre; isso acontece porque o ônibus está desacelerando (referencial não inercial), enquanto seu corpo apenas tenta manter a velocidade que já tinha.`,
         },
         {
           type: "formula",
-          title: "2ª lei (princípio fundamental)",
-          text: r`$\vec F_{res}=\sum\vec F=m\vec a$`,
+          title: "2ª Lei de Newton (Princípio Fundamental da Dinâmica)",
+          text: r`$$\vec F_{\text{res}}=\sum \vec F = m\vec a$$ onde $\vec F_{\text{res}}$ é a **soma vetorial** de todas as forças que agem no corpo, $m$ é a massa (em $\text{kg}$) e $\vec a$ é a aceleração (em $\text{m/s}^2$). Unidade de força: $1\text{ N}=1\text{ kg}\cdot\text{m/s}^2$.`,
         },
         {
           type: "text",
-          text: r`Leia como uma receita: **some todas as forças** que agem **num corpo** (somando como vetores!) e o resultado é massa vezes aceleração. A aceleração tem sempre a **mesma direção e sentido da resultante**, não necessariamente da velocidade. Em componentes, são duas (ou três) equações independentes: $\sum F_x=ma_x$ e $\sum F_y=ma_y$. Unidade: $1\text{ N}=1\text{ kg}\cdot\text{m/s}^2$.`,
+          text: r`Leia a 2ª lei como um procedimento: **some todas as forças aplicadas no corpo** (como vetores!) para achar $\vec F_{\text{res}}$. A aceleração $\vec a$ sempre aponta na **mesma direção e sentido de $\vec F_{\text{res}}$** — não necessariamente no sentido da velocidade (quando você freia, $\vec v$ vai para frente e $\vec a$ aponta para trás). Na prática, quebramos a equação vetorial em eixos perpendiculares independentes: $\sum F_x=ma_x$ e $\sum F_y=ma_y$.`,
         },
         {
           type: "formula",
-          title: "3ª lei (ação e reação)",
-          text: r`$\vec F_{A\to B}=-\vec F_{B\to A}$`,
+          title: "3ª Lei de Newton (Ação e Reação)",
+          text: r`$$\vec F_{A\to B}=-\vec F_{B\to A}$$ Toda força nasce em par: se o corpo $A$ exerce uma força em $B$, o corpo $B$ devolve em $A$ uma força de **mesmo módulo**, **mesma direção**, **mesma natureza** (gravitacional com gravitacional, contato com contato) e **sentido oposto**.`,
         },
         {
-          type: "text",
-          text: r`Forças sempre vêm em pares: se A puxa B, B puxa A com a mesma intensidade, em sentido oposto, e **as duas são do mesmo tipo** (gravitacional com gravitacional, contato com contato). O ponto-chave: **cada força do par age num corpo diferente**. Por isso elas nunca se cancelam: para cancelar, as forças teriam que estar no mesmo corpo.`,
+          type: "compare",
+          title: "Não confunda equilíbrio (2ª lei) com ação e reação (3ª lei)",
+          left: {
+            label: "Par de ação e reação (3ª lei)",
+            tone: "good",
+            items: [
+              r`Age em **corpos diferentes** ($A$ em $B$ e $B$ em $A$).`,
+              r`**Nunca** se cancelam na conta de um único corpo.`,
+              r`Ex.: a Terra puxa o livro (peso) e o livro puxa a Terra para cima.`,
+            ],
+          },
+          right: {
+            label: "Forças em equilíbrio no mesmo corpo (2ª lei)",
+            tone: "neutral",
+            items: [
+              r`Agem no **mesmo corpo** (por isso podem se cancelar).`,
+              r`Podem ter naturezas diferentes (ex.: peso é campo; normal é contato).`,
+              r`Ex.: peso e normal no livro em cima da mesa — se o elevador acelerar, deixam de ser iguais!`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "peso e normal são ação e reação?" **Não.** As duas agem no **mesmo** corpo (o livro). A reação do peso (Terra puxa livro) é o livro puxando a Terra; a reação da normal (mesa empurra livro) é o livro empurrando a mesa. Peso e normal só são iguais quando o livro está em equilíbrio vertical, e isso é a **2ª** lei, não a 3ª.`,
+          text: r`**Armadilha clássica:** *"Se o cavalo puxa a carroça e a carroça puxa o cavalo com a mesma força, por que eles saem do lugar?"* Porque, para saber se a carroça anda, você soma **só as forças aplicadas na carroça** (puxão do cavalo para frente vs. atrito nas rodas para trás). A reação que a carroça faz no cavalo age *no cavalo*, não na carroça.`,
         },
         {
-          type: "warning",
-          text: r`**Outra dúvida clássica:** "se ação e reação são iguais, como o cavalo consegue puxar a carroça?" Porque para saber se a carroça anda, você só olha as forças **na carroça** (cavalo puxando para frente, atrito do chão para trás). A força que a carroça faz no cavalo age no cavalo, e não entra nessa conta.`,
+          type: "checkpoint",
+          question: r`Um mosquito bate no para-brisa de um caminhão em alta velocidade. Como se comparam as intensidades da força do caminhão no mosquito e do mosquito no caminhão durante a colisão?`,
+          options: [
+            {
+              label: r`A força do caminhão no mosquito é muito maior`,
+              feedback: r`Cuidado: o que é muito maior no mosquito é a **aceleração** ($a=F/m$), porque a massa dele é minúscula. Pela 3ª lei, as forças do par têm sempre o mesmo módulo.`,
+            },
+            {
+              label: r`As duas forças têm exatamente a mesma intensidade`,
+              correct: true,
+              feedback: r`Exato! Pela 3ª lei, $\vec F_{\text{caminhão}\to\text{mosquito}}=-\vec F_{\text{mosquito}\to\text{caminhão}}$. O efeito no mosquito é devastador apenas porque sua massa é minúscula.`,
+            },
+            {
+              label: r`Depende da velocidade de cada um antes da batida`,
+              feedback: r`A 3ª lei vale em qualquer instante e para quaisquer massas ou velocidades: o par ação e reação tem sempre módulos idênticos.`,
+            },
+          ],
         },
       ],
     },
@@ -72,36 +132,73 @@ export const f1LeisNewton: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Quase todo erro em dinâmica vem de uma força esquecida ou inventada. O diagrama de corpo livre evita isso: desenhe **só o corpo**, como um ponto ou caixinha, e coloque as setas das forças que **agem nele**.`,
+          text: r`Quase todo erro em dinâmica acontece por dois motivos: **esquecer** uma força real ou **inventar** uma força que não existe. O **Diagrama de Corpo Livre (DCL)** elimina esse problema isolando o corpo e listando sistematicamente apenas as interações reais.`,
         },
         {
-          type: "list",
-          items: [
-            r`**1. Isole o corpo.** Se há dois blocos, são dois diagramas (ou um diagrama do sistema todo, quando servir).`,
-            r`**2. Forças de campo:** o peso $m\vec g$, sempre para baixo.`,
-            r`**3. Forças de contato:** veja **tudo que encosta** no corpo. Superfície dá normal (perpendicular a ela) e talvez atrito (paralelo); fio dá tração (sempre puxando, ao longo do fio); mão ou outro bloco dá força de contato.`,
-            r`**4. Nada de "força do movimento"** ou "força da velocidade": se nada encosta e não é campo, não existe força.`,
-            r`**5. Eixos:** um deles na direção da aceleração. Assim, na outra direção $\sum F=0$.`,
-            r`**6. Escreva** $\sum F_x=ma_x$ e $\sum F_y=ma_y$ e resolva.`,
+          type: "recipe",
+          title: "Como montar um Diagrama de Corpo Livre sem erro",
+          steps: [
+            r`**Isole o corpo:** desenhe-o separado do resto (como uma caixa ou ponto). Se há dois blocos, faça um diagrama para cada um.`,
+            r`**Forças de campo (à distância):** coloque o peso $\vec P=m\vec g$, sempre vertical para baixo.`,
+            r`**Forças de contato:** olhe tudo o que **encosta** no corpo. Superfície gera normal $\vec N$ (perpendicular) e eventual atrito $\vec f$ (paralelo); fio gera tração $\vec T$ (sempre puxando ao longo do fio); outro bloco ou mão gera força de contato.`,
+            r`**Proíba forças fantasmas:** não existe "força do movimento", "força da velocidade" nem "força aplicada que atravessa o ar". Se nada encosta e não é campo, não desenhe.`,
+            r`**Escolha os eixos:** alinhe um eixo ($x$) com a direção da aceleração $\vec a$. Assim, no eixo perpendicular ($y$), a aceleração é zero e $\sum F_y=0$.`,
+            r`**Monte e resolva:** escreva $\sum F_x=ma_x$ e $\sum F_y=ma_y$ para cada diagrama.`,
           ],
         },
         {
-          type: "text",
-          text: r`**Sistema ou corpo a corpo?** Blocos que andam juntos com a mesma aceleração podem ser tratados como **um corpo só** de massa $m_1+m_2$: as forças **internas** (tração entre eles, contato entre eles) se cancelam por ação e reação e somem da conta. Use isso para achar $a$ rápido; depois isole **um** bloco para achar a força interna.`,
+          type: "intuition",
+          title: "Truque de prova: sistema inteiro vs. corpo isolado",
+          text: r`Quando vários blocos andam juntos com a **mesma aceleração**, você pode enxergar o conjunto como um **bloco único** de massa $m_1+m_2$. Nesse sistema, forças internas (como tração de um fio ligando os blocos ou contato entre eles) aparecem em pares opostos e **se cancelam** pela 3ª lei. Isso dá a aceleração $a$ em uma linha! Depois, para achar a força interna, basta isolar o bloco que tem menos forças agindo nele.`,
         },
         {
           type: "example",
-          statement: r`Blocos de $2$ kg e $3$ kg encostados num piso sem atrito; uma força de $10$ N empurra o de $2$ kg. Aceleração e força de contato?`,
+          title: "Exemplo guiado 1 — Dois blocos em contato",
+          open: true,
+          statement: r`Dois blocos de massas $m_1=2\text{ kg}$ e $m_2=3\text{ kg}$ estão encostados sobre um piso horizontal sem atrito. Uma força horizontal $F=10\text{ N}$ empurra o bloco de $2\text{ kg}$. Determine a aceleração do conjunto e a força de contato entre os blocos.`,
+          understand: r`Como os dois blocos permanecem encostados e avançam juntos, eles têm a mesma aceleração $a$. Usamos primeiro o **sistema completo** para achar $a$ sem nos preocupar com a força interna, e depois isolamos um único bloco para descobrir o contato $F_c$.`,
           steps: [
-            r`**Sistema (5 kg):** a única força horizontal externa é $10$ N. A força de contato é interna e some: $a=\frac{10}{5}=2$ m/s².`,
-            r`**Isole o bloco de 3 kg:** a única força horizontal nele é o contato $F_c$, empurrando para frente. 2ª lei: $F_c=3\cdot2=6$ N.`,
-            r`**Confira pelo outro bloco:** no de $2$ kg agem $10$ N para frente e $F_c=6$ N para trás (3ª lei): $10-6=4=2\cdot2$. ✓`,
+            r`**Ache a aceleração pelo sistema ($m_{\text{total}}=2+3=5\text{ kg}$):** na horizontal, a única força externa é $F=10\text{ N}$ (a força de contato entre os blocos é interna e se cancela). Pela 2ª lei: $$F=(m_1+m_2)a \implies 10=5a \implies a=2\text{ m/s}^2.$$`,
+            r`**Isole o bloco de $3\text{ kg}$ (o mais simples):** na horizontal, nenhuma mão encosta nele; a única força horizontal agindo nele é o contato $F_c$ feito pelo bloco de $2\text{ kg}$, empurrando-o para frente: $$F_c=m_2 a = 3\cdot 2 = 6\text{ N}.$$`,
+            r`**Confira no bloco de $2\text{ kg}$:** nele agem $10\text{ N}$ para frente (da mão) e $F_c=6\text{ N}$ para trás (reação do bloco de $3\text{ kg}$ pela 3ª lei): $$10 - 6 = 4\text{ N} = m_1 a = 2\cdot 2. \;\checkmark$$`,
           ],
-          answer: r`$a=2$ m/s² e $F_c=6$ N`,
+          answer: r`$a=2\text{ m/s}^2$ e $F_c=6\text{ N}$`,
+          pitfalls: [
+            r`Achar que a mão "transmite" os $10\text{ N}$ inteiros para o segundo bloco. Parte dos $10\text{ N}$ ($4\text{ N}$) é usada para acelerar o bloco de $2\text{ kg}$; só os $6\text{ N}$ restantes empurram o bloco de $3\text{ kg}$.`,
+          ],
+          takeaway: r`Blocos acoplados: use o **sistema total** para achar $a$ e isole **um bloco** para achar a força interna.`,
         },
         {
-          type: "warning",
-          text: r`Repare: a força de contato ($6$ N) é **menor** que os $10$ N aplicados. A mão não "passa" a força inteira adiante; parte dela é gasta acelerando o primeiro bloco.`,
+          type: "example",
+          title: "Exemplo guiado 2 — Elevador acelerado e leitura da balança",
+          open: true,
+          statement: r`Uma pessoa de massa $m=60\text{ kg}$ está em pé sobre uma balança dentro de um elevador que sobe com aceleração $a=2\text{ m/s}^2$ (adote $g=10\text{ m/s}^2$). Qual força a balança indica?`,
+          understand: r`A balança mede a força que ela própria faz para empurrar a pessoa para cima — ou seja, a **força normal $N$**, não o peso $mg$. Como a aceleração aponta para cima, tomamos o eixo vertical positivo para cima.`,
+          steps: [
+            r`**Monte o DCL da pessoa:** agem duas forças verticais — o peso $P=mg=60\cdot 10=600\text{ N}$ para baixo e a normal $N$ da balança para cima.`,
+            r`**Aplique a 2ª lei no eixo vertical (positivo para cima, sentido de $\vec a$):** $$N - P = ma \implies N - 600 = 60\cdot 2.$$`,
+            r`**Isole $N$:** $$N = 600 + 120 = 720\text{ N}.$$`,
+          ],
+          answer: r`$720\text{ N}$ (equivalente a uma leitura de $72\text{ kg}$ na balança)`,
+          pitfalls: [
+            r`Escrever $N=mg$ automaticamente. Quando há aceleração vertical, $N$ precisa superar o peso (se $\vec a$ é para cima) ou fica menor que o peso (se $\vec a$ é para baixo).`,
+          ],
+          takeaway: r`A balança marca a normal: $N=m(g+a)$ quando $\vec a$ aponta para cima, e $N=m(g-a)$ quando $\vec a$ aponta para baixo.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um carro viaja em uma estrada perfeitamente reta a $90\text{ km/h}$ constantes. Qual é a força resultante sobre ele?`,
+          options: [
+            {
+              label: r`Maior que zero, apontando para frente (força do motor)`,
+              feedback: r`O motor empurra para frente, mas a resistência do ar e o atrito freiam na mesma medida. Se houvesse resultante para frente, a velocidade aumentaria.`,
+            },
+            {
+              label: r`Zero, pois a velocidade é constante em módulo e direção`,
+              correct: true,
+              feedback: r`Perfeito! Velocidade constante em linha reta significa $\vec a=\vec 0$, logo $\vec F_{\text{res}}=m\vec a=\vec 0$ pela 1ª e 2ª leis.`,
+            },
+          ],
         },
       ],
     },
@@ -359,13 +456,35 @@ export const f1PesoNormalTracao: Lesson = {
       title: "Peso: a única força que não precisa de contato",
       blocks: [
         {
-          type: "formula",
-          title: "Peso",
-          text: r`$$\vec P=m\vec g,\qquad P=mg$$ Sempre vertical, para baixo (para o centro da Terra).`,
+          type: "text",
+          text: r`Nos problemas de mecânica, quase todas as forças exigem contato físico (piso, fio, mola, parede). A única exceção habitual é o **peso**, que age à distância graças ao campo gravitacional da Terra.`,
         },
         {
-          type: "text",
-          text: r`**Massa** (kg) é a quantidade de matéria e a inércia do corpo: é a mesma na Terra, na Lua ou no espaço. **Peso** (N) é a força com que um planeta puxa esse corpo, e depende de $g$. No dia a dia se diz "peso $70$ kg", mas em física isso é massa; o peso é $700$ N.`,
+          type: "formula",
+          title: "Força Peso",
+          text: r`$$\vec P=m\vec g,\qquad P=mg$$ onde $m$ é a massa (em $\text{kg}$) e $\vec g$ é o campo gravitacional local (perto da superfície da Terra, $g\approx 9{,}8\text{ m/s}^2$ ou $10\text{ m/s}^2$). A força peso aponta sempre na **vertical, para baixo** (para o centro do planeta).`,
+        },
+        {
+          type: "compare",
+          title: "Não confunda Massa com Peso",
+          left: {
+            label: "Massa (m)",
+            tone: "neutral",
+            items: [
+              r`Mede a **inércia** (resistência a acelerar) e a quantidade de matéria.`,
+              r`Unidade no SI: **quilograma ($\text{kg}$)**.`,
+              r`É uma propriedade do corpo: **não muda** na Terra, na Lua ou no espaço.`,
+            ],
+          },
+          right: {
+            label: "Peso (P)",
+            tone: "neutral",
+            items: [
+              r`É a **força** com que o planeta atrai o corpo.`,
+              r`Unidade no SI: **newton ($\text{N}$)**.`,
+              r`Depende de $g$: na Lua ($g\approx 1{,}6\text{ m/s}^2$), seu peso cai cerca de $6$ vezes.`,
+            ],
+          },
         },
       ],
     },
@@ -375,19 +494,43 @@ export const f1PesoNormalTracao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A normal é a força que uma superfície faz para impedir que o corpo a atravesse. Ela é **perpendicular** (normal, em geometria) à superfície e sempre **empurra** o corpo para fora dela. O valor dela **não tem fórmula pronta**: ela assume o valor necessário para o corpo não afundar. Você o descobre pela 2ª lei na direção perpendicular à superfície.`,
+          text: r`Quando você coloca um livro sobre uma mesa, o peso puxa o livro para baixo, mas ele não afunda porque a mesa reage empurrando-o de volta. Essa força de reação do apoio chama-se **força normal** ($\vec N$), porque em geometria *"normal"* significa **perpendicular** à superfície.`,
+        },
+        {
+          type: "intuition",
+          title: "A normal não tem fórmula pronta — ela se ajusta",
+          text: r`Pense na normal como o "esforço que a superfície precisa fazer" para impedir o corpo de atravessá-la. Se você apoia um dedo leve na mesa, a normal é pequena; se aperta com força para baixo, a mesa empurra mais forte de volta. Se o corpo descola da superfície, a normal zera ($N=0$). Você **sempre** descobre $N$ aplicando a 2ª lei ($\sum F_\perp = ma_\perp$) na direção perpendicular ao apoio.`,
         },
         {
           type: "warning",
-          text: r`**O erro mais comum do capítulo:** escrever $N=mg$ sempre. Isso só vale numa superfície horizontal, sem outras forças verticais e sem aceleração vertical. Alguém empurrando a caixa para baixo, uma força puxando inclinada, um plano inclinado ou um elevador acelerando mudam a normal.`,
+          text: r`**O erro número 1 de dinâmica:** escrever $N=mg$ no automático. Isso só funciona quando a superfície é horizontal, não há aceleração vertical e nenhuma outra força vertical empurra ou puxa o corpo.`,
         },
         {
           type: "list",
           items: [
-            r`**Empurrão para baixo** de $F$: $N=mg+F$.`,
-            r`**Puxão inclinado** para cima com componente vertical $F\sin\theta$: $N=mg-F\sin\theta$.`,
-            r`**Plano inclinado:** $N=mg\cos\theta$.`,
-            r`**Elevador** com aceleração $a$ para cima: $N=m(g+a)$; para baixo: $N=m(g-a)$. É isso que a balança marca ("peso aparente").`,
+            r`**Empurrão vertical para baixo** de força $F$: o chão sustenta o peso e o empurrão, logo $N=mg+F$.`,
+            r`**Puxão inclinado para cima** com ângulo $\theta$: a componente vertical $F\sin\theta$ ajuda a segurar o bloco, aliviando o chão: $N=mg-F\sin\theta$.`,
+            r`**Plano inclinado** de ângulo $\theta$ (sem aceleração perpendicular ao plano): $N=mg\cos\theta$.`,
+            r`**Elevador** acelerando a $a$: para cima, $N=m(g+a)$; para baixo, $N=m(g-a)$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Você arrasta uma mala pesada puxando a alça para frente e **para cima** (em ângulo $\theta$ acima da horizontal). Comparada ao peso $mg$ da mala, a força normal do chão sobre ela é:`,
+          options: [
+            {
+              label: r`Igual a $mg$, porque a mala está num piso horizontal`,
+              feedback: r`Mesmo num piso horizontal, a componente vertical da sua mão ($F\sin\theta$) puxa a mala para cima, reduzindo a força que o chão precisa fazer.`,
+            },
+            {
+              label: r`Menor que $mg$, porque parte do peso é aliviada pelo puxão para cima`,
+              correct: true,
+              feedback: r`Exato! Pelo equilíbrio vertical, $N + F\sin\theta = mg \implies N = mg - F\sin\theta < mg$. (É por isso que puxar inclinado para cima também diminui o atrito!)`,
+            },
+            {
+              label: r`Maior que $mg$, porque você está aplicando uma força extra`,
+              feedback: r`A força só aumentaria a normal se você estivesse empurrando para baixo. Puxando para cima, você alivia o apoio do chão.`,
+            },
           ],
         },
       ],
@@ -398,40 +541,97 @@ export const f1PesoNormalTracao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um fio esticado puxa cada corpo preso a ele, **ao longo do fio** e **para longe** do corpo. Num **fio ideal** (sem massa e inextensível), a tração é a **mesma em todo o fio**, e uma **polia ideal** (sem massa e sem atrito) só muda a direção do fio, mantendo a mesma tração dos dois lados.`,
+          text: r`Quando um fio esticado prende um bloco, ele exerce uma força chamada **tração** ($\vec T$). Diferente de uma barra rígida, um fio **só consegue puxar** (ao longo de sua própria direção, para longe do corpo) — você nunca consegue empurrar uma caixa usando um barbante frouxo.`,
         },
         {
-          type: "text",
-          text: r`**Polias móveis e talhas:** se vários trechos do mesmo fio sustentam uma carga, cada trecho puxa com $T$. Com $n$ trechos, a carga recebe $nT$. Por isso talhas reduzem a força necessária (mas você puxa mais corda).`,
+          type: "list",
+          items: [
+            r`**Fio ideal (sem massa e inextensível):** tem a **mesma tração $T$ em toda a sua extensão** e transmite o mesmo módulo de aceleração entre os blocos que liga.`,
+            r`**Polia ideal (sem massa e sem atrito):** apenas muda a direção do fio, mantendo a tração idêntica dos dois lados.`,
+          ],
+        },
+        {
+          type: "intuition",
+          title: "Como polias móveis reduzem a força necessária",
+          text: r`Se uma carga é sustentada por $n$ trechos paralelos do mesmo fio ideal, cada trecho puxa para cima com a mesma tração $T$, totalizando $nT$. Com $2$ trechos (uma polia móvel), você só faz metade da força ($T=P/2$) — mas, em troca, precisa puxar o dobro do comprimento de corda.`,
         },
       ],
     },
     {
       id: "plano",
-      title: "Plano inclinado: gire os eixos",
+      title: "Plano inclinado: gire os eixos para facilitar a vida",
       blocks: [
         {
           type: "text",
-          text: r`No plano inclinado, o bloco se move **ao longo** do plano. Então escolha os eixos assim: $x$ paralelo ao plano e $y$ perpendicular. Assim a aceleração fica toda em $x$, e a normal fica toda em $y$. Só o **peso** fica torto e precisa ser decomposto:`,
+          text: r`Num plano inclinado de ângulo $\theta$, o bloco desliza **ao longo da rampa**, não na horizontal. Se você mantiver os eixos tradicionais (horizontal e vertical), a aceleração e a normal ficam tortas nas duas coordenadas. O truque que resolve tudo é **girar os eixos**: coloque o eixo $x$ paralelo ao plano e o eixo $y$ perpendicular a ele. Assim, $\vec a$ fica toda em $x$, $\vec N$ fica toda em $y$, e **apenas o peso** precisa ser decomposto.`,
         },
         {
           type: "formula",
-          title: "Plano inclinado de ângulo θ",
-          text: r`$$P_\parallel=mg\sin\theta\ \text{(desce o plano)},\qquad P_\perp=mg\cos\theta\ \text{(aperta contra o plano)}$$ $$N=mg\cos\theta,\qquad a=g\sin\theta\ \text{(sem atrito)}$$`,
+          title: "Decomposição do peso no plano inclinado (sem atrito)",
+          text: r`$$P_\parallel = mg\sin\theta \;\text{(puxa plano abaixo)},\qquad P_\perp = mg\cos\theta \;\text{(aperta contra o plano)}$$ Como não há movimento perpendicular ao plano ($a_y=0$), temos: $$N = mg\cos\theta,\qquad a = g\sin\theta.$$`,
         },
         {
-          type: "warning",
-          text: r`**Seno ou cosseno?** Teste os extremos: com $\theta=0$ (chão plano), nada empurra o bloco ladeira abaixo, então a parte paralela tem que dar zero: é $\sin\theta$. Com $\theta=90°$ (parede), o bloco cai livre: $g\sin90°=g$. ✓`,
+          type: "intuition",
+          title: "Como nunca confundir seno com cosseno na prova",
+          text: r`Teste os casos extremos de cabeça! Se $\theta=0^\circ$ (chão plano), nada puxa o bloco para escorregar, então $P_\parallel$ precisa dar zero — e quem zera em $0^\circ$ é $\sin\theta$. Já em $\theta=90^\circ$ (parede vertical), o bloco cai livre com $a=g$ e não aperta a parede ($N=0$), exatamente como dão $g\sin 90^\circ=g$ e $mg\cos 90^\circ=0$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para qualquer plano inclinado",
+          steps: [
+            r`Desenhe o peso $\vec P$ vertical para baixo e a normal $\vec N$ perpendicular à rampa.`,
+            r`Decomponha apenas $\vec P$ em $P_\parallel = mg\sin\theta$ (ao longo da rampa) e $P_\perp = mg\cos\theta$ (perpendicular).`,
+            r`No eixo perpendicular ($y$), iguale as forças para achar a normal: $N = P_\perp$ (se não houver outra força inclinada).`,
+            r`No eixo paralelo ($x$), aplique $\sum F_x = ma$ ao longo da rampa.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Bloco de $2$ kg num plano de $30°$ sem atrito ($g=10$). Normal e aceleração?`,
+          title: "Exemplo guiado 1 — Bloco num plano inclinado liso",
+          open: true,
+          statement: r`Um bloco de $2\text{ kg}$ é solto em um plano inclinado de $30^\circ$ sem atrito ($g=10\text{ m/s}^2$). Calcule a força normal e a aceleração de descida.`,
+          understand: r`Girando os eixos para acompanhar a rampa, a normal equilibra a componente perpendicular do peso ($P_\perp$) e a componente paralela ($P_\parallel$) acelera o bloco.`,
           steps: [
-            r`**Peso:** $P=20$ N. Componentes: $P_\perp=20\cos30°\approx17{,}3$ N e $P_\parallel=20\sin30°=10$ N.`,
-            r`**Eixo $y$** (sem aceleração): $N=P_\perp\approx17{,}3$ N. Menor que o peso!`,
-            r`**Eixo $x$:** $P_\parallel=ma\Rightarrow a=\frac{10}{2}=5$ m/s², plano abaixo.`,
+            r`**Calcule o peso:** $P = mg = 2\cdot 10 = 20\text{ N}$.`,
+            r`**Decomponha o peso** usando $\sin 30^\circ=0{,}5$ e $\cos 30^\circ\approx 0{,}866$: $$P_\perp = 20\cos 30^\circ \approx 17{,}3\text{ N},\qquad P_\parallel = 20\sin 30^\circ = 10\text{ N}.$$`,
+            r`**Eixo perpendicular ($y$):** como o bloco não salta nem afunda na rampa ($a_y=0$), $N - P_\perp = 0 \implies N \approx 17{,}3\text{ N}$.`,
+            r`**Eixo paralelo ($x$):** a única força ao longo da rampa é $P_\parallel$, logo: $$P_\parallel = ma \implies 10 = 2a \implies a = 5\text{ m/s}^2.$$`,
           ],
-          answer: r`$N\approx17{,}3$ N e $a=5$ m/s²`,
+          answer: r`$N\approx 17{,}3\text{ N}$ e $a=5\text{ m/s}^2$ plano abaixo`,
+          takeaway: r`Sem atrito, a aceleração no plano inclinado é $a=g\sin\theta$ — **não depende da massa** do bloco!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Plano inclinado ligado a bloco pendurado",
+          open: true,
+          statement: r`Um bloco $A$ de $6\text{ kg}$ sobre um plano inclinado de $30^\circ$ sem atrito está ligado, por um fio ideal que passa por uma polia no topo, a um bloco $B$ de $4\text{ kg}$ pendurado verticalmente ($g=10\text{ m/s}^2$). Determine o sentido do movimento, a aceleração e a tração no fio.`,
+          understand: r`Como o fio é ideal, os dois blocos se movem com a mesma aceleração $a$ e sofrem a mesma tração $T$. Primeiro comparamos quem "puxa" mais forte ao longo da linha do fio: o peso de $B$ contra a componente paralela do peso de $A$.`,
+          steps: [
+            r`**Compare as forças que disputam o fio:** no bloco $B$ (pendurado), puxa para baixo $P_B = 4\cdot 10 = 40\text{ N}$. No bloco $A$ (no plano), puxa rampa abaixo $P_{A,\parallel} = 6\cdot 10\cdot \sin 30^\circ = 30\text{ N}$. Como $40\text{ N} > 30\text{ N}$, **$B$ desce e $A$ sobe a rampa**.`,
+            r`**Escreva a 2ª lei para cada bloco no sentido do movimento:** para $B$ (descendo), $P_B - T = m_B a \implies 40 - T = 4a$. Para $A$ (subindo a rampa), $T - P_{A,\parallel} = m_A a \implies T - 30 = 6a$.`,
+            r`**Some as duas equações** para eliminar a tração $T$: $$(40 - T) + (T - 30) = 4a + 6a \implies 10 = 10a \implies a = 1\text{ m/s}^2.$$`,
+            r`**Substitua $a$ em uma das equações** para achar $T$: $$40 - T = 4\cdot 1 \implies T = 36\text{ N}.$$ (Conferindo em $A$: $36 - 30 = 6\cdot 1$. $\checkmark$)`,
+          ],
+          answer: r`$B$ desce com $a=1\text{ m/s}^2$ e $T=36\text{ N}$`,
+          pitfalls: [
+            r`Assumir que o bloco mais pesado sempre desce sem comparar com $\sin\theta$: aqui $A$ tem $6\text{ kg}$ (mais pesado que $B$!), mas como está numa rampa de $30^\circ$, só metade do peso dele ($30\text{ N}$) puxa o fio.`,
+          ],
+          takeaway: r`Em sistemas com polia, compare as forças motoras ao longo do fio antes de escrever os sinais de cada bloco.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se você aumenta gradualmente o ângulo $\theta$ de uma rampa (de $10^\circ$ para $40^\circ$), o que acontece com a força normal $N$ sobre um bloco apoiado nela?`,
+          options: [
+            {
+              label: r`A normal aumenta, porque fica mais inclinado`,
+              feedback: r`Pelo contrário: quanto mais inclinada a rampa, menos o bloco aperta contra ela. Quando $\theta=90^\circ$ (parede vertical), a normal cai a zero.`,
+            },
+            {
+              label: r`A normal diminui, pois $N=mg\cos\theta$ e $\cos\theta$ decresce`,
+              correct: true,
+              feedback: r`Isso mesmo! À medida que $\theta$ cresce de $0^\circ$ a $90^\circ$, $\cos\theta$ diminui, reduzindo $N=mg\cos\theta$, enquanto $P_\parallel=mg\sin\theta$ aumenta.`,
+            },
+          ],
         },
       ],
     },
@@ -532,11 +732,16 @@ export const f1Atrito: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Atrito é a força que a superfície faz **ao longo** dela, contra o **escorregamento** entre as duas superfícies. Ele aparece junto com a normal (as duas são o mesmo contato, uma paralela e outra perpendicular), e é proporcional a ela: apertar mais as superfícies aumenta o atrito.`,
+          text: r`Mesmo superfícies que parecem lisas têm rugosidades microscópicas que se encaixam e interagem quando encostam. O **atrito** é a força de contato paralela à superfície que tenta impedir o **escorregamento** entre duas superfícies. Como atrito e normal vêm do mesmo contato (um paralelo, o outro perpendicular), quanto mais você aperta as superfícies uma contra a outra (maior $N$), maior fica o atrito.`,
+        },
+        {
+          type: "intuition",
+          title: "Atrito não é sempre contra o movimento",
+          text: r`O atrito se opõe ao **deslizamento relativo** entre as superfícies — não necessariamente à velocidade do corpo. Quando você caminha, a sola do seu tênis empurra o chão para trás; para impedir o pé de escorregar para trás, o chão faz atrito **para frente**, e é exatamente esse atrito que te empurra para frente! Da mesma forma, uma caixa na carroceria de um caminhão que acelera só vai junto com o caminhão porque o atrito a puxa para frente.`,
         },
         {
           type: "warning",
-          text: r`**Atrito não é sempre "contra o movimento".** Ele é contra o **deslizamento relativo** (ou a tendência dele). Quando você anda, o pé empurra o chão para trás e o atrito no pé aponta **para frente**: é ele que te faz andar. A caixa na carroceria de um caminhão que acelera também é levada para frente pelo atrito.`,
+          text: r`**Armadilha conceitual:** nunca diga que *"o atrito aponta contra a velocidade"*. Pergunte sempre: *"se não houvesse atrito, para que lado essa superfície escorregaria em relação à outra?"* — o atrito aponta no **sentido oposto** a esse escorregamento.`,
         },
       ],
     },
@@ -545,32 +750,82 @@ export const f1Atrito: Lesson = {
       title: "Estático e cinético: duas situações diferentes",
       blocks: [
         {
-          type: "formula",
-          title: "Leis do atrito",
-          text: r`$$f_e\le\mu_eN,\qquad f_c=\mu_cN,\qquad \mu_c<\mu_e$$`,
-        },
-        {
-          type: "list",
-          items: [
-            r`**Estático (não desliza):** ele vale **o que for preciso** para impedir o deslizamento, até um máximo $\mu_eN$. Se você empurra uma caixa pesada com $10$ N e ela não sai do lugar, o atrito vale $10$ N, não $\mu_eN$.`,
-            r`**Cinético (já desliza):** vale sempre $\mu_cN$, contra a velocidade relativa. Não depende de quão rápido o bloco anda.`,
-            r`$\mu_e$ costuma ser maior que $\mu_c$: é mais difícil **tirar** do lugar do que **manter** deslizando.`,
-          ],
-        },
-        {
           type: "text",
-          text: r`**Roteiro para "move ou não move?":** (1) suponha que **não** desliza e calcule o atrito necessário para o equilíbrio; (2) compare com o máximo $\mu_eN$. Se o necessário cabe, fica parado e o atrito é esse valor. Se não cabe, desliza, e o atrito passa a ser $\mu_cN$.`,
+          text: r`O atrito se comporta de jeitos completamente diferentes antes de o corpo escorregar e depois que o escorregamento já começou:`,
+        },
+        {
+          type: "formula",
+          title: "Leis do atrito seco",
+          text: r`$$\text{Estático (sem deslizar): } f_e \le f_{e,\text{máx}} = \mu_e N \qquad\qquad \text{Cinético (deslizando): } f_c = \mu_c N$$ onde $N$ é a força normal e $\mu_e$, $\mu_c$ são os coeficientes de atrito estático e cinético (adimensionais, em geral com $\mu_c < \mu_e$).`,
+        },
+        {
+          type: "compare",
+          title: "Atrito Estático vs. Atrito Cinético",
+          left: {
+            label: "Atrito Estático (sem deslizamento)",
+            tone: "neutral",
+            items: [
+              r`Valor **variável**: assume exatamente o valor necessário para manter o repouso relativo, de $0$ até o limite $\mu_e N$.`,
+              r`Só vale $f_e = \mu_e N$ na **iminência de movimento** (no limite de começar a deslizar).`,
+              r`Geralmente tem coeficiente maior ($\mu_e > \mu_c$): tirar do lugar é mais difícil que manter deslizando.`,
+            ],
+          },
+          right: {
+            label: "Atrito Cinético (já deslizando)",
+            tone: "neutral",
+            items: [
+              r`Valor **fixo**: vale sempre $f_c = \mu_c N$ (não depende da rapidez do deslizamento nem da área de contato).`,
+              r`Aponta sempre no sentido oposto ao da **velocidade relativa** de deslizamento.`,
+              r`Dissipa energia mecânica em forma de calor.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para decidir: move ou não move?",
+          steps: [
+            r`**Calcule a normal $N$** (cuidado: se houver força inclinada ou plano inclinado, $N\ne mg$) e encontre o teto estático $f_{e,\text{máx}} = \mu_e N$.`,
+            r`**Suponha que o bloco fica parado** e calcule qual força de atrito $f_{\text{nec}}$ seria necessária para fechar o equilíbrio ($\sum F=0$).`,
+            r`**Compare $f_{\text{nec}}$ com $\mu_e N$:** se $f_{\text{nec}} \le \mu_e N$, ele **não se move** e o atrito atual vale exatamente $f_{\text{nec}}$. Se $f_{\text{nec}} > \mu_e N$, ele **desliza**, e o atrito passa a ser o cinético $f_c = \mu_c N$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Caixa de $10$ kg, $\mu_e=0{,}5$, $\mu_c=0{,}3$ ($g=10$). Empurrada com $40$ N, ela se move? E com $60$ N, qual a aceleração?`,
+          title: "Exemplo guiado 1 — Decidindo entre estático e cinético",
+          open: true,
+          statement: r`Uma caixa de $10\text{ kg}$ está parada sobre um piso horizontal onde $\mu_e=0{,}5$ e $\mu_c=0{,}3$ ($g=10\text{ m/s}^2$). (a) Se você empurrá-la horizontalmente com $40\text{ N}$, ela se move? Quanto vale o atrito? (b) E se você empurrar com $60\text{ N}$, qual será a aceleração?`,
+          understand: r`Não sabemos de cara se a caixa sai do lugar. Primeiro calculamos o limite máximo que o atrito estático aguenta ($\mu_e N$); só depois comparamos com a força aplicada em cada caso.`,
           steps: [
-            r`**Normal:** chão horizontal, força horizontal: $N=mg=100$ N. Atrito estático máximo: $0{,}5\cdot100=50$ N.`,
-            r`**Com $40$ N:** para ficar parada, precisaria de $40$ N de atrito. Cabe ($40<50$): fica parada, e o atrito vale $40$ N.`,
-            r`**Com $60$ N:** precisaria de $60$ N, mais que $50$: desliza. Atrito cinético: $0{,}3\cdot100=30$ N.`,
-            r`$a=\frac{60-30}{10}=3$ m/s².`,
+            r`**Ache a normal e o atrito estático máximo:** como o piso é horizontal e o empurrão também é horizontal, $N = mg = 10\cdot 10 = 100\text{ N}$. O limite estático é: $$f_{e,\text{máx}} = \mu_e N = 0{,}5\cdot 100 = 50\text{ N}.$$`,
+            r`**Item (a) — Empurrão de $40\text{ N}$:** para ficar parada, a caixa precisa de $f_{\text{nec}} = 40\text{ N}$ de atrito. Como $40\text{ N} \le 50\text{ N}$, o atrito estático dá conta! A caixa **permanece parada** e o atrito vale $40\text{ N}$.`,
+            r`**Item (b) — Empurrão de $60\text{ N}$:** para segurar a caixa seriam precisos $60\text{ N}$, que superam o teto de $50\text{ N}$. Logo a caixa **entra em movimento** e o atrito passa a ser cinético: $$f_c = \mu_c N = 0{,}3\cdot 100 = 30\text{ N}.$$`,
+            r`**Calcule a aceleração no item (b):** aplicando a 2ª lei na horizontal: $$F - f_c = ma \implies 60 - 30 = 10a \implies a = \frac{30}{10} = 3\text{ m/s}^2.$$`,
           ],
-          answer: r`Com $40$ N fica parada; com $60$ N, $a=3$ m/s²`,
+          answer: r`(a) Não se move, $f_e=40\text{ N}$; (b) $a=3\text{ m/s}^2$`,
+          pitfalls: [
+            r`Responder que o atrito no item (a) vale $50\text{ N}$: esse é o **máximo** possível, não o valor atual. Se o atrito fosse $50\text{ N}$ contra $40\text{ N}$, a caixa aceleraria para trás sozinha!`,
+            r`Usar $\mu_e=0{,}5$ no cálculo da aceleração do item (b): uma vez que desliza, quem age é $\mu_c=0{,}3$.`,
+          ],
+          takeaway: r`Estático é "sob demanda" (até $\mu_e N$); cinético é "valor fixo" ($\mu_c N$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um armário pesado está sobre o piso com atrito estático máximo de $300\text{ N}$. Você o empurra com $120\text{ N}$ e ele não sai do lugar. Quanto vale a força de atrito agora?`,
+          options: [
+            {
+              label: r`$300\text{ N}$`,
+              feedback: r`Cuidado: $300\text{ N}$ é apenas o limite máximo que o chão suporta. Se o atrito valesse $300\text{ N}$ contra seus $120\text{ N}$, haveria $180\text{ N}$ de resultante empurrando o armário contra você!`,
+            },
+            {
+              label: r`$120\text{ N}$`,
+              correct: true,
+              feedback: r`Perfeito! Enquanto não desliza, o atrito estático ajusta-se exatamente ao necessário para equilibrar a força aplicada: $f_e = 120\text{ N}$.`,
+            },
+            {
+              label: r`Zero, porque o armário não está se movendo`,
+              feedback: r`Se o atrito fosse zero, seus $120\text{ N}$ acelerariam o armário imediatamente.`,
+            },
+          ],
         },
       ],
     },
@@ -580,16 +835,49 @@ export const f1Atrito: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`No plano, a normal é $mg\cos\theta$, então o atrito máximo é $\mu mg\cos\theta$. A parte do peso que puxa ladeira abaixo é $mg\sin\theta$. O atrito aponta **contra o sentido em que o bloco desliza (ou tende a deslizar)**: subindo, aponta para baixo; descendo, para cima.`,
+          text: r`No plano inclinado de ângulo $\theta$, a normal vale $N = mg\cos\theta$, então o atrito máximo disponível é $\mu_e mg\cos\theta$. Enquanto isso, a componente do peso puxando rampa abaixo é $P_\parallel = mg\sin\theta$. Se você inclina a rampa aos poucos, o bloco só começa a escorregar quando $P_\parallel$ vence o atrito estático máximo: $mg\sin\theta_c = \mu_e mg\cos\theta_c$, o que cancela $m$ e $g$ e dá $\tan\theta_c = \mu_e$.`,
         },
         {
           type: "formula",
           title: "Plano inclinado com atrito",
-          text: r`$$\text{descendo: }a=g(\sin\theta-\mu_c\cos\theta),\qquad\text{subindo: }a=-g(\sin\theta+\mu_c\cos\theta)$$ Fica parado se $\tan\theta\le\mu_e$; o ângulo limite é $\tan\theta_c=\mu_e$.`,
+          text: r`$$\text{Condição de repouso: } \tan\theta \le \mu_e \qquad (\text{ângulo limite: } \tan\theta_c=\mu_e)$$ $$\text{Descendo deslizando: } a = g(\sin\theta - \mu_c\cos\theta)$$ $$\text{Subindo deslizando: } a_{\text{freio}} = g(\sin\theta + \mu_c\cos\theta) \;\text{(contra a subida)}$$`,
         },
         {
           type: "warning",
-          text: r`**Subindo e descendo são contas diferentes.** Na subida, peso e atrito trabalham juntos para frear. Na descida, o atrito luta contra o peso. Não reaproveite a aceleração de um trecho no outro.`,
+          text: r`**Subindo e descendo têm acelerações diferentes!** Quando o bloco é lançado rampa acima, **tanto o peso ($mg\sin\theta$) quanto o atrito ($\mu_c mg\cos\theta$)** apontam rampa abaixo, somando forças para freá-lo. Quando ele desce, o atrito aponta rampa acima, subtraindo do peso. Nunca reutilize a aceleração da subida na descida.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Bloco no plano inclinado com atrito",
+          open: true,
+          statement: r`Um bloco de $5\text{ kg}$ é colocado sobre uma rampa de $37^\circ$ ($\sin 37^\circ=0{,}6$, $\cos 37^\circ=0{,}8$), com $\mu_e=0{,}6$, $\mu_c=0{,}5$ e $g=10\text{ m/s}^2$. Verifique se ele desliza e, em caso afirmativo, calcule sua aceleração.`,
+          understand: r`Primeiro testamos se o bloco vence o atrito estático comparando a componente paralela do peso com $f_{e,\text{máx}}$. Só se ele deslizar é que calculamos a aceleração usando o coeficiente cinético.`,
+          steps: [
+            r`**Decomponha o peso ($P = 5\cdot 10 = 50\text{ N}$):** $$P_\parallel = 50\sin 37^\circ = 50\cdot 0{,}6 = 30\text{ N},\qquad N = P_\perp = 50\cos 37^\circ = 50\cdot 0{,}8 = 40\text{ N}.$$`,
+            r`**Teste o atrito estático:** o atrito estático máximo é $f_{e,\text{máx}} = \mu_e N = 0{,}6\cdot 40 = 24\text{ N}$. Como $P_\parallel = 30\text{ N} > 24\text{ N}$ (ou, equivalentemente, $\tan 37^\circ = 0{,}75 > \mu_e = 0{,}6$), **o bloco escorrega ladeira abaixo**.`,
+            r`**Calcule o atrito cinético** (que aponta rampa acima, contra a descida): $$f_c = \mu_c N = 0{,}5\cdot 40 = 20\text{ N}.$$`,
+            r`**Aplique a 2ª lei ao longo da rampa:** $$P_\parallel - f_c = ma \implies 30 - 20 = 5a \implies a = \frac{10}{5} = 2\text{ m/s}^2.$$`,
+          ],
+          answer: r`Sim, ele desliza com aceleração $a=2\text{ m/s}^2$ rampa abaixo`,
+          pitfalls: [
+            r`Usar $N=mg=50\text{ N}$ no cálculo do atrito: na rampa, a normal é reduzida pelo $\cos\theta$, valendo $40\text{ N}$.`,
+          ],
+          takeaway: r`Compare $mg\sin\theta$ com $\mu_e mg\cos\theta$ para saber se desliza; se deslizar, troque $\mu_e$ por $\mu_c$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Você dá um empurrão rápido em um bloco na base de uma rampa áspera, e ele sai deslizando **para cima**. Enquanto ele ainda está subindo, para que lado aponta a força de atrito cinético sobre ele?`,
+          options: [
+            {
+              label: r`Para cima da rampa, ajudando o bloco a subir`,
+              feedback: r`O atrito cinético sempre se opõe ao deslizamento relativo em relação à rampa. Se o bloco sobe pela rampa, o atrito aponta contra a subida.`,
+            },
+            {
+              label: r`Para baixo da rampa, somando-se à componente $mg\sin\theta$ do peso`,
+              correct: true,
+              feedback: r`Exato! Na subida, tanto $mg\sin\theta$ quanto o atrito cinético apontam rampa abaixo, então o bloco freia com $a=g(\sin\theta+\mu_c\cos\theta)$.`,
+            },
+          ],
         },
       ],
     },
@@ -689,28 +977,57 @@ export const f1ElasticaCentripeta: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma mola tem um comprimento natural. Esticada ou comprimida, ela faz uma força **contra a deformação**, tentando voltar a ele. Para deformações pequenas, essa força é **proporcional** à deformação: deformar o dobro exige o dobro da força. A constante $k$ (N/m) mede a "dureza" da mola.`,
+          text: r`Toda mola tem um **comprimento natural** $L_0$ quando está relaxada. Se você a estica ou comprime, ela reage tentando voltar ao tamanho original: é a **força elástica** (ou restauradora). Para deformações não muito grandes, dobrar a deformação dobra a força necessária — uma relação linear descoberta por Robert Hooke.`,
         },
         {
           type: "formula",
           title: "Lei de Hooke",
-          text: r`$$F=-kx$$ $x$ é a deformação (quanto mudou em relação ao comprimento natural), **não** o comprimento da mola. O sinal de menos diz que a força é contrária a $x$.`,
+          text: r`$$F = -kx \qquad (\text{em módulo: } F = k|x|)$$ onde $k$ é a **constante elástica** da mola (em $\text{N/m}$, medindo o quão "dura" ela é) e $x = L - L_0$ é a **deformação** em relação ao comprimento natural — **não** o comprimento total da mola! O sinal negativo indica que a força aponta sempre no sentido contrário ao da deformação.`,
         },
         {
           type: "formula",
           title: "Associação de molas",
-          text: r`$$\text{série: }\frac1{k_{eq}}=\frac1{k_1}+\frac1{k_2},\qquad \text{paralelo: }k_{eq}=k_1+k_2$$`,
+          text: r`$$\text{Em série: } \frac{1}{k_{\text{eq}}} = \frac{1}{k_1} + \frac{1}{k_2} \qquad\qquad \text{Em paralelo: } k_{\text{eq}} = k_1 + k_2$$`,
         },
         {
-          type: "list",
-          items: [
-            r`**Em série** (uma depois da outra): as duas sentem **a mesma força** e as deformações se somam. Fica mais **mole** que a mais mole delas.`,
-            r`**Em paralelo** (lado a lado, dividindo a carga): têm **a mesma deformação** e as forças se somam. Fica mais **dura**.`,
-          ],
+          type: "compare",
+          title: "Molas em Série vs. Molas em Paralelo",
+          left: {
+            label: "Em série (uma na ponta da outra)",
+            tone: "neutral",
+            items: [
+              r`As duas sentem **a mesma força** $F$ e as deformações se somam ($x=x_1+x_2$).`,
+              r`O conjunto fica **mais mole** que a mais mole das molas ($k_{\text{eq}} < \min(k_1,k_2)$).`,
+              r`Ex.: duas molas iguais de $k$ em série dão $k_{\text{eq}} = k/2$.`,
+            ],
+          },
+          right: {
+            label: "Em paralelo (lado a lado)",
+            tone: "neutral",
+            items: [
+              r`As duas sofrem **a mesma deformação** $x$ e dividem a força ($F=F_1+F_2$).`,
+              r`O conjunto fica **mais duro** ($k_{\text{eq}} > \max(k_1,k_2)$).`,
+              r`Ex.: duas molas iguais de $k$ em paralelo dão $k_{\text{eq}} = 2k$.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`As fórmulas são o **contrário** das de resistores: aqui, série usa inversos e paralelo soma direto. Não decore; lembre de "mesma força" (série) e "mesma deformação" (paralelo).`,
+          text: r`Atenção: as fórmulas de molas são o **inverso** das fórmulas de resistores elétricos (aqui, paralelo soma direto e série soma os inversos). Em vez de decorar, lembre da física: série = mesma força; paralelo = mesma deformação.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Molas em série sustentando um bloco",
+          open: true,
+          statement: r`Duas molas de constantes $k_1=200\text{ N/m}$ e $k_2=600\text{ N/m}$ são ligadas em série e penduradas no teto para sustentar um bloco de $3\text{ kg}$ em equilíbrio ($g=10\text{ m/s}^2$). Calcule a constante equivalente, a deformação total e quanto cada mola esticou.`,
+          understand: r`Como estão em série, as duas molas suportam o mesmo peso $P=30\text{ N}$, mas a mola mais mole ($k_1$) estica mais que a mais dura ($k_2$).`,
+          steps: [
+            r`**Calcule o $k_{\text{eq}}$ em série:** $$\frac{1}{k_{\text{eq}}}=\frac{1}{200}+\frac{1}{600}=\frac{3+1}{600}=\frac{4}{600} \implies k_{\text{eq}}=\frac{600}{4}=150\text{ N/m}.$$`,
+            r`**Ache a deformação total** igualando a força elástica ao peso $P=3\cdot 10=30\text{ N}$: $$k_{\text{eq}}\,x_{\text{total}} = P \implies 150\,x_{\text{total}}=30 \implies x_{\text{total}}=0{,}20\text{ m}\;(20\text{ cm}).$$`,
+            r`**Ache a deformação de cada mola** usando que ambas sentem a mesma força $F=30\text{ N}$: $$x_1=\frac{30}{200}=0{,}15\text{ m}\;(15\text{ cm}),\qquad x_2=\frac{30}{600}=0{,}05\text{ m}\;(5\text{ cm}).$$ Confira: $x_1+x_2 = 0{,}15 + 0{,}05 = 0{,}20\text{ m}$. $\checkmark$`,
+          ],
+          answer: r`$k_{\text{eq}}=150\text{ N/m}$, $x_{\text{total}}=0{,}20\text{ m}$ ($x_1=0{,}15\text{ m}$ e $x_2=0{,}05\text{ m}$)`,
+          takeaway: r`Em série, a mola de menor $k$ sofre a maior deformação ($x=F/k$).`,
         },
       ],
     },
@@ -720,35 +1037,92 @@ export const f1ElasticaCentripeta: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Para fazer uma curva, algo precisa puxar o corpo para dentro: pela 2ª lei, se a aceleração é centrípeta ($v^2/R$ para o centro), a **resultante** também é. Mas não existe uma "força centrípeta" à parte. É um **papel**: tração, normal, atrito ou gravidade, conforme a situação, é quem faz esse papel.`,
+          text: r`Para um carro fazer uma curva ou uma pedra girar num barbante, a direção da velocidade muda o tempo todo — logo existe uma **aceleração centrípeta** ($a_c = v^2/R = \omega^2 R$) apontando para o centro da trajetória. Pela 2ª lei de Newton, precisa haver uma força resultante apontando para o centro.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que você sente ser 'jogado para fora' na curva?",
+          text: r`Não existe nenhuma força real te empurrando para fora! Pela 1ª lei (inércia), seu corpo quer continuar em linha reta. Quando o carro vira para a esquerda, é a porta ou o banco à sua direita que te empurra **para dentro da curva** para obrigar seu corpo a curvar junto. A chamada "força centrífuga" só aparece como sensação quando observamos de dentro do carro (um referencial não inercial).`,
         },
         {
           type: "formula",
-          title: "Dinâmica circular",
-          text: r`$$\sum F_{\text{para o centro}}=\frac{mv^2}{R}=m\omega^2R$$`,
+          title: "Dinâmica do movimento circular",
+          text: r`$$\sum F_{\text{para o centro}} = \frac{mv^2}{R} = m\omega^2 R$$ onde $R$ é o raio da curva, $v$ é a rapidez linear e $\omega = v/R$ é a velocidade angular (em $\text{rad/s}$).`,
         },
         {
           type: "warning",
-          text: r`**Nunca desenhe uma seta "$F_c$"** no diagrama de corpo livre junto com as outras forças. Desenhe as forças reais e some as componentes que apontam para o centro: essa soma é que vale $mv^2/R$. Desenhar $F_c$ a mais conta a mesma força duas vezes.`,
+          text: r`**Nunca desenhe uma seta chamada "$F_c$"** no diagrama de corpo livre! "Força centrípeta" não é uma força extra que surge do nada — é apenas o **papel** desempenhado pelas forças reais (atrito, normal, tração ou peso) que apontam para o centro. Desenhar $F_c$ junto com elas é contar a mesma força duas vezes.`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver qualquer problema de curva ou loop",
+          steps: [
+            r`Desenhe no DCL **apenas as forças reais** (peso, normal, tração, atrito).`,
+            r`Localize onde fica o **centro da curva** naquele instante e adote o sentido **para o centro** como positivo na direção radial.`,
+            r`Monte a 2ª lei radial: $(\text{forças para o centro}) - (\text{forças para fora}) = \dfrac{mv^2}{R}$.`,
+            r`Se o problema pedir velocidade mínima ou máxima antes de descolar/soltar, use a condição limite **$N=0$** (ou **$T=0$**).`,
+          ],
         },
         {
           type: "list",
           items: [
-            r`**Curva plana:** só o atrito estático aponta para o centro: $\mu_emg\ge\frac{mv^2}R\Rightarrow v_{max}=\sqrt{\mu_egR}$.`,
-            r`**Curva inclinada sem atrito:** a normal se inclina e sua parte horizontal faz a curva: $\tan\theta=\frac{v^2}{gR}$.`,
-            r`**Topo do loop ou de um círculo vertical:** peso e normal (ou tração) apontam para baixo, para o centro: $mg+N=\frac{mv^2}R$. A velocidade mínima é quando $N=0$: $v_{min}=\sqrt{gR}$.`,
-            r`**Topo de uma lombada:** o centro fica abaixo, a normal aponta para cima: $mg-N=\frac{mv^2}R$. Mais rápido, menor a normal (o carro "fica leve").`,
+            r`**Curva plana:** peso e normal são verticais e se cancelam; só o **atrito estático** aponta para o centro: $\mu_e mg \ge \dfrac{mv^2}{R} \implies v_{\text{máx}}=\sqrt{\mu_e g R}$.`,
+            r`**Curva inclinada sem atrito:** a normal inclinada tem componente vertical ($N\cos\theta = mg$) e componente horizontal centrípeta ($N\sin\theta = mv^2/R$), dando $\tan\theta = \dfrac{v^2}{gR}$.`,
+            r`**Topo de um loop (por dentro):** o centro está abaixo, logo peso e normal apontam ambos para baixo (para o centro): $mg + N = \dfrac{mv^2}{R}$. No limite de não cair ($N=0$), $v_{\text{mín}}=\sqrt{gR}$.`,
+            r`**Topo de uma lombada (por fora):** o centro está abaixo, mas a normal aponta para cima (para fora do centro): $mg - N = \dfrac{mv^2}{R}$. Quanto mais rápido, menor fica $N$ (o carro "fica leve").`,
           ],
         },
         {
           type: "example",
-          statement: r`Carro numa curva plana de $50$ m de raio com $\mu_e=0{,}8$ ($g=10$). Velocidade máxima?`,
+          title: "Exemplo guiado 2 — Velocidade máxima numa curva plana",
+          open: true,
+          statement: r`Um carro entra em uma curva horizontal plana de raio $R=50\text{ m}$ onde o coeficiente de atrito estático entre os pneus e o asfalto é $\mu_e=0{,}8$ ($g=10\text{ m/s}^2$). Qual é a maior velocidade com que ele consegue contornar a curva sem derrapar?`,
+          understand: r`Quem faz o carro curvar na pista plana é o atrito estático lateral dos pneus (sem derrapar, os pneus não deslizam para fora). Igualamos a força centrípeta exigida pela curva ao atrito estático máximo disponível.`,
           steps: [
-            r`**Quem faz a centrípeta?** O atrito estático dos pneus, apontando para o centro da curva.`,
-            r`**Limite:** o atrito máximo é $\mu_emg$. Ele precisa dar conta de $\frac{mv^2}R$: $\mu_emg=\frac{mv^2}R$.`,
-            r`A massa cancela: $v=\sqrt{\mu_egR}=\sqrt{0{,}8\cdot10\cdot50}=20$ m/s.`,
+            r`**Equilíbrio vertical:** não há movimento vertical, então $N = mg$.`,
+            r`**Identifique quem faz a centrípeta:** na horizontal, apenas o atrito estático aponta para o centro da curva: $f_e = \dfrac{mv^2}{R}$.`,
+            r`**Aplique o limite estático ($f_e \le \mu_e N$):** na velocidade máxima, o atrito atinge o teto $\mu_e mg$: $$\mu_e mg = \frac{mv_{\text{máx}}^2}{R}.$$`,
+            r`**Cancele a massa $m$ e isole $v_{\text{máx}}$:** $$v_{\text{máx}} = \sqrt{\mu_e g R} = \sqrt{0{,}8\cdot 10\cdot 50} = \sqrt{400} = 20\text{ m/s}.$$`,
           ],
-          answer: r`$20$ m/s ($72$ km/h)`,
+          answer: r`$20\text{ m/s}$ ($72\text{ km/h}$)`,
+          takeaway: r`Na curva plana, a massa cancela: um caminhão e uma bicicleta têm o mesmo limite teórico de velocidade com os mesmos pneus.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Passando pelo topo de um loop",
+          open: true,
+          statement: r`Um carrinho de $m=50\text{ kg}$ passa pelo ponto mais alto de um loop circular vertical de raio $R=3{,}6\text{ m}$ ($g=10\text{ m/s}^2$). (a) Qual a velocidade mínima para ele não perder contato com o trilho? (b) Se ele passar lá em cima a $12\text{ m/s}$, qual será a força normal do trilho?`,
+          understand: r`No ponto mais alto do loop, o centro do círculo está logo **abaixo** do carrinho. Tanto o peso $mg$ quanto a normal do trilho $N$ (que empurra para baixo) apontam para o centro!`,
+          steps: [
+            r`**Monte a equação radial no topo:** somando as forças para o centro (para baixo): $$mg + N = \frac{mv^2}{R}.$$`,
+            r`**Item (a) — Velocidade mínima:** no limite de perder contato, o trilho para de apertar o carrinho, ou seja, $N=0$. Só o peso sobra para fazer a curva: $$mg = \frac{mv_{\text{mín}}^2}{R} \implies v_{\text{mín}} = \sqrt{gR} = \sqrt{10\cdot 3{,}6} = \sqrt{36} = 6\text{ m/s}.$$`,
+            r`**Item (b) — Normal a $12\text{ m/s}$:** substituindo $m=50\text{ kg}$, $v=12\text{ m/s}$ e $R=3{,}6\text{ m}$ na equação radial: $$50\cdot 10 + N = \frac{50\cdot 12^2}{3{,}6} \implies 500 + N = \frac{50\cdot 144}{3{,}6} = 50\cdot 40 = 2000\text{ N}.$$`,
+            r`**Isole $N$:** $$N = 2000 - 500 = 1500\text{ N}.$$`,
+          ],
+          answer: r`(a) $v_{\text{mín}}=6\text{ m/s}$; (b) $N=1500\text{ N}$`,
+          pitfalls: [
+            r`Colocar sinais opostos em $mg$ e $N$ no topo do loop: por dentro do trilho, o teto só pode empurrar para **baixo**, no mesmo sentido do peso.`,
+          ],
+          takeaway: r`No topo do loop: $mg+N=mv^2/R$. No limite de cair: $N=0 \implies v_{\text{mín}}=\sqrt{gR}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quando um carro passa rapidamente pelo alto de uma lombada convexa (curvatura com o centro **abaixo** da pista), como a força normal $N$ da pista no carro se compara ao peso $mg$?`,
+          options: [
+            {
+              label: r`$N > mg$, porque o carro aperta mais o chão`,
+              feedback: r`Isso acontece no fundo de uma depressão (onde o centro está acima). No alto de uma lombada, você sente o estômago "subir" justamente porque a normal diminui.`,
+            },
+            {
+              label: r`$N < mg$, porque parte do peso é usada como resultante centrípeta`,
+              correct: true,
+              feedback: r`Exato! Como o centro fica abaixo, $mg - N = mv^2/R \implies N = mg - mv^2/R < mg$. Se $v$ passar de $\sqrt{gR}$, $N$ zera e o carro salta!`,
+            },
+            {
+              label: r`$N = mg$, porque a pista é horizontal bem no topo`,
+              feedback: r`Mesmo que a tangente no topo seja horizontal, a trajetória é curva — logo há aceleração centrípeta para baixo e a resultante não pode ser zero.`,
+            },
+          ],
         },
       ],
     },
@@ -758,16 +1132,32 @@ export const f1ElasticaCentripeta: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A resistência do ar cresce com a velocidade. Quem cai começa acelerando com $g$, mas conforme ganha velocidade o arraste aumenta, até **igualar o peso**. A partir daí a resultante é zero e a velocidade para de crescer: é a **velocidade terminal**.`,
+          text: r`No vácuo, todos os corpos caem com a mesma aceleração $g$. Mas, na atmosfera, o ar exerce uma **força de arraste** (resistência do fluido) contrária à velocidade, que **aumenta conforme o objeto ganha rapidez**. Um paraquedista começa caindo com aceleração $g$; à medida que $v$ cresce, o arraste para cima aumenta até **igualar o peso**. Nesse instante, a resultante zera e ele passa a cair com velocidade constante: a **velocidade terminal**.`,
         },
         {
           type: "formula",
-          title: "Resistência do ar",
-          text: r`$$D=\tfrac12C\rho Av^2,\qquad mg=D\Rightarrow v_t=\sqrt{\frac{2mg}{C\rho A}}$$ Em velocidades baixas (ou num líquido viscoso), o arraste é linear: $F=bv$, e $v_t=\frac{mg}{b}$.`,
+          title: "Força de arraste e velocidade terminal",
+          text: r`$$\text{Altas velocidades (quadrático): } D = \frac{1}{2}C\rho A v^2 \implies v_t = \sqrt{\frac{2mg}{C\rho A}}$$ $$\text{Baixas velocidades ou fluido viscoso (linear): } F = bv \implies v_t = \frac{mg}{b}$$ onde $C$ é o coeficiente de arraste (depende do formato), $\rho$ é a densidade do fluido e $A$ é a área frontal.`,
         },
         {
-          type: "text",
-          text: r`Por isso o paraquedas funciona: aumenta muito a área $A$ e derruba $v_t$. E por isso, com ar, objetos pesados e compactos caem mais rápido que leves e espalhados.`,
+          type: "intuition",
+          title: "Por que o paraquedas salva e uma formiga não se machuca ao cair",
+          text: r`Abrir o paraquedas multiplica a área frontal $A$ por dezenas de vezes, fazendo $v_t = \sqrt{2mg/(C\rho A)}$ despencar de uns $200\text{ km/h}$ para cerca de $20\text{ km/h}$. E é também pela razão massa/área que uma folha de papel aberta cai devagar enquanto amassada cai rápido — e que uma formiga tem $v_t$ tão baixa que sobrevive a quedas de qualquer altura.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quando um objeto em queda no ar atinge sua velocidade terminal, quanto valem a força resultante e a aceleração dele?`,
+          options: [
+            {
+              label: r`Resultante zero e aceleração zero`,
+              correct: true,
+              feedback: r`Isso mesmo! Velocidade terminal significa velocidade constante ($\sum F=0$): o arraste para cima equilibra exatamente o peso para baixo.`,
+            },
+            {
+              label: r`Resultante igual ao peso e aceleração igual a $g$`,
+              feedback: r`Isso só ocorre no instante inicial da queda, quando $v=0$ e o arraste ainda é nulo.`,
+            },
+          ],
         },
       ],
     },
@@ -867,7 +1257,12 @@ export const f1EnergiaCineticaPotencial: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Com as leis de Newton, você acompanha o movimento instante a instante. Muitas vezes isso é trabalho demais: num tobogã cheio de curvas, a força muda a cada ponto. A energia é uma "contabilidade" que permite comparar **o começo e o fim** sem olhar o caminho. Ela é um **escalar** (só um número, sem direção), o que facilita muito as contas.`,
+          text: r`Com as leis de Newton, você precisa acompanhar a força e a aceleração instante a instante. Mas pense num carrinho descendo um tobogã cheio de curvas: a inclinação — e portanto a força normal e a aceleração — muda em cada metro da pista!`,
+        },
+        {
+          type: "intuition",
+          title: "Energia como contabilidade escalar",
+          text: r`A energia resolve esse impasse mudando o jeito de olhar para o problema: em vez de seguir cada curva do caminho usando vetores, você faz uma **contabilidade numérica** comparando apenas o estado **inicial** e o **final**. Como energia é um **escalar** (só um número, sem direção nem setas), a conta fica muito mais curta.`,
         },
       ],
     },
@@ -877,34 +1272,94 @@ export const f1EnergiaCineticaPotencial: Lesson = {
       blocks: [
         {
           type: "formula",
-          title: "Energias",
-          text: r`$$K=\tfrac12mv^2,\qquad U_g=mgh,\qquad U_e=\tfrac12kx^2$$ Unidade: joule ($1$ J $=1$ N·m $=1$ kg·m²/s²).`,
+          title: "Energia cinética, gravitacional e elástica",
+          text: r`$$K = \frac{1}{2}mv^2,\qquad U_g = mgh,\qquad U_e = \frac{1}{2}kx^2$$ onde $m$ é a massa ($\text{kg}$), $v$ é a rapidez ($\text{m/s}$), $h$ é a altura em relação a um nível de referência ($\text{m}$), $k$ é a constante elástica ($\text{N/m}$) e $x$ é a deformação da mola ($\text{m}$). Unidade no SI: **joule** ($1\text{ J} = 1\text{ N}\cdot\text{m} = 1\text{ kg}\cdot\text{m}^2/\text{s}^2$).`,
         },
         {
           type: "list",
           items: [
-            r`**Cinética $K$:** energia do movimento. Nunca é negativa e só depende do **módulo** da velocidade, não da direção.`,
-            r`**Potencial gravitacional $U_g$:** energia "guardada" pela altura. Erguer algo armazena energia que volta quando ele cai.`,
-            r`**Potencial elástica $U_e$:** energia guardada numa mola deformada (esticada **ou** comprimida: $x^2$ é sempre positivo).`,
+            r`**Energia cinética ($K$):** é a energia associada ao movimento. Como $m>0$ e $v^2\ge 0$, ela **nunca é negativa**, e só depende do **módulo** da velocidade (virar a esquina sem mudar o velocímetro não muda $K$).`,
+            r`**Energia potencial gravitacional ($U_g$):** é a energia armazenada pela posição num campo gravitacional. Erguer um objeto exige esforço que fica "guardado" como potencial para acelerar o objeto na descida.`,
+            r`**Energia potencial elástica ($U_e$):** é a energia armazenada numa mola deformada. Tanto faz esticar ($x>0$) ou comprimir ($x<0$): como $x$ vai ao quadrado, $U_e$ é sempre positiva ou zero.`,
           ],
         },
         {
-          type: "text",
-          text: r`A energia cinética cresce com o **quadrado** da velocidade: dobrar a velocidade **quadruplica** $K$. Por isso uma batida a $80$ km/h é muito pior que a $40$ km/h, e a distância de frenagem também quadruplica.`,
+          type: "intuition",
+          title: "Por que dobrar a velocidade quadruplica o perigo",
+          text: r`Repare no expoente de $v$ em $K=\frac{1}{2}mv^2$: a energia cinética cresce com o **quadrado** da velocidade. Dobrar a velocidade ($2v$) multiplica a energia por $2^2 = 4$; triplicar ($3v$) multiplica por $9$. É por isso que um carro a $80\text{ km/h}$ tem **$4$ vezes** mais energia para dissipar nos freios (e precisa de uma distância de frenagem cerca de $4$ vezes maior) do que a $40\text{ km/h}$.`,
+        },
+        {
+          type: "compare",
+          title: "O que muda se você trocar o nível de referência h = 0?",
+          left: {
+            label: "Depende da escolha",
+            tone: "neutral",
+            items: [
+              r`O valor absoluto de $U_g = mgh$ num ponto específico.`,
+              r`O sinal de $U_g$: se um objeto está **abaixo** do nível escolhido ($h<0$), sua $U_g$ é negativa — e não há nenhum problema nisso!`,
+            ],
+          },
+          right: {
+            label: "NUNCA muda",
+            tone: "good",
+            items: [
+              r`A **variação** $\Delta U_g = mg(h_f - h_i)$ entre dois pontos.`,
+              r`Velocidades, alturas relativas e qualquer previsão física do problema.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**De onde se mede a altura?** De onde você quiser! O nível $h=0$ é uma escolha. Só as **variações** $\Delta U=mg\Delta h$ têm significado físico, e elas não dependem da escolha. Escolha o ponto mais baixo do problema e evite sinais negativos. (Se algo estiver abaixo do zero escolhido, $U_g$ fica negativa, e tudo bem.)`,
+          text: r`**Dica prática e uma armadilha algébrica:** escolha $h=0$ sempre no **ponto mais baixo** do exercício para evitar números negativos. E na mola, **nunca** calcule a variação como $\frac{1}{2}k(x_f-x_i)^2$: o correto é a diferença dos quadrados, $\Delta U_e = \frac{1}{2}k(x_f^2 - x_i^2)$!`,
         },
         {
           type: "example",
-          statement: r`Carro de $1000$ kg a $72$ km/h. Energia cinética? De que altura teria de cair para ter essa energia ($g=10$)?`,
+          title: "Exemplo guiado 1 — Energia cinética e altura equivalente",
+          open: true,
+          statement: r`Um carro de $1000\text{ kg}$ trafega a $72\text{ km/h}$ ($g=10\text{ m/s}^2$). Calcule sua energia cinética e descubra de que altura ele teria que cair, a partir do repouso, para armazenar essa mesma quantidade de energia.`,
+          understand: r`Primeiro precisamos passar a velocidade de $\text{km/h}$ para o SI ($\text{m/s}$) dividindo por $3{,}6$. Depois aplicamos $K=\frac{1}{2}mv^2$ e igualamos o resultado a $mgh$.`,
           steps: [
-            r`**Converta:** $72$ km/h $=20$ m/s.`,
-            r`$K=\frac12\cdot1000\cdot20^2=200\,000$ J $=200$ kJ.`,
-            r`**Altura equivalente:** $mgh=K\Rightarrow h=\frac{200\,000}{1000\cdot10}=20$ m. Bater a $72$ km/h é como cair de um prédio de $7$ andares.`,
+            r`**Converta a velocidade para $\text{m/s}$:** $$v = \frac{72}{3{,}6} = 20\text{ m/s}.$$`,
+            r`**Calcule a energia cinética:** $$K = \frac{1}{2}mv^2 = \frac{1}{2}\cdot 1000\cdot 20^2 = 500\cdot 400 = 200\,000\text{ J} = 200\text{ kJ}.$$`,
+            r`**Ache a altura equivalente ($U_g = K$):** $$mgh = 200\,000 \implies 1000\cdot 10\cdot h = 200\,000 \implies h = \frac{200\,000}{10\,000} = 20\text{ m}.$$`,
           ],
-          answer: r`$K=200$ kJ, equivalente a cair de $20$ m`,
+          answer: r`$K = 200\text{ kJ}$, equivalente a uma queda de $20\text{ m}$ (cerca de $7$ andares)`,
+          pitfalls: [
+            r`Jogar $v=72$ direto na fórmula sem converter para $\text{m/s}$ — isso daria um erro de $3{,}6^2 \approx 13$ vezes!`,
+          ],
+          takeaway: r`Sempre converta $\text{km/h} \to \text{m/s}$ ($\div 3{,}6$) e $\text{g} \to \text{kg}$ antes de calcular joules.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Variação da energia elástica",
+          open: true,
+          statement: r`Uma mola de constante $k=200\text{ N/m}$ já está esticada em $x_i=0{,}1\text{ m}$. Quanto de energia elástica extra você armazena nela ao esticá-la até $x_f=0{,}3\text{ m}$?`,
+          understand: r`Como $U_e=\frac{1}{2}kx^2$ não é linear em $x$, esticar os segundos $0{,}2\text{ m}$ custa muito mais energia do que esticar os primeiros $0{,}2\text{ m}$ (pois a mola já está puxando forte). Calculamos $U_e$ em cada posição e subtraímos.`,
+          steps: [
+            r`**Energia na posição inicial ($x_i=0{,}1\text{ m}$):** $$U_{e,i} = \frac{1}{2}\cdot 200\cdot (0{,}1)^2 = 100\cdot 0{,}01 = 1\text{ J}.$$`,
+            r`**Energia na posição final ($x_f=0{,}3\text{ m}$):** $$U_{e,f} = \frac{1}{2}\cdot 200\cdot (0{,}3)^2 = 100\cdot 0{,}09 = 9\text{ J}.$$`,
+            r`**Calcule a variação:** $$\Delta U_e = U_{e,f} - U_{e,i} = 9 - 1 = 8\text{ J}.$$`,
+          ],
+          answer: r`$8\text{ J}$`,
+          pitfalls: [
+            r`Fazer $\frac{1}{2}k(0{,}3 - 0{,}1)^2 = 100\cdot 0{,}04 = 4\text{ J}$: a variação é $\frac{1}{2}k(x_f^2 - x_i^2)$, nunca $\frac{1}{2}k(\Delta x)^2$!`,
+          ],
+          takeaway: r`Na variação de $K$ ou de $U_e$, subtraia os valores já elevados ao quadrado: $x_f^2 - x_i^2$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Você calcula a variação de energia potencial gravitacional $\Delta U_g$ de uma caixa ao ser erguida do chão ($0\text{ m}$) até uma prateleira a $2\text{ m}$. Se você mudar o nível $h=0$ do chão para o teto (a $3\text{ m}$ do chão), o que acontece com $\Delta U_g$?`,
+          options: [
+            {
+              label: r`Fica negativa, porque agora o chão e a prateleira têm alturas negativas`,
+              feedback: r`As alturas $h_i=-3\text{ m}$ e $h_f=-1\text{ m}$ ficam negativas, mas a variação é $h_f - h_i = (-1) - (-3) = +2\text{ m}$, que continua positiva!`,
+            },
+            {
+              label: r`Não muda nada: continua valendo $+mg\cdot 2\text{ m}$`,
+              correct: true,
+              feedback: r`Exato! Trocar o zero soma uma constante igual a $U_i$ e $U_f$, então a diferença $\Delta U_g = U_f - U_i$ é sempre idêntica.`,
+            },
+          ],
         },
       ],
     },
@@ -1003,23 +1458,60 @@ export const f1ConservacaoEnergia: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma bola rolando numa pista lisa troca energia o tempo todo: descendo, perde altura e ganha velocidade; subindo, o contrário. Mas a **soma** $E=K+U$ fica constante. É como dinheiro passando de uma conta para outra no mesmo banco: o total não muda.`,
+          text: r`Quando uma bola rola em uma pista lisa (sem atrito nem resistência do ar), sua energia muda de forma o tempo todo: descendo, a altura vira rapidez (perde $U_g$ e ganha $K$); subindo, a rapidez vira altura (perde $K$ e ganha $U_g$). Mas a **soma** das duas permanece exatamente a mesma do começo ao fim.`,
+        },
+        {
+          type: "intuition",
+          title: "Dinheiro mudando de conta no mesmo banco",
+          text: r`Imagine ter duas contas no mesmo banco: conta-corrente ($K$) e poupança ($U$). Se você transfere dinheiro de uma para a outra sem pagar nenhuma taxa externa (sem atrito), o seu **saldo total** ($E = K + U$) continua idêntico.`,
         },
         {
           type: "formula",
           title: "Conservação da energia mecânica",
-          text: r`$$E=K+U,\qquad K_i+U_i=K_f+U_f$$ Vale quando só forças **conservativas** (peso, mola) realizam trabalho. A normal pode existir: perpendicular ao movimento, ela não realiza trabalho.`,
+          text: r`$$E = K + U \implies K_i + U_i = K_f + U_f$$ ou, abrindo todas as formas mecânicas: $$\frac{1}{2}mv_i^2 + mgh_i + \frac{1}{2}kx_i^2 = \frac{1}{2}mv_f^2 + mgh_f + \frac{1}{2}kx_f^2$$ Vale sempre que **apenas forças conservativas** (peso e força elástica) realizam trabalho.`,
         },
         {
           type: "text",
-          text: r`**A grande vantagem:** o caminho não importa. A velocidade no fim de um tobogã sem atrito só depende do desnível: $v=\sqrt{2gh}$, seja ele reto, curvo ou em espiral. Por Newton, você teria que conhecer a forma da pista.`,
+          text: r`Mas e a força normal da pista ou a tração do fio de um pêndulo? Elas podem existir à vontade sem estragar a conservação! Como apontam sempre **perpendicularmente ao movimento**, elas não aceleram nem freiam o corpo ao longo da trajetória — apenas mudam sua direção — e por isso **não transferem energia** ($W=0$). A grande vantagem é que o **formato do caminho não importa**: ao descer um desnível $h$ do repouso sem atrito, $v=\sqrt{2gh}$ vale numa queda livre, numa rampa reta ou num tobogã em espiral.`,
         },
         {
-          type: "list",
-          items: [
-            r`**1.** Escolha os dois instantes que interessam (inicial e final) e o nível $h=0$.`,
-            r`**2.** Escreva $K$ e $U$ (gravitacional **e** elástica, se houver mola) em cada um.`,
-            r`**3.** Iguale as somas (ou some a energia dissipada no lado final) e resolva.`,
+          type: "recipe",
+          title: "Roteiro em 4 passos para problemas de energia",
+          steps: [
+            r`**Escolha os dois instantes:** identifique um ponto inicial $i$ (onde você conhece os dados) e um ponto final $f$ (onde está o que você quer achar), além do nível $h=0$.`,
+            r`**Cheque se há dissipação:** se não há atrito, arraste nem motor, use $E_i = E_f$. Se houver atrito, passe para a próxima seção ($E_i = E_f + E_{\text{dissipada}}$).`,
+            r`**Liste cada termo em $i$ e em $f$:** pergunte-se em cada ponto: *"tem velocidade?"* ($K$), *"tem altura?"* ($U_g$), *"tem mola deformada?"* ($U_e$).`,
+            r`**Iguale e resolva** para a incógnita.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Mola lançando bloco rampa acima",
+          open: true,
+          statement: r`Um bloco de massa $m=0{,}5\text{ kg}$ encosta em uma mola de constante $k=500\text{ N/m}$ comprimida de $x=0{,}2\text{ m}$ na base de uma rampa sem atrito ($g=10\text{ m/s}^2$). Ao soltar o sistema, qual é a altura máxima que o bloco atinge na rampa?`,
+          understand: r`Não precisamos saber o ângulo da rampa! Como não há atrito, toda a energia potencial elástica inicialmente guardada na mola se converte em energia potencial gravitacional no ponto mais alto.`,
+          steps: [
+            r`**Defina os estados e o zero:** adotamos $h=0$ na base da rampa. No instante inicial ($i$), o bloco está parado ($v_i=0$), em $h_i=0$, com a mola comprimida de $x_i=0{,}2\text{ m}$. No ponto mais alto ($f$), o bloco para ($v_f=0$) e a mola já está solta e relaxada ($x_f=0$).`,
+            r`**Calcule a energia mecânica inicial:** $$E_i = K_i + U_{g,i} + U_{e,i} = 0 + 0 + \frac{1}{2}kx_i^2 = \frac{1}{2}\cdot 500\cdot (0{,}2)^2 = 250\cdot 0{,}04 = 10\text{ J}.$$`,
+            r`**Escreva a energia mecânica final:** $$E_f = K_f + U_{g,f} + U_{e,f} = 0 + mgh_{\text{máx}} + 0 = 0{,}5\cdot 10\cdot h_{\text{máx}} = 5h_{\text{máx}}.$$`,
+            r`**Iguale $E_i = E_f$:** $$10 = 5h_{\text{máx}} \implies h_{\text{máx}} = 2\text{ m}.$$`,
+          ],
+          answer: r`$h_{\text{máx}} = 2\text{ m}$`,
+          takeaway: r`Na altura máxima, a velocidade instantânea zera ($K_f=0$), mesmo sem sabermos a inclinação ou o formato da pista.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma criança desliza por um escorregador curvo perfeitamente liso (sem atrito). Por que a força normal exercida pelo escorregador não impede a conservação da energia mecânica?`,
+          options: [
+            {
+              label: r`Porque a normal é sempre igual ao peso e cancela com ele`,
+              feedback: r`Num escorregador curvo e inclinado, a normal **não** é igual ao peso! O motivo de ela não mudar a energia está no ângulo dela com o deslocamento.`,
+            },
+            {
+              label: r`Porque a normal é sempre perpendicular ao deslocamento, logo não realiza trabalho`,
+              correct: true,
+              feedback: r`Isso! Uma força perpendicular à trajetória ($W = Nd\cos 90^\circ = 0$) apenas desvia o movimento, sem somar nem tirar energia mecânica.`,
+            },
           ],
         },
       ],
@@ -1029,27 +1521,51 @@ export const f1ConservacaoEnergia: Lesson = {
       title: "Com atrito: a energia não some, vira calor",
       blocks: [
         {
-          type: "formula",
-          title: "Balanço com atrito",
-          text: r`$$K_i+U_i=K_f+U_f+E_{dissipada},\qquad E_{dissipada}=|W_{at}|=f_c\,d$$`,
-        },
-        {
           type: "text",
-          text: r`A energia total do universo continua conservada: o que "some" da energia mecânica vira energia térmica (o bloco e o piso esquentam). Para um atrito constante ao longo de uma distância $d$, a energia dissipada é $f_c\,d$.`,
+          text: r`Se houver atrito ou resistência do ar, a energia mecânica $K+U$ **diminui** ao longo do movimento — mas a energia total do universo continua conservada: a parte que "sumiu" da mecânica foi convertida em **energia térmica** (o bloco e o chão esquentam).`,
         },
         {
-          type: "warning",
-          text: r`**Use energia ou Newton?** Energia é ótima para perguntas de "velocidade em tal ponto", "altura máxima", "até onde vai". Mas ela **não dá tempo** nem direção. Se a pergunta é "quanto tempo" ou "qual a força em tal ponto", você ainda vai precisar de cinemática ou da 2ª lei (às vezes, das duas juntas, como no loop).`,
+          type: "formula",
+          title: "Balanço energético com atrito",
+          text: r`$$K_i + U_i = K_f + U_f + E_{\text{dissipada}},\qquad E_{\text{dissipada}} = |W_{\text{at}}| = f_c\,d$$ onde $f_c = \mu_c N$ é o atrito cinético constante ao longo de uma distância percorrida $d$.`,
+        },
+        {
+          type: "compare",
+          title: "Quando usar Energia vs. Leis de Newton?",
+          left: {
+            label: "Energia brilha quando pedem...",
+            tone: "good",
+            items: [
+              r`Velocidade após descer ou subir um desnível.`,
+              r`Altura máxima ou compressão máxima de uma mola.`,
+              r`Distância percorrida até parar por atrito.`,
+              r`Pistas curvas onde o ângulo varia.`,
+            ],
+          },
+          right: {
+            label: "Você ainda precisa de Newton/Cinemática para...",
+            tone: "neutral",
+            items: [
+              r`Descobrir **quanto tempo** durou o percurso.`,
+              r`Achar forças perpendiculares ao movimento, como a **normal** ou a **tração** num ponto específico.`,
+              r`Resolver problemas combinados (ex.: loop = energia para achar $v$ + Newton para impor $N\ge 0$).`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Bloco solto de $5$ m de altura num tobogã sem atrito entra num trecho plano com $\mu_c=0{,}5$. Que distância percorre no plano até parar?`,
+          title: "Exemplo guiado 2 — Descida lisa seguida de frenagem com atrito",
+          open: true,
+          statement: r`Um bloco é solto do repouso de uma altura $h=5\text{ m}$ em um tobogã sem atrito e, ao chegar à base horizontal, entra em um piso áspero com $\mu_c=0{,}5$ ($g=10\text{ m/s}^2$). Que distância $d$ ele percorre no piso horizontal até parar?`,
+          understand: r`Podemos pular a etapa intermediária de calcular a velocidade na base do tobogã! Basta comparar diretamente o **início** (no alto, parado) com o **fim** (no chão, parado), contabilizando a energia dissipada pelo atrito no trecho plano.`,
           steps: [
-            r`**Início:** parado a $5$ m: $E=mgh$. **Fim:** parado no plano ($h=0$): $E=0$.`,
-            r`**O que sumiu** foi dissipado pelo atrito no trecho plano: $\mu_cmg\,d$.`,
-            r`$mgh=\mu_cmgd\Rightarrow d=\frac{h}{\mu_c}=\frac{5}{0{,}5}=10$ m. A massa cancela!`,
+            r`**Energia inicial (no alto do tobogã, $h=5\text{ m}$, $v_i=0$):** $$E_i = K_i + U_{g,i} = 0 + mgh = m\cdot 10\cdot 5 = 50m.$$`,
+            r`**Energia final (parado no chão, $h=0$, $v_f=0$):** $$E_f = K_f + U_{g,f} = 0 + 0 = 0.$$`,
+            r`**Energia dissipada pelo atrito no plano horizontal:** no piso horizontal, $N=mg$, então $f_c = \mu_c mg$. Ao longo da distância $d$: $$E_{\text{dissipada}} = f_c\,d = \mu_c mg\,d = 0{,}5\cdot m\cdot 10\cdot d = 5md.$$`,
+            r`**Monte o balanço $E_i = E_f + E_{\text{dissipada}}$:** $$50m = 0 + 5md \implies d = \frac{50}{5} = 10\text{ m}.$$ Repare que a massa $m$ cancelou!`,
           ],
-          answer: r`$10$ m`,
+          answer: r`$d = 10\text{ m}$`,
+          takeaway: r`No balanço de energia, você pode ligar o começo direto ao fim sem calcular velocidades intermediárias.`,
         },
       ],
     },
@@ -1058,13 +1574,49 @@ export const f1ConservacaoEnergia: Lesson = {
       title: "Potência: a rapidez com que a energia é transferida",
       blocks: [
         {
+          type: "text",
+          text: r`Subir três lances de escada andando ou correndo consome exatamente a **mesma variação de energia potencial** ($mgh$). A diferença é **em quanto tempo** você faz essa transferência. Quem entrega a mesma energia em menos tempo desenvolve maior **potência**.`,
+        },
+        {
           type: "formula",
-          title: "Potência",
-          text: r`$$P=\frac{W}{\Delta t}=\frac{\Delta E}{\Delta t},\qquad P=\vec F\cdot\vec v,\qquad \eta=\frac{P_{\text{útil}}}{P_{total}}$$ Unidade: watt ($1$ W $=1$ J/s); $1$ cv $\approx735$ W.`,
+          title: "Potência e rendimento",
+          text: r`$$P_{\text{média}} = \frac{W}{\Delta t} = \frac{\Delta E}{\Delta t},\qquad P_{\text{instantânea}} = \vec F\cdot\vec v,\qquad \eta = \frac{P_{\text{útil}}}{P_{\text{total}}}$$ Unidade no SI: **watt** ($1\text{ W} = 1\text{ J/s}$). Conversão comum: $1\text{ cv} \approx 735\text{ W}$.`,
         },
         {
           type: "text",
-          text: r`Subir uma escada correndo ou andando exige a **mesma energia** ($mgh$), mas correndo você entrega essa energia em menos tempo: **mais potência**. A forma $P=Fv$ é útil para veículos: em velocidade constante, o motor entrega $P=F_{\text{resistência}}\cdot v$.`,
+          text: r`A relação $P = Fv$ (quando força e velocidade têm mesma direção) é muito útil para veículos: para manter velocidade constante $v$, o motor precisa fazer uma força igual às resistências (ar + rolamento) e entregar potência $P = F_{\text{resistência}}\cdot v$. Já o **rendimento** $\eta$ (sempre menor que $1$, ou $100\%$) mede que fração da potência consumida vira trabalho útil (o resto vira calor).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Bomba d'água com rendimento",
+          open: true,
+          statement: r`Uma bomba hidráulica eleva $600\text{ kg}$ de água a uma caixa a $10\text{ m}$ de altura em $1\text{ minuto}$ ($g=10\text{ m/s}^2$). Sabendo que o rendimento do motor é $\eta=80\%$, determine a potência útil e a potência total consumida da rede elétrica.`,
+          understand: r`Primeiro calculamos a energia útil entregue à água ($\Delta U_g$) e dividimos pelo tempo em **segundos** para achar a potência útil. Depois usamos $\eta = P_{\text{útil}}/P_{\text{total}}$ para achar a potência total consumida.`,
+          steps: [
+            r`**Calcule a energia útil ganha pela água:** $$\Delta U_g = mgh = 600\cdot 10\cdot 10 = 60\,000\text{ J}.$$`,
+            r`**Converta o tempo para segundos ($1\text{ min}=60\text{ s}$) e ache $P_{\text{útil}}$:** $$P_{\text{útil}} = \frac{\Delta E}{\Delta t} = \frac{60\,000}{60} = 1000\text{ W}.$$`,
+            r`**Use o rendimento ($\eta = 80\% = 0{,}8$) para achar $P_{\text{total}}$:** $$\eta = \frac{P_{\text{útil}}}{P_{\text{total}}} \implies 0{,}8 = \frac{1000}{P_{\text{total}}} \implies P_{\text{total}} = \frac{1000}{0{,}8} = 1250\text{ W}.$$`,
+          ],
+          answer: r`$P_{\text{útil}} = 1000\text{ W}$ e $P_{\text{total}} = 1250\text{ W}$`,
+          pitfalls: [
+            r`Multiplicar $1000$ por $0{,}8$ ($800\text{ W}$): lembre que a bomba **gasta mais** da rede elétrica do que entrega à água — os $250\text{ W}$ extras aquecem o motor!`,
+          ],
+          takeaway: r`Para achar o consumo total a partir do útil, **divida** pelo rendimento: $P_{\text{total}} = P_{\text{útil}}/\eta$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um motor elétrico tem rendimento de $75\%$ e precisa entregar $300\text{ W}$ de potência mecânica útil no eixo. Quanta potência elétrica ele consome da tomada?`,
+          options: [
+            {
+              label: r`$225\text{ W}$`,
+              feedback: r`Atenção: $225\text{ W}$ seria $75\%$ de $300\text{ W}$, o que significaria gastar menos energia do que se produz — impossível! O consumo total é sempre maior que a potência útil.`,
+            },
+            {
+              label: r`$400\text{ W}$`,
+              correct: true,
+              feedback: r`Exato! $P_{\text{total}} = \dfrac{P_{\text{útil}}}{\eta} = \dfrac{300}{0{,}75} = 400\text{ W}$ ($100\text{ W}$ são perdidos como calor).`,
+            },
+          ],
         },
       ],
     },
@@ -1164,20 +1716,51 @@ export const f1Trabalho: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Em física, "trabalho" não é esforço. Segurar uma mala parada por uma hora cansa, mas o trabalho é **zero**: não há deslocamento. Trabalho mede a **energia que uma força transfere** a um corpo enquanto ele se desloca. Só a parte da força **na direção do deslocamento** conta.`,
+          text: r`No cotidiano, "fazer trabalho" significa fazer esforço. Em física, não: se você segurar uma mala pesada parado por uma hora, seus músculos cansam, mas o trabalho mecânico sobre a mala é **zero**, porque não houve deslocamento. **Trabalho ($W$)** mede a quantidade de **energia transferida** por uma força a um corpo ao longo de um deslocamento.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que só a parte na direção do movimento trabalha?",
+          text: r`Imagine empurrar um vagão sobre trilhos: só a componente da sua força **ao longo dos trilhos** consegue acelerar ou frear o vagão. Empurrar de lado (perpendicular aos trilhos) apenas aperta as rodas contra o trilho, sem mudar em nada a rapidez nem a energia cinética do trem.`,
         },
         {
           type: "formula",
-          title: "Força constante",
-          text: r`$$W=\vec F\cdot\vec d=Fd\cos\phi$$ $\phi$ é o ângulo entre a força e o deslocamento.`,
+          title: "Trabalho de uma força constante",
+          text: r`$$W = \vec F\cdot\vec d = Fd\cos\phi$$ onde $F$ é o módulo da força ($\text{N}$), $d$ é o módulo do deslocamento ($\text{m}$) e $\phi$ é o ângulo entre os vetores $\vec F$ e $\vec d$. Unidade: **joule** ($\text{J}$).`,
         },
         {
-          type: "list",
-          items: [
-            r`**$\phi<90°$ (a favor):** $W>0$, a força dá energia ao corpo.`,
-            r`**$\phi>90°$ (contra):** $W<0$, a força tira energia. O atrito cinético quase sempre é assim.`,
-            r`**$\phi=90°$:** $W=0$. A normal num piso, a tração num pêndulo e qualquer força centrípeta não realizam trabalho.`,
+          type: "compare",
+          title: "O sinal do trabalho depende do ângulo φ",
+          left: {
+            label: "Trabalho motor (W > 0) vs. nulo (W = 0)",
+            tone: "good",
+            items: [
+              r`**$\phi < 90^\circ$ (a favor do movimento):** $W > 0$ — a força **entrega** energia ao corpo.`,
+              r`**$\phi = 90^\circ$ (perpendicular):** $W = 0$ — normal num piso, tração de pêndulo e força centrípeta nunca realizam trabalho.`,
+            ],
+          },
+          right: {
+            label: "Trabalho resistente (W < 0)",
+            tone: "bad",
+            items: [
+              r`**$\phi > 90^\circ$ (contra o movimento):** $W < 0$ — a força **retira** energia do corpo.`,
+              r`Ex.: atrito cinético ($\phi=180^\circ$, $\cos 180^\circ=-1$) ou o peso durante uma subida.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Trabalho de uma força inclinada",
+          open: true,
+          statement: r`Uma pessoa puxa uma caixa por $d=4\text{ m}$ sobre um piso horizontal usando uma corda que faz $\phi=60^\circ$ com a horizontal, aplicando $F=50\text{ N}$ constantes. Calcule o trabalho realizado por essa força.`,
+          understand: r`O deslocamento é totalmente horizontal, enquanto a força é inclinada. Aplicamos $W=Fd\cos\phi$, lembrando que apenas a projeção horizontal da força ($F\cos 60^\circ$) realiza trabalho.`,
+          steps: [
+            r`**Identifique os dados:** $F=50\text{ N}$, $d=4\text{ m}$, $\phi=60^\circ$ ($\cos 60^\circ = 0{,}5$).`,
+            r`**Calcule o trabalho:** $$W = Fd\cos 60^\circ = 50\cdot 4\cdot 0{,}5 = 100\text{ J}.$$`,
+            r`**Interprete as componentes:** a componente horizontal ($50\cos 60^\circ=25\text{ N}$) faz todo o trabalho ($25\cdot 4=100\text{ J}$); a vertical ($50\sin 60^\circ$) é perpendicular ao piso e faz trabalho zero.`,
           ],
+          answer: r`$W = 100\text{ J}$`,
+          takeaway: r`Força constante em ângulo $\phi$: multiplique a componente paralela ao deslocamento ($F\cos\phi$) pela distância $d$.`,
         },
       ],
     },
@@ -1186,20 +1769,48 @@ export const f1Trabalho: Lesson = {
       title: "Força variável: integral e área",
       blocks: [
         {
-          type: "formula",
-          title: "Força que muda com a posição",
-          text: r`$$W=\int_{x_1}^{x_2}F(x)\,dx$$ No gráfico $F\times x$, o trabalho é a **área** sob a curva (abaixo do eixo, negativa).`,
+          type: "text",
+          text: r`E quando a força muda de intensidade ao longo do caminho — como na mola (quanto mais você estica, mais pesada fica) ou na gravidade longe da Terra? Aí não podemos fazer $F\cdot d$ com um único valor de $F$. Dividimos o percurso em passos minúsculos $dx$ (em cada um a força é quase constante) e somamos todos: essa soma é a **integral definida**, que geometricamente equivale à **área sob o gráfico $F\times x$**.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Peso:** $W_P=-mg\Delta h$. Subindo, negativo; descendo, positivo. Só depende do desnível, não do caminho.`,
-            r`**Mola** de $x_1$ a $x_2$: $W=-\frac12k(x_2^2-x_1^2)$. A mola trabalha contra você quando você a deforma mais.`,
-          ],
+          type: "formula",
+          title: "Trabalho de força variável e casos especiais",
+          text: r`$$W = \int_{x_1}^{x_2} F(x)\,dx \quad (\text{área sob a curva } F\times x)$$ $$\text{Peso: } W_P = -mg\Delta h \qquad\qquad \text{Mola: } W_{\text{mola}} = -\frac{1}{2}k(x_2^2 - x_1^2)$$`,
         },
         {
           type: "warning",
-          text: r`**Trabalho da mola $\neq$ trabalho de quem estica a mola.** Esticando devagar, você faz $+\frac12kx^2$ e a mola faz $-\frac12kx^2$. Leia com atenção "trabalho **de quem**".`,
+          text: r`**Cuidado com "trabalho de quem?" na mola:** quando você estica uma mola devagar da posição natural ($0$) até $x$, a **sua mão** puxa no sentido do deslocamento ($W_{\text{mão}} = +\frac{1}{2}kx^2$), enquanto a **mola** puxa contra você ($W_{\text{mola}} = -\frac{1}{2}kx^2$). Leia sempre o sujeito da pergunta!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Trabalho pela área e pela integral",
+          open: true,
+          statement: r`Uma partícula se move ao longo do eixo $x$ de $x=0$ até $x=4\text{ m}$ sob ação de uma força $F(x)=5x$ (em newtons, com $x$ em metros). Calcule o trabalho realizado por essa força.`,
+          understand: r`Como $F(x)=5x$ cresce linearmente com $x$, o gráfico $F\times x$ forma um triângulo reto. Podemos resolver tanto pela **área geométrica** quanto pela **integral** — os dois métodos devem dar exatamente o mesmo valor.`,
+          steps: [
+            r`**Pelo gráfico (área do triângulo):** em $x=0$, $F(0)=0$; em $x=4\text{ m}$, $F(4)=5\cdot 4=20\text{ N}$. A área sob a reta de $0$ a $4$ é um triângulo de base $b=4\text{ m}$ e altura $h=20\text{ N}$: $$W = \frac{b\cdot h}{2} = \frac{4\cdot 20}{2} = 40\text{ J}.$$`,
+            r`**Pela integral (conferência):** $$W = \int_0^4 5x\,dx = \left[\frac{5x^2}{2}\right]_0^4 = \frac{5\cdot 4^2}{2} - 0 = \frac{80}{2} = 40\text{ J}. \;\checkmark$$`,
+          ],
+          answer: r`$W = 40\text{ J}$`,
+          pitfalls: [
+            r`Usar $F_{\text{final}}\cdot d = 20\cdot 4 = 80\text{ J}$: a força não valeu $20\text{ N}$ o tempo todo — ela começou em $0$ e cresceu até $20\text{ N}$.`,
+          ],
+          takeaway: r`Em gráficos $F\times x$ retos, calcule pela área (triângulos e trapézios); em curvas algébricas, integre $F(x)\,dx$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Você segura uma caixa de $20\text{ kg}$ nos braços e caminha $10\text{ m}$ em linha reta com velocidade constante sobre um piso plano. Qual é o trabalho realizado pelo **peso** da caixa durante essa caminhada?`,
+          options: [
+            {
+              label: r`$2000\text{ J}$`,
+              feedback: r`Você multiplicou $mg$ ($200\text{ N}$) por $10\text{ m}$, mas esqueceu do $\cos\phi$: o peso é vertical e o deslocamento é horizontal!`,
+            },
+            {
+              label: r`Zero, pois o peso é perpendicular ao deslocamento horizontal`,
+              correct: true,
+              feedback: r`Perfeito! O ângulo entre o peso (para baixo) e o deslocamento (horizontal) é $\phi=90^\circ$, logo $W = Fd\cos 90^\circ = 0$ (e $\Delta h=0$).`,
+            },
+          ],
         },
       ],
     },
@@ -1208,23 +1819,56 @@ export const f1Trabalho: Lesson = {
       title: "Teorema trabalho-energia: a ponte com a velocidade",
       blocks: [
         {
-          type: "formula",
-          title: "Teorema trabalho-energia",
-          text: r`$$W_{total}=\Delta K=\tfrac12mv_f^2-\tfrac12mv_i^2$$`,
+          type: "text",
+          text: r`Para que serve somar os trabalhos de todas as forças que agem em um corpo? A resposta vem do **Teorema Trabalho–Energia Cinética** (que equivale à 2ª lei de Newton integrada ao longo do percurso): a soma dos trabalhos de todas as forças é igual à variação da energia cinética.`,
         },
         {
-          type: "text",
-          text: r`Some o trabalho de **todas** as forças (ou calcule o trabalho da resultante): o resultado é exatamente quanto a energia cinética mudou. É a 2ª lei de Newton "integrada" ao longo do caminho. Se o trabalho total é positivo, o corpo acelera; negativo, freia; zero, mantém a rapidez.`,
+          type: "formula",
+          title: "Teorema Trabalho–Energia Cinética",
+          text: r`$$W_{\text{total}} = \sum W = \Delta K = \frac{1}{2}mv_f^2 - \frac{1}{2}mv_i^2$$`,
+        },
+        {
+          type: "recipe",
+          title: "Como aplicar o Teorema Trabalho–Energia",
+          steps: [
+            r`Liste **todas** as forças que agem no corpo durante o deslocamento.`,
+            r`Calcule o trabalho de cada uma (descartando logo as perpendiculares ao movimento, como normal em piso plano) e some tudo para obter $W_{\text{total}}$.`,
+            r`Iguale $W_{\text{total}}$ a $\frac{1}{2}m(v_f^2 - v_i^2)$ e isole a velocidade ou força desconhecida.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`**Atenção à álgebra:** $\Delta K = \frac{1}{2}m(v_f^2 - v_i^2)$, e **NÃO** $\frac{1}{2}m(v_f - v_i)^2$! Eleve cada velocidade ao quadrado antes de subtrair.`,
         },
         {
           type: "example",
-          statement: r`Força de $50$ N a $60°$ da horizontal arrasta uma caixa $4$ m. Trabalho da força?`,
+          title: "Exemplo guiado 3 — Encontrando a velocidade final pelo trabalho total",
+          open: true,
+          statement: r`Um bloco de massa $m=2\text{ kg}$ desliza sobre um piso horizontal com velocidade inicial $v_i=3\text{ m/s}$. Durante $d=4\text{ m}$, ele é empurrado por uma força horizontal constante $F=17\text{ N}$ enquanto sofre um atrito cinético $f_c=7\text{ N}$. Qual é a velocidade final do bloco?`,
+          understand: r`Não precisamos achar a aceleração nem o tempo! Somamos o trabalho de todas as forças ao longo dos $4\text{ m}$ e igualamos à variação da energia cinética $\Delta K$.`,
           steps: [
-            r`O deslocamento é horizontal; a força faz $60°$ com ele.`,
-            r`Só a componente horizontal trabalha: $50\cos60°=25$ N.`,
-            r`$W=25\cdot4=100$ J. (A componente vertical não realiza trabalho.)`,
+            r`**Calcule o trabalho de cada força:** peso e normal são verticais (perpendiculares ao movimento), então $W_P = W_N = 0$. A força aplicada empurra a favor: $W_F = +17\cdot 4 = +68\text{ J}$. O atrito age contra: $W_{\text{at}} = -7\cdot 4 = -28\text{ J}$.`,
+            r`**Some para achar o trabalho total:** $$W_{\text{total}} = 68 - 28 = 40\text{ J}.$$`,
+            r`**Calcule a energia cinética inicial:** $$K_i = \frac{1}{2}mv_i^2 = \frac{1}{2}\cdot 2\cdot 3^2 = 9\text{ J}.$$`,
+            r`**Aplique $W_{\text{total}} = K_f - K_i$:** $$40 = \frac{1}{2}\cdot 2\cdot v_f^2 - 9 \implies v_f^2 = 49 \implies v_f = 7\text{ m/s}.$$`,
           ],
-          answer: r`$100$ J`,
+          answer: r`$v_f = 7\text{ m/s}$`,
+          takeaway: r`Quando o enunciado dá forças e distâncias e pede velocidades (sem falar de tempo), o Teorema Trabalho–Energia vai direto ao ponto.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se o trabalho total realizado sobre uma partícula durante um trecho for igual a **zero** ($W_{\text{total}} = 0$), o que podemos garantir sobre o movimento dela?`,
+          options: [
+            {
+              label: r`Que ela está obrigatoriamente parada`,
+              feedback: r`$W_{\text{total}}=0$ significa $\Delta K = 0$, ou seja, $K_f = K_i$ — a rapidez não mudou, mas ela pode estar se movendo a $50\text{ m/s}$ ou até fazendo uma curva!`,
+            },
+            {
+              label: r`Que o módulo da velocidade no fim é igual ao módulo da velocidade no início`,
+              correct: true,
+              feedback: r`Exato! $W_{\text{total}} = \frac{1}{2}mv_f^2 - \frac{1}{2}mv_i^2 = 0 \implies v_f = v_i$. A direção pode até ter mudado (como num movimento circular uniforme), mas a rapidez é a mesma.`,
+            },
+          ],
         },
       ],
     },
@@ -1322,17 +1966,54 @@ export const f1ConservativasNao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Leve um livro do chão até uma prateleira por um caminho qualquer e traga de volta. O peso fez trabalho negativo na subida e positivo na descida, e no total deu **zero**: a energia "emprestada" foi devolvida. Agora arraste uma caixa pelo chão e volte: o atrito fez trabalho negativo **nos dois sentidos**, e a energia não volta mais.`,
+          text: r`Imagine levantar um livro do chão até uma prateleira por qualquer trajetória — em linha reta, fazendo zigue-zague ou dando voltas — e depois trazê-lo de volta ao ponto exato de partida. Na subida, o peso fez trabalho negativo (tirou energia); na descida, devolveu exatamente a mesma quantia em trabalho positivo. Saldo da viagem completa: **zero**.`,
+        },
+        {
+          type: "intuition",
+          title: "Empréstimo sem juros vs. pedágio nos dois sentidos",
+          text: r`Uma **força conservativa** funciona como um empréstimo sem juros: a energia que ela tira na ida é devolvida integralmente na volta. Já uma **força não conservativa** como o atrito cobra pedágio **nos dois sentidos**: ao arrastar uma caixa pelo chão até o ponto $B$ e voltar até $A$, o atrito é contra o movimento na ida **e** contra o movimento na volta — você perde energia o percurso inteiro.`,
         },
         {
           type: "text",
-          text: r`Essa é a diferença. Uma força é **conservativa** quando o trabalho dela entre dois pontos **não depende do caminho**, só do início e do fim. Equivalente: em qualquer caminho **fechado**, o trabalho total é zero.`,
+          text: r`Formalmente, uma força é **conservativa** quando o trabalho que ela realiza entre dois pontos $A$ e $B$ **não depende do caminho escolhido**, apenas das posições inicial e final. De forma equivalente, o trabalho dessa força ao longo de **qualquer caminho fechado** é sempre nulo ($\oint \vec F\cdot d\vec r = 0$).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Conservativas:** peso, força elástica, força gravitacional, força elétrica. Todas dependem só da posição.`,
-            r`**Não conservativas:** atrito, arraste do ar, força de um motor, força que você faz com a mão. Dependem do caminho, da velocidade ou de "decisões".`,
+          type: "compare",
+          title: "Forças Conservativas vs. Forças Não Conservativas",
+          left: {
+            label: "Conservativas",
+            tone: "good",
+            items: [
+              r`Trabalho independe do caminho (só olha início e fim).`,
+              r`Trabalho em qualquer laço fechado é **zero**.`,
+              r`Possuem uma energia potencial $U$ associada.`,
+              r`Exemplos: **peso, força elástica, gravitação universal e força elétrica**.`,
+            ],
+          },
+          right: {
+            label: "Não conservativas (dissipativas ou motoras)",
+            tone: "bad",
+            items: [
+              r`Trabalho **depende do caminho** (caminho mais longo = mais atrito).`,
+              r`Trabalho em caminho fechado pode ser $\neq 0$.`,
+              r`**Não** possuem energia potencial $U$.`,
+              r`Exemplos: **atrito cinético, resistência do ar, força de um motor, empurrão da mão**.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Por que **não** é possível definir uma função de energia potencial $U(x)$ associada ao atrito cinético?`,
+          options: [
+            {
+              label: r`Porque o atrito é pequeno demais perto do peso`,
+              feedback: r`Não tem nada a ver com a intensidade da força — o que impede é a dependência do caminho.`,
+            },
+            {
+              label: r`Porque o trabalho do atrito depende do caminho percorrido, e não apenas das posições inicial e final`,
+              correct: true,
+              feedback: r`Exato! Uma energia potencial $U$ só depende da posição ($W_c = U_i - U_f$). Como você pode gastar mais ou menos energia com o atrito dando voltas maiores entre os mesmos dois pontos, não existe $U(x)$ para ele.`,
+            },
           ],
         },
       ],
@@ -1343,33 +2024,75 @@ export const f1ConservativasNao: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Como o trabalho de uma força conservativa só depende das posições, dá para "guardar" esse trabalho numa função da posição: a **energia potencial** $U$. É uma espécie de conta-poupança: o trabalho que a força **ainda pode** devolver.`,
+          text: r`Quando o trabalho entre $A$ e $B$ só depende dos extremos e não da rota, conseguimos definir uma "conta-poupança" que depende exclusivamente da posição: a **energia potencial $U$**. Quanto maior $U$, mais trabalho a força conservativa **ainda tem guardado** para devolver.`,
         },
         {
           type: "formula",
-          title: "Energia potencial e balanço",
-          text: r`$$W_c=-\Delta U,\qquad W_{nc}=\Delta K+\Delta U=\Delta E_{mec}$$`,
+          title: "Energia potencial e balanço geral da energia mecânica",
+          text: r`$$W_c = -\Delta U = U_i - U_f \qquad\qquad W_{nc} = \Delta K + \Delta U = \Delta E_{\text{mec}}$$`,
         },
         {
           type: "list",
           items: [
-            r`**Sinal de $W_c=-\Delta U$:** se a força conservativa faz trabalho positivo (o livro cai), a energia potencial **diminui**.`,
-            r`**$W_{nc}=\Delta E_{mec}$:** o trabalho das forças não conservativas é exatamente o quanto a energia mecânica mudou. Atrito: $W_{nc}<0$, energia mecânica diminui. Motor: $W_{nc}>0$, aumenta.`,
+            r`**Por que tem sinal menos em $W_c = -\Delta U$?** Quando um objeto cai, o peso (conservativo) faz trabalho **positivo** ($W_c > 0$) e a energia potencial gravitacional **diminui** ($\Delta U < 0$). Quando a mola empurra o bloco de volta, ela faz trabalho positivo e sua energia potencial elástica diminui.`,
+            r`**O significado de $W_{nc} = \Delta E_{\text{mec}}$:** o trabalho das forças **não conservativas** é exatamente o quanto a energia mecânica total ($K+U$) mudou. Se há atrito, $W_{nc}<0$ e $E_{\text{mec}}$ diminui; se um motor empurra o carro, $W_{nc}>0$ e $E_{\text{mec}}$ aumenta.`,
           ],
         },
         {
-          type: "text",
-          text: r`**Teste em 2D/3D:** $\vec F$ é conservativa se $\nabla\times\vec F=\vec 0$ (num domínio sem buracos). No plano, basta checar $\frac{\partial F_y}{\partial x}=\frac{\partial F_x}{\partial y}$. Aí existe $U$ com $\vec F=-\nabla U$.`,
+          type: "recipe",
+          title: "Como testar em 2D/3D se um campo de força F(x, y) é conservativo",
+          steps: [
+            r`Em 2D, uma força $\vec F(x,y) = F_x\,\hat i + F_y\,\hat j$ (definida em uma região sem "buracos") é conservativa se e somente se o rotacional for zero: $$\frac{\partial F_y}{\partial x} = \frac{\partial F_x}{\partial y}.$$`,
+            r`Se as derivadas cruzadas forem **diferentes**, já pare: a força **não é conservativa** (não existe $U$).`,
+            r`Se forem **iguais**, existe $U(x,y)$ tal que $\vec F = -\nabla U$, isto é, $F_x = -\dfrac{\partial U}{\partial x}$ e $F_y = -\dfrac{\partial U}{\partial y}$ — basta integrar para achar $U$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Caixa de $10$ kg arrastada $10$ m num piso ($\mu_c=0{,}3$, $g=10$) indo e voltando ao ponto inicial. Trabalho do peso e do atrito no percurso todo?`,
+          title: "Exemplo guiado 1 — Ida e volta com peso e atrito",
+          open: true,
+          statement: r`Uma caixa de $10\text{ kg}$ é arrastada $10\text{ m}$ para a direita sobre um piso horizontal ($\mu_c=0{,}3$, $g=10\text{ m/s}^2$) e, em seguida, arrastada $10\text{ m}$ de volta ao ponto inicial. Calcule o trabalho total do peso e do atrito no percurso fechado.`,
+          understand: r`Como o percurso começa e termina no mesmo ponto, uma força conservativa deve dar trabalho total zero, enquanto o atrito (não conservativo) dará trabalho diferente de zero.`,
           steps: [
-            r`**Peso:** começa e termina na mesma altura: $W=-mg\Delta h=0$. (Na verdade, é perpendicular ao chão o tempo todo.)`,
-            r`**Atrito:** vale $0{,}3\cdot100=30$ N e é contra o movimento **na ida e na volta**: $-30\cdot10$ em cada trecho.`,
-            r`Total do atrito: $-600$ J. Num caminho fechado, $\neq0$: não conservativo.`,
+            r`**Trabalho do peso:** a caixa começa e termina na mesma altura ($\Delta h=0$), além de o peso ser perpendicular ao chão o tempo todo: $$W_{\text{peso}} = -mg\Delta h = 0\text{ J}.$$`,
+            r`**Calcule a força de atrito cinético:** no piso horizontal, $N = mg = 10\cdot 10 = 100\text{ N}$, logo: $$f_c = \mu_c N = 0{,}3\cdot 100 = 30\text{ N}.$$`,
+            r`**Trabalho do atrito na ida e na volta:** na ida ($10\text{ m}$), o atrito aponta contra o movimento: $W_{\text{ida}} = -30\cdot 10 = -300\text{ J}$. Na volta ($10\text{ m}$), o movimento inverte e o atrito também inverte, continuando contra: $W_{\text{volta}} = -30\cdot 10 = -300\text{ J}$.`,
+            r`**Some o ciclo completo:** $$W_{\text{at,total}} = -300 + (-300) = -600\text{ J} \ne 0.$$`,
           ],
-          answer: r`Peso: $0$; atrito: $-600$ J`,
+          answer: r`Peso: $0\text{ J}$; atrito: $-600\text{ J}$`,
+          pitfalls: [
+            r`Achar que o trabalho do atrito na volta cancela o da ida ($-300 + 300 = 0$). O atrito muda de sentido junto com a velocidade, mantendo o ângulo de $180^\circ$ com o deslocamento nos dois trechos!`,
+          ],
+          takeaway: r`Em um caminho fechado: conservativa dá $0$; atrito acumula perda nos dois sentidos.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando W_nc pela energia mecânica",
+          open: true,
+          statement: r`Um objeto de $2\text{ kg}$ é solto do repouso de uma altura de $5\text{ m}$ e atinge o solo com velocidade de $8\text{ m/s}$ ($g=10\text{ m/s}^2$). Qual foi o trabalho realizado pela resistência do ar durante a queda?`,
+          understand: r`Não conhecemos a fórmula da força de arraste do ar nem como ela variou na queda. Usamos diretamente $W_{nc} = \Delta E_{\text{mec}} = E_f - E_i$, pois a resistência do ar é a única força não conservativa atuando.`,
+          steps: [
+            r`**Calcule a energia mecânica inicial** (a $5\text{ m}$, parado, com $h=0$ no solo): $$E_i = K_i + U_{g,i} = 0 + mgh = 2\cdot 10\cdot 5 = 100\text{ J}.$$`,
+            r`**Calcule a energia mecânica final** (no solo $h=0$, a $8\text{ m/s}$): $$E_f = K_f + U_{g,f} = \frac{1}{2}mv_f^2 + 0 = \frac{1}{2}\cdot 2\cdot 8^2 = 64\text{ J}.$$`,
+            r`**Aplique $W_{nc} = E_f - E_i$:** $$W_{\text{ar}} = 64 - 100 = -36\text{ J}.$$`,
+          ],
+          answer: r`$W_{\text{ar}} = -36\text{ J}$`,
+          takeaway: r`Sempre que pedir o trabalho de uma força não conservativa variável (arraste, motor, empurrão), compare $E_f - E_i$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se o trabalho total das forças não conservativas em um trecho foi $W_{nc} = +40\text{ J}$, o que aconteceu com a energia mecânica ($K+U$) do sistema?`,
+          options: [
+            {
+              label: r`Aumentou em $40\text{ J}$`,
+              correct: true,
+              feedback: r`Isso mesmo! Como $W_{nc} = \Delta E_{\text{mec}}$, um trabalho não conservativo positivo (por exemplo, um motor ou empurrão externo) injeta $+40\text{ J}$ de energia mecânica no sistema.`,
+            },
+            {
+              label: r`Diminuiu em $40\text{ J}$`,
+              feedback: r`Cuidado com o sinal: diminuir em $40\text{ J}$ ocorreria se $W_{nc} = -40\text{ J}$ (como no caso do atrito).`,
+            },
+          ],
         },
       ],
     },
@@ -1462,13 +2185,38 @@ export const f1EnergiaForca: Lesson = {
       title: "A força é a inclinação da energia",
       blocks: [
         {
-          type: "formula",
-          title: "Força e gradiente",
-          text: r`$$F(x)=-\frac{dU}{dx},\qquad \vec F=-\nabla U$$`,
+          type: "text",
+          text: r`Até aqui, partíamos da força $\vec F$ para calcular a energia potencial $U$. Mas o caminho inverso é ainda mais poderoso: se você conhece a curva de energia potencial $U(x)$ (por exemplo, a interação entre dois átomos ou o perfil de um vale), consegue descobrir **direto** qual é a força em cada ponto apenas derivando.`,
         },
         {
-          type: "text",
-          text: r`Imagine o gráfico de $U(x)$ como o **perfil de uma montanha-russa** e a partícula como uma bolinha sobre ele. A força empurra a bolinha **ladeira abaixo**: onde $U$ sobe para a direita ($U'>0$), a força aponta para a esquerda; onde desce, para a direita. Ladeira íngreme, força grande; trecho plano, força zero.`,
+          type: "formula",
+          title: "Força como derivada negativa da energia potencial",
+          text: r`$$F(x) = -\frac{dU}{dx},\qquad \vec F = -\nabla U = -\left(\frac{\partial U}{\partial x}\hat i + \frac{\partial U}{\partial y}\hat j + \frac{\partial U}{\partial z}\hat k\right)$$`,
+        },
+        {
+          type: "intuition",
+          title: "O gráfico de U(x) como uma montanha-russa",
+          text: r`Imagine a curva $U(x)$ desenhada como o perfil de uma montanha-russa e a partícula como uma bolinha apoiada nela. A força sempre empurra a bolinha **ladeira abaixo**: quanto mais íngreme a rampa, mais intensa é a força; onde a curva é plana, a força é zero.`,
+        },
+        {
+          type: "compare",
+          title: "Como ler o sentido da força pela inclinação de U(x)",
+          left: {
+            label: "Subindo para a direita (U'(x) > 0)",
+            tone: "neutral",
+            items: [
+              r`A ladeira sobe para a direita, logo a bolinha é empurrada para a **esquerda** ($F < 0$).`,
+              r`O sinal negativo em $F=-dU/dx$ garante exatamente isso.`,
+            ],
+          },
+          right: {
+            label: "Descendo para a direita (U'(x) < 0)",
+            tone: "neutral",
+            items: [
+              r`A ladeira desce para a direita, logo a bolinha é empurrada para a **direita** ($F > 0$).`,
+              r`Onde $U(x)$ tem tangente horizontal ($U'(x)=0$), a força é **zero**.`,
+            ],
+          },
         },
       ],
     },
@@ -1478,19 +2226,58 @@ export const f1EnergiaForca: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Equilíbrio é onde a força é zero, ou seja, $\frac{dU}{dx}=0$: topos e fundos do gráfico. Mas eles se comportam de forma bem diferente:`,
+          text: r`Um ponto de **equilíbrio** é um lugar onde a força resultante é nula, ou seja, $F(x) = -\dfrac{dU}{dx} = 0$ — os fundos de vale, topos de morro e platôs horizontais do gráfico. Mas o que acontece se você der um pequeno empurrãozinho na partícula para fora desse ponto? Isso define os três tipos de equilíbrio:`,
         },
         {
           type: "list",
           items: [
-            r`**Estável (mínimo, $U''>0$):** a bolinha no fundo de um vale. Empurre um pouco e ela volta, oscilando.`,
-            r`**Instável (máximo, $U''<0$):** a bolinha no alto de um morro. Qualquer empurrão e ela vai embora.`,
-            r`**Neutro ($U$ plana numa região):** a bolinha numa mesa. Empurre e ela fica onde parar.`,
+            r`**Equilíbrio estável (mínimo local, $U''(x_0) > 0$):** é a bolinha no fundo de um vale. Se você a afasta um pouco para qualquer lado, aparece uma força restauradora que a empurra **de volta** para o fundo, fazendo-a oscilar.`,
+            r`**Equilíbrio instável (máximo local, $U''(x_0) < 0$):** é a bolinha equilibrada no alto de um morro. Qualquer sopro a tira do topo e a força a empurra **cada vez mais para longe**.`,
+            r`**Equilíbrio neutro ou indiferente ($U$ constante numa região):** é a bolinha sobre uma mesa plana. Se você a move um pouco para o lado, a força continua zero e ela simplesmente fica ali.`,
           ],
         },
         {
-          type: "text",
-          text: r`**Perto de um mínimo, tudo vira mola.** Expandindo $U\approx U_0+\frac12U''(x_0)(x-x_0)^2$, a força fica $F\approx-U''(x_0)(x-x_0)$: uma mola de constante $k=U''(x_0)$. Por isso pequenas oscilações têm $\omega=\sqrt{U''(x_0)/m}$.`,
+          type: "intuition",
+          title: "Por que todo fundo de vale se comporta como uma mola?",
+          text: r`Perto de qualquer mínimo suave $x_0$ (onde $U'(x_0)=0$ e $U''(x_0)>0$), a aproximação de Taylor dá $U(x)\approx U(x_0)+\frac{1}{2}U''(x_0)(x-x_0)^2$. Compare com $\frac{1}{2}k\Delta x^2$: para pequenas oscilações ao redor de um equilíbrio estável, o sistema age como uma mola de constante efetiva $k_{\text{ef}} = U''(x_0)$ e frequência angular $\omega = \sqrt{U''(x_0)/m}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Achando e classificando equilíbrios",
+          open: true,
+          statement: r`Uma partícula sujeita a uma força conservativa tem energia potencial $U(x)=x^3-3x$ (em joules, com $x$ em metros). Encontre a expressão da força $F(x)$, ache os pontos de equilíbrio e classifique cada um.`,
+          understand: r`Para achar os equilíbrios, derivamos $U(x)$ e igualamos a zero (onde $F=0$). Para classificar entre estável e instável, checamos o sinal da segunda derivada $U''(x)$ em cada ponto.`,
+          steps: [
+            r`**Obtenha a força pela derivada:** $$F(x) = -\frac{dU}{dx} = -(3x^2 - 3) = -3x^2 + 3.$$`,
+            r`**Encontre os equilíbrios ($F(x)=0 \iff U'(x)=0$):** $$3x^2 - 3 = 0 \implies x^2 = 1 \implies x = 1\text{ m}\;\text{ou}\;x = -1\text{ m}.$$`,
+            r`**Calcule a segunda derivada** para saber a concavidade em cada ponto: $$U''(x) = \frac{d}{dx}(3x^2 - 3) = 6x.$$`,
+            r`**Classifique cada ponto:** em $x=1\text{ m}$, $U''(1)=6 > 0$ (concavidade para cima = mínimo), logo é **estável**. Em $x=-1\text{ m}$, $U''(-1)=-6 < 0$ (concavidade para baixo = máximo), logo é **instável**.`,
+          ],
+          answer: r`$F(x)=-3x^2+3$; equilíbrio estável em $x=1\text{ m}$ e instável em $x=-1\text{ m}$`,
+          pitfalls: [
+            r`Esquecer o sinal de menos em $F=-dU/dx$ na hora de escrever a força.`,
+            r`Trocar os sinais de $U''$: $U''>0$ é fundo de vale (**estável**), e $U''<0$ é topo de morro (**instável**).`,
+          ],
+          takeaway: r`Equilíbrio: $U'(x)=0$. Classificação: $U''>0 \to$ estável; $U''<0 \to$ instável.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Em um ponto de máximo local da curva de energia potencial $U(x)$, quanto vale a força $F(x)$ e qual é o tipo de equilíbrio?`,
+          options: [
+            {
+              label: r`$F(x)=0$, equilíbrio instável`,
+              correct: true,
+              feedback: r`Exato! Todo máximo ou mínimo suave tem tangente horizontal ($U'=0 \implies F=0$), mas no máximo ($U''<0$) qualquer desvio faz a partícula descer para longe — equilíbrio instável.`,
+            },
+            {
+              label: r`$F(x)$ é máxima, equilíbrio instável`,
+              feedback: r`Cuidado: o que é máximo ali é $U(x)$, não a força! A força é a **inclinação** (derivada) de $U$, que é zero bem no topo do morro.`,
+            },
+            {
+              label: r`$F(x)=0$, equilíbrio estável`,
+              feedback: r`A força realmente é zero, mas no topo de um morro a partícula não volta se for empurrada: ela cai ladeira abaixo (instável). Estável é no mínimo.`,
+            },
+          ],
         },
       ],
     },
@@ -1500,29 +2287,49 @@ export const f1EnergiaForca: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Desenhe no gráfico de $U(x)$ uma **reta horizontal** na altura da energia total $E$. Como $K=E-U\ge0$:`,
+          text: r`Se não há atrito, a energia mecânica total $E = K + U(x)$ permanece constante durante todo o movimento. Isso nos permite ler toda a história do movimento apenas traçando uma **linha horizontal** na altura $E$ sobre o gráfico de $U(x)$, porque a energia cinética $K = \frac{1}{2}mv^2$ nunca pode ser negativa:`,
         },
         {
-          type: "list",
-          items: [
-            r`**Onde $U<E$:** a partícula pode estar ali, com $K=E-U$ (a distância entre a reta e a curva é a energia cinética).`,
-            r`**Onde $U>E$:** região **proibida**: precisaria de $K<0$.`,
-            r`**Onde $U=E$:** **pontos de retorno**. A velocidade zera e a partícula volta.`,
+          type: "recipe",
+          title: "Como ler um gráfico de U(x) usando a reta horizontal E",
+          steps: [
+            r`**Região permitida ($U(x) \le E$):** onde a curva está **abaixo** da reta $E$, $K = E - U(x) \ge 0$. A distância vertical entre a reta $E$ e a curva $U(x)$ é exatamente a energia cinética naquele ponto!`,
+            r`**Região proibida ($U(x) > E$):** onde a curva ultrapassa a reta $E$, teríamos $K < 0$ (velocidade ao quadrado negativa), o que é fisicamente impossível na mecânica clássica.`,
+            r`**Pontos de retorno ($U(x) = E$):** onde a reta $E$ cruza a curva $U(x)$, temos $K=0 \implies v=0$. A partícula para instantaneamente e **inverte o sentido** do movimento.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "no ponto de retorno a força é zero?" **Não.** A **velocidade** é zero; a força (inclinação do gráfico) geralmente não é, e é justamente ela que faz a partícula voltar. Força zero é no equilíbrio, que é outra coisa.`,
+          text: r`**Armadilha clássica de prova:** *"No ponto de retorno, a força é zero?"* **NÃO!** No ponto de retorno, quem zera é a **velocidade** ($K=0$). A força $F = -dU/dx$ geralmente **não é zero** ali — pelo contrário, ela é justamente quem freia a partícula até parar e a empurra de volta para a região permitida! Força zero acontece apenas nos pontos de **equilíbrio** ($U'=0$).`,
         },
         {
           type: "example",
-          statement: r`$U(x)=x^3-3x$ (J). Ache os pontos de equilíbrio e classifique.`,
+          title: "Exemplo guiado 2 — Pontos de retorno, energia cinética máxima e força",
+          open: true,
+          statement: r`Uma partícula de massa $m=2\text{ kg}$ move-se sob uma energia potencial $U(x)=x^2-4x+5$ (em joules, $x$ em metros) com energia mecânica total constante $E=5\text{ J}$. Determine: (a) a região permitida e os pontos de retorno; (b) a velocidade máxima da partícula; (c) a força sobre ela no ponto de retorno $x=0$.`,
+          understand: r`Os pontos de retorno vêm de igualar $U(x)=E$. A velocidade máxima acontece onde $K = E - U(x)$ é máxima — ou seja, no **mínimo** de $U(x)$ (equilíbrio estável). Já a força em $x=0$ vem de derivar $U(x)$, confirmando que força e velocidade não zeram juntas.`,
           steps: [
-            r`**Equilíbrio:** $U'=3x^2-3=0\Rightarrow x=\pm1$.`,
-            r`**Classifique pela segunda derivada:** $U''=6x$.`,
-            r`$x=1$: $U''=6>0$, mínimo, **estável**. $x=-1$: $U''=-6<0$, máximo, **instável**.`,
+            r`**Item (a) — Pontos de retorno ($U(x)=E$):** $$x^2 - 4x + 5 = 5 \implies x^2 - 4x = 0 \implies x(x-4) = 0 \implies x=0\text{ m}\;\text{e}\;x=4\text{ m}.$$ Entre $0$ e $4$ (por exemplo em $x=2$), $U(2)=4-8+5=1\text{ J} < 5\text{ J}$, então a partícula fica presa oscilando na **região permitida $0 \le x \le 4\text{ m}$**.`,
+            r`**Item (b) — Velocidade máxima:** $K = E - U(x)$ é máxima onde $U(x)$ é mínima. Derivando: $$U'(x) = 2x - 4 = 0 \implies x = 2\text{ m}.$$ Como $U''(2)=2>0$, é mínimo, onde $U(2)=1\text{ J}$. Logo: $$K_{\text{máx}} = E - U(2) = 5 - 1 = 4\text{ J} \implies \frac{1}{2}\cdot 2\cdot v_{\text{máx}}^2 = 4 \implies v_{\text{máx}} = 2\text{ m/s}.$$`,
+            r`**Item (c) — Força no ponto de retorno $x=0$:** $$F(x) = -U'(x) = -(2x - 4) = 4 - 2x \implies F(0) = +4\text{ N}.$$ Mesmo com $v=0$ em $x=0$, a força vale $+4\text{ N}$, empurrando a partícula de volta para a direita!`,
           ],
-          answer: r`$x=1$ estável e $x=-1$ instável`,
+          answer: r`(a) Permitido $0 \le x \le 4\text{ m}$, retornos em $x=0$ e $x=4\text{ m}$; (b) $v_{\text{máx}}=2\text{ m/s}$; (c) $F(0)=+4\text{ N}$`,
+          takeaway: r`No ponto de retorno: $v=0$ e $U=E$, mas $F\ne 0$. No mínimo de $U$: $F=0$ e a velocidade é máxima!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quando uma partícula atinge um **ponto de retorno** ($U(x)=E$), o que é obrigatoriamente zero nesse instante?`,
+          options: [
+            {
+              label: r`Apenas a velocidade (e a energia cinética $K$), enquanto a força em geral é diferente de zero`,
+              correct: true,
+              feedback: r`Perfeito! Em $U=E$, $K = E - U = 0 \implies v = 0$. Se a força também fosse zero ali, a partícula ficaria parada para sempre e não "retornaria".`,
+            },
+            {
+              label: r`Tanto a velocidade quanto a força resultante`,
+              feedback: r`Armadilha clássica! Se a força fosse zero onde a velocidade é zero, a partícula ficaria em equilíbrio parado e nunca voltaria.`,
+            },
+          ],
         },
       ],
     },

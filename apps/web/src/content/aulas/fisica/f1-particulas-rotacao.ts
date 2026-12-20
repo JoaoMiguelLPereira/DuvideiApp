@@ -17,16 +17,62 @@ export const f1MomentoImpulso: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O que é mais difícil de parar: uma bola de tênis a $100$ km/h ou um caminhão a $10$ km/h? O caminhão, apesar de mais lento. A grandeza que mede essa "dificuldade de parar" combina massa e velocidade: é o **momento linear** (ou quantidade de movimento).`,
+          text: r`Imagine tentar parar dois corpos com as mãos: uma bola de tênis a $100\text{ km/h}$ e um caminhão a $10\text{ km/h}$. Mesmo muito mais lento, o caminhão é absurdamente mais difícil de frear. Isso mostra que a velocidade sozinha não conta a história inteira do movimento: precisamos combinar **massa** e **velocidade**. Essa grandeza é o **momento linear** (também chamado de quantidade de movimento).`,
+        },
+        {
+          type: "intuition",
+          title: "Inércia em movimento",
+          text: r`Pense no momento linear como o "peso dinâmico" de um objeto: dobrar a massa ou dobrar a velocidade dobra a quantidade de movimento — e dobra o esforço necessário para pará-lo. Como o movimento tem direção e sentido, o momento também aponta para onde o corpo vai.`,
         },
         {
           type: "formula",
           title: "Momento linear",
-          text: r`$$\vec p=m\vec v$$ É um **vetor**, na direção da velocidade. Unidade: kg·m/s.`,
+          text: r`$$\vec p = m\vec v$$ onde $m$ é a massa (em $\text{kg}$) e $\vec v$ é a velocidade (em $\text{m/s}$). A unidade no SI é $\text{kg}\cdot\text{m/s}$, e $\vec p$ é um **vetor** com a mesma direção e o mesmo sentido de $\vec v$.`,
+        },
+        {
+          type: "compare",
+          title: "Momento linear vs. Energia cinética",
+          left: {
+            label: "Momento linear (p = mv)",
+            tone: "neutral",
+            items: [
+              r`É um **vetor**: tem direção, sentido e sinal ($\pm$ em 1D).`,
+              r`Corpos em sentidos opostos podem se cancelar ($\vec P_{\text{total}} = \vec 0$).`,
+              r`Cresce **linearmente** com a velocidade ($v$).`,
+            ],
+          },
+          right: {
+            label: "Energia cinética (K = ½mv²)",
+            tone: "neutral",
+            items: [
+              r`É um **escalar**: nunca é negativa ($K \ge 0$).`,
+              r`Energias nunca se cancelam: dois corpos em movimento sempre têm $K_{\text{total}} > 0$.`,
+              r`Cresce com o **quadrado** da velocidade ($v^2$).`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Momento é vetor; energia cinética não.** Duas bolas iguais vindo uma contra a outra com a mesma rapidez têm momento total **zero**, mas energia cinética total bem positiva. Sempre escolha um sentido positivo e use sinais.`,
+          text: r`**Momento é vetor!** Duas bolas idênticas vindo uma contra a outra com a mesma rapidez $v$ têm momento total **zero** ($\vec p_1 + \vec p_2 = \vec 0$), mas energia cinética total bem positiva ($mv^2$). Em qualquer problema 1D, escolha primeiro um sentido positivo e use sinais com rigor.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois carrinhos idênticos de $2\text{ kg}$ vêm em sentidos opostos na mesma reta, ambos com rapidez de $3\text{ m/s}$. Quais são o momento linear total e a energia cinética total do sistema?`,
+          options: [
+            {
+              label: r`Momento total $12\text{ kg}\cdot\text{m/s}$ e energia cinética $18\text{ J}$`,
+              feedback: r`Você somou os módulos dos momentos sem considerar o sinal! Como eles têm sentidos opostos, um tem $p = +6$ e o outro $p = -6\text{ kg}\cdot\text{m/s}$.`,
+            },
+            {
+              label: r`Momento total $0$ e energia cinética $18\text{ J}$`,
+              correct: true,
+              feedback: r`Exato! Os vetores momento são $+6$ e $-6\text{ kg}\cdot\text{m/s}$, somando $0$. Já a energia cinética de cada um é $\frac{1}{2}\cdot 2\cdot 3^2 = 9\text{ J}$, totalizando $18\text{ J}$.`,
+            },
+            {
+              label: r`Momento total $0$ e energia cinética $0\text{ J}$`,
+              feedback: r`O momento de fato zera por ser vetor, mas energia cinética é escalar positivo: o movimento dos dois carrinhos guarda energia mesmo em sentidos opostos.`,
+            },
+          ],
         },
       ],
     },
@@ -35,31 +81,82 @@ export const f1MomentoImpulso: Lesson = {
       title: "Impulso: a força agindo durante um tempo",
       blocks: [
         {
+          type: "text",
+          text: r`Se você quer mudar o momento linear de um corpo — fazê-lo acelerar, frear ou mudar de direção — precisa aplicar uma força resultante durante algum intervalo de tempo. Pela 2ª lei de Newton na sua forma mais geral, $\vec F_{\text{res}} = \dfrac{d\vec p}{dt}$. Integrando no tempo, chegamos ao **impulso** $\vec J$.`,
+        },
+        {
           type: "formula",
-          title: "Impulso e teorema do impulso",
-          text: r`$$\vec J=\int\vec F\,dt=\vec F_m\Delta t,\qquad \vec J=\Delta\vec p$$ A 2ª lei na forma mais geral é $\vec F=\frac{d\vec p}{dt}$.`,
+          title: "Impulso e Teorema do Impulso",
+          text: r`$$\vec J = \int_{t_i}^{t_f} \vec F\,dt = \vec F_m\,\Delta t, \qquad \vec J = \Delta\vec p = \vec p_f - \vec p_i$$ onde $\vec F_m$ é a força resultante média durante o intervalo $\Delta t = t_f - t_i$. A unidade de $\vec J$ é $\text{N}\cdot\text{s}$ (que equivale a $\text{kg}\cdot\text{m/s}$).`,
         },
         {
-          type: "text",
-          text: r`O teorema diz: para mudar o momento de um corpo, você precisa de **força vezes tempo**. Uma força pequena por muito tempo ou uma força enorme por um instante podem dar o mesmo impulso. No gráfico $F\times t$, o impulso é a **área** sob a curva.`,
+          type: "intuition",
+          title: "Duas leituras que salvam na prova",
+          text: r`**1) No gráfico $F \times t$, o impulso é a área** sob a curva (área acima do eixo é impulso positivo; abaixo, negativo). **2) Por que airbag, capacete e dobrar os joelhos funcionam:** para levar você da velocidade $v$ até zero, o $\Delta p$ é o mesmo de qualquer jeito. Aumentando o **tempo** $\Delta t$ de parada, a força média $F_m = \dfrac{\Delta p}{\Delta t}$ despenca. Bater num painel rígido para em milésimos de segundo; no airbag, em décimos.`,
         },
         {
-          type: "text",
-          text: r`**Por que airbag, capacete e dobrar os joelhos funcionam:** para parar você, a variação de momento $\Delta p$ é a mesma de qualquer jeito. Aumentando o **tempo** de parada, a força média $F_m=\frac{\Delta p}{\Delta t}$ fica menor. Bater num painel duro para em milésimos de segundo; no airbag, em décimos.`,
+          type: "recipe",
+          title: "Como resolver problemas de impulso sem errar sinal",
+          steps: [
+            r`**Escolha um eixo positivo** (por exemplo, o sentido de saída após o choque) e escreva $v_i$ e $v_f$ **com sinal**.`,
+            r`**Calcule $\Delta p = m(v_f - v_i)$:** se o corpo bate e volta, os sinais são opostos, então os módulos acabam se **somando**.`,
+            r`**Conecte $\vec J$ à força:** se a força for constante (ou o enunciado pedir a força média), faça $J = F_m\Delta t$. Se der gráfico $F\times t$, calcule a área; se der função $F(t)$, integre.`,
+            r`**Atenção a outras forças:** $\vec J = \Delta\vec p$ vale para o impulso da **resultante**. Em choques verticais mais lentos, o peso também age durante $\Delta t$ (então $F_{\text{res}} = F_{\text{chão}} - mg$).`,
+          ],
         },
         {
           type: "warning",
-          text: r`**Quique:** se a bola volta, o momento não vai só a zero: inverte. Com o sentido de volta positivo, $\Delta p=m v_f-m(-v_i)=m(v_f+v_i)$. Esquecer esse sinal é o erro mais comum do capítulo.`,
+          text: r`**Armadilha clássica do quique:** se uma bola chega a $10\text{ m/s}$ na parede e volta a $8\text{ m/s}$, ela **não** variou $2\text{ m/s}$ — ela zerou os $10\text{ m/s}$ e ainda ganhou $8\text{ m/s}$ para o outro lado! Tomando a volta como positiva: $\Delta v = +8 - (-10) = +18\text{ m/s}$.`,
         },
         {
           type: "example",
-          statement: r`Bola de $0{,}4$ kg chega a $10$ m/s numa parede e volta a $8$ m/s. Contato de $0{,}02$ s. Impulso e força média?`,
+          title: "Exemplo guiado 1 — Bola quicando na parede",
+          open: true,
+          statement: r`Uma bola de $0{,}4\text{ kg}$ atinge perpendicularmente uma parede a $10\text{ m/s}$ e volta na mesma direção a $8\text{ m/s}$. O contato dura $0{,}02\text{ s}$. Calcule o impulso recebido pela bola e a força média exercida pela parede.`,
+          understand: r`Não conhecemos a força instante a instante durante o amassamento da bola, mas sabemos as velocidades antes e depois. Logo, calculamos o impulso pelo Teorema do Impulso ($J = \Delta p$) e depois dividimos pelo tempo de contato para achar $F_m$.`,
           steps: [
-            r`**Sentido positivo:** o de volta. Então $v_i=-10$ m/s e $v_f=+8$ m/s.`,
-            r`$\Delta p=0{,}4\,(8-(-10))=0{,}4\cdot18=7{,}2$ kg·m/s.`,
-            r`$F_m=\frac{\Delta p}{\Delta t}=\frac{7{,}2}{0{,}02}=360$ N, quase $100$ vezes o peso da bola.`,
+            r`**Defina o sentido positivo:** escolhemos o sentido de volta (para longe da parede) como $+$. Assim, $v_i = -10\text{ m/s}$ e $v_f = +8\text{ m/s}$.`,
+            r`**Calcule a variação do momento linear:** $$\Delta p = m(v_f - v_i) = 0{,}4\,\bigl(8 - (-10)\bigr) = 0{,}4 \cdot 18 = 7{,}2\text{ kg}\cdot\text{m/s}.$$ Logo, $J = 7{,}2\text{ N}\cdot\text{s}$ no sentido de volta.`,
+            r`**Encontre a força média:** $$F_m = \frac{J}{\Delta t} = \frac{7{,}2}{0{,}02} = 360\text{ N}.$$`,
           ],
-          answer: r`$J=7{,}2$ N·s e $F_m=360$ N`,
+          answer: r`$J = 7{,}2\text{ N}\cdot\text{s}$ e $F_m = 360\text{ N}$ (no sentido da parede para a bola)`,
+          pitfalls: [
+            r`Fazer $0{,}4\cdot(10 - 8) = 0{,}8\text{ N}\cdot\text{s}$ esquecendo que a velocidade inverteu de sentido.`,
+          ],
+          takeaway: r`Em rebatidas e quiques, o módulo da variação de velocidade é a **soma** das rapidezes ($v_i + v_f$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Gráfico F × t (força variável)",
+          open: true,
+          statement: r`Um bloco de $2\text{ kg}$, inicialmente em repouso sobre uma superfície lisa, recebe uma força horizontal cujo gráfico $F \times t$ é um triângulo de base $0{,}04\text{ s}$ e altura máxima $400\text{ N}$. Qual é a velocidade final do bloco e qual foi a força média no intervalo?`,
+          understand: r`Como a força varia com o tempo, usamos a área do gráfico $F\times t$ para obter o impulso total $J$. Com $J = \Delta p$, achamos a velocidade final; dividindo $J$ por $\Delta t$, achamos $F_m$.`,
+          steps: [
+            r`**Calcule a área do triângulo** para achar o impulso: $$J = \text{área} = \frac{\text{base} \cdot \text{altura}}{2} = \frac{0{,}04 \cdot 400}{2} = 8\text{ N}\cdot\text{s}.$$`,
+            r`**Use o Teorema do Impulso** ($v_i = 0$): $$J = m v_f - 0 \implies 8 = 2\,v_f \implies v_f = 4\text{ m/s}.$$`,
+            r`**Calcule a força média** no intervalo de $0{,}04\text{ s}$: $$F_m = \frac{J}{\Delta t} = \frac{8}{0{,}04} = 200\text{ N}.$$`,
+          ],
+          answer: r`$v_f = 4\text{ m/s}$ e $F_m = 200\text{ N}$`,
+          takeaway: r`Num pulso triangular simétrico, a força média vale exatamente metade do pico ($F_{\text{máx}}/2$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma bola de $0{,}5\text{ kg}$ bate perpendicularmente numa parede a $6\text{ m/s}$ e volta a $4\text{ m/s}$. Se o contato durou $0{,}05\text{ s}$, qual é o módulo da força média da parede?`,
+          options: [
+            {
+              label: r`$20\text{ N}$`,
+              feedback: r`Você usou $\Delta v = 6 - 4 = 2\text{ m/s}$, esquecendo que a bola voltou no sentido oposto!`,
+            },
+            {
+              label: r`$100\text{ N}$`,
+              correct: true,
+              feedback: r`Perfeito! Com sentido de volta positivo, $\Delta p = 0{,}5\cdot(4 - (-6)) = 5\text{ N}\cdot\text{s}$, e $F_m = \dfrac{5}{0{,}05} = 100\text{ N}$.`,
+            },
+            {
+              label: r`$10\text{ N}$`,
+              feedback: r`Quase lá na variação de momento ($\Delta p = 5\text{ N}\cdot\text{s}$), mas faltou dividir pelo tempo $\Delta t = 0{,}05\text{ s}$ (e não multiplicar por $2$).`,
+            },
+          ],
         },
       ],
     },
@@ -157,48 +254,139 @@ export const f1ConservacaoMomento: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Pense em dois patinadores parados que se empurram. Pela 3ª lei, um faz no outro a mesma força, em sentido oposto, **durante o mesmo tempo**. Então os impulsos são iguais e opostos, e as variações de momento também: o que um ganha para a frente, o outro ganha para trás. O momento **total** não muda.`,
+          text: r`Imagine dois patinadores parados no gelo que se empurram. Pela 3ª lei de Newton, a força que o patinador A faz em B é exatamente igual em módulo e oposta em sentido à força que B faz em A ($\vec F_{AB} = -\vec F_{BA}$) — e ambas atuam durante exatamente o **mesmo tempo** $\Delta t$. Logo, os impulsos $\vec J_A$ e $\vec J_B$ são iguais e opostos, fazendo as variações de momento se anularem no total.`,
+        },
+        {
+          type: "intuition",
+          title: "Forças internas só trocam momento de mão",
+          text: r`Tudo o que acontece **dentro** do sistema (empurrões, molas comprimidas entre blocos, explosões) apenas transfere momento de uma parte para outra: o que um corpo ganha para a frente, o outro ganha para trás. Só uma força vinda de **fora** (externa) consegue alterar o momento total do conjunto.`,
         },
         {
           type: "formula",
-          title: "Conservação",
-          text: r`$$\sum\vec F_{ext}=\vec 0\ \Rightarrow\ \vec P=\sum m_i\vec v_i=\text{constante}$$`,
+          title: "Conservação do Momento Linear",
+          text: r`$$\sum\vec F_{\text{ext}} = \vec 0 \implies \vec P = \sum_i m_i\vec v_i = \text{constante} \quad (\vec P_{\text{antes}} = \vec P_{\text{depois}})$$ O segredo está em escolher o **sistema** de modo que as forças principais da interação fiquem internas.`,
         },
         {
-          type: "text",
-          text: r`**O segredo é escolher o sistema.** Forças **internas** (entre as partes do sistema) vêm em pares e se cancelam no total. Só as **externas** podem mudar $\vec P$. Inclua no sistema todos os corpos que se empurram entre si.`,
+          type: "checkpoint",
+          question: r`Dois patinadores de $50\text{ kg}$ e $75\text{ kg}$, inicialmente parados no gelo sem atrito, se empurram. Se o de $50\text{ kg}$ sai a $3\text{ m/s}$ para a direita, qual será a velocidade do outro?`,
+          options: [
+            {
+              label: r`$2\text{ m/s}$ para a esquerda`,
+              correct: true,
+              feedback: r`Isso! Como começaram parados, $P_{\text{antes}} = 0$. Depois, $50\cdot 3 + 75\,v = 0 \implies v = -2\text{ m/s}$ (para a esquerda).`,
+            },
+            {
+              label: r`$3\text{ m/s}$ para a esquerda`,
+              feedback: r`As forças são iguais, mas as massas são diferentes! Quem tem $1{,}5\times$ mais massa sai $1{,}5\times$ mais devagar para manter $m_1v_1 = m_2v_2$.`,
+            },
+            {
+              label: r`$4{,}5\text{ m/s}$ para a esquerda`,
+              feedback: r`Inverteu a razão: o corpo **mais pesado** recua mais devagar que o mais leve, não mais rápido.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "quando",
-      title: "Quando posso usar",
+      title: "Quando posso usar, direções independentes e explosões",
       blocks: [
+        {
+          type: "text",
+          text: r`Na vida real quase nunca existe um sistema perfeitamente isolado de tudo. Mesmo assim, a conservação do momento funciona em três situações muito comuns:`,
+        },
         {
           type: "list",
           items: [
-            r`**Resultante externa nula:** conserva o vetor inteiro.`,
-            r`**Só uma direção livre:** se nada externo age na horizontal (mas o peso e a normal agem na vertical), conserva-se só $P_x$. Ex.: tijolo caindo num carrinho.`,
-            r`**Choques e explosões rápidos:** peso e atrito existem, mas agem por um instante tão curto que o impulso deles é desprezível. O momento se conserva **durante** o choque.`,
+            r`**Resultante externa nula:** se todas as forças de fora somam zero (como peso e normal num plano horizontal liso), o vetor $\vec P$ inteiro se conserva.`,
+            r`**Só uma direção livre:** se há forças externas na vertical (peso e normal), mas **nenhuma na horizontal**, conserva-se apenas $P_x$. Exemplo clássico: chuva ou um tijolo caindo verticalmente dentro de um carrinho em movimento.`,
+            r`**Choques e explosões muito rápidos:** peso e atrito existem, mas no instante minúsculo $\Delta t \to 0$ da explosão ou colisão, o impulso dessas forças externas finitas é desprezível perto das forças gigantescas do evento.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Momento linear vs. Energia cinética em explosões",
+          left: {
+            label: "Momento total (conserva)",
+            tone: "good",
+            items: [
+              r`Numa bomba parada que explode, $\vec P = \vec 0$ antes e $\vec P = \vec 0$ depois.`,
+              r`Cada pedaço que voa para um lado é compensado pelos outros para o lado oposto.`,
+            ],
+          },
+          right: {
+            label: "Energia cinética (NÃO conserva)",
+            tone: "bad",
+            items: [
+              r`Antes da explosão, $K = 0$; depois, todos os fragmentos têm $K > 0$!`,
+              r`A energia extra veio da energia química da pólvora/combustível — nunca iguale $K_i = K_f$ em explosões.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Passo a passo para problemas de explosão, recuo e engate",
+          steps: [
+            r`**Defina o sistema** incluindo todos os corpos que se empurram ou se juntam.`,
+            r`**Verifique os eixos:** em qual direção $\sum F_{\text{ext}} = 0$? Conserve o momento separadamente em $x$ e em $y$ onde for válido.`,
+            r`**Escreva $\vec P_{\text{antes}} = \vec P_{\text{depois}}$ com sinais:** lembre que, se tudo começa parado, $\vec P_{\text{antes}} = \vec 0$, então os momentos finais devem se cancelar.`,
+            r`**Isole a incógnita** e interprete o sinal negativo como sentido oposto ao eixo positivo.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Momento se conserva, energia cinética nem sempre.** Numa explosão, $\vec P$ continua zero, mas a energia cinética surge do nada... na verdade, da energia química. Não iguale energias cinéticas antes e depois só porque o momento se conservou.`,
-        },
-        {
-          type: "text",
-          text: r`**Recuo e explosões:** se tudo começa parado, $\vec P=0$ antes; logo, depois, as partes saem com momentos que somam zero. Corpo leve sai rápido; corpo pesado, devagar ($m_1v_1=m_2v_2$).`,
+          text: r`**Explosão em movimento:** se o objeto já estava andando antes de explodir, o momento total depois **não é zero** — é igual ao momento $\vec P_{\text{antes}}$ que ele já carregava!`,
         },
         {
           type: "example",
-          statement: r`Canhão de $500$ kg dispara um projétil de $5$ kg a $300$ m/s. Velocidade de recuo?`,
+          title: "Exemplo guiado 1 — Recuo de um canhão",
+          open: true,
+          statement: r`Um canhão de $500\text{ kg}$, inicialmente em repouso sobre trilhos lisos horizontais, dispara horizontalmente um projétil de $5\text{ kg}$ a $300\text{ m/s}$. Qual é a velocidade de recuo do canhão?`,
+          understand: r`Durante o disparo, os gases da explosão exercem forças internas enormes entre o canhão e o projétil. Como não há atrito nos trilhos, $\sum F_{\text{ext},x} = 0$ e $P_x$ se conserva.`,
           steps: [
-            r`**Sistema:** canhão $+$ projétil, parado antes: $P=0$.`,
-            r`**Depois:** $0=5\cdot300+500V$.`,
-            r`$V=-3$ m/s: o sinal negativo diz que recua, no sentido oposto ao tiro.`,
+            r`**Defina o sistema e o eixo:** sistema = canhão $+$ projétil; sentido positivo = sentido do tiro.`,
+            r`**Momento antes do tiro:** ambos estão parados, logo $P_i = 0$.`,
+            r`**Momento depois do tiro:** $$P_f = m_{\text{proj}}\,v_{\text{proj}} + M_{\text{canhão}}\,V = 5\cdot 300 + 500\,V.$$`,
+            r`**Iguale $P_i = P_f$ e resolva:** $$0 = 1500 + 500\,V \implies V = -\frac{1500}{500} = -3\text{ m/s}.$$`,
           ],
-          answer: r`$V=-3$ m/s (recua a $3$ m/s)`,
+          answer: r`$V = -3\text{ m/s}$ (o canhão recua a $3\text{ m/s}$ no sentido oposto ao tiro)`,
+          takeaway: r`Partindo do repouso, os módulos dos momentos são iguais ($m_1v_1 = m_2v_2$): o corpo mais leve sai muito mais rápido.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Explosão em 2D durante o movimento",
+          open: true,
+          statement: r`Um bloco de $3\text{ kg}$ desliza a $10\text{ m/s}$ no sentido $+x$ sobre gelo sem atrito e explode em dois pedaços: um de $1\text{ kg}$ sai a $12\text{ m/s}$ no sentido $+y$. Qual é o vetor velocidade do pedaço de $2\text{ kg}$?`,
+          understand: r`Mesmo que a trajetória mude para duas dimensões após a explosão, nenhuma força externa horizontal age. Portanto, conservamos $P_x$ e $P_y$ de forma independente.`,
+          steps: [
+            r`**Calcule o momento inicial por componentes:** antes da explosão, o bloco inteiro anda só em $+x$, logo $P_{x,i} = 3\cdot 10 = 30\text{ kg}\cdot\text{m/s}$ e $P_{y,i} = 0$.`,
+            r`**Conserve $P_x$:** o pedaço de $1\text{ kg}$ foi só em $+y$ ($v_{1x} = 0$), então todo o momento em $x$ fica com o de $2\text{ kg}$: $$30 = 1\cdot 0 + 2\,v_{2x} \implies v_{2x} = 15\text{ m/s}.$$`,
+            r`**Conserve $P_y$:** como não havia momento em $y$ antes, os dois pedaços precisam se cancelar em $y$: $$0 = 1\cdot 12 + 2\,v_{2y} \implies v_{2y} = -6\text{ m/s}.$$`,
+          ],
+          answer: r`$\vec v_2 = 15\hat i - 6\hat j\text{ m/s}$ (módulo $\sqrt{15^2 + (-6)^2} = \sqrt{261} \approx 16{,}2\text{ m/s}$)`,
+          pitfalls: [
+            r`Esquecer de carregar $P_{x,i} = 30$ depois da explosão e igualar tudo a zero.`,
+          ],
+          takeaway: r`Em explosões 2D, quebre o vetor momento em $P_x$ e $P_y$: você ganha duas equações simples de 1º grau.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um carrinho de $4\text{ kg}$ anda a $6\text{ m/s}$ numa pista horizontal sem atrito quando um tijolo de $2\text{ kg}$ cai verticalmente sobre ele e fica preso. O que acontece com a velocidade horizontal do carrinho?`,
+          options: [
+            {
+              label: r`Continua $6\text{ m/s}$, porque o tijolo caiu de cima e não empurrou na horizontal`,
+              feedback: r`Cuidado! Para o tijolo passar de $v_x = 0$ para a velocidade do carrinho, o atrito interno entre eles freia o carrinho. A massa em movimento aumentou, mantendo $P_x$ constante.`,
+            },
+            {
+              label: r`Cai para $4\text{ m/s}$, porque $P_x$ se conserva com massa total $6\text{ kg}$`,
+              correct: true,
+              feedback: r`Exato! Na horizontal não há força externa, então $P_x = 4\cdot 6 = 24\text{ kg}\cdot\text{m/s}$ se conserva: $6\,V = 24 \implies V = 4\text{ m/s}$.`,
+            },
+            {
+              label: r`Não dá para saber, porque o peso do tijolo é força externa`,
+              feedback: r`O peso age na **vertical** ($y$). Ele altera $P_y$ (que é absorvido pela normal da pista), mas não muda o momento horizontal $P_x$.`,
+            },
+          ],
         },
       ],
     },
@@ -297,52 +485,127 @@ export const f1Colisoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma colisão dura um instante muito curto, e as forças entre os corpos são enormes perto do peso ou do atrito. Por isso, **em toda colisão o momento total se conserva**. Já a energia cinética depende do tipo de choque: parte pode virar calor, som e deformação.`,
+          text: r`Numa colisão, os corpos interagem durante um intervalo minúsculo com forças internas gigantescas — muito maiores que o peso ou o atrito. Por isso, **em toda colisão entre corpos livres, o momento total se conserva**. Já a energia cinética nem sempre fica intacta: dependendo do material, parte dela pode se transformar em calor, som e deformação permanente.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Elástica:** a energia cinética **também** se conserva. Os corpos "quicam" perfeitamente (bolas de bilhar, partículas atômicas).`,
-            r`**Inelástica:** parte da energia cinética se perde. É o caso da maioria dos choques reais.`,
-            r`**Totalmente inelástica:** os corpos saem **grudados**, com a mesma velocidade. É a que mais perde energia (mas o momento continua conservado!).`,
-          ],
+          type: "intuition",
+          title: "Por que o momento nunca \"vaza\" como calor?",
+          text: r`A energia pode se esconder na vibração microscópica dos átomos (calor) ou amassando a lataria do carro. O momento linear, porém, não tem forma térmica: as forças de contato entre os dois corpos vêm em pares de ação e reação, então todo momento que sai de um entra exatamente no outro.`,
+        },
+        {
+          type: "compare",
+          title: "Classificação das colisões",
+          left: {
+            label: "Elástica (e = 1)",
+            tone: "good",
+            items: [
+              r`Conserva o **momento total** $\vec P$ **e** a **energia cinética** $K$.`,
+              r`Os corpos "quicam" sem deformação permanente (bolas de bilhar, átomos).`,
+            ],
+          },
+          right: {
+            label: "Inelástica (0 ≤ e < 1)",
+            tone: "neutral",
+            items: [
+              r`Conserva o **momento total** $\vec P$, mas **perde energia cinética** ($K_f < K_i$).`,
+              r`Caso extremo — **totalmente inelástica** ($e = 0$): os corpos saem **grudados**, perdendo o máximo possível de energia.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "se os corpos grudaram e perderam energia, o momento não se perde também?" **Não.** Momento é vetor e se conserva em qualquer choque isolado. A energia perdida virou calor e deformação, que não "carregam" momento.`,
+          text: r`**Dúvida clássica:** "se dois carros batem, amassam e saem grudados perdendo metade da energia, o momento não diminui?" **Não!** O momento linear é o mesmo logo antes e logo depois do choque. Só a energia cinética diminuiu.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois vagões se chocam numa linha sem atrito e seguem engatados juntos. O que se conserva durante a colisão?`,
+          options: [
+            {
+              label: r`Apenas o momento linear total`,
+              correct: true,
+              feedback: r`Certo! Como saíram grudados, é uma colisão totalmente inelástica: o momento se conserva, mas parte da energia cinética vira calor, som e deformação no engate.`,
+            },
+            {
+              label: r`O momento linear total e a energia cinética total`,
+              feedback: r`Se saíram grudados, houve perda máxima de energia cinética relativa. Só colisões elásticas conservam $K$.`,
+            },
+            {
+              label: r`Nenhum dos dois, pois o engate envolve força interna`,
+              feedback: r`Forças internas nunca alteram o momento total! Elas só trocam momento entre os vagões.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "um",
-      title: "Colisões em uma dimensão",
+      title: "Colisões em uma dimensão e coeficiente de restituição",
       blocks: [
         {
-          type: "formula",
-          title: "Totalmente inelástica",
-          text: r`$$m_1v_1+m_2v_2=(m_1+m_2)V$$ Uma equação, uma incógnita. É a mais fácil.`,
+          type: "text",
+          text: r`Em colisões unidimensionais (frontais), temos dois casos principais: quando os corpos grudam (uma equação resolve) e quando ricocheteiam (precisamos de uma segunda equação, além do momento).`,
         },
         {
           type: "formula",
-          title: "Elástica com o alvo parado",
-          text: r`$$v_{1f}=\frac{m_1-m_2}{m_1+m_2}v_{1i},\qquad v_{2f}=\frac{2m_1}{m_1+m_2}v_{1i}$$`,
-        },
-        {
-          type: "list",
-          items: [
-            r`**Massas iguais:** trocam de velocidade (a que vinha para; a outra sai).`,
-            r`**Projétil leve num alvo pesado:** o leve volta quase com a mesma velocidade (bola na parede).`,
-            r`**Projétil pesado num alvo leve:** o pesado quase não freia e o leve sai com quase o dobro da velocidade.`,
-          ],
+          title: "Colisão totalmente inelástica (grudam)",
+          text: r`$$m_1v_{1i} + m_2v_{2i} = (m_1 + m_2)V$$ onde $V$ é a velocidade comum do conjunto após o choque. Lembre-se de usar sinais para $v_{1i}$ e $v_{2i}$!`,
         },
         {
           type: "formula",
           title: "Coeficiente de restituição",
-          text: r`$$e=\frac{v_{2f}-v_{1f}}{v_{1i}-v_{2i}}=\frac{\text{velocidade de afastamento}}{\text{velocidade de aproximação}}$$ $e=1$: elástica; $e=0$: grudam; entre os dois: inelástica.`,
+          text: r`$$e = \frac{v_{2f} - v_{1f}}{v_{1i} - v_{2i}} = \frac{\text{velocidade de afastamento}}{\text{velocidade de aproximação}}$$ Vale $e = 1$ na colisão **elástica**, $e = 0$ quando **grudam**, e $0 < e < 1$ nas inelásticas intermediárias.`,
         },
         {
-          type: "text",
-          text: r`**Atalho para elásticas:** em vez de usar a conservação da energia (com quadrados), use $e=1$: a velocidade relativa só inverte. Junto com o momento, dá um sistema **linear**, bem mais fácil.`,
+          type: "intuition",
+          title: "O atalho que evita contas quadráticas nas elásticas",
+          text: r`Em vez de escrever $\frac{1}{2}m_1v_{1i}^2 + \frac{1}{2}m_2v_{2i}^2 = \frac{1}{2}m_1v_{1f}^2 + \frac{1}{2}m_2v_{2f}^2$ (que dá equação do 2º grau horrível), use $e = 1$: $$v_{2f} - v_{1f} = v_{1i} - v_{2i}$$ Isso diz que, num choque elástico, **a velocidade relativa apenas inverte de sentido**. Junto com o momento, vira um sistema linear de duas equações fácil de resolver!`,
+        },
+        {
+          type: "formula",
+          title: "Fórmulas prontas: elástica 1D com alvo parado (v₂ᵢ = 0)",
+          text: r`$$v_{1f} = \frac{m_1 - m_2}{m_1 + m_2}\,v_{1i}, \qquad v_{2f} = \frac{2m_1}{m_1 + m_2}\,v_{1i}$$`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Massas iguais ($m_1 = m_2$):** os corpos **trocam de velocidade** ($v_{1f} = 0$ e $v_{2f} = v_{1i}$).`,
+            r`**Projétil leve em alvo muito pesado ($m_1 \ll m_2$):** o leve volta quase com a mesma rapidez ($v_{1f} \approx -v_{1i}$) e o pesado mal sai do lugar (bola na parede).`,
+            r`**Projétil pesado em alvo muito leve ($m_1 \gg m_2$):** o pesado quase não sente ($v_{1f} \approx v_{1i}$) e o leve dispara a quase **o dobro** da velocidade ($v_{2f} \approx 2v_{1i}$).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Colisão elástica com os dois corpos em movimento",
+          open: true,
+          statement: r`Um bloco de $2\text{ kg}$ a $+6\text{ m/s}$ colide elasticamente de frente com outro bloco de $4\text{ kg}$ que vem em sentido oposto a $-3\text{ m/s}$. Quais são as velocidades após o choque?`,
+          understand: r`Como o alvo não está parado, não podemos aplicar direto a fórmula de alvo em repouso. O jeito mais rápido e seguro é montar o sistema linear com conservação do momento e $e = 1$.`,
+          steps: [
+            r`**Equação do momento linear:** $$m_1v_{1i} + m_2v_{2i} = m_1v_{1f} + m_2v_{2f} \implies 2\cdot 6 + 4\cdot(-3) = 2v_{1f} + 4v_{2f}.$$ Como $12 - 12 = 0$, temos $2v_{1f} + 4v_{2f} = 0 \implies v_{1f} = -2v_{2f}$.`,
+            r`**Equação da restituição ($e = 1$):** $$v_{2f} - v_{1f} = v_{1i} - v_{2i} = 6 - (-3) = 9.$$`,
+            r`**Resolva o sistema substituindo $v_{1f} = -2v_{2f}$:** $$v_{2f} - (-2v_{2f}) = 9 \implies 3v_{2f} = 9 \implies v_{2f} = +3\text{ m/s}.$$`,
+            r`**Ache $v_{1f}$:** $v_{1f} = -2\cdot 3 = -6\text{ m/s}$. Confira: momento final $= 2(-6) + 4(3) = 0$ ✓ e afastamento $= 3 - (-6) = 9$ ✓.`,
+          ],
+          answer: r`$v_{1f} = -6\text{ m/s}$ e $v_{2f} = +3\text{ m/s}$ (cada um volta exatamente com a rapidez que veio)`,
+          takeaway: r`Para qualquer colisão elástica 1D, momento $+$ ($v_{2f} - v_{1f} = v_{1i} - v_{2i}$) resolve em três linhas sem equações quadráticas.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma bola de $1\text{ kg}$ a $8\text{ m/s}$ atinge elasticamente de frente outra de $3\text{ kg}$ que está parada. Após o choque, o que acontece com a bola de $1\text{ kg}$?`,
+          options: [
+            {
+              label: r`Ela segue para a frente mais devagar`,
+              feedback: r`Isso só aconteceria se o projétil fosse mais pesado que o alvo ($m_1 > m_2$). Como $m_1 < m_2$, o numerador $m_1 - m_2$ fica negativo!`,
+            },
+            {
+              label: r`Ela para totalmente`,
+              feedback: r`Ela só pararia se as massas fossem iguais ($m_1 = m_2$).`,
+            },
+            {
+              label: r`Ela volta no sentido oposto a $4\text{ m/s}$`,
+              correct: true,
+              feedback: r`Correto! $v_{1f} = \frac{1 - 3}{1 + 3}\cdot 8 = -\frac{2}{4}\cdot 8 = -4\text{ m/s}$ (bate num alvo mais pesado e ricocheteia para trás).`,
+            },
+          ],
         },
       ],
     },
@@ -352,21 +615,40 @@ export const f1Colisoes: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Pêndulo balístico:** separe em duas etapas e **não misture**. (1) O choque (grudam): só momento, porque a energia se perde. (2) A subida depois do choque: só energia, porque o momento não se conserva (o fio e o peso agem).`,
+          text: r`Muitos problemas de prova juntam uma colisão com outro movimento logo depois — o campeão de aparições é o **pêndulo balístico**, usado para medir a velocidade de uma bala.`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver o pêndulo balístico em duas etapas separadas",
+          steps: [
+            r`**Etapa 1 — O impacto (bala se aloja no bloco):** use **somente conservação do momento** ($mv = (m+M)V$). Aqui a bala rasga a madeira e quase toda a energia vira calor — **não** use energia aqui!`,
+            r`**Etapa 2 — A subida do conjunto:** depois que já estão juntos com velocidade $V$, o fio e o peso atuam externamente (o momento não se conserva mais), mas não há dissipação — use **conservação da energia mecânica** ($\frac{1}{2}(m+M)V^2 = (m+M)gh$).`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`**Erro mortal no pêndulo balístico:** igualar $\frac{1}{2}mv^2$ direto a $(m+M)gh$. Isso ignora que mais de $95\%$ da energia cinética da bala virou calor dentro do bloco durante o choque inelástico!`,
         },
         {
           type: "example",
-          statement: r`Pêndulo balístico: bala de $10$ g se aloja num bloco de $2$ kg, que sobe $5$ cm ($g=10$). Velocidade da bala?`,
+          title: "Exemplo guiado 2 — Pêndulo balístico passo a passo",
+          open: true,
+          statement: r`Uma bala de $10\text{ g}$ atinge horizontalmente um bloco de madeira de $2\text{ kg}$ suspenso por fios e fica alojada nele. O conjunto sobe $5\text{ cm}$ até parar momentaneamente ($g = 10\text{ m/s}^2$). Qual era a velocidade da bala?`,
+          understand: r`Trabalhamos de trás para a frente: a altura final $h$ revela a velocidade $V$ logo após o impacto (via energia), e essa velocidade $V$ revela a velocidade inicial $v$ da bala (via momento).`,
           steps: [
-            r`**Subida (energia):** $\frac12V^2=gh\Rightarrow V=\sqrt{2\cdot10\cdot0{,}05}=1$ m/s logo após o choque.`,
-            r`**Choque (momento):** $0{,}01\,v=(0{,}01+2)\cdot1\Rightarrow v=201$ m/s.`,
-            r`Confira: a energia cinética caiu de uns $202$ J para $1$ J. Quase tudo virou calor no bloco.`,
+            r`**Etapa 2 (subida por energia mecânica):** com $h = 0{,}05\text{ m}$, $$\frac{1}{2}(m+M)V^2 = (m+M)gh \implies V = \sqrt{2gh} = \sqrt{2\cdot 10\cdot 0{,}05} = 1\text{ m/s}.$$`,
+            r`**Etapa 1 (choque por momento linear):** convertendo $10\text{ g} = 0{,}01\text{ kg}$, $$0{,}01\,v = (0{,}01 + 2)\cdot 1 \implies 0{,}01\,v = 2{,}01 \implies v = 201\text{ m/s}.$$`,
+            r`**Confira quanta energia se perdeu:** antes havia $\frac{1}{2}(0{,}01)(201)^2 \approx 202\text{ J}$; depois do impacto sobrou apenas $\frac{1}{2}(2{,}01)(1)^2 \approx 1\text{ J}$. Quase $99{,}5\%$ virou calor e deformação.`,
           ],
-          answer: r`$v=201$ m/s`,
+          answer: r`$v = 201\text{ m/s}$`,
+          pitfalls: [
+            r`Esquecer de converter $10\text{ g}$ para $0{,}01\text{ kg}$, ou esquecer a massa $0{,}01\text{ kg}$ da bala na soma $m+M$.`,
+          ],
+          takeaway: r`Choque que gruda $+$ subida: **momento no choque**, **energia na subida**.`,
         },
         {
           type: "text",
-          text: r`**Em 2D:** conserve $P_x$ e $P_y$ **separadamente**. Um fato útil: numa colisão **elástica** entre **massas iguais** com uma parada, as duas saem formando $90°$ entre si (sinuca).`,
+          text: r`**Colisões em 2D (cruzamentos e sinuca):** quando os corpos não estão na mesma linha, basta escrever a conservação do momento em duas equações independentes: $P_{x,\text{antes}} = P_{x,\text{depois}}$ e $P_{y,\text{antes}} = P_{y,\text{depois}}$. Um resultado famoso da sinuca: numa colisão **elástica** em 2D entre **massas iguais** com uma delas inicialmente parada, as duas bolas sempre saem formando **$90°$ entre si** ($\theta_1 + \theta_2 = 90°$).`,
         },
       ],
     },
@@ -463,31 +745,80 @@ export const f1CentroMassa: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O centro de massa (CM) é a **posição média** de um sistema, pesando cada pedaço pela sua massa. Se você pudesse equilibrar o objeto na ponta de um dedo (num campo gravitacional uniforme), seria por ali. Em dois corpos, o CM fica mais perto do **mais pesado**.`,
+          text: r`Até aqui tratamos corpos como se fossem pontinhos sem tamanho. Mas e quando temos um bastão, uma placa com recorte ou várias massas juntas? O **centro de massa (CM)** é o ponto que representa a **posição média** de toda a massa do sistema — se o objeto fosse equilibrado na ponta de um dedo sob gravidade uniforme, seria exatamente ali.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense numa gangorra",
+          text: r`Duas massas iguais ficam equilibradas bem no meio. Se uma tiver o triplo da massa da outra, o ponto de equilíbrio fica três vezes mais perto da massa mais pesada. O CM é exatamente essa **média ponderada pelas massas**.`,
         },
         {
           type: "formula",
-          title: "Centro de massa",
-          text: r`$$\vec r_{CM}=\frac{\sum m_i\vec r_i}{\sum m_i},\qquad \vec r_{CM}=\frac1M\int\vec r\,dm$$ Calcule $x_{CM}$, $y_{CM}$ e $z_{CM}$ separadamente.`,
+          title: "Centro de massa (discreto e contínuo)",
+          text: r`$$\vec r_{\text{CM}} = \frac{\sum m_i\vec r_i}{\sum m_i}, \qquad \vec r_{\text{CM}} = \frac{1}{M}\int \vec r\,dm$$ Na prática, você calcula cada coordenada separadamente: $x_{\text{CM}} = \dfrac{\sum m_i x_i}{M}$, $y_{\text{CM}} = \dfrac{\sum m_i y_i}{M}$ e $z_{\text{CM}} = \dfrac{\sum m_i z_i}{M}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Simetria:** num corpo homogêneo, o CM está no centro de simetria (meio da barra, centro do disco). Use isso antes de integrar.`,
-            r`**Figuras compostas:** trate cada parte como uma partícula no seu próprio CM.`,
-            r`**Buracos:** trate o recorte como uma "massa negativa" no CM do buraco.`,
-            r`O CM **não precisa estar no material**: num anel ou numa ferradura, fica no vazio.`,
+          type: "recipe",
+          title: "Como achar o CM rápido (sem integrar à toa)",
+          steps: [
+            r`**Use a simetria primeiro:** em todo corpo homogêneo, o CM fica sobre qualquer eixo ou centro de simetria (no meio da barra, no centro do disco ou da esfera).`,
+            r`**Figuras compostas:** divida em peças simples e substitua cada peça por uma partícula de mesma massa colocada no seu próprio CM.`,
+            r`**Recortes e buracos:** pense na placa inteira **menos** o pedaço recortado, tratando o buraco como uma **"massa negativa"** colocada no CM do recorte.`,
+            r`**Densidade variável ou contorno curvo:** integre $\int x\,dm / \int dm$ usando um elemento $dm$ que acompanhe a simetria (anéis, discos ou fatias).`,
           ],
+        },
+        {
+          type: "warning",
+          text: r`**O CM não precisa estar dentro do material!** Num anel, numa ferradura ou numa placa em formato de L, o centro de massa muitas vezes fica no espaço vazio.`,
         },
         {
           type: "example",
-          statement: r`Massas de $1$ kg em $(0,0)$, $2$ kg em $(3,0)$ e $3$ kg em $(0,4)$ m. Centro de massa?`,
+          title: "Exemplo guiado 1 — Sistema de partículas no plano",
+          open: true,
+          statement: r`Três partículas estão no plano $xy$: $1\text{ kg}$ em $(0,0)$, $2\text{ kg}$ em $(3,0)$ e $3\text{ kg}$ em $(0,4)$ (coordenadas em metros). Onde fica o centro de massa do sistema?`,
+          understand: r`Como são massas pontuais, basta calcular a média ponderada de $x$ e de $y$ usando a massa total $M = 1 + 2 + 3 = 6\text{ kg}$.`,
           steps: [
-            r`**Massa total:** $6$ kg.`,
-            r`$x_{CM}=\frac{1\cdot0+2\cdot3+3\cdot0}{6}=1$ m.`,
-            r`$y_{CM}=\frac{1\cdot0+2\cdot0+3\cdot4}{6}=2$ m.`,
+            r`**Calcule $x_{\text{CM}}$:** só a partícula de $2\text{ kg}$ tem $x \ne 0$: $$x_{\text{CM}} = \frac{1\cdot 0 + 2\cdot 3 + 3\cdot 0}{1 + 2 + 3} = \frac{6}{6} = 1\text{ m}.$$`,
+            r`**Calcule $y_{\text{CM}}$:** só a partícula de $3\text{ kg}$ tem $y \ne 0$: $$y_{\text{CM}} = \frac{1\cdot 0 + 2\cdot 0 + 3\cdot 4}{6} = \frac{12}{6} = 2\text{ m}.$$`,
           ],
-          answer: r`$(1,\ 2)$ m`,
+          answer: r`$\vec r_{\text{CM}} = (1,\ 2)\text{ m}$`,
+          takeaway: r`Calcule $x_{\text{CM}}$ e $y_{\text{CM}}$ de forma totalmente independente — cada eixo é uma média ponderada simples.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Placa com buraco (truque da massa negativa)",
+          open: true,
+          statement: r`De uma placa quadrada homogênea de lado $2\text{ m}$ (com canto inferior esquerdo na origem), recorta-se um quadrado de lado $1\text{ m}$ no canto superior direito. Onde fica o CM da peça restante?`,
+          understand: r`Como a placa é homogênea (espessura e densidade constantes), a massa de cada parte é proporcional à sua **área** $A$. Podemos trocar $m$ por $A$ e subtrair o recorte.`,
+          steps: [
+            r`**Dados da placa inteira:** área $A_1 = 2^2 = 4\text{ m}^2$, com CM no centro $(1,\ 1)\text{ m}$.`,
+            r`**Dados do recorte (massa negativa):** ocupa de $x=1$ a $2$ e $y=1$ a $2$, logo tem área $A_2 = -1^2 = -1\text{ m}^2$ e CM em $(1{,}5,\ 1{,}5)\text{ m}$.`,
+            r`**Calcule $x_{\text{CM}}$** (por simetria na diagonal, $y_{\text{CM}} = x_{\text{CM}}$): $$x_{\text{CM}} = \frac{A_1 x_1 + A_2 x_2}{A_1 + A_2} = \frac{4\cdot 1 - 1\cdot 1{,}5}{4 - 1} = \frac{2{,}5}{3} = \frac{5}{6} \approx 0{,}83\text{ m}.$$`,
+          ],
+          answer: r`$(5/6,\ 5/6)\text{ m} \approx (0{,}83,\ 0{,}83)\text{ m}$`,
+          pitfalls: [
+            r`Somar $4 + 1 = 5$ no denominador em vez de subtrair $4 - 1 = 3$ (a área final é menor que a original!).`,
+          ],
+          takeaway: r`Em placas homogêneas com recortes, use áreas no lugar das massas e coloque sinal negativo tanto no numerador quanto no denominador do buraco.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma massa de $1\text{ kg}$ está em $x = 0$ e outra de $3\text{ kg}$ está em $x = 4\text{ m}$. Onde fica o centro de massa?`,
+          options: [
+            {
+              label: r`Em $x = 2\text{ m}$`,
+              feedback: r`O ponto médio ($2\text{ m}$) só vale para massas **iguais**. Aqui uma é três vezes mais pesada que a outra.`,
+            },
+            {
+              label: r`Em $x = 1\text{ m}$`,
+              feedback: r`Você puxou o CM para o lado da massa **mais leve**! Lembre da gangorra: o CM fica sempre mais perto do corpo mais pesado.`,
+            },
+            {
+              label: r`Em $x = 3\text{ m}$`,
+              correct: true,
+              feedback: r`Exato! $x_{\text{CM}} = \dfrac{1\cdot 0 + 3\cdot 4}{1 + 3} = \dfrac{12}{4} = 3\text{ m}$ — três vezes mais perto da massa de $3\text{ kg}$.`,
+            },
+          ],
         },
       ],
     },
@@ -496,17 +827,58 @@ export const f1CentroMassa: Lesson = {
       title: "O CM se move como uma partícula",
       blocks: [
         {
-          type: "formula",
-          title: "Movimento do CM",
-          text: r`$$M\vec a_{CM}=\sum\vec F_{ext},\qquad \vec P=M\vec v_{CM}$$`,
+          type: "text",
+          text: r`Por que fazemos tanto esforço para achar o CM? Porque ele obedece exatamente às leis de Newton de uma partícula única, mesmo que o objeto esteja girando, vibrando ou até explodindo no ar.`,
         },
         {
-          type: "text",
-          text: r`Esse é o resultado mais útil do capítulo: não importa o quanto as partes giram, se deformam ou explodem, o **CM** se move como se toda a massa estivesse nele e só as forças **externas** agissem. Um saltador fazendo piruetas: o CM faz uma parábola perfeita. Um projétil que explode no ar: o CM dos pedaços continua na parábola original.`,
+          type: "formula",
+          title: "Movimento do centro de massa",
+          text: r`$$M\vec a_{\text{CM}} = \sum\vec F_{\text{ext}}, \qquad \vec P_{\text{total}} = M\vec v_{\text{CM}}$$ onde $M = \sum m_i$ é a massa total do sistema e $\sum\vec F_{\text{ext}}$ é a soma apenas das forças **externas**.`,
+        },
+        {
+          type: "intuition",
+          title: "O CM ignora qualquer bagunça interna",
+          text: r`Jogue uma chave de boca girando para o alto: cada ponta faz uma trajetória maluca, mas o CM descreve uma **parábola perfeita**. Se um fogo de artifício explode no meio do voo, os fragmentos voam para todo lado, mas o CM deles continua seguindo a parábola original até o primeiro pedaço bater no chão (ou em algo externo).`,
         },
         {
           type: "warning",
-          text: r`**Consequência prática:** se não há força externa horizontal e tudo começa parado, o CM **não anda** na horizontal. É assim que se resolve "pessoa andando num barco": quando ela anda para um lado, o barco vai para o outro, mantendo o CM fixo.`,
+          text: r`**Consequência poderosa para provas:** se $\sum F_{\text{ext},x} = 0$ e o sistema começa **parado** ($\vec v_{\text{CM}} = \vec 0$), então **o CM nunca sai do lugar** na horizontal ($\Delta x_{\text{CM}} = 0$). É assim que se resolve qualquer problema de "pessoa andando num barco": $$m_{\text{pessoa}}\Delta x_{\text{pessoa}} + m_{\text{barco}}\Delta x_{\text{barco}} = 0$$ onde os deslocamentos $\Delta x$ são medidos em relação à **margem**!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Pessoa andando no barco (CM fixo)",
+          open: true,
+          statement: r`Uma pessoa de $60\text{ kg}$ está parada na popa de um barco de $140\text{ kg}$ sobre água sem atrito e caminha $4\text{ m}$ até a proa. Quanto o barco se desloca em relação à margem?`,
+          understand: r`Não há força externa horizontal (desprezamos o atrito com a água) e tudo começa em repouso. Logo, o CM do sistema pessoa $+$ barco não se move em relação à margem. O segredo é tomar cuidado: os $4\text{ m}$ são medidos **sobre o barco**, enquanto o barco recua $d$ em relação à margem.`,
+          steps: [
+            r`**Defina os deslocamentos em relação à margem:** se a pessoa anda para a direita e o barco recua uma distância $d$ para a esquerda ($\Delta x_{\text{barco}} = -d$), então em relação à margem a pessoa avançou apenas $\Delta x_{\text{pessoa}} = 4 - d$.`,
+            r`**Imponha $\Delta x_{\text{CM}} = 0$:** $$m_{\text{pessoa}}\Delta x_{\text{pessoa}} + m_{\text{barco}}\Delta x_{\text{barco}} = 0 \implies 60(4 - d) + 140(-d) = 0.$$`,
+            r`**Resolva para $d$:** $$240 - 60d - 140d = 0 \implies 200d = 240 \implies d = 1{,}2\text{ m}.$$`,
+          ],
+          answer: r`$1{,}2\text{ m}$ no sentido oposto ao da caminhada`,
+          pitfalls: [
+            r`Escrever $60\cdot 4 = 140\,d$ (o que daria $1{,}71\text{ m}$), usando $4\text{ m}$ como se fosse o deslocamento relativo à margem em vez de relativo ao barco.`,
+          ],
+          takeaway: r`Em barcos e carrinhos livres: $\Delta x_{\text{pessoa, margem}} + |\Delta x_{\text{barco, margem}}| = L_{\text{caminhado}}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um projétil lançado obliquamente explode no ponto mais alto de sua trajetória em dois fragmentos de massas diferentes (sem resistência do ar). Como se move o centro de massa dos dois fragmentos logo após a explosão?`,
+          options: [
+            {
+              label: r`Cai verticalmente a partir do ponto da explosão`,
+              feedback: r`A explosão é uma força **interna**! Ela não consegue zerar o momento horizontal que o sistema já tinha.`,
+            },
+            {
+              label: r`Desvia para o lado do fragmento mais pesado`,
+              feedback: r`Os fragmentos vão para lados diferentes, mas a média ponderada pelas massas (o CM) continua obedecendo apenas à gravidade.`,
+            },
+            {
+              label: r`Continua exatamente na mesma parábola que o projétil seguiria se não tivesse explodido`,
+              correct: true,
+              feedback: r`Perfeito! Enquanto nenhum fragmento tocar o chão, a única força externa continua sendo o peso total $Mg$, então $M\vec a_{\text{CM}} = M\vec g$ mantém a parábola intacta.`,
+            },
+          ],
         },
       ],
     },
@@ -600,16 +972,40 @@ export const f1MomentoInercia: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Na translação, a massa mede a resistência a mudar a velocidade. Na rotação, o papel é do **momento de inércia** $I$, que mede a resistência a mudar a **velocidade angular**. E aqui não basta saber quanta massa há: importa **onde** ela está. Massa longe do eixo pesa muito mais.`,
+          text: r`Na translação, a massa $m$ mede o quanto um corpo resiste a mudar sua velocidade linear. Na rotação, o papel equivalente pertence ao **momento de inércia** $I$, que mede o quanto o corpo resiste a acelerar ou frear seu giro. Mas na rotação há uma diferença crucial: não basta saber *quanta* massa existe — importa principalmente **a que distância do eixo** ela está distribuída.`,
         },
         {
-          type: "text",
-          text: r`Experimente: girar um bastão segurando pelo meio é fácil; segurando pela ponta, bem mais difícil. Mesma massa, eixos diferentes, $I$ diferentes. Por isso equilibristas usam varas longas: o $I$ grande deixa a rotação lenta, e dá tempo de corrigir.`,
+          type: "intuition",
+          title: "Bastão pelo meio vs. pela ponta",
+          text: r`Faça o teste mental com uma vassoura: girá-la segurando pelo meio é leve; segurando por uma ponta é bem mais pesado. A massa da vassoura é a mesma, mas no segundo caso boa parte dela está muito mais longe da sua mão (o eixo). É por isso também que equilibristas usam varas longas: quanto maior $I$, mais lento o giro começa, dando tempo de corrigir o equilíbrio.`,
         },
         {
           type: "formula",
-          title: "Definição e energia",
-          text: r`$$I=\sum m_ir_i^2=\int r^2dm,\qquad K_{rot}=\tfrac12I\omega^2$$ $r$ é a distância ao **eixo** de rotação (não à origem). Compare com $K=\frac12mv^2$: $I$ faz o papel de $m$, $\omega$ o de $v$.`,
+          title: "Definição e energia cinética de rotação",
+          text: r`$$I = \sum_i m_i r_i^2 = \int r^2\,dm, \qquad K_{\text{rot}} = \frac{1}{2}I\omega^2$$ onde $r$ é a distância perpendicular de cada pedacinho de massa até o **eixo de rotação** (não até a origem!) e $\omega$ é a velocidade angular em $\text{rad/s}$. A unidade de $I$ é $\text{kg}\cdot\text{m}^2$.`,
+        },
+        {
+          type: "warning",
+          text: r`**Atenção ao $r^2$ e à unidade de $\omega$:** dobrar a distância da massa ao eixo **quadruplica** o momento de inércia! E na fórmula $K_{\text{rot}} = \frac{1}{2}I\omega^2$, nunca jogue $\omega$ em $\text{rpm}$ ou $\text{rev/s}$ direto: converta sempre para $\text{rad/s}$ ($\omega = 2\pi f$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois halteres têm exatamente a mesma massa total e o mesmo comprimento. No haltere A, as anilhas ficam perto do centro da barra; no haltere B, ficam nas pontas. Qual deles é mais difícil de girar em torno do centro?`,
+          options: [
+            {
+              label: r`Os dois têm a mesma dificuldade, pois têm a mesma massa`,
+              feedback: r`A massa total é igual, mas na rotação a distância $r$ ao eixo entra ao quadrado ($I = \sum mr^2$).`,
+            },
+            {
+              label: r`O haltere B, pois sua massa está mais longe do eixo`,
+              correct: true,
+              feedback: r`Exato! Como $I = \sum mr^2$, concentrar a massa longe do eixo aumenta muito o momento de inércia, exigindo mais torque para girar.`,
+            },
+            {
+              label: r`O haltere A, pois a massa concentrada no centro gira mais rápido`,
+              feedback: r`Pelo contrário: menor $I$ significa **menor** resistência a mudar o giro, então o haltere A é bem mais fácil de girar.`,
+            },
+          ],
         },
       ],
     },
@@ -618,26 +1014,62 @@ export const f1MomentoInercia: Lesson = {
       title: "Os momentos de inércia que caem em prova",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Anel ou casca cilíndrica** (eixo central): $MR^2$. Toda a massa na borda: o maior possível para dado $M$ e $R$.`,
-            r`**Disco ou cilindro maciço:** $\frac12MR^2$.`,
-            r`**Esfera maciça:** $\frac25MR^2$. **Casca esférica:** $\frac23MR^2$.`,
-            r`**Barra** pelo centro: $\frac1{12}ML^2$; pela ponta: $\frac13ML^2$.`,
-          ],
-        },
-        {
           type: "text",
-          text: r`**Como lembrar:** quanto mais massa perto do eixo, menor o número na frente. A esfera maciça tem muita massa perto do centro ($\frac25$); o anel tem tudo na borda ($1$).`,
+          text: r`Em provas, você quase nunca precisa integrar $\int r^2\,dm$ do zero. Você memoriza 5 formas clássicas (todas com eixo passando pelo **centro de massa**) e usa o **Teorema dos Eixos Paralelos** para qualquer outro eixo paralelo.`,
         },
         {
           type: "formula",
-          title: "Teorema dos eixos paralelos",
-          text: r`$$I=I_{CM}+Md^2$$ Vale só a partir do eixo que passa pelo **CM**, para um eixo paralelo a ele, a uma distância $d$. Ex.: barra pela ponta: $\frac1{12}ML^2+M\left(\frac L2\right)^2=\frac13ML^2$.`,
+          title: "Momentos de inércia clássicos (eixo no CM)",
+          text: r`$$\begin{array}{l|c}
+\text{Corpo homogêneo (eixo pelo CM)} & I_{\text{CM}} \\\hline
+\text{Anel ou casca cilíndrica (eixo central)} & MR^2 \\[6pt]
+\text{Disco ou cilindro maciço (eixo central)} & \dfrac{1}{2}MR^2 \\[6pt]
+\text{Casca esférica (eixo diametral)} & \dfrac{2}{3}MR^2 \\[6pt]
+\text{Esfera maciça (eixo diametral)} & \dfrac{2}{5}MR^2 \\[6pt]
+\text{Barra delgada de comprimento } L\text{ (eixo perpendicular no meio)} & \dfrac{1}{12}ML^2
+\end{array}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Macete para não confundir as frações",
+          text: r`Repare no coeficiente na frente de $MR^2$: quanto mais massa encostada na borda, maior o número. No **anel**, $100\%$ da massa está a distância $R$, então dá $1\,MR^2$. No **disco**, a massa espalha do centro à borda, caindo para $\frac{1}{2}MR^2$. Na **esfera maciça**, muita massa está bem perto do eixo central, baixando ainda mais para $\frac{2}{5}MR^2 = 0{,}4\,MR^2$.`,
+        },
+        {
+          type: "formula",
+          title: "Teorema dos Eixos Paralelos (Steiner)",
+          text: r`$$I = I_{\text{CM}} + Md^2$$ onde $I_{\text{CM}}$ é o momento de inércia pelo eixo que passa no **centro de massa**, $M$ é a massa total do corpo e $d$ é a distância entre o eixo do CM e o novo eixo **paralelo** a ele.`,
         },
         {
           type: "warning",
-          text: r`O eixo pelo CM é sempre o de **menor** $I$ entre os eixos paralelos. Se a sua conta deu $I$ menor num eixo fora do CM, algo está errado (provavelmente usou $-Md^2$ ou partiu de um eixo que não passa no CM).`,
+          text: r`**Regra sagrada do Teorema de Steiner:** a equação $I = I_{\text{CM}} + Md^2$ **só funciona partindo do CM** (e sempre **somando** $Md^2$)! O eixo pelo CM tem sempre o **menor** momento de inércia entre todos os eixos paralelos. Se você quiser ir da borda esquerda para outro ponto fora do CM, precisa voltar ao CM primeiro.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Mudando o eixo com Steiner",
+          open: true,
+          statement: r`Calcule: (a) o momento de inércia de uma barra homogênea de massa $M$ e comprimento $L$ em torno de uma de suas pontas; (b) o momento de inércia de um disco homogêneo de massa $M$ e raio $R$ em torno de um eixo perpendicular passando pela sua borda.`,
+          understand: r`Em ambos os casos conhecemos $I_{\text{CM}}$ da tabela e queremos o valor para um eixo paralelo deslocado de uma distância $d$.`,
+          steps: [
+            r`**Item (a) — Barra pela ponta:** pelo centro, $I_{\text{CM}} = \frac{1}{12}ML^2$. A ponta fica a $d = \frac{L}{2}$ do centro: $$I_{\text{ponta}} = \frac{1}{12}ML^2 + M\left(\frac{L}{2}\right)^2 = \left(\frac{1}{12} + \frac{1}{4}\right)ML^2 = \frac{4}{12}ML^2 = \frac{1}{3}ML^2.$$`,
+            r`**Item (b) — Disco pela borda:** pelo centro, $I_{\text{CM}} = \frac{1}{2}MR^2$. A borda fica a $d = R$ do centro: $$I_{\text{borda}} = \frac{1}{2}MR^2 + MR^2 = \frac{3}{2}MR^2.$$`,
+          ],
+          answer: r`(a) $\dfrac{1}{3}ML^2$ e (b) $\dfrac{3}{2}MR^2$`,
+          takeaway: r`Guarde $\frac{1}{3}ML^2$ para barra pela ponta — aparece tanto quanto $\frac{1}{12}ML^2$!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Sabendo que uma barra de massa $M$ e comprimento $L$ tem $I_{\text{ponta}} = \frac{1}{3}ML^2$ em torno da extremidade esquerda, um aluno calculou $I$ em torno do ponto a $L/4$ da ponta fazendo $\frac{1}{3}ML^2 + M\left(\frac{L}{4}\right)^2$. Isso está certo?`,
+          options: [
+            {
+              label: r`Sim, basta somar $Md^2$ a partir de qualquer eixo conhecido`,
+              feedback: r`Armadilha! O teorema dos eixos paralelos **só vale partindo do centro de massa** ($I_{\text{CM}}$). Da ponta para $L/4$, você na verdade está se *aproximando* do CM, então $I$ deveria diminuir!`,
+            },
+            {
+              label: r`Não, é preciso partir de $I_{\text{CM}} = \frac{1}{12}ML^2$ com $d = \frac{L}{4}$`,
+              correct: true,
+              feedback: r`Exato! Como o ponto a $L/4$ da ponta está a $d = \frac{L}{2} - \frac{L}{4} = \frac{L}{4}$ do centro, o certo é $I = \frac{1}{12}ML^2 + M\left(\frac{L}{4}\right)^2 = \frac{7}{48}ML^2$.`,
+            },
+          ],
         },
       ],
     },
@@ -646,27 +1078,40 @@ export const f1MomentoInercia: Lesson = {
       title: "Rolar sem deslizar: translação e rotação juntas",
       blocks: [
         {
-          type: "formula",
-          title: "Rolamento",
-          text: r`$$v_{CM}=\omega R,\qquad K=\tfrac12Mv_{CM}^2+\tfrac12I_{CM}\omega^2$$`,
-        },
-        {
           type: "text",
-          text: r`Um corpo que rola tem **duas** energias cinéticas: a do CM andando e a do giro em torno dele. Numa rampa, a energia potencial se divide entre as duas. Quem tem $I$ maior "gasta" mais em girar e sobra menos para andar: chega mais devagar.`,
+          text: r`Quando uma roda, cilindro ou esfera **rola sem deslizar** pelo chão, seu centro de massa avança com velocidade $v_{\text{CM}}$ enquanto o corpo gira com velocidade angular $\omega$ em torno do CM. Para a base da roda não patinar no chão, os dois movimentos ficam travados um no outro.`,
         },
         {
-          type: "example",
-          statement: r`Esfera maciça desce rolando sem deslizar uma rampa de altura $h$. Velocidade no fim?`,
-          steps: [
-            r`**Energia:** $Mgh=\frac12Mv^2+\frac12I\omega^2$.`,
-            r`**Rolamento:** $\omega=\frac vR$ e $I=\frac25MR^2$: $\frac12\cdot\frac25MR^2\cdot\frac{v^2}{R^2}=\frac15Mv^2$.`,
-            r`$Mgh=\frac12Mv^2+\frac15Mv^2=\frac7{10}Mv^2\Rightarrow v=\sqrt{\frac{10}{7}gh}$, menor que $\sqrt{2gh}$ (deslizando sem atrito).`,
-          ],
-          answer: r`$v=\sqrt{\frac{10}{7}gh}$`,
+          type: "formula",
+          title: "Vínculo do rolamento e energia cinética total",
+          text: r`$$v_{\text{CM}} = \omega R, \qquad a_{\text{CM}} = \alpha R, \qquad K = \frac{1}{2}Mv_{\text{CM}}^2 + \frac{1}{2}I_{\text{CM}}\omega^2$$ A energia cinética total é a soma da **translação do CM** com a **rotação em torno do CM**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a esfera ganha do disco e do anel numa corrida de rampa?",
+          text: r`Na descida, a energia potencial $Mgh$ tem de pagar duas contas: fazer o corpo **andar** ($\frac{1}{2}Mv^2$) e fazê-lo **girar** ($\frac{1}{2}I_{\text{CM}}\omega^2$). Se $I_{\text{CM}} = c\,MR^2$ e $\omega = v/R$, então $K = \frac{1}{2}(1+c)Mv^2$. Quanto **menor** o coeficiente $c$, menos energia é "desviada" para o giro e mais velocidade sobra para descer a rampa! Por isso a ordem de chegada é sempre: **esfera ($c=0{,}4$) → disco ($c=0{,}5$) → anel ($c=1$)**, independentemente da massa ou do raio.`,
         },
         {
           type: "warning",
-          text: r`**Rolar sem deslizar não gasta energia com atrito.** O atrito estático age no ponto de contato, que está parado: não realiza trabalho. Por isso dá para usar conservação de energia mesmo com atrito.`,
+          text: r`**Rolar sem deslizar NÃO gasta energia mecânica!** Mesmo havendo atrito estático para fazer a roda girar, o ponto da roda que toca o chão está **instantaneamente parado** em relação ao solo — logo o atrito estático não realiza trabalho ($W = 0$), e a energia mecânica se conserva.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Esfera descendo rampa rolando sem deslizar",
+          open: true,
+          statement: r`Uma esfera maciça de massa $M$ e raio $R$ parte do repouso no topo de uma rampa de altura $h$ e desce rolando sem deslizar. Qual é a velocidade do seu centro de massa ao chegar à base?`,
+          understand: r`Como o rolamento é sem deslizar, a energia mecânica se conserva. Vamos igualar a energia potencial inicial $Mgh$ à soma das duas energias cinéticas (translação $+$ rotação) na base.`,
+          steps: [
+            r`**Escreva a conservação da energia:** $$Mgh = \frac{1}{2}Mv^2 + \frac{1}{2}I_{\text{CM}}\omega^2.$$`,
+            r`**Substitua $I_{\text{CM}} = \frac{2}{5}MR^2$ e a condição $\omega = \frac{v}{R}$:** $$\frac{1}{2}I_{\text{CM}}\omega^2 = \frac{1}{2}\left(\frac{2}{5}MR^2\right)\left(\frac{v}{R}\right)^2 = \frac{1}{5}Mv^2.$$`,
+            r`**Junte as duas parcelas e corte $M$:** $$Mgh = \frac{1}{2}Mv^2 + \frac{1}{5}Mv^2 = \frac{7}{10}Mv^2 \implies gh = \frac{7}{10}v^2.$$`,
+            r`**Isole $v$:** $$v = \sqrt{\frac{10}{7}gh}.$$ Note que é menor que $\sqrt{2gh}$ (que seria a velocidade se ela escorregasse sem girar).`,
+          ],
+          answer: r`$v = \sqrt{\dfrac{10}{7}gh}$`,
+          pitfalls: [
+            r`Esquecer o termo $\frac{1}{2}I\omega^2$ e responder $\sqrt{2gh}$ como se fosse um bloquinho deslizando.`,
+          ],
+          takeaway: r`Para qualquer corpo rolando sem deslizar de uma altura $h$: $v = \sqrt{\dfrac{2gh}{1 + I_{\text{CM}}/(MR^2)}}$.`,
         },
       ],
     },
@@ -763,25 +1208,34 @@ export const f1Torque: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Para abrir uma porta, não basta força: importa **onde** e **em que direção** você empurra. Perto da dobradiça, é difícil; na maçaneta, fácil. Empurrar na direção da dobradiça não abre nunca. O **torque** combina essas três coisas.`,
+          text: r`Para abrir uma porta pesada, não basta aplicar muita força: importa **onde** você empurra e **em que direção**. Empurrar perto da dobradiça é duro; na maçaneta é fácil; e empurrar na direção da dobradiça (puxando a porta para fora do batente) não gira nada! O **torque** (ou momento de uma força) mede exatamente a capacidade de uma força produzir rotação em torno de um eixo.`,
         },
         {
           type: "formula",
-          title: "Torque",
-          text: r`$$\vec\tau=\vec r\times\vec F,\qquad \tau=rF\sin\phi=F\,d_\perp$$ $d_\perp$ é o **braço de alavanca**: a distância do eixo até a **linha de ação** da força.`,
+          title: "Torque e 2ª Lei de Newton para Rotação",
+          text: r`$$\vec\tau = \vec r \times \vec F, \qquad \tau = rF\sen\phi = F\,d_\perp, \qquad \sum\tau = I\alpha$$ onde $\vec r$ vai do eixo ao ponto de aplicação da força, $\phi$ é o ângulo entre $\vec r$ e $\vec F$, $d_\perp = r\sen\phi$ é o **braço de alavanca** (distância perpendicular do eixo à linha de ação da força), e $\alpha$ é a aceleração angular (em $\text{rad/s}^2$).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Duas formas de calcular:** (1) a componente da força perpendicular ao braço vezes $r$; ou (2) a força inteira vezes o braço de alavanca $d_\perp$. Dão o mesmo.`,
-            r`**Força apontando para o eixo** (ou para longe dele): $\phi=0$, torque zero.`,
-            r`**Sinal:** escolha um sentido positivo (anti-horário, por exemplo) e mantenha.`,
+          type: "intuition",
+          title: "Dois jeitos equivalentes de calcular o torque",
+          text: r`Você sempre pode escolher o caminho geométrico mais fácil: **(1) decompor a força** pegando só a parte perpendicular ao braço ($F_\perp = F\sen\phi$) e multiplicar por $r$; ou **(2) prolongar a linha da força** e achar a distância perpendicular $d_\perp$ do eixo até essa reta, multiplicando $F\cdot d_\perp$. Se a linha da força passar direto pelo eixo, $d_\perp = 0$ e o torque é **zero**.`,
+        },
+        {
+          type: "warning",
+          text: r`**Convenção de sinais:** em 2D, escolha um sentido de giro positivo (em geral, **anti-horário $+$**, **horário $-$**) e aplique esse sinal a todo torque e à aceleração angular $\alpha$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Torque inclinado e aceleração angular",
+          open: true,
+          statement: r`Uma chave de boca de $0{,}4\text{ m}$ é puxada com uma força de $25\text{ N}$ formando $30°$ com o cabo da chave. Qual é o torque aplicado no parafuso? Se esse mesmo torque agir sobre uma roda de momento de inércia $I = 2\text{ kg}\cdot\text{m}^2$, qual será a aceleração angular?`,
+          understand: r`Como a força não é perpendicular ao cabo, apenas a componente perpendicular $F\sen 30°$ gera rotação. Depois, aplicamos $\sum\tau = I\alpha$.`,
+          steps: [
+            r`**Calcule o torque:** com $r = 0{,}4\text{ m}$, $F = 25\text{ N}$ e $\phi = 30°$, $$\tau = rF\sen 30° = 0{,}4 \cdot 25 \cdot 0{,}5 = 5\text{ N}\cdot\text{m}.$$`,
+            r`**Calcule a aceleração angular:** $$\alpha = \frac{\tau}{I} = \frac{5}{2} = 2{,}5\text{ rad/s}^2.$$`,
           ],
-        },
-        {
-          type: "formula",
-          title: "2ª lei da rotação",
-          text: r`$$\sum\tau=I\alpha$$ O análogo de $\sum F=ma$: torque faz a velocidade angular mudar, e $I$ resiste.`,
+          answer: r`$\tau = 5\text{ N}\cdot\text{m}$ e $\alpha = 2{,}5\text{ rad/s}^2$`,
+          takeaway: r`Força paralela ao braço ($\phi = 0°$ ou $180°$) dá torque zero; máxima eficiência ocorre em $\phi = 90°$.`,
         },
       ],
     },
@@ -790,17 +1244,60 @@ export const f1Torque: Lesson = {
       title: "Equilíbrio de corpo rígido",
       blocks: [
         {
-          type: "formula",
-          title: "Duas condições",
-          text: r`$$\sum\vec F=\vec0\quad\text{(não translada)},\qquad \sum\vec\tau=\vec0\quad\text{(não gira)}$$`,
+          type: "text",
+          text: r`Para um objeto extenso (uma viga, uma escada, uma placa pendurada) ficar totalmente parado em equilíbrio estático, não basta a resultante das forças ser zero — ele também não pode começar a tombar ou girar.`,
         },
         {
-          type: "text",
-          text: r`**O truque mais útil:** em equilíbrio, a soma dos torques é zero em relação a **qualquer** ponto. Escolha como eixo o ponto onde atuam forças que você **não** conhece (um pino, um apoio): elas têm braço zero e somem da equação. Assim você resolve uma incógnita por vez.`,
+          type: "formula",
+          title: "As duas condições de equilíbrio estático",
+          text: r`$$\sum\vec F = \vec 0 \quad (\text{não translada}), \qquad \sum\vec\tau = \vec 0 \quad (\text{não gira})$$`,
+        },
+        {
+          type: "recipe",
+          title: "Receita infalível para problemas de estática",
+          steps: [
+            r`**Desenhe todas as forças no corpo:** coloque o peso total $Mg$ no **centro de massa** (no meio de uma viga homogênea); pinos/dobradiças têm duas componentes desconhecidas ($R_x, R_y$); paredes lisas só têm normal perpendicular.`,
+            r`**Escolha o eixo (polo) estratégico para $\sum\tau = 0$:** em equilíbrio, a soma dos torques vale zero em relação a **qualquer** ponto! Coloque o eixo exatamente onde atuam as forças desconhecidas que você quer eliminar — como passam pelo eixo, têm braço zero e somem da equação.`,
+            r`**Monte $\sum\tau = 0$** igualando os torques no sentido anti-horário aos torques no sentido horário.`,
+            r`**Use $\sum F_x = 0$ e $\sum F_y = 0$** para encontrar as forças de apoio que faltaram.`,
+          ],
         },
         {
           type: "warning",
-          text: r`**Peso de corpo extenso:** coloque o peso inteiro no **centro de massa**. Uma viga homogênea tem o peso aplicado no meio dela.`,
+          text: r`**Dois erros clássicos em estática:** (1) esquecer de colocar o peso da própria viga ou escada no seu centro de massa; (2) usar o comprimento da escada como braço de alavanca em vez da distância **perpendicular** à linha de ação da força ($d_\perp$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Viga apoiada nas pontas com carga",
+          open: true,
+          statement: r`Uma viga homogênea de $4\text{ m}$ de comprimento e $20\text{ kg}$ de massa está apoiada horizontalmente nas duas extremidades $A$ e $B$. Uma caixa de $30\text{ kg}$ é colocada a $1\text{ m}$ da extremidade $A$ ($g = 10\text{ m/s}^2$). Calcule as forças normais $R_A$ e $R_B$ dos apoios.`,
+          understand: r`Temos duas incógnitas ($R_A$ e $R_B$). Colocando o eixo de torque no ponto $A$, eliminamos $R_A$ imediatamente e achamos $R_B$ em uma única linha.`,
+          steps: [
+            r`**Liste as forças verticais:** peso da viga $P_{\text{viga}} = 20\cdot 10 = 200\text{ N}$ no meio ($2\text{ m}$ de $A$); peso da caixa $P_{\text{caixa}} = 30\cdot 10 = 300\text{ N}$ a $1\text{ m}$ de $A$; reação $R_A$ em $x=0$ e $R_B$ em $x=4\text{ m}$.`,
+            r`**Torques em torno de $A$** ($R_A$ tem braço $0$; $R_B$ gira no sentido anti-horário $+$; os pesos giram no horário $-$): $$R_B\cdot 4 - 200\cdot 2 - 300\cdot 1 = 0 \implies 4R_B = 700 \implies R_B = 175\text{ N}.$$`,
+            r`**Equilíbrio vertical ($\sum F_y = 0$):** $$R_A + R_B = 200 + 300 = 500\text{ N} \implies R_A = 500 - 175 = 325\text{ N}.$$`,
+          ],
+          answer: r`$R_A = 325\text{ N}$ e $R_B = 175\text{ N}$`,
+          takeaway: r`Como a caixa está mais perto de $A$, o apoio $A$ carrega a maior parte do peso — ótima checagem rápida de bom senso!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Numa escada apoiada entre um chão áspero e uma parede lisa, você precisa achar a normal da parede sem ter que descobrir antes a normal e o atrito do chão. Qual é o melhor ponto para escolher como eixo de torques?`,
+          options: [
+            {
+              label: r`O centro de massa da escada`,
+              feedback: r`No CM o peso some, mas tanto a normal quanto o atrito do chão continuam aparecendo na equação de torque!`,
+            },
+            {
+              label: r`O topo da escada (contato com a parede)`,
+              feedback: r`Aí você elimina exatamente a normal da parede, que era o que você queria calcular.`,
+            },
+            {
+              label: r`A base da escada (contato com o chão)`,
+              correct: true,
+              feedback: r`Perfeito! Na base atuam duas forças desconhecidas (normal e atrito do chão). Colocando o eixo ali, ambas têm braço zero e sobra apenas a normal da parede contra o peso.`,
+            },
+          ],
         },
       ],
     },
@@ -810,26 +1307,72 @@ export const f1Torque: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Polias com massa e corpos rolando exigem **duas equações** por corpo: $\sum F=ma$ para a translação e $\sum\tau=I\alpha$ para a rotação, ligadas por um vínculo ($a=\alpha R$ se o fio não escorrega ou o corpo rola sem deslizar).`,
+          text: r`Quando uma polia tem massa (ou um cilindro rola por uma rampa sob ação de forças), precisamos acoplar a dinâmica de translação ($\sum F = ma$) com a dinâmica de rotação ($\sum\tau = I\alpha$) usando o vínculo geométrico entre elas ($a = \alpha R$ quando o fio não escorrega ou o corpo rola sem deslizar).`,
         },
         {
-          type: "warning",
-          text: r`**Polia com massa: a tração não é igual dos dois lados.** A diferença de trações é justamente o que faz a polia girar: $(T_1-T_2)R=I\alpha$. Só numa polia sem massa as trações são iguais.`,
+          type: "compare",
+          title: "Polia sem massa (ideal) vs. Polia com massa (real)",
+          left: {
+            label: "Polia ideal (I = 0)",
+            tone: "neutral",
+            items: [
+              r`Não precisa de torque para girar ($0\cdot\alpha = 0$).`,
+              r`Por isso, a tração é **igual** dos dois lados do fio ($T_1 = T_2$).`,
+            ],
+          },
+          right: {
+            label: "Polia com massa (I > 0)",
+            tone: "good",
+            items: [
+              r`Para ter aceleração angular $\alpha$, precisa de um **torque líquido**!`,
+              r`As trações **NÃO são iguais**: $(T_2 - T_1)R = I\alpha$, onde o lado que puxa no sentido do giro tem tração maior.`,
+            ],
+          },
         },
         {
           type: "formula",
           title: "Trabalho e potência na rotação",
-          text: r`$$W=\int\tau\,d\theta,\qquad P=\tau\omega$$`,
+          text: r`$$W = \int_{\theta_i}^{\theta_f} \tau\,d\theta, \qquad P = \tau\omega$$ São as versões angulares diretas de $W = \int F\,dx$ e $P = Fv$.`,
+        },
+        {
+          type: "warning",
+          text: r`**Armadilha em máquina de Atwood:** se o enunciado informar a massa ou o momento de inércia da polia, **nunca** iguale $T_1 = T_2$. A diferença entre as trações é justamente o que faz a polia girar!`,
         },
         {
           type: "example",
-          statement: r`Polia (disco de $2$ kg, raio $0{,}1$ m) com um bloco de $1$ kg pendurado no fio enrolado ($g=10$). Aceleração do bloco?`,
+          title: "Exemplo guiado 3 — Polia com massa e bloco caindo",
+          open: true,
+          statement: r`Um fio leve está enrolado em uma polia em forma de disco homogêneo de massa $M = 2\text{ kg}$ e raio $R = 0{,}1\text{ m}$, que gira sem atrito em seu eixo fixo. Um bloco de massa $m = 1\text{ kg}$ é preso à ponta do fio e solto do repouso ($g = 10\text{ m/s}^2$). Qual é a aceleração do bloco e a tração no fio?`,
+          understand: r`O bloco desce transladando ($mg - T = ma$) enquanto a tração do fio aplica torque na polia ($TR = I\alpha$). Como o fio não escorrega na borda da polia, $a = \alpha R$.`,
           steps: [
-            r`**Bloco** (translação): $mg-T=ma\Rightarrow10-T=a$.`,
-            r`**Polia** (rotação): $TR=I\alpha=\frac12MR^2\cdot\frac aR\Rightarrow T=\frac M2a=a$.`,
-            r`**Juntando:** $10-a=a\Rightarrow a=5$ m/s² e $T=5$ N. Sem a polia girando, seria $10$ m/s².`,
+            r`**Equação do bloco** (tomando para baixo como positivo): $$mg - T = ma \implies 1\cdot 10 - T = 1\cdot a \implies 10 - T = a.$$`,
+            r`**Equação da polia** (disco: $I = \frac{1}{2}MR^2$ e vínculo $\alpha = \frac{a}{R}$): $$TR = I\alpha = \left(\frac{1}{2}MR^2\right)\left(\frac{a}{R}\right) \implies T = \frac{1}{2}Ma = \frac{1}{2}\cdot 2\cdot a = a.$$ (Repare que o raio $R$ cancela sozinho!)`,
+            r`**Resolva o sistema** substituindo $T = a$ na primeira equação: $$10 - a = a \implies 2a = 10 \implies a = 5\text{ m/s}^2, \qquad T = 5\text{ N}.$$`,
           ],
-          answer: r`$a=5$ m/s² ($T=5$ N)`,
+          answer: r`$a = 5\text{ m/s}^2$ e $T = 5\text{ N}$`,
+          pitfalls: [
+            r`Achar que o bloco cai com $g = 10\text{ m/s}^2$ ou que a tração vale o peso $mg = 10\text{ N}$: a polia "rouba" metade da força para ganhar rotação.`,
+          ],
+          takeaway: r`Uma polia em forma de disco de massa $M$ funciona na equação final como se somasse uma massa efetiva $M/2$ à inércia do sistema.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Numa máquina de Atwood em que o bloco $2$ ($5\text{ kg}$) desce e puxa o bloco $1$ ($3\text{ kg}$) para cima passando por uma polia **com massa**, como são as trações $T_1$ e $T_2$ nos dois lados do fio?`,
+          options: [
+            {
+              label: r`$T_1 = T_2$, porque o fio é o mesmo`,
+              feedback: r`Isso só vale quando a polia tem massa desprezível (ou não gira). Se $T_1 = T_2$, o torque líquido na polia seria zero e ela não aceleraria!`,
+            },
+            {
+              label: r`$T_2 > T_1$, para gerar torque no sentido do movimento`,
+              correct: true,
+              feedback: r`Correto! Como o bloco $2$ desce, a polia precisa acelerar girando para o lado do bloco $2$. Isso exige um torque líquido $(T_2 - T_1)R > 0$, logo $T_2 > T_1$.`,
+            },
+            {
+              label: r`$T_1 > T_2$, porque o bloco $1$ está subindo`,
+              feedback: r`Se $T_1 > T_2$, a polia giraria para o lado do bloco $1$, o que contraria o movimento de descida do bloco $2$.`,
+            },
+          ],
         },
       ],
     },
@@ -925,52 +1468,132 @@ export const f1MomentoAngular: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Assim como o momento linear $\vec p$ mede a "quantidade de movimento" de translação, o **momento angular** $\vec L$ mede a "quantidade de rotação". E, assim como força muda $\vec p$, **torque** muda $\vec L$.`,
+          text: r`Assim como o momento linear $\vec p = m\vec v$ mede a "quantidade de movimento" na translação, o **momento angular** $\vec L$ mede a "quantidade de movimento de rotação". E a relação com a dinâmica é idêntica: enquanto uma força resultante muda $\vec p$, um **torque externo resultante** muda $\vec L$.`,
         },
         {
           type: "formula",
-          title: "Definições",
-          text: r`$$\vec L=\vec r\times\vec p\ \text{(partícula)},\qquad L=I\omega\ \text{(corpo rígido, eixo fixo)},\qquad \sum\vec\tau_{ext}=\frac{d\vec L}{dt}$$`,
+          title: "Momento angular e 2ª Lei em forma angular",
+          text: r`$$\vec L = \vec r \times \vec p \quad (\text{partícula}), \qquad L = I\omega \quad (\text{corpo rígido em eixo fixo}), \qquad \sum\vec\tau_{\text{ext}} = \frac{d\vec L}{dt}$$ A unidade no SI é $\text{kg}\cdot\text{m}^2/\text{s}$ (que também equivale a $\text{J}\cdot\text{s}$).`,
         },
         {
-          type: "text",
-          text: r`**Partícula em linha reta também tem $L$!** Em relação a um ponto fora da reta, $L=mvd_\perp$, onde $d_\perp$ é a distância do ponto à reta. Isso é o que permite conservar $L$ quando uma bala atinge uma barra que gira.`,
+          type: "intuition",
+          title: "Partícula andando em linha reta também tem momento angular!",
+          text: r`Isso confunde muita gente: uma bala voando em linha reta não está girando, mas **tem** momento angular em relação a qualquer ponto $O$ fora da sua reta! Pense: se ela acertasse a borda de uma porta giratória parada em $O$, faria a porta girar. O valor desse momento angular é simplesmente: $$L = m v\,d_\perp$$ onde $d_\perp$ é a distância perpendicular do ponto $O$ até a linha da trajetória da partícula (o "braço" do momento linear).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Momento angular de uma partícula em linha reta",
+          open: true,
+          statement: r`Uma partícula de $2\text{ kg}$ move-se a $3\text{ m/s}$ ao longo da reta horizontal $y = 4\text{ m}$, no sentido $+x$. Qual é o seu momento angular em relação à origem $(0,0)$ no instante em que passa por $x = 5\text{ m}$?`,
+          understand: r`Podemos usar a definição vetorial $\vec L = \vec r \times \vec p$ ou o atalho $L = mv\,d_\perp$. Os dois devem dar exatamente o mesmo resultado.`,
+          steps: [
+            r`**Pelo atalho $L = mv\,d_\perp$:** a trajetória é a reta horizontal $y = 4\text{ m}$, cuja distância perpendicular até a origem é constante e vale $d_\perp = 4\text{ m}$. Logo, $$L = 2 \cdot 3 \cdot 4 = 24\text{ kg}\cdot\text{m}^2/\text{s}.$$ Como ela passa acima da origem indo para $+x$, o giro em torno da origem é horário (direção $-\hat k$).`,
+            r`**Conferindo com produto vetorial:** $\vec r = 5\hat i + 4\hat j\text{ m}$ e $\vec p = 2\cdot 3\hat i = 6\hat i\text{ kg}\cdot\text{m/s}$. Como $\hat i \times \hat i = \vec 0$ e $\hat j \times \hat i = -\hat k$: $$\vec L = (5\hat i + 4\hat j) \times 6\hat i = 24\,(\hat j \times \hat i) = -24\hat k\text{ kg}\cdot\text{m}^2/\text{s}.$$`,
+          ],
+          answer: r`$\vec L = -24\hat k\text{ kg}\cdot\text{m}^2/\text{s}$ (módulo $24\text{ kg}\cdot\text{m}^2/\text{s}$, constante ao longo de toda a reta)`,
+          takeaway: r`Para uma partícula livre em movimento retilíneo uniforme, $d_\perp$ não muda, então $\vec L$ em relação a qualquer ponto fixo é constante!`,
         },
       ],
     },
     {
       id: "conservacao",
-      title: "Conservação: a patinadora",
+      title: "Conservação do momento angular e colisões com giro",
       blocks: [
+        {
+          type: "text",
+          text: r`Quando a soma dos torques **externos** em relação a um eixo ou ponto fixo é zero, o momento angular do sistema não pode mudar. É um dos princípios de conservação mais espetaculares da Física: explica desde a pirueta de uma patinadora no gelo até a velocidade vertiginosa dos pulsares (estrelas colapsadas) e a 2ª lei de Kepler nas órbitas planetárias.`,
+        },
         {
           type: "formula",
           title: "Conservação do momento angular",
-          text: r`$$\sum\vec\tau_{ext}=\vec0\ \Rightarrow\ \vec L=\text{constante},\qquad I_1\omega_1=I_2\omega_2$$`,
+          text: r`$$\sum\vec\tau_{\text{ext}} = \vec 0 \implies \vec L = \text{constante} \implies I_i\omega_i = I_f\omega_f$$ Quando $I$ diminui, $\omega$ aumenta na mesma proporção (e vice-versa).`,
         },
         {
-          type: "text",
-          text: r`A patinadora gira com os braços abertos. Ao fechá-los, aproxima massa do eixo e $I$ diminui. Como nenhum torque externo age, $L=I\omega$ fica igual: $\omega$ **aumenta**. Mergulhadores, gatos caindo e estrelas colapsando fazem a mesma coisa.`,
+          type: "compare",
+          title: "L conservado: o que acontece com a energia cinética K = L²/(2I)?",
+          left: {
+            label: "Patinadora fecha os braços (I diminui)",
+            tone: "neutral",
+            items: [
+              r`$L$ fica constante e $I$ diminui, logo $\omega$ aumenta.`,
+              r`Como $K = \dfrac{L^2}{2I}$, a energia cinética **AUMENTA**!`,
+              r`De onde vem a energia? Do **trabalho dos músculos** puxando os braços para dentro contra a tendência centrífuga.`,
+            ],
+          },
+          right: {
+            label: "Dois discos grudam girando (I aumenta)",
+            tone: "neutral",
+            items: [
+              r`$L$ fica constante e $I_{\text{total}}$ aumenta, logo $\omega$ diminui.`,
+              r`Como $K = \dfrac{L^2}{2I}$, a energia cinética **DIMINUI**!`,
+              r`Para onde foi a energia? Virou **calor no atrito** entre os discos enquanto escorregavam até girar juntos.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Como resolver colisões que envolvem rotação (bala na barra, pessoa no carrossel)",
+          steps: [
+            r`**Escolha o eixo certo:** se o alvo gira preso num pino, o pino faz uma força externa impulsiva durante o choque (por isso o momento linear $\vec p$ **NÃO** se conserva!). Mas tomando o **eixo exatamente no pino**, a força do pino tem $d_\perp = 0$ e **não gera torque**. Logo, conserve **$L$ em relação ao pino**!`,
+            r`**Calcule $L_i$ antes do choque:** se for uma partícula vindo em linha reta, use $L_i = mv\,d_\perp$.`,
+            r`**Calcule o $I_f$ total depois do choque:** some o $I$ do corpo rígido (em relação ao pino!) com $mr^2$ do projétil ou pessoa que ficou preso a distância $r$ do eixo.`,
+            r`**Iguale $L_i = I_f\omega_f$** e isole $\omega_f$.`,
+          ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "se $L$ se conserva, a energia de rotação também?" **Não.** $K=\frac{L^2}{2I}$: com $L$ fixo e $I$ menor, $K$ **aumenta**. A energia extra vem do trabalho dos músculos puxando os braços. Ao contrário, quando dois discos grudam girando, $L$ se conserva mas energia se perde (como num choque inelástico).`,
-        },
-        {
-          type: "list",
-          items: [
-            r`**Colisões com rotação:** num choque rápido, o pino exerce força mas, tomando o eixo **no pino**, essa força não faz torque. Conserve $L$ em relação ao pino.`,
-            r`**Órbitas:** a gravidade aponta para o Sol, torque zero: $L=mvr$ conservado. Perto do Sol, o planeta anda mais rápido (2ª lei de Kepler).`,
-          ],
+          text: r`**Não misture os dois momentos em colisões com pino!** Quando uma bala acerta uma porta ou barra presa por um pino, $\vec P$ **não** se conserva (o pino segura a barra) e $K$ **não** se conserva se ficarem grudados. Só **$L$ em torno do pino** se conserva.`,
         },
         {
           type: "example",
-          statement: r`Plataforma ($I=200$ kg·m²) gira a $1$ rad/s com uma pessoa de $50$ kg na borda ($R=2$ m). Ela anda até o centro. Nova velocidade angular?`,
+          title: "Exemplo guiado 2 — Pessoa andando até o centro da plataforma",
+          open: true,
+          statement: r`Uma plataforma horizontal ($I_{\text{plat}} = 200\text{ kg}\cdot\text{m}^2$) gira livremente a $1\text{ rad/s}$ com uma pessoa de $50\text{ kg}$ em pé na borda ($R = 2\text{ m}$). A pessoa caminha até o centro da plataforma. Qual é a nova velocidade angular e o que acontece com a energia cinética?`,
+          understand: r`O atrito dos passos da pessoa é uma força interna ao sistema pessoa $+$ plataforma, e o eixo central não exerce torque no plano do giro. Portanto, $L$ se conserva.`,
           steps: [
-            r`**Antes:** $I_i=200+50\cdot2^2=400$ kg·m² (pessoa como partícula na borda).`,
-            r`**Depois:** pessoa no centro, $r=0$: $I_f=200$ kg·m².`,
-            r`$400\cdot1=200\,\omega\Rightarrow\omega=2$ rad/s.`,
+            r`**Calcule $I_i$ inicial** (pessoa na borda conta como partícula a $r = R$): $$I_i = I_{\text{plat}} + mR^2 = 200 + 50\cdot 2^2 = 200 + 200 = 400\text{ kg}\cdot\text{m}^2.$$`,
+            r`**Calcule $I_f$ final** (pessoa no centro, $r = 0$): $$I_f = 200 + 50\cdot 0^2 = 200\text{ kg}\cdot\text{m}^2.$$`,
+            r`**Conserve $L = I\omega$:** $$400\cdot 1 = 200\,\omega_f \implies \omega_f = 2\text{ rad/s}.$$`,
+            r`**Compare as energias cinéticas:** $K_i = \frac{1}{2}(400)(1)^2 = 200\text{ J}$, enquanto $K_f = \frac{1}{2}(200)(2)^2 = 400\text{ J}$. A energia dobrou graças ao trabalho muscular da pessoa caminhando para dentro!`,
           ],
-          answer: r`$2$ rad/s`,
+          answer: r`$\omega_f = 2\text{ rad/s}$ (a energia cinética dobra de $200\text{ J}$ para $400\text{ J}$)`,
+          takeaway: r`Na conservação de $L$, se $I$ cai pela metade, $\omega$ dobra — e $K = \frac{1}{2}I\omega^2$ dobra junto.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Bala alojada numa barra presa por um pino",
+          open: true,
+          statement: r`Uma bala de $10\text{ g}$ a $300\text{ m/s}$ atinge perpendicularmente a extremidade de uma barra homogênea parada de $1\text{ m}$ e $3\text{ kg}$, presa sem atrito por um pino no seu centro, e fica alojada na ponta. Qual é a velocidade angular $\omega_f$ logo após o impacto?`,
+          understand: r`Durante o impacto, o pino aplica uma força na barra, então o momento linear não se conserva. Tomando o pino (centro da barra) como eixo, essa força tem torque zero, então o momento angular total em torno do centro se conserva.`,
+          steps: [
+            r`**Momento angular inicial** (só a bala tem movimento, a $d_\perp = L/2 = 0{,}5\text{ m}$ do pino, com $m = 0{,}01\text{ kg}$): $$L_i = m v\,d_\perp = 0{,}01 \cdot 300 \cdot 0{,}5 = 1{,}5\text{ kg}\cdot\text{m}^2/\text{s}.$$`,
+            r`**Momento de inércia final** (barra pelo centro $+$ bala alojada a $0{,}5\text{ m}$): $$I_f = \frac{1}{12}ML^2 + m\left(\frac{L}{2}\right)^2 = \frac{1}{12}\cdot 3\cdot 1^2 + 0{,}01\cdot 0{,}5^2 = 0{,}25 + 0{,}0025 = 0{,}2525\text{ kg}\cdot\text{m}^2.$$`,
+            r`**Conserve $L_i = L_f = I_f\omega_f$:** $$\omega_f = \frac{1{,}5}{0{,}2525} \approx 5{,}94\text{ rad/s}.$$`,
+          ],
+          answer: r`$\omega_f \approx 5{,}94\text{ rad/s}$`,
+          pitfalls: [
+            r`Tentar conservar o momento linear $mv = (M+m)v_{\text{CM}}$ (ignora o tranco do pino!) ou esquecer de incluir $m(L/2)^2$ da bala no $I_f$.`,
+          ],
+          takeaway: r`Choque com corpo preso em pino = conserve $L$ em torno do pino.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma patinadora girando no gelo puxa os braços para junto do corpo e reduz seu momento de inércia $I$ pela metade (sem torque externo). O que acontece com sua velocidade angular $\omega$ e sua energia cinética de rotação $K$?`,
+          options: [
+            {
+              label: r`$\omega$ dobra e $K$ permanece constante`,
+              feedback: r`$\omega$ realmente dobra para manter $L = I\omega$ constante, mas lembre de $K = \frac{1}{2}I\omega^2$: como $\omega$ está ao quadrado, $K$ não fica igual!`,
+            },
+            {
+              label: r`$\omega$ dobra e $K$ também dobra`,
+              correct: true,
+              feedback: r`Exato! $I' = I/2 \implies \omega' = 2\omega$. Assim, $K' = \frac{1}{2}\left(\frac{I}{2}\right)(2\omega)^2 = 2\cdot\left(\frac{1}{2}I\omega^2\right) = 2K$. O ganho vem do trabalho dos braços.`,
+            },
+            {
+              label: r`$\omega$ cai pela metade e $K$ também cai pela metade`,
+              feedback: r`Com menos inércia ($I$ menor) e mesmo $L$, o giro fica mais **rápido**, não mais lento.`,
+            },
+          ],
         },
       ],
     },
@@ -980,12 +1603,40 @@ export const f1MomentoAngular: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Num pião inclinado girando rápido, o peso faz um torque **horizontal**, perpendicular a $\vec L$. Como $d\vec L=\vec\tau\,dt$, esse torque não diminui $\vec L$: só o **desvia** para o lado. Resultado: em vez de cair, o eixo do pião gira lentamente em círculo.`,
+          text: r`Coloque um pião parado inclinado sobre a ponta e solte: ele cai na mesma hora por causa do torque do peso. Mas gire o pião bem rápido e solte inclinado: em vez de tombar, o eixo dele começa a descrever lentamente um cone no ar! Esse movimento se chama **precessão**.`,
+        },
+        {
+          type: "intuition",
+          title: "Torque perpendicular a L desvia o eixo sem derrubá-lo",
+          text: r`Lembre do movimento circular uniforme: uma força centrípeta sempre perpendicular à velocidade $\vec v$ muda a *direção* de $\vec v$ sem mudar o seu módulo — fazendo o carro fazer curva em círculo. No pião acontece a mesma mágica: o peso gera um torque $\vec\tau$ **horizontal**, perpendicular a $\vec L$. Como $d\vec L = \vec\tau\,dt$, o incremento $d\vec L$ aponta para o lado, apenas **girando a direção** do eixo do pião em círculo em vez de fazê-lo cair para baixo!`,
         },
         {
           type: "formula",
-          title: "Velocidade de precessão",
-          text: r`$$\Omega=\frac{Mgr}{I\omega}$$ $r$ é a distância da ponta ao CM. Quanto mais rápido o pião gira, mais lenta a precessão.`,
+          title: "Velocidade angular de precessão",
+          text: r`$$\Omega = \frac{\tau}{L} = \frac{Mgr}{I\omega}$$ onde $M$ é a massa do pião, $r$ é a distância da ponta de apoio ao CM, $I$ é o momento de inércia em torno do eixo de simetria e $\omega$ é a velocidade angular de rotação própria (válida no regime de giro rápido, $\omega \gg \Omega$).`,
+        },
+        {
+          type: "warning",
+          text: r`**Repare no $\omega$ no denominador!** Quanto **mais rápido** o pião ou giroscópio gira ($\omega$ maior), **mais lenta** é a precessão ($\Omega$ menor) e mais estável ele fica.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um giroscópio está em precessão estável com frequência angular $\Omega$. Se você faz o rotor girar duas vezes mais rápido ($\omega \to 2\omega$), o que acontece com a velocidade de precessão $\Omega$?`,
+          options: [
+            {
+              label: r`Cai pela metade ($\Omega/2$)`,
+              correct: true,
+              feedback: r`Isso mesmo! Como $\Omega = \dfrac{Mgr}{I\omega}$, dobrar o momento angular de giro $L = I\omega$ torna o eixo duas vezes mais "teimoso" para desviar, reduzindo $\Omega$ à metade.`,
+            },
+            {
+              label: r`Dobra ($2\Omega$)`,
+              feedback: r`Cuidado: $\omega$ está no **denominador** de $\Omega = \frac{Mgr}{I\omega}$, não no numerador!`,
+            },
+            {
+              label: r`Não muda, pois o torque do peso $Mgr$ é o mesmo`,
+              feedback: r`O torque $\tau$ é o mesmo, mas a mudança de direção $\Delta\theta \approx \dfrac{\tau\,\Delta t}{L}$ fica menor quando $L = I\omega$ é maior.`,
+            },
+          ],
         },
       ],
     },

@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ExamQuestions } from "@/components/exam-questions";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { findInstitution } from "@/content/aulas";
-import { EXAM_SOURCES } from "@/content/provas";
+import { EXAM_SOURCES } from "@/content/provas/utils";
 import {
   examsPath,
   resolveCourseByToken,
@@ -26,7 +26,7 @@ export async function generateMetadata({
   if (!user) return { title: "Prova não encontrada" };
   const { curso, prova } = await params;
   const course = resolveCourseByToken(user.id, curso);
-  const exam = course ? resolveExamByToken(user.id, course.slug, prova) : undefined;
+  const exam = course ? await resolveExamByToken(user.id, course.slug, prova) : undefined;
   return {
     title:
       course && exam
@@ -46,7 +46,7 @@ export default async function ProvaPage({ params }: { params: Params }) {
 
   const { curso, prova } = await params;
   const course = resolveCourseByToken(user.id, curso);
-  const exam = course ? resolveExamByToken(user.id, course.slug, prova) : undefined;
+  const exam = course ? await resolveExamByToken(user.id, course.slug, prova) : undefined;
   if (!course || !exam) notFound();
 
   const institution = findInstitution(course.institution);

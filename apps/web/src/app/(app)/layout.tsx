@@ -51,22 +51,28 @@ export default async function AppLayout({
 }: Readonly<{ children: ReactNode }>) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
+
+  const today = dayKey(new Date());
+  // busca o estado da conta e a agenda em paralelo: economiza 1 ida ao banco por página
+  const [account, upcoming, emailVerified, handleChosen, sanction, premium] =
+    await Promise.all([
+      getAccountState(user.id),
+      // aviso ao entrar: o que cai em menos de uma semana
+      listUpcomingAgenda(user.id, today, AGENDA_WARNING_DAYS),
+      isEmailVerified(user.id),
+      hasChosenHandle(user.id),
+      getSanctionState(user.id),
+      isPremium(user.id),
+    ]);
+
   // só entra no site quem confirmou o e-mail com o código
-  if (!(await isEmailVerified(user.id))) redirect("/verificar-email");
+  if (!emailVerified) redirect("/verificar-email");
   // quem veio do Google escolhe o @ antes de entrar no site
-  if (!(await hasChosenHandle(user.id))) redirect("/boas-vindas");
+  if (!handleChosen) redirect("/boas-vindas");
   // conta restrita pela moderação não usa o site até o prazo acabar
-  const sanction = await getSanctionState(user.id);
   if (sanction.restrictedUntil) redirect("/conta-restrita");
 
   const firstName = user.name.split(" ")[0] || user.name;
-  const today = dayKey(new Date());
-  const [premium, upcoming, account] = await Promise.all([
-    isPremium(user.id),
-    // aviso ao entrar: o que cai em menos de uma semana
-    listUpcomingAgenda(user.id, today, AGENDA_WARNING_DAYS),
-    getAccountState(user.id),
-  ]);
   const tourDone = Boolean(account?.tourCompletedAt);
 
   const estudarItem: NavItem = {

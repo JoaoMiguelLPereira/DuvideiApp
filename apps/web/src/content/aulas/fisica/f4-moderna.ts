@@ -12,27 +12,148 @@ export const f4TempoDistancia: Lesson = {
   ],
   sections: [
     {
+      id: "introducao-relatividade",
+      title: "Por que o tempo e as distâncias não são absolutos?",
+      blocks: [
+        {
+          type: "text",
+          text: r`No dia a dia, você assume que o tempo passa igual para todo mundo e que o comprimento de uma régua não muda quando ela se move. Essa é a intuição da física clássica (transformação de Galileu), e ela funciona quase perfeitamente porque carros, aviões e até foguetes se movem muito devagar perto da velocidade da luz ($c \approx 3{,}00 \times 10^8\text{ m/s}$).`,
+        },
+        {
+          type: "text",
+          text: r`O problema apareceu no fim do século XIX com o eletromagnetismo de Maxwell: as equações previam uma única velocidade $c$ para a luz no vácuo, sem dizer "em relação a quê". Experimentos como o de Michelson-Morley mostraram que a velocidade da luz **não** se soma nem se subtrai com o movimento da Terra. Em 1905, Einstein levou essa pista até o fim — e descobriu que, para a velocidade da luz ser igual para todos, o **tempo** e o **espaço** é que precisam ceder.`,
+        },
+        {
+          type: "intuition",
+          title: "A ideia central em uma frase",
+          text: r`Se dois observadores em movimento relativo precisam medir exatamente a mesma velocidade $c = \Delta x / \Delta t$ para um mesmo raio de luz, eles não podem concordar ao mesmo tempo sobre os intervalos de distância $\Delta x$ e de tempo $\Delta t$.`,
+        },
+      ],
+    },
+    {
       id: "postulados",
       title: "Postulados e consequências",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**1º postulado:** as leis da física são as mesmas em todos os referenciais inerciais.`,
-            r`**2º postulado:** a velocidade da luz no vácuo é $c$ para qualquer observador inercial, independente do movimento da fonte.`,
-            r`Consequência: eventos simultâneos para um observador podem não ser para outro.`,
-          ],
+          type: "formula",
+          title: "Os dois postulados da Relatividade Especial",
+          text: r`**1º Postulado (Princípio da Relatividade):** as leis da física têm a mesma forma em todos os referenciais inerciais (não há um "repouso absoluto" no universo).
+
+**2º Postulado (Constância da velocidade da luz):** a velocidade da luz no vácuo é sempre $c \approx 3{,}00 \times 10^8\text{ m/s}$ para qualquer observador inercial, **independentemente** do movimento da fonte ou do observador.`,
+        },
+        {
+          type: "text",
+          text: r`A primeira consequência surpreendente dos dois postulados é a **relatividade da simultaneidade**: dois eventos que acontecem "ao mesmo tempo" em um referencial podem acontecer em instantes diferentes em outro. Imagine um vagão muito rápido com uma lâmpada no centro: para quem está dentro do vagão, a luz chega às duas portas ao mesmo tempo; para quem vê da plataforma, a porta traseira vai ao encontro da luz e a dianteira foge dela, então a luz atinge a porta traseira primeiro.`,
         },
         {
           type: "formula",
-          title: "Dilatação do tempo e contração",
-          text: r`$$\gamma=\frac{1}{\sqrt{1-v^2/c^2}},\qquad \Delta t=\gamma\Delta t_0,\qquad L=\frac{L_0}{\gamma}$$ $\Delta t_0$ é o **tempo próprio** (medido no referencial em que os eventos ocorrem no mesmo lugar); $L_0$ é o **comprimento próprio** (em repouso).`,
+          title: "Fator de Lorentz, dilatação do tempo e contração do comprimento",
+          text: r`$$\gamma = \frac{1}{\sqrt{1 - v^2/c^2}} = \frac{1}{\sqrt{1 - \beta^2}} \qquad \left(\beta = \frac{v}{c}\right)$$
+$$\Delta t = \gamma\,\Delta t_0, \qquad L = \frac{L_0}{\gamma}$$
+Aqui:
+- $\gamma \ge 1$ é o **fator de Lorentz** (vale $1$ em repouso e cresce sem limite quando $v \to c$).
+- $\Delta t_0$ é o **tempo próprio**: o intervalo medido pelo observador para quem os dois eventos acontecem **no mesmo lugar**.
+- $L_0$ é o **comprimento próprio**: o comprimento do objeto medido no referencial em que ele está **em repouso**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que o relógio em movimento atrasa?",
+          text: r`Imagine um "relógio de luz" com dois espelhos separados por uma distância vertical $D$. Em repouso, o pulso sobe e desce em linha reta ($\Delta t_0 = 2D/c$). Visto de fora, enquanto o pulso sobe e desce, o espelho anda para o lado: o pulso percorre uma diagonal maior, ainda à velocidade $c$. Mais distância à mesma velocidade $c$ exige mais tempo: $\Delta t = \gamma\,\Delta t_0 > \Delta t_0$.`,
+        },
+        {
+          type: "compare",
+          title: "Quem mede o valor próprio (e como não trocar γ de lugar)",
+          left: {
+            label: "Tempo e comprimento próprios (Δt₀ e L₀)",
+            tone: "good",
+            items: [
+              r`**$\Delta t_0$:** medido pelo relógio que está **junto** com os dois eventos (ocorrem no mesmo ponto espacial desse referencial).`,
+              r`**$L_0$:** medido no referencial em que a barra, nave ou distância está **parada**.`,
+              r`$\Delta t_0$ é sempre o **menor** intervalo de tempo possível entre os dois eventos.`,
+              r`$L_0$ é sempre o **maior** comprimento possível.`,
+            ],
+          },
+          right: {
+            label: "Tempo dilatado e comprimento contraído (Δt e L)",
+            tone: "neutral",
+            items: [
+              r`**$\Delta t = \gamma\Delta t_0$:** medido por quem vê o relógio se mover (os eventos ocorrem em lugares diferentes). É **maior** que $\Delta t_0$.`,
+              r`**$L = L_0/\gamma$:** medido por quem vê o objeto se mover (só contrai na direção do movimento!). É **menor** que $L_0$.`,
+              r`Dimensões **perpendiculares** ao movimento (altura, largura transversal) **não** sofrem contração.`,
+            ],
+          },
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para nunca errar onde vai o γ",
+          steps: [
+            r`**Calcule $\beta = v/c$ e $\gamma = 1/\sqrt{1-\beta^2}$:** confira se $\gamma \ge 1$. (Dica de prova: o triângulo $3\text{-}4\text{-}5$ aparece muito! Para $\beta=0{,}6$, $\sqrt{1-0{,}36}=0{,}8$ e $\gamma=1{,}25$; para $\beta=0{,}8$, $\sqrt{1-0{,}64}=0{,}6$ e $\gamma=5/3\approx 1{,}67$.)`,
+            r`**Identifique quem mede o próprio:** para tempo, pergunte *"em qual referencial os dois eventos acontecem no mesmo lugar?"* — esse mede $\Delta t_0$. Para comprimento, pergunte *"em qual referencial o objeto/trajeto está parado?"* — esse mede $L_0$.`,
+            r`**Aplique a direção do efeito:** o tempo medido por outro referencial **aumenta** ($\Delta t = \gamma\Delta t_0$); o comprimento medido em movimento **diminui** ($L = L_0/\gamma$).`,
+          ],
         },
         {
           type: "example",
-          statement: r`Múons vivem $2{,}2\,\mu$s em repouso e são criados a $0{,}995c$. Quanto vivem no referencial da Terra e que distância percorrem?`,
-          steps: [r`$\gamma=\frac{1}{\sqrt{1-0{,}990}}=10$.`, r`$\Delta t=22\,\mu$s; $d=0{,}995\cdot3\times10^8\cdot2{,}2\times10^{-5}$.`],
-          answer: r`$22\,\mu$s e $\approx6{,}6$ km (sem a relatividade seriam $660$ m)`,
+          title: "Exemplo guiado 1 — Múons na atmosfera (dilatação do tempo)",
+          open: true,
+          statement: r`Múons têm tempo de vida médio de $2{,}2\,\mu\text{s}$ em repouso e são criados no topo da atmosfera viajando a $v = 0{,}995c$. Quanto tempo eles vivem no referencial da Terra e que distância percorrem antes de decair?`,
+          understand: r`O nascimento e o decaimento do múon acontecem no mesmo lugar para o próprio múon (ele está parado em relação a si mesmo), logo $2{,}2\,\mu\text{s}$ é o **tempo próprio** $\Delta t_0$. Na Terra, o múon está em movimento, então o tempo de vida medido será dilatado: $\Delta t = \gamma\Delta t_0$.`,
+          steps: [
+            r`**Calcule $\beta^2$ e o fator de Lorentz $\gamma$:** com $\beta = 0{,}995$, temos $\beta^2 \approx 0{,}990025 \approx 0{,}990$. Logo,
+$$\gamma = \frac{1}{\sqrt{1 - 0{,}990}} = \frac{1}{\sqrt{0{,}010}} = \frac{1}{0{,}1} = 10.$$`,
+            r`**Calcule o tempo de vida no referencial da Terra:** multiplicamos o tempo próprio por $\gamma$:
+$$\Delta t = \gamma\,\Delta t_0 = 10 \times 2{,}2\,\mu\text{s} = 22\,\mu\text{s} = 2{,}2 \times 10^{-5}\text{ s}.$$`,
+            r`**Calcule a distância percorrida na Terra:** usando $d = v\,\Delta t$ com $v = 0{,}995 \times 3{,}00 \times 10^8\text{ m/s}$:
+$$d = (0{,}995 \times 3{,}00 \times 10^8) \times (2{,}2 \times 10^{-5}) \approx 6{,}57 \times 10^3\text{ m} \approx 6{,}6\text{ km}.$$`,
+          ],
+          answer: r`$\Delta t = 22\,\mu\text{s}$ e $d \approx 6{,}6\text{ km}$ (sem a relatividade, percorreriam apenas $660\text{ m}$ e quase nenhum chegaria ao solo)`,
+          pitfalls: [
+            r`Calcular a distância usando $\Delta t_0$ em vez de $\Delta t$: no referencial da Terra, o trajeto dura $\Delta t = 22\,\mu\text{s}$.`,
+            r`E no referencial do múon, como ele explica ter atravessado os $6{,}6\text{ km}$ em $2{,}2\,\mu\text{s}$? Para ele, a atmosfera está em movimento e **contraída** por $\gamma = 10$, medindo apenas $660\text{ m}$!`,
+          ],
+          takeaway: r`Dilatação do tempo para um observador e contração do comprimento para o outro são duas faces da mesma moeda física.`,
+        },
+        {
+          type: "warning",
+          text: r`Cuidado com a direção da contração: uma barra inclinada em relação à velocidade só tem sua **componente paralela** ao movimento reduzida por $\gamma$ ($L_\parallel = L_{0\parallel}/\gamma$). A componente perpendicular ($L_\perp = L_{0\perp}$) fica intacta — por isso até o ângulo da barra muda para quem observa de fora!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma nave viaja a $0{,}8c$ ($\gamma = 5/3$) até uma estrela que, medida da Terra, está a $4{,}0\text{ anos-luz}$ de distância. Qual distância até a estrela o piloto da nave mede durante a viagem?`,
+          options: [
+            {
+              label: r`$4{,}0\text{ anos-luz}$, porque o espaço entre planetas não contrai`,
+              feedback: r`Contrai sim! No referencial da nave, a Terra e a estrela estão se movendo a $0{,}8c$, então a distância entre elas sofre contração do comprimento.`,
+            },
+            {
+              label: r`$2{,}4\text{ anos-luz}$, porque a distância própria está na Terra e contrai por $\gamma$`,
+              correct: true,
+              feedback: r`Exato! A Terra e a estrela estão em repouso entre si, então $L_0 = 4{,}0\text{ anos-luz}$ é o comprimento próprio. Para o piloto, a distância fica $L = L_0/\gamma = 4{,}0 / (5/3) = 2{,}4\text{ anos-luz}$.`,
+            },
+            {
+              label: r`$6{,}7\text{ anos-luz}$, multiplicando $4{,}0$ por $\gamma$`,
+              feedback: r`Você aplicou dilatação ao comprimento! O fator $\gamma$ multiplica o **tempo** ($\Delta t = \gamma\Delta t_0$), mas divide o **comprimento** ($L = L_0/\gamma$).`,
+            },
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma nave se afasta da Terra a $0{,}6c$ e acende um farol apontado para a frente. Com que velocidade um observador na Terra mede a luz desse farol?`,
+          options: [
+            {
+              label: r`$1{,}6c$, somando a velocidade da nave com a da luz`,
+              feedback: r`Essa seria a soma de Galileu, que falha para a luz. Pelo 2º postulado, nada muda a velocidade da luz no vácuo.`,
+            },
+            {
+              label: r`$c$, exatamente igual para ambos os referenciais`,
+              correct: true,
+              feedback: r`Correto! Pelo 2º postulado de Einstein, a velocidade da luz no vácuo é $c$ para qualquer observador inercial, independente do movimento da fonte.`,
+            },
+            {
+              label: r`$0{,}8c$, reduzida pelo fator de Lorentz`,
+              feedback: r`O fator de Lorentz $\gamma$ altera tempos, comprimentos e momentos, mas jamais reduz a velocidade da luz no vácuo.`,
+            },
+          ],
         },
       ],
     },
@@ -81,29 +202,151 @@ export const f4Lorentz: Lesson = {
   ],
   sections: [
     {
+      id: "por-que-lorentz",
+      title: "De Galileu a Lorentz: por que o tempo entra na conta",
+      blocks: [
+        {
+          type: "text",
+          text: r`Na aula anterior vimos os efeitos globais (dilatação do tempo e contração do comprimento). Mas como traduzir as **coordenadas exatas** $(x, y, z, t)$ de um evento no referencial $S$ para as coordenadas $(x', y', z', t')$ em outro referencial $S'$ que se move com velocidade constante $v$ ao longo do eixo $x$?`,
+        },
+        {
+          type: "compare",
+          title: "Transformação de Galileu vs. Transformação de Lorentz",
+          left: {
+            label: "Galileu (baixas velocidades, v ≪ c)",
+            tone: "neutral",
+            items: [
+              r`$x' = x - vt$`,
+              r`$t' = t$ (tempo absoluto e igual para todos)`,
+              r`Velocidades se somam direto: $u = u' + v$`,
+              r`Viola o 2º postulado (daria $c + v$ para a luz)`,
+            ],
+          },
+          right: {
+            label: "Lorentz (vale para qualquer v < c)",
+            tone: "good",
+            items: [
+              r`$x' = \gamma(x - vt)$ (inclui a contração)`,
+              r`$t' = \gamma\left(t - \dfrac{vx}{c^2}\right)$ (tempo depende da posição $x$!)`,
+              r`Velocidades nunca passam de $c$`,
+              r`Quando $v \ll c$, $\gamma \to 1$ e $vx/c^2 \to 0$, recuperando Galileu`,
+            ],
+          },
+        },
+        {
+          type: "intuition",
+          title: "O segredo está no termo vx/c²",
+          text: r`Olhe para $t' = \gamma(t - vx/c^2)$. O termo $-vx/c^2$ significa que **relógios sincronizados em $S$ ficam dessincronizados em $S'$** dependendo de onde estão no eixo $x$. É exatamente esse termo que explica a relatividade da simultaneidade: dois eventos com o mesmo $t$ ($\Delta t = 0$), mas separados por $\Delta x \ne 0$, têm $\Delta t' = -\gamma v\Delta x/c^2 \ne 0$.`,
+        },
+      ],
+    },
+    {
       id: "lorentz",
       title: "Transformação de Lorentz",
       blocks: [
         {
           type: "formula",
-          title: "Transformação de Lorentz (movimento em x)",
-          text: r`$$x'=\gamma(x-vt),\qquad t'=\gamma\left(t-\frac{vx}{c^2}\right),\qquad y'=y,\ z'=z$$`,
+          title: "Transformação de Lorentz (movimento ao longo de x)",
+          text: r`$$\text{Direta }(S \to S'):\quad x' = \gamma(x - vt), \qquad t' = \gamma\left(t - \frac{vx}{c^2}\right), \qquad y' = y, \quad z' = z$$
+$$\text{Inversa }(S' \to S):\quad x = \gamma(x' + vt'), \qquad t = \gamma\left(t' + \frac{vx'}{c^2}\right), \qquad y = y', \quad z = z'$$
+Para diferenças entre dois eventos ($\Delta x = x_2 - x_1$, $\Delta t = t_2 - t_1$), basta substituir $x, t$ por $\Delta x, \Delta t$.`,
+        },
+        {
+          type: "text",
+          text: r`Repare na simetria: se $S'$ anda a $+v$ em relação a $S$, então $S$ anda a $-v$ em relação a $S'$. Por isso a transformação inversa é idêntica à direta, apenas trocando $v$ por $-v$ (e trocando as linhas).`,
         },
         {
           type: "formula",
-          title: "Composição de velocidades",
-          text: r`$$u'=\frac{u-v}{1-uv/c^2},\qquad u=\frac{u'+v}{1+u'v/c^2}$$ Nunca passa de $c$.`,
-        },
-        {
-          type: "formula",
-          title: "Intervalo invariante",
-          text: r`$$s^2=(c\Delta t)^2-(\Delta x)^2$$ Tem o mesmo valor em todos os referenciais. $s^2>0$: tipo tempo (pode haver causa e efeito); $s^2<0$: tipo espaço.`,
+          title: "Composição relativística de velocidades",
+          text: r`Se um objeto tem velocidade $u$ em $S$ (ou $u'$ em $S'$) ao longo do eixo $x$, onde $S'$ se move com velocidade $v$ em relação a $S$:
+$$u' = \frac{u - v}{1 - uv/c^2}, \qquad u = \frac{u' + v}{1 + u'v/c^2}$$
+Se o objeto se mover perpendicularmente (em $y'$ com $u'_x = 0$), a velocidade vista de $S$ diminui por causa da dilatação do tempo: $u_y = \dfrac{u'_y}{\gamma(1 + u'_x v/c^2)}$.`,
         },
         {
           type: "example",
-          statement: r`Nave a $0{,}8c$ dispara um projétil a $0{,}5c$ para a frente (em relação a ela). Velocidade medida na Terra?`,
-          steps: [r`$u=\frac{0{,}5+0{,}8}{1+0{,}4}c$.`],
-          answer: r`$\approx0{,}929c$`,
+          title: "Exemplo guiado 1 — Composição de velocidades",
+          open: true,
+          statement: r`Uma nave viaja a $0{,}8c$ em relação à Terra e dispara um projétil para a frente a $0{,}5c$ em relação à própria nave. Qual é a velocidade do projétil medida na Terra?`,
+          understand: r`Chamemos a Terra de referencial $S$ e a nave de $S'$ (movendo-se a $v = 0{,}8c$). A velocidade dada do projétil é medida *em relação à nave*, logo $u' = 0{,}5c$. Queremos a velocidade $u$ medida na Terra.`,
+          steps: [
+            r`**Escolha a fórmula de $S'$ para $S$:** usamos a soma relativística
+$$u = \frac{u' + v}{1 + u'v/c^2}.$$`,
+            r`**Substitua $u' = 0{,}5c$ e $v = 0{,}8c$:** no numerador temos a soma usual, e no denominador aparece o fator corretivo que impede $u$ de passar de $c$:
+$$u = \frac{0{,}5c + 0{,}8c}{1 + (0{,}5c)(0{,}8c)/c^2} = \frac{1{,}3c}{1 + 0{,}40} = \frac{1{,}3}{1{,}4}c.$$`,
+            r`**Calcule o valor final:** $\dfrac{1{,}3}{1{,}4} = \dfrac{13}{14} \approx 0{,}929$.`,
+          ],
+          answer: r`$u = \dfrac{13}{14}c \approx 0{,}929c$ (bem abaixo de $1{,}3c$!)`,
+          pitfalls: [
+            r`Trocar o sinal quando os movimentos são opostos: se o projétil for disparado **para trás**, $u' = -0{,}5c$, e tanto o numerador quanto o denominador levam esse sinal negativo.`,
+          ],
+        },
+        {
+          type: "formula",
+          title: "Intervalo de espaço-tempo invariante",
+          text: r`$$s^2 = (c\,\Delta t)^2 - (\Delta x)^2 - (\Delta y)^2 - (\Delta z)^2$$
+Embora $\Delta t$ e $\Delta x$ mudem de um referencial para outro, a combinação $s^2$ tem **exatamente o mesmo valor** em todos os referenciais inerciais.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**$s^2 > 0$ (intervalo tipo tempo):** $|c\,\Delta t| > |\Delta x|$. Um sinal mais lento que a luz consegue ir de um evento ao outro, então **pode haver relação de causa e efeito** e a ordem temporal nunca se inverte. Existe um referencial em que os eventos ocorrem no mesmo lugar, medindo o tempo próprio $\Delta\tau = s/c$.`,
+            r`**$s^2 = 0$ (intervalo tipo luz):** $|c\,\Delta t| = |\Delta x|$. Apenas um raio de luz (ou algo a $c$) liga os dois eventos.`,
+            r`**$s^2 < 0$ (intervalo tipo espaço):** $|c\,\Delta t| < |\Delta x|$. Nem a luz chega a tempo de ligar os eventos, logo **não pode haver causalidade** entre eles (e a ordem temporal pode até se inverter em outro referencial!).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Simultaneidade com Lorentz e causalidade",
+          open: true,
+          statement: r`No referencial do solo ($S$), dois raios caem simultaneamente separados por $\Delta x = 600\text{ m}$. Qual é a diferença de tempo $\Delta t'$ entre os dois raios para uma nave que passa a $v = 0{,}8c$ no sentido de $x$ positivo?`,
+          understand: r`"Simultaneamente no solo" significa $\Delta t = 0$ em $S$. Queremos $\Delta t'$ em $S'$, então aplicamos diretamente a transformação de Lorentz para intervalos temporais.`,
+          steps: [
+            r`**Calcule $\gamma$:** para $v = 0{,}8c$, temos $\gamma = \dfrac{1}{\sqrt{1 - 0{,}8^2}} = \dfrac{1}{0{,}6} = \dfrac{5}{3}$.`,
+            r`**Aplique a fórmula de $\Delta t'$:**
+$$\Delta t' = \gamma\left(\Delta t - \frac{v\,\Delta x}{c^2}\right) = \frac{5}{3}\left(0 - \frac{0{,}8c \cdot 600}{c^2}\right) = -\frac{5}{3} \cdot \frac{480}{3{,}00 \times 10^8}.$$`,
+            r`**Simplifique as contas:** $\dfrac{480}{3{,}00 \times 10^8} = 1{,}6 \times 10^{-6}\text{ s}$, e multiplicando por $\dfrac{5}{3}$:
+$$\Delta t' = -\frac{8{,}0}{3} \times 10^{-6}\text{ s} \approx -2{,}67\,\mu\text{s}.$$`,
+          ],
+          answer: r`$|\Delta t'| \approx 2{,}67\,\mu\text{s}$ (o sinal negativo indica que o evento em $x$ maior ocorre *antes* no referencial $S'$)`,
+          takeaway: r`Como $\Delta t = 0$ e $\Delta x = 600\text{ m}$, o intervalo é $s^2 = 0 - 600^2 < 0$ (tipo espaço): um raio não causou o outro.`,
+        },
+        {
+          type: "warning",
+          text: r`Cuidado com os sinais em $v$, $u$ e $u'$: defina primeiro qual é o sentido positivo do eixo $x$. Se dois objetos vêm um de encontro ao outro (sentidos opostos), um tem velocidade $+v_1$ e o outro $-v_2$ em relação à Terra!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas naves partem da Terra em sentidos opostos, cada uma a $0{,}5c$ em relação à Terra. Qual é a velocidade de uma nave medida pela outra?`,
+          options: [
+            {
+              label: r`$1{,}0c$, pois $0{,}5c + 0{,}5c = c$`,
+              feedback: r`Na soma de Galileu daria $c$, mas na relatividade precisamos dividir por $1 + u'v/c^2$.`,
+            },
+            {
+              label: r`$0{,}8c$, usando a composição relativística`,
+              correct: true,
+              feedback: r`Isso mesmo! Colocando a nave $S'$ indo para a esquerda ($v = -0{,}5c$) e a outra indo para a direita em $S$ ($u = +0{,}5c$), temos $u' = \dfrac{0{,}5c - (-0{,}5c)}{1 - (0{,}5)(-0{,}5)} = \dfrac{1{,}0c}{1{,}25} = 0{,}8c$.`,
+            },
+            {
+              label: r`$0{,}625c$, multiplicando $0{,}5c$ por $\gamma$`,
+              feedback: r`Velocidades não se transformam multiplicando direto por $\gamma$; use $u' = (u - v)/(1 - uv/c^2)$.`,
+            },
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um evento $A$ ocorre em $(x=0, t=0)$ e um evento $B$ ocorre $3\text{ anos}$ depois a $4\text{ anos-luz}$ de distância. O evento $A$ pode ser a causa do evento $B$?`,
+          options: [
+            {
+              label: r`Sim, porque $B$ ocorreu depois de $A$ ($t_B > t_A$)`,
+              feedback: r`Acontecer depois em um referencial não basta! Se a distância for maior que $c\,\Delta t$, nem a luz consegue viajar de $A$ até $B$ a tempo.`,
+            },
+            {
+              label: r`Não, porque $s^2 = (3)^2 - (4)^2 = -7 < 0$ (tipo espaço)`,
+              correct: true,
+              feedback: r`Perfeito! A distância ($4\text{ anos-luz}$) é maior que o máximo que a luz percorreria em $3\text{ anos}$ ($3\text{ anos-luz}$). O intervalo é tipo espaço ($s^2 < 0$), logo não há conexão causal possível.`,
+            },
+          ],
         },
       ],
     },
@@ -152,28 +395,130 @@ export const f4DopplerRelativistico: Lesson = {
   ],
   sections: [
     {
+      id: "doppler-classico-vs-luz",
+      title: "Por que a luz não precisa de meio (e o que muda no Doppler)",
+      blocks: [
+        {
+          type: "text",
+          text: r`Você já ouviu a sirene de uma ambulância ficar mais aguda quando se aproxima e mais grave quando se afasta: esse é o **Efeito Doppler**. Com ondas sonoras, há duas velocidades diferentes na história — a da fonte e a do ouvinte em relação ao **ar** — porque o som precisa de um meio material para viajar.`,
+        },
+        {
+          type: "compare",
+          title: "Doppler do som vs. Doppler relativístico da luz",
+          left: {
+            label: "Som (Doppler clássico)",
+            tone: "neutral",
+            items: [
+              r`Propaga-se em um meio (ar, água).`,
+              r`Importa separadamente quem se move em relação ao meio (fonte ou observador).`,
+              r`Não há dilatação do tempo envolvida de forma apreciável.`,
+              r`Se o movimento for perpendicular à linha de visada, não há desvio.`,
+            ],
+          },
+          right: {
+            label: "Luz no vácuo (Doppler relativístico)",
+            tone: "good",
+            items: [
+              r`Não existe éter ou meio: só importa a **velocidade relativa** $v$ entre fonte e observador.`,
+              r`A luz sempre viaja a $c$ para ambos (2º postulado).`,
+              r`O relógio da fonte em movimento bate mais devagar (dilatação do tempo $\gamma$).`,
+              r`Mesmo perpendicular à linha de visada existe desvio (**Doppler transversal**).`,
+            ],
+          },
+        },
+      ],
+    },
+    {
       id: "doppler",
       title: "Doppler da luz",
       blocks: [
         {
           type: "formula",
-          title: "Doppler longitudinal",
-          text: r`$$f=f_0\sqrt{\frac{1-\beta}{1+\beta}}\ \text{(afastando)},\qquad \beta=\frac vc,\qquad z=\frac{\Delta\lambda}{\lambda_0}$$ Para a luz só importa a velocidade relativa (não há meio). Para $v\ll c$: $z\approx\beta$.`,
+          title: "Doppler relativístico longitudinal",
+          text: r`$$\text{Afastando:}\quad f = f_0\sqrt{\frac{1 - \beta}{1 + \beta}}, \qquad \lambda = \lambda_0\sqrt{\frac{1 + \beta}{1 - \beta}} \qquad \left(\beta = \frac{v}{c}\right)$$
+$$\text{Aproximando:}\quad f = f_0\sqrt{\frac{1 + \beta}{1 - \beta}}, \qquad \lambda = \lambda_0\sqrt{\frac{1 - \beta}{1 + \beta}}$$
+Aqui, $f_0$ e $\lambda_0$ são a frequência e o comprimento de onda medidos no referencial em repouso da fonte (próprios), e $f, \lambda$ são os medidos pelo observador. O **parâmetro de desvio espectral** (redshift) é definido por:
+$$z = \frac{\lambda - \lambda_0}{\lambda_0} = \frac{\Delta\lambda}{\lambda_0} \implies 1 + z = \frac{\lambda}{\lambda_0}.$$`,
+        },
+        {
+          type: "intuition",
+          title: "Macete para nunca errar os sinais + e - na raiz",
+          text: r`Não decore duas fórmulas! Pense fisicamente: quando a fonte **se afasta**, as cristas da onda se esticam — então o comprimento de onda $\lambda$ **aumenta** ($\sqrt{(1+\beta)/(1-\beta)} > 1$) e a frequência $f$ **diminui** ($\sqrt{(1-\beta)/(1+\beta)} < 1$). Quando **se aproxima**, acontece exatamente o contrário: $\lambda$ diminui (desvio para o azul) e $f$ aumenta.`,
         },
         {
           type: "text",
-          text: r`Fontes se afastando: **desvio para o vermelho**; aproximando: para o azul. Galáxias distantes mostram desvio para o vermelho proporcional à distância: a expansão do universo (lei de Hubble, $v=H_0d$).`,
+          text: r`Em astronomia, quando uma galáxia se afasta, todas as suas linhas espectrais se deslocam para comprimentos de onda maiores: é o **desvio para o vermelho** (*redshift*, $z > 0$). Quando se aproxima, temos **desvio para o azul** (*blueshift*). Observando galáxias distantes, Edwin Hubble descobriu em 1929 que quase todas se afastam com velocidade proporcional à distância — evidência direta da expansão do universo (**Lei de Hubble**):
+$$v = H_0 d$$
+onde $H_0 \approx 70\text{ km/s/Mpc}$ é a constante de Hubble.`,
         },
         {
           type: "formula",
-          title: "Doppler transversal",
-          text: r`$$f=\frac{f_0}{\gamma}$$ Mesmo com movimento perpendicular à linha de visada há desvio: é a dilatação do tempo, sem análogo clássico.`,
+          title: "Aproximação para v ≪ c e Doppler transversal",
+          text: r`$$\text{Para } v \ll c\ (\beta \ll 1):\quad \frac{\Delta f}{f_0} \approx \pm\beta, \qquad z = \frac{\Delta\lambda}{\lambda_0} \approx \beta = \frac{v}{c}$$
+$$\text{Doppler transversal }(\theta = 90^\circ):\quad f = \frac{f_0}{\gamma} = f_0\sqrt{1 - \beta^2}$$`,
+        },
+        {
+          type: "text",
+          text: r`O **Doppler transversal** acontece quando o movimento da fonte é perpendicular à linha que a liga ao observador (ou seja, no instante em que ela nem se aproxima nem se afasta). Na física clássica não haveria nenhum desvio nesse instante; na relatividade, o relógio da fonte atrasa por um fator $\gamma$, então cada período dura $T = \gamma T_0$ e você mede frequência menor ($f = f_0/\gamma$, leve desvio para o vermelho).`,
         },
         {
           type: "example",
-          statement: r`Galáxia se afasta a $0{,}1c$. Onde aparece a linha de $656{,}3$ nm?`,
-          steps: [r`$\lambda=\lambda_0\sqrt{\frac{1+\beta}{1-\beta}}=656{,}3\sqrt{\frac{1{,}1}{0{,}9}}$.`],
-          answer: r`$\approx725{,}6$ nm`,
+          title: "Exemplo guiado 1 — Desvio espectral de uma galáxia rápida",
+          open: true,
+          statement: r`Uma galáxia se afasta da Terra a $v = 0{,}1c$. Onde aparece no espectro observado a linha do hidrogênio que em laboratório tem $\lambda_0 = 656{,}3\text{ nm}$?`,
+          understand: r`Como a galáxia se afasta, $\lambda$ deve ficar **maior** que $\lambda_0$ (desvio para o vermelho). Como $\beta = 0{,}1$ já é $10\%$ da velocidade da luz, vamos usar a fórmula relativística exata para $\lambda$ (e comparar com a aproximação $v \ll c$).`,
+          steps: [
+            r`**Monte a fórmula de afastamento para $\lambda$:** como $\lambda$ cresce ao se afastar, o sinal $+$ fica no numerador:
+$$\lambda = \lambda_0\sqrt{\frac{1 + \beta}{1 - \beta}}.$$`,
+            r`**Substitua $\beta = 0{,}1$ e $\lambda_0 = 656{,}3\text{ nm}$:**
+$$\lambda = 656{,}3\sqrt{\frac{1 + 0{,}1}{1 - 0{,}1}} = 656{,}3\sqrt{\frac{1{,}1}{0{,}9}} = 656{,}3\sqrt{1{,}222\dots}.$$`,
+            r`**Calcule a raiz e finalize:** $\sqrt{1{,}2222} \approx 1{,}1055$, logo
+$$\lambda \approx 656{,}3 \times 1{,}1055 \approx 725{,}6\text{ nm}.$$`,
+          ],
+          answer: r`$\lambda \approx 725{,}6\text{ nm}$ (já na borda do infravermelho próximo; a aproximação linear daria $656{,}3 \times 1{,}1 = 721{,}9\text{ nm}$)`,
+          pitfalls: [
+            r`Usar a fórmula de frequência no lugar da de comprimento de onda e acabar diminuindo $\lambda$ ao se afastar. Sempre confira no final: afastou $\implies \lambda > \lambda_0$ e $f < f_0$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Achando a velocidade a partir do redshift z",
+          open: true,
+          statement: r`Um quasar apresenta uma linha espectral com desvio para o vermelho $z = 2{,}0$. Qual é sua velocidade de afastamento segundo a fórmula da relatividade especial?`,
+          understand: r`Aqui $z = 2{,}0$ é grande (muito maior que $1$), então a aproximação $z \approx \beta$ daria o absurdo $\beta = 2$ ($v = 2c$!). Precisamos obrigatoriamente usar a relação exata $1 + z = \lambda/\lambda_0 = \sqrt{(1+\beta)/(1-\beta)}$.`,
+          steps: [
+            r`**Relacione $z$ com $\beta$:** usando $1 + z = \dfrac{\lambda}{\lambda_0}$ na fórmula de afastamento:
+$$1 + z = \sqrt{\frac{1 + \beta}{1 - \beta}}.$$`,
+            r`**Substitua $z = 2{,}0$ e eleve os dois lados ao quadrado:**
+$$1 + 2{,}0 = 3 = \sqrt{\frac{1 + \beta}{1 - \beta}} \implies 9 = \frac{1 + \beta}{1 - \beta}.$$`,
+            r`**Isole $\beta$:** multiplicando por $(1 - \beta)$:
+$$9(1 - \beta) = 1 + \beta \implies 9 - 9\beta = 1 + \beta \implies 8 = 10\beta \implies \beta = 0{,}8.$$`,
+          ],
+          answer: r`$v = 0{,}8c$ (em cosmologia, grandes $z$ são interpretados como estiramento do próprio espaço pela expansão)`,
+          takeaway: r`Se $z \ge 0{,}1$, abandone a aproximação $z \approx v/c$ e use $1+z = \sqrt{(1+\beta)/(1-\beta)}$.`,
+        },
+        {
+          type: "warning",
+          text: r`Em problemas de **radar** (onda vai até um carro ou nave e volta refletida), o deslocamento Doppler acontece **duas vezes** (na ida e na volta). Para $v \ll c$, o desvio total de frequência dobra: $\Delta f \approx 2f_0\beta$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma fonte luminosa se aproxima da Terra a $0{,}6c$ emitindo luz de frequência própria $f_0$. Qual frequência $f$ o observador na Terra mede?`,
+          options: [
+            {
+              label: r`$0{,}5 f_0$`,
+              feedback: r`$0{,}5 f_0$ seria se a fonte estivesse se **afastando**! Ao se aproximar, a frequência observada aumenta.`,
+            },
+            {
+              label: r`$2 f_0$`,
+              correct: true,
+              feedback: r`Exato! Aproximando a $\beta = 0{,}6$: $f = f_0\sqrt{\dfrac{1+0{,}6}{1-0{,}6}} = f_0\sqrt{\dfrac{1{,}6}{0{,}4}} = f_0\sqrt{4} = 2f_0$.`,
+            },
+            {
+              label: r`$1{,}6 f_0$`,
+              feedback: r`Você usou a aproximação linear $1 + \beta$, que só vale para $\beta \ll 1$. Para $0{,}6c$, precisa da raiz relativística completa.`,
+            },
+          ],
         },
       ],
     },
@@ -222,28 +567,115 @@ export const f4MomentoEnergiaRel: Lesson = {
   ],
   sections: [
     {
+      id: "por-que-energia-relativistica",
+      title: "Por que nada com massa chega à velocidade da luz",
+      blocks: [
+        {
+          type: "text",
+          text: r`Na mecânica newtoniana, se você aplicar uma força constante por tempo suficiente, a velocidade $v$ cresce sem parar e poderia até ultrapassar $c$. Na relatividade, isso é impossível: à medida que uma partícula de massa $m > 0$ se aproxima de $c$, fica cada vez mais difícil acelerá-la porque o fator $\gamma = 1/\sqrt{1-v^2/c^2}$ dispara para o infinito. Toda a energia que você fornece passa a aumentar $\gamma$ quase sem aumentar $v$.`,
+        },
+        {
+          type: "intuition",
+          title: "De onde vem E = mc²?",
+          text: r`A energia total de uma partícula livre tem duas partes: uma ligada ao movimento (energia cinética $K$) e outra que **não zera mesmo quando ela está parada** ($v = 0 \implies \gamma = 1$). Essa energia guardada na própria existência da massa é a **energia de repouso** $E_0 = mc^2$.`,
+        },
+      ],
+    },
+    {
       id: "energia",
       title: "Energia e momento",
       blocks: [
         {
           type: "formula",
-          title: "Momento e energia",
-          text: r`$$\vec p=\gamma m\vec v,\qquad E=\gamma mc^2,\qquad K=(\gamma-1)mc^2,\qquad E_0=mc^2$$`,
+          title: "Momento, energia total e energia cinética relativísticos",
+          text: r`$$\vec p = \gamma m\vec v, \qquad E_0 = mc^2, \qquad E = \gamma mc^2 = E_0 + K, \qquad K = (\gamma - 1)mc^2$$
+Note que **não** usamos "massa relativística" variável: $m$ é sempre a **massa de repouso** invariante da partícula. Quando $v \ll c$, expandindo $\gamma \approx 1 + \frac{v^2}{2c^2}$, recuperamos a fórmula clássica $K \approx \frac{1}{2}mv^2$ e $\vec p \approx m\vec v$.`,
         },
         {
           type: "formula",
-          title: "Relação energia-momento",
-          text: r`$$E^2=(pc)^2+(mc^2)^2$$ Para partículas sem massa (fótons): $E=pc$. Unidades úteis: elétron $mc^2=0{,}511$ MeV; próton $938$ MeV.`,
+          title: "Relação energia-momento e unidades de física de partículas",
+          text: r`$$E^2 = (pc)^2 + (mc^2)^2$$
+- **Para partículas sem massa ($m = 0$, como fótons):** a fórmula se reduz a $E = pc$.
+- **Relação útil com a velocidade:** dividindo $pc = \gamma mvc$ por $E = \gamma mc^2$, obtemos $\dfrac{pc}{E} = \dfrac{v}{c} = \beta$.
+- **Unidades práticas (em MeV):** elétron $m_e c^2 = 0{,}511\text{ MeV}$; próton $m_p c^2 \approx 938\text{ MeV}$; unidade de massa atômica $1\text{ u}\cdot c^2 = 931{,}5\text{ MeV}$.`,
+        },
+        {
+          type: "intuition",
+          title: "O triângulo pitagórico da relatividade",
+          text: r`Olhe para $E^2 = (pc)^2 + (mc^2)^2$: é exatamente o Teorema de Pitágoras! A hipotenusa é a energia total $E$, e os dois catetos são $pc$ (parcela do movimento) e $mc^2$ (parcela da massa). Se a partícula está parada ($p = 0$), sobra $E = mc^2$. Se não tem massa ($m = 0$), sobra $E = pc$.`,
         },
         {
           type: "text",
-          text: r`Massa é uma forma de energia. Numa reação, a diferença de massa entre reagentes e produtos vira energia: $Q=\Delta m\,c^2$ ($1$ u $=931{,}5$ MeV).`,
+          text: r`Como massa é uma forma concentrada de energia, em reações nucleares e de partículas a **massa total não se conserva separadamente** — o que se conserva é a energia total (incluindo $mc^2$). A energia liberada ou absorvida ($Q$) numa reação vem da variação de massa $\Delta m = m_{\text{inicial}} - m_{\text{final}}$:
+$$Q = \Delta m\,c^2.$$
+Se os produtos têm menos massa que os reagentes ($\Delta m > 0$), a reação libera energia ($Q > 0$, exotérmica), que aparece como energia cinética dos produtos ou radiação.`,
+        },
+        {
+          type: "recipe",
+          title: "Qual fórmula escolher na hora do exercício?",
+          steps: [
+            r`**Deu $K$ e pediu $\gamma$ ou $v$?** Use $K = (\gamma - 1)mc^2 \implies \gamma = 1 + \dfrac{K}{mc^2}$, e depois $\beta = \sqrt{1 - 1/\gamma^2}$.`,
+            r`**Deu $E$ e $p$ (sem dar $v$)?** Vá direto ao triângulo $E^2 = (pc)^2 + (mc^2)^2$ — ele evita calcular $\gamma$ e funciona até para $m = 0$!`,
+            r`**Deu um potencial acelerador $V$ (ex.: $1\text{ MV}$)?** Lembre que a energia cinética ganha por uma carga $e$ é $K = eV$ (em $1\text{ MV}$, um elétron ganha $K = 1\text{ MeV}$).`,
+          ],
         },
         {
           type: "example",
-          statement: r`Elétron com energia cinética de $1$ MeV. Calcule $\gamma$ e a velocidade.`,
-          steps: [r`$\gamma=1+\frac{K}{mc^2}=1+\frac{1}{0{,}511}=2{,}96$.`, r`$\beta=\sqrt{1-\frac1{\gamma^2}}=\sqrt{1-0{,}114}$.`],
-          answer: r`$\gamma\approx2{,}96$ e $v\approx0{,}94c$`,
+          title: "Exemplo guiado 1 — Velocidade de um elétron de 1 MeV",
+          open: true,
+          statement: r`Um elétron é acelerado até adquirir energia cinética $K = 1{,}00\text{ MeV}$. Calcule seu fator de Lorentz $\gamma$ e sua velocidade $v$.`,
+          understand: r`Trabalhar tudo em $\text{MeV}$ evita converter para Joules e quilogramas. Sabemos a energia de repouso do elétron ($m_e c^2 = 0{,}511\text{ MeV}$) e $K = 1{,}00\text{ MeV}$, então achamos $\gamma$ diretamente por $K = (\gamma - 1)m_e c^2$.`,
+          steps: [
+            r`**Encontre $\gamma$ a partir de $K$:**
+$$\gamma = 1 + \frac{K}{m_e c^2} = 1 + \frac{1{,}00\text{ MeV}}{0{,}511\text{ MeV}} \approx 1 + 1{,}957 = 2{,}96.$$`,
+            r`**Inverta a fórmula de $\gamma$ para achar $\beta = v/c$:** como $\gamma = \dfrac{1}{\sqrt{1 - \beta^2}}$, elevando ao quadrado e isolando $\beta^2$:
+$$1 - \beta^2 = \frac{1}{\gamma^2} \implies \beta = \sqrt{1 - \frac{1}{\gamma^2}}.$$`,
+            r`**Substitua $\gamma \approx 2{,}96$:**
+$$\beta = \sqrt{1 - \frac{1}{(2{,}96)^2}} \approx \sqrt{1 - 0{,}114} = \sqrt{0{,}886} \approx 0{,}941.$$`,
+          ],
+          answer: r`$\gamma \approx 2{,}96$ e $v \approx 0{,}94c$`,
+          pitfalls: [
+            r`Usar a fórmula clássica $K = \frac{1}{2}mv^2$: com $1\text{ MeV}$, a conta clássica daria $v \approx 1{,}98c$, violando a relatividade! Sempre que $K$ for comparável ou maior que $mc^2$, a partícula é altamente relativística.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Achando a massa com a relação energia-momento",
+          open: true,
+          statement: r`Um detector mede uma partícula com energia total $E = 5{,}0\text{ GeV}$ e momento $p = 4{,}0\text{ GeV}/c$. Qual é a energia de repouso (ou massa em $\text{GeV}/c^2$) e a velocidade dessa partícula?`,
+          understand: r`Temos $E$ e $p$ (em unidades naturais de $\text{GeV}$ e $\text{GeV}/c$). A relação $E^2 = (pc)^2 + (mc^2)^2$ dá $mc^2$ num passo só, e $\beta = pc/E$ dá a velocidade sem nem precisar achar $\gamma$ antes.`,
+          steps: [
+            r`**Isole $(mc^2)^2$ na relação energia-momento:**
+$$(mc^2)^2 = E^2 - (pc)^2 = (5{,}0\text{ GeV})^2 - (4{,}0\text{ GeV})^2 = 25 - 16 = 9{,}0\text{ GeV}^2.$$`,
+            r`**Tire a raiz:** $mc^2 = 3{,}0\text{ GeV}$, logo a massa é $m = 3{,}0\text{ GeV}/c^2$.`,
+            r`**Ache a velocidade usando $\beta = \dfrac{pc}{E}$:**
+$$\beta = \frac{4{,}0\text{ GeV}}{5{,}0\text{ GeV}} = 0{,}80 \implies v = 0{,}80c.$$`,
+          ],
+          answer: r`$m = 3{,}0\text{ GeV}/c^2$ e $v = 0{,}80c$`,
+          takeaway: r`Repare no triângulo $3\text{-}4\text{-}5$: $mc^2 = 3$, $pc = 4$ e $E = 5$ $\text{GeV}$. E $\gamma = E/(mc^2) = 5/3$, que bate certinho com $v = 0{,}80c$!`,
+        },
+        {
+          type: "warning",
+          text: r`Em colisões e decaimentos, **energia total e momento linear conservam-se juntos** — mas a **energia cinética** não se conserva quando há criação/destruição de massa, e **um único fóton no vácuo** nunca pode virar um par elétron-pósitron sozinho (não é possível conservar $E$ e $\vec p$ ao mesmo tempo sem um núcleo próximo para absorver parte do momento).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um próton ($m_p c^2 = 938\text{ MeV}$) é acelerado até atingir energia cinética igual à sua própria energia de repouso ($K = m_p c^2$). Qual é sua energia total $E$ e seu fator $\gamma$?`,
+          options: [
+            {
+              label: r`$E = 938\text{ MeV}$ e $\gamma = 1$`,
+              feedback: r`$\gamma = 1$ significa partícula em repouso ($K = 0$). Como $K = 938\text{ MeV}$, a energia total precisa somar repouso + cinética.`,
+            },
+            {
+              label: r`$E = 1876\text{ MeV}$ e $\gamma = 2$`,
+              correct: true,
+              feedback: r`Correto! $E = E_0 + K = 938 + 938 = 1876\text{ MeV}$, e como $E = \gamma mc^2$, temos $\gamma = 2$ (o que dá $v = \frac{\sqrt{3}}{2}c \approx 0{,}866c$).`,
+            },
+            {
+              label: r`$E = 1876\text{ MeV}$ e $\gamma = \sqrt{2}$`,
+              feedback: r`A energia total $E = 1876\text{ MeV}$ está certa, mas $\gamma = E/E_0 = 1876/938 = 2$, não $\sqrt{2}$.`,
+            },
+          ],
         },
       ],
     },
@@ -292,32 +724,135 @@ export const f4Fotons: Lesson = {
   ],
   sections: [
     {
+      id: "crise-ondulatoria",
+      title: "Quando a luz se comporta como pacotes de energia",
+      blocks: [
+        {
+          type: "text",
+          text: r`Durante o século XIX, a interferência e a difração pareciam ter encerrado a discussão: a luz era uma onda eletromagnética clássica. Numa onda clássica, a energia está espalhada de forma contínua pela frente de onda e depende da **intensidade** (amplitude ao quadrado), não da cor.`,
+        },
+        {
+          type: "text",
+          text: r`Mas, quando físicos iluminaram placas metálicas no vácuo para arrancar elétrons (**efeito fotoelétrico**), o resultado contrariou tudo isso: uma luz vermelha fortíssima não arrancava um único elétron de certos metais, enquanto uma luz ultravioleta fraquíssima arrancava elétrons **instantaneamente**. Em 1905, Einstein propôs que a própria luz viaja e é absorvida em pacotes indivisíveis de energia — os **fótons**.`,
+        },
+        {
+          type: "compare",
+          title: "Onda clássica vs. Modelo de fótons (efeito fotoelétrico)",
+          left: {
+            label: "Previsão da onda clássica (falhou)",
+            tone: "bad",
+            items: [
+              r`Qualquer frequência deveria arrancar elétrons, bastando aumentar a intensidade.`,
+              r`Luz mais intensa deveria gerar elétrons com maior energia cinética.`,
+              r`Para luz fraca, haveria um atraso de vários segundos até o átomo acumular energia.`,
+            ],
+          },
+          right: {
+            label: "O que acontece na prática (fótons)",
+            tone: "good",
+            items: [
+              r`Existe uma **frequência de corte $f_{\text{corte}}$**: abaixo dela, não sai nenhum elétron.`,
+              r`A energia cinética máxima dos elétrons depende só da **frequência $f$**; a intensidade muda apenas a **quantidade** de elétrons por segundo.`,
+              r`A emissão é **imediata**, pois um único fóton entrega toda a sua energia de uma vez só.`,
+            ],
+          },
+        },
+      ],
+    },
+    {
       id: "fotons",
       title: "Fótons e efeito fotoelétrico",
       blocks: [
         {
           type: "formula",
           title: "Energia e momento do fóton",
-          text: r`$$E=hf=\frac{hc}{\lambda},\qquad p=\frac h\lambda,\qquad h=6{,}63\times10^{-34}\ \text{J·s},\quad hc\approx1240\ \text{eV·nm}$$`,
+          text: r`$$E = hf = \frac{hc}{\lambda}, \qquad p = \frac{E}{c} = \frac{h}{\lambda}$$
+Constantes essenciais:
+- $h = 6{,}63 \times 10^{-34}\text{ J}\cdot\text{s} = 4{,}14 \times 10^{-15}\text{ eV}\cdot\text{s}$
+- **Atalho de ouro em óptica/quântica:** $hc \approx 1240\text{ eV}\cdot\text{nm}$ (use $\lambda$ em $\text{nm}$ e saia direto com $E$ em $\text{eV}$!).`,
+        },
+        {
+          type: "intuition",
+          title: "Pense na intensidade como chuva de moedas",
+          text: r`A frequência $f$ define o **valor de cada moeda** ($E = hf$), e a intensidade da luz (potência por área) define **quantas moedas caem por segundo** ($N/\Delta t = P/E$). Se o pedágio para tirar um elétron do metal custa $\phi$, um milhão de moedas de $1$ real não paga uma entrada que só aceita uma nota de $5$ reais de cada vez!`,
         },
         {
           type: "formula",
-          title: "Efeito fotoelétrico",
-          text: r`$$K_{max}=hf-\phi,\qquad eV_0=K_{max},\qquad f_{corte}=\frac{\phi}{h}$$ $\phi$ é a função trabalho do metal.`,
+          title: "Equação de Einstein do efeito fotoelétrico",
+          text: r`$$K_{\max} = hf - \phi = \frac{hc}{\lambda} - \phi, \qquad eV_0 = K_{\max}, \qquad f_{\text{corte}} = \frac{\phi}{h} \quad\left(\lambda_{\text{corte}} = \frac{hc}{\phi}\right)$$
+Onde:
+- $\phi$ é a **função trabalho** do metal: a energia mínima necessária para libertar um elétron da superfície.
+- $K_{\max}$ é a **energia cinética máxima** dos elétrons ejetados (alguns saem com menos por perderem energia em colisões internas).
+- $V_0$ é o **potencial de corte** (tensão reversa necessária para frear até o elétron mais energético; numericamente, se $K_{\max} = 0{,}8\text{ eV}$, então $V_0 = 0{,}8\text{ V}$).`,
         },
         {
-          type: "list",
-          items: [
-            r`Abaixo da frequência de corte não sai elétron, por mais intensa que seja a luz.`,
-            r`A energia dos elétrons depende da frequência, não da intensidade; a intensidade muda só o **número** de elétrons.`,
-            r`Os elétrons saem sem atraso. Tudo isso contradiz a teoria ondulatória clássica e mostra que a luz chega em pacotes (fótons).`,
+          type: "recipe",
+          title: "Roteiro rápido para questões de efeito fotoelétrico",
+          steps: [
+            r`**Converta tudo para $\text{eV}$ e $\text{nm}$** (ou tudo para Joules e metros — nunca misture!). Se tiver $\lambda$ em $\text{nm}$, faça $E = 1240/\lambda$ para obter a energia do fóton em $\text{eV}$.`,
+            r`**Compare $E_{\text{fóton}}$ com $\phi$:** se $E_{\text{fóton}} < \phi$ (ou $f < f_{\text{corte}}$, ou $\lambda > \lambda_{\text{corte}}$), **não há efeito fotoelétrico** ($K_{\max} = 0$).`,
+            r`**Se $E_{\text{fóton}} > \phi$:** calcule $K_{\max} = E_{\text{fóton}} - \phi$. Em $\text{eV}$, o potencial de corte $V_0$ em Volts tem o mesmo valor numérico de $K_{\max}$ em $\text{eV}$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Luz de $400$ nm num metal com $\phi=2{,}3$ eV. Energia cinética máxima e potencial de corte?`,
-          steps: [r`$E=\frac{1240}{400}=3{,}1$ eV.`, r`$K=3{,}1-2{,}3$.`],
-          answer: r`$K_{max}=0{,}8$ eV e $V_0=0{,}8$ V`,
+          title: "Exemplo guiado 1 — Energia cinética máxima e potencial de corte",
+          open: true,
+          statement: r`Luz violeta de comprimento de onda $\lambda = 400\text{ nm}$ incide sobre um metal cuja função trabalho é $\phi = 2{,}3\text{ eV}$. Calcule a energia cinética máxima dos fotoelétrons e o potencial de corte $V_0$.`,
+          understand: r`Como $\lambda$ está em nanômetros e $\phi$ em elétron-volts, o atalho $hc \approx 1240\text{ eV}\cdot\text{nm}$ evita várias potências de $10$. Depois aplicamos a conservação de energia de Einstein: o fóton paga $\phi$ e o troco vira $K_{\max}$.`,
+          steps: [
+            r`**Calcule a energia de cada fóton em $\text{eV}$:**
+$$E = \frac{hc}{\lambda} \approx \frac{1240\text{ eV}\cdot\text{nm}}{400\text{ nm}} = 3{,}1\text{ eV}.$$`,
+            r`**Verifique se arranca elétrons:** como $3{,}1\text{ eV} > \phi = 2{,}3\text{ eV}$, há emissão fotoelétrica.`,
+            r`**Calcule o troco energético ($K_{\max}$):**
+$$K_{\max} = E - \phi = 3{,}1\text{ eV} - 2{,}3\text{ eV} = 0{,}8\text{ eV}.$$`,
+            r`**Encontre o potencial de corte $V_0$:** usando $eV_0 = K_{\max}$, dividimos por $e$:
+$$V_0 = \frac{0{,}8\text{ eV}}{e} = 0{,}8\text{ V}.$$`,
+          ],
+          answer: r`$K_{\max} = 0{,}8\text{ eV}$ (ou $1{,}28 \times 10^{-19}\text{ J}$) e $V_0 = 0{,}8\text{ V}$`,
+          pitfalls: [
+            r`Achar que se dobrarmos a intensidade dessa luz de $400\text{ nm}$, $V_0$ vai dobrar para $1{,}6\text{ V}$. Dobrar a intensidade **dobra o número de fótons e a fotocorrente**, mas $K_{\max}$ e $V_0$ continuam idênticos!`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Gráfico de V₀ contra f e contagem de fótons",
+          open: true,
+          statement: r`Num experimento fotoelétrico, uma luz de $f_1 = 8{,}0 \times 10^{14}\text{ Hz}$ produz potencial de corte $V_1 = 1{,}2\text{ V}$, e outra de $f_2 = 10{,}0 \times 10^{14}\text{ Hz}$ produz $V_2 = 2{,}0\text{ V}$. Determine o valor experimental de $h$ (em $\text{J}\cdot\text{s}$) e a função trabalho $\phi$ do metal.`,
+          understand: r`Reescrevendo $eV_0 = hf - \phi$ como $V_0 = \left(\dfrac{h}{e}\right)f - \dfrac{\phi}{e}$, vemos que $V_0(f)$ é uma **reta** cuja inclinação vale $h/e$ (igual para qualquer metal!) e cujo intercepto vertical vale $-\phi/e$.`,
+          steps: [
+            r`**Calcule a inclinação $h/e$ usando os dois pontos:**
+$$\frac{h}{e} = \frac{V_2 - V_1}{f_2 - f_1} = \frac{2{,}0 - 1{,}2}{(10{,}0 - 8{,}0) \times 10^{14}} = \frac{0{,}8}{2{,}0 \times 10^{14}} = 4{,}0 \times 10^{-15}\text{ V}\cdot\text{s}.$$`,
+            r`**Multiplique por $e = 1{,}6 \times 10^{-19}\text{ C}$ para achar $h$:**
+$$h = (4{,}0 \times 10^{-15})(1{,}6 \times 10^{-19}) = 6{,}4 \times 10^{-34}\text{ J}\cdot\text{s}.$$`,
+            r`**Ache $\phi$ substituindo no primeiro ponto** (em $\text{eV}$, onde $hf_1 = \frac{h}{e}f_1\text{ eV}$):
+$$E_1 = (4{,}0 \times 10^{-15}\text{ eV}\cdot\text{s})(8{,}0 \times 10^{14}\text{ s}^{-1}) = 3{,}2\text{ eV} \implies \phi = E_1 - eV_1 = 3{,}2 - 1{,}2 = 2{,}0\text{ eV}.$$`,
+          ],
+          answer: r`$h \approx 6{,}4 \times 10^{-34}\text{ J}\cdot\text{s}$ e $\phi = 2{,}0\text{ eV}$`,
+          takeaway: r`No gráfico $V_0 \times f$, trocar o metal desloca a reta paralelamente (muda $\phi$), mas a **inclinação $h/e$ nunca muda**!`,
+        },
+        {
+          type: "warning",
+          text: r`Atenção com o sentido de $\lambda_{\text{corte}}$: frequência **mínima** corresponde a comprimento de onda **máximo** ($\lambda = c/f$). Portanto, só há efeito fotoelétrico para $\lambda \le \lambda_{\text{corte}}$ (comprimentos de onda mais curtos têm fótons mais energéticos).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma lâmpada monocromática azul está arrancando elétrons de uma placa de sódio. Se você afastar a lâmpada para reduzir a intensidade pela metade (mantendo a mesma cor), o que acontece?`,
+          options: [
+            {
+              label: r`Os elétrons saem com metade da energia cinética máxima`,
+              feedback: r`A energia cinética máxima depende apenas da frequência ($K_{\max} = hf - \phi$), e a cor (frequência) não mudou.`,
+            },
+            {
+              label: r`Saem metade dos elétrons por segundo, mas com a mesma energia cinética máxima`,
+              correct: true,
+              feedback: r`Exato! Menos intensidade significa menos fótons chegando por segundo (menor corrente), mas cada fóton azul continua tendo a mesma energia $hf$, logo $K_{\max}$ não muda.`,
+            },
+            {
+              label: r`Para de sair elétron porque a energia total da luz caiu abaixo de $\phi$`,
+              feedback: r`O que precisa vencer $\phi$ é a energia de *cada fóton individual*, não a potência total do feixe.`,
+            },
+          ],
         },
       ],
     },
@@ -370,13 +905,61 @@ export const f4CorpoNegroCompton: Lesson = {
       title: "Corpo negro",
       blocks: [
         {
+          type: "text",
+          text: r`Todo objeto com temperatura acima do zero absoluto emite radiação eletromagnética térmica. Quando você aquece um pedaço de ferro, ele primeiro brilha vermelho, depois laranja, depois branco-azulado: conforme a temperatura $T$ sobe, a potência total emitida dispara e o pico de cor muda para comprimentos de onda menores.`,
+        },
+        {
+          type: "intuition",
+          title: "O que é um corpo negro — e qual foi a catástrofe?",
+          text: r`Um **corpo negro** é um absorvedor ideal (absorve toda a luz que incide nele) cujo espectro emitido depende **apenas da temperatura $T$** (como uma cavidade aquecida com um furinho). No fim do século XIX, a física clássica (lei de Rayleigh-Jeans) previu que um corpo a qualquer temperatura emitiria energia **infinita** no ultravioleta — a famosa **catástrofe do ultravioleta**.`,
+        },
+        {
           type: "formula",
-          title: "Leis da radiação térmica",
-          text: r`$$\lambda_{max}T=2{,}898\times10^{-3}\ \text{m·K},\qquad I=\sigma T^4$$ O pico do espectro desloca para comprimentos menores ao esquentar (vermelho → branco → azulado).`,
+          title: "Leis da radiação térmica (Wien e Stefan-Boltzmann)",
+          text: r`$$\lambda_{\max} T = 2{,}898 \times 10^{-3}\text{ m}\cdot\text{K}, \qquad I = \sigma T^4, \qquad P = e\,A\,\sigma T^4$$
+Onde:
+- $\lambda_{\max}$ é o comprimento de onda do **pico** do espectro e $T$ é a temperatura **absoluta em Kelvin** ($\text{K} = {}^\circ\text{C} + 273{,}15$).
+- $I$ é a intensidade irradiada (potência por unidade de área, em $\text{W/m}^2$) e $\sigma = 5{,}67 \times 10^{-8}\text{ W}/(\text{m}^2\cdot\text{K}^4)$ é a constante de Stefan-Boltzmann.
+- Para um corpo real de área $A$ e emissividade $e$ ($0 < e \le 1$; no corpo negro $e=1$), a potência total é $P = eA\sigma T^4$.`,
         },
         {
           type: "text",
-          text: r`A física clássica previa intensidade infinita no ultravioleta (catástrofe do ultravioleta). **Planck** resolveu supondo que os osciladores só trocam energia em múltiplos de $hf$: nasceu a física quântica.`,
+          text: r`Em 1900, **Max Planck** resolveu a catástrofe do ultravioleta propondo uma regra radical: os osciladores nas paredes da cavidade não podem ter qualquer energia contínua, mas apenas trocar energia em pacotes discretos proporcionais à frequência:
+$$E_n = n\,hf \qquad (n = 0, 1, 2, \dots)$$
+Com isso, modos de frequência altíssima (ultravioleta) exigem pacotes $hf$ enormes comparados à energia térmica $k_B T$, então quase nunca são excitados — a curva cai para zero no UV e nasce a física quântica.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Temperatura e cor do Sol pela Lei de Wien",
+          open: true,
+          statement: r`A superfície do Sol irradia aproximadamente como um corpo negro à temperatura $T = 5800\text{ K}$. Qual é o comprimento de onda de pico $\lambda_{\max}$ do espectro solar? E se uma estrela tiver o dobro dessa temperatura, quantas vezes mais energia por $\text{m}^2$ ela irradia?`,
+          understand: r`A Lei de Wien liga a temperatura $T$ diretamente ao pico $\lambda_{\max}$, enquanto a Lei de Stefan-Boltzmann ($I \propto T^4$) dá como a intensidade muda ao variar $T$.`,
+          steps: [
+            r`**Aplique a Lei de Wien para achar $\lambda_{\max}$:**
+$$\lambda_{\max} = \frac{2{,}898 \times 10^{-3}\text{ m}\cdot\text{K}}{5800\text{ K}} \approx 4{,}997 \times 10^{-7}\text{ m} \approx 500\text{ nm}.$$
+(Isso fica bem no meio do espectro visível, entre o azul e o verde!)`,
+            r`**Compare as intensidades usando Stefan-Boltzmann:** se $T' = 2T$, então
+$$\frac{I'}{I} = \left(\frac{T'}{T}\right)^4 = 2^4 = 16.$$`,
+          ],
+          answer: r`$\lambda_{\max} \approx 500\text{ nm}$ e a estrela com o dobro da temperatura irradia $16$ vezes mais potência por área`,
+          pitfalls: [
+            r`Usar temperatura em graus Celsius (${"$"}{}^\circ\text{C}$) em Wien ou Stefan-Boltzmann: **sempre converta para Kelvin** antes de multiplicar ou elevar à 4ª potência!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um filamento de lâmpada está a $3000\text{ K}$. Onde cai o pico do seu espectro de emissão e o que acontece se baixarmos a temperatura pela metade ($1500\text{ K}$)?`,
+          options: [
+            {
+              label: r`O pico está em $\approx 966\text{ nm}$ (infravermelho); ao cair para $1500\text{ K}$, $\lambda_{\max}$ dobra e a potência cai $16$ vezes`,
+              correct: true,
+              feedback: r`Perfeito! $\lambda_{\max} = 2{,}898\times 10^{-3}/3000 \approx 966\text{ nm}$ (no infravermelho — por isso lâmpadas incandescentes esquentam mais do que iluminam!). Como $\lambda_{\max} \propto 1/T$ e $I \propto T^4$, dividir $T$ por $2$ dobra $\lambda_{\max}$ e divide $I$ por $2^4 = 16$.`,
+            },
+            {
+              label: r`O pico está em $\approx 966\text{ nm}$; ao cair para $1500\text{ K}$, $\lambda_{\max}$ cai pela metade e a potência cai $4$ vezes`,
+              feedback: r`Inverteu Wien e subestimou Stefan-Boltzmann! Objeto mais frio emite pico de comprimento de onda **maior** ($\lambda_{\max}T = \text{const}$), e a intensidade varia com $T^4$, não $T^2$.`,
+            },
+          ],
         },
       ],
     },
@@ -385,15 +968,89 @@ export const f4CorpoNegroCompton: Lesson = {
       title: "Espalhamento Compton",
       blocks: [
         {
+          type: "text",
+          text: r`O efeito fotoelétrico mostrou que o fóton carrega energia $E = hf$. Mas será que ele também carrega **momento linear** $p = h/\lambda$, como uma bola de bilhar de verdade? Em 1923, Arthur Compton disparou raios X sobre grafite (elétrons fracamente ligados) e descobriu que os raios X espalhados saíam com **comprimento de onda maior** ($\lambda' > \lambda$) dependendo apenas do ângulo de espalhamento $\phi$.`,
+        },
+        {
+          type: "intuition",
+          title: "Colisão elástica fóton-elétron",
+          text: r`Na teoria clássica, a onda balança o elétron na mesma frequência e reemite luz com **o mesmo $\lambda$**. Na visão quântica, o fóton bate no elétron quase parado e entrega parte da sua energia e momento ao elétron. Com menos energia ($E' < E$), o fóton espalhado precisa ter frequência menor e **comprimento de onda maior** ($\lambda' > \lambda$).`,
+        },
+        {
           type: "formula",
-          title: "Desvio Compton",
-          text: r`$$\lambda'-\lambda=\frac{h}{mc}(1-\cos\phi),\qquad \frac{h}{m_ec}=2{,}43\ \text{pm}$$ Raios X espalhados por elétrons perdem energia como numa colisão de partículas: prova que o fóton tem momento.`,
+          title: "Fórmula do desvio Compton",
+          text: r`$$\Delta\lambda = \lambda' - \lambda = \frac{h}{m_e c}(1 - \cos\phi), \qquad \lambda_C = \frac{h}{m_e c} \approx 2{,}43\text{ pm} = 2{,}43 \times 10^{-12}\text{ m}$$
+Onde:
+- $\lambda$ é o comprimento de onda incidente e $\lambda'$ é o espalhado;
+- $\phi$ é o **ângulo de espalhamento do fóton** em relação à direção original ($\phi = 0^\circ$ segue reto; $\phi = 180^\circ$ bate e volta, dando o **desvio máximo** $\Delta\lambda_{\max} = 2\lambda_C \approx 4{,}86\text{ pm}$);
+- $\lambda_C = h/(m_e c)$ é o **comprimento de onda Compton** do elétron (se espalhar em um próton, $m_p \approx 1836 m_e$, então $\Delta\lambda$ fica $1836$ vezes menor).`,
+        },
+        {
+          type: "compare",
+          title: "Efeito Fotoelétrico vs. Espalhamento Compton",
+          left: {
+            label: "Efeito Fotoelétrico",
+            tone: "neutral",
+            items: [
+              r`O fóton é **totalmente absorvido** por um elétron ligado ao metal.`,
+              r`Típico da luz visível / UV (alguns $\text{eV}$).`,
+              r`Prova que a energia da luz é quantizada ($E = hf$).`,
+            ],
+          },
+          right: {
+            label: "Espalhamento Compton",
+            tone: "good",
+            items: [
+              r`O fóton **sobrevive e muda de direção** após colidir com um elétron livre.`,
+              r`Típico de raios X / raios gama (keV a MeV).`,
+              r`Prova que o fóton também possui **momento linear** ($p = h/\lambda$).`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Raios X de $0{,}1$ nm espalhados a $90°$. Novo comprimento de onda?`,
-          steps: [r`$\Delta\lambda=2{,}43(1-0)$ pm.`],
-          answer: r`$0{,}10243$ nm`,
+          title: "Exemplo guiado 2 — Desvio Compton e energia transferida ao elétron",
+          open: true,
+          statement: r`Raios X com comprimento de onda $\lambda = 0{,}100\text{ nm}$ são espalhados por elétrons a um ângulo $\phi = 90^\circ$. Qual é o novo comprimento de onda $\lambda'$ e quanta energia cinética o elétron ganha nessa colisão?`,
+          understand: r`Primeiro achamos $\Delta\lambda$ usando $\lambda_C = 2{,}43\text{ pm} = 0{,}00243\text{ nm}$. Depois, pela conservação de energia, a energia cinética ganha pelo elétron é simplesmente a energia que o fóton perdeu: $K_e = E - E' = hc/\lambda - hc/\lambda'$.`,
+          steps: [
+            r`**Calcule o desvio $\Delta\lambda$ para $\phi = 90^\circ$:** como $\cos 90^\circ = 0$, temos
+$$\Delta\lambda = 2{,}43\text{ pm}\,(1 - 0) = 2{,}43\text{ pm} = 0{,}00243\text{ nm}.$$`,
+            r`**Some ao comprimento de onda inicial:**
+$$\lambda' = \lambda + \Delta\lambda = 0{,}100\text{ nm} + 0{,}00243\text{ nm} = 0{,}10243\text{ nm}.$$`,
+            r`**Calcule as energias do fóton antes e depois (em $\text{eV}$):** usando $hc \approx 1240\text{ eV}\cdot\text{nm}$:
+$$E = \frac{1240}{0{,}100} = 12\,400\text{ eV}, \qquad E' = \frac{1240}{0{,}10243} \approx 12\,106\text{ eV}.$$`,
+            r`**Encontre a energia cinética do elétron por conservação de energia:**
+$$K_e = E - E' = 12\,400 - 12\,106 = 294\text{ eV}.$$`,
+          ],
+          answer: r`$\lambda' = 0{,}10243\text{ nm}$ e $K_e \approx 294\text{ eV}$`,
+          pitfalls: [
+            r`Misturar $\text{nm}$ com $\text{pm}$ sem converter! Lembre: $1\text{ nm} = 1000\text{ pm}$, então $2{,}43\text{ pm} = 0{,}00243\text{ nm}$.`,
+          ],
+          takeaway: r`Como $\Delta\lambda$ está sempre na casa dos picômetros ($10^{-12}\text{ m}$), o desvio Compton é fácil de notar em raios X ($\sim 0{,}1\text{ nm}$), mas é quase invisível na luz comum ($\sim 500\text{ nm}$).`,
+        },
+        {
+          type: "warning",
+          text: r`Note que $\Delta\lambda$ **não depende** do comprimento de onda inicial $\lambda$: tanto faz se você joga luz verde ou raios X a $90^\circ$, $\Delta\lambda$ continua sendo $2{,}43\text{ pm}$. O que muda é a variação *relativa* $\Delta\lambda/\lambda$!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é o ângulo de espalhamento $\phi$ que produz o maior aumento possível no comprimento de onda do fóton no espalhamento Compton por elétrons?`,
+          options: [
+            {
+              label: r`$\phi = 90^\circ$, dando $\Delta\lambda = 2{,}43\text{ pm}$`,
+              feedback: r`Em $90^\circ$, $\cos 90^\circ = 0$, então $(1 - \cos\phi) = 1$. Mas $\cos\phi$ ainda pode ficar negativo!`,
+            },
+            {
+              label: r`$\phi = 180^\circ$ (retroespalhamento), dando $\Delta\lambda = 4{,}86\text{ pm}$`,
+              correct: true,
+              feedback: r`Correto! Quando o fóton bate de frente e volta ($\phi = 180^\circ$), $\cos 180^\circ = -1$, logo $(1 - \cos\phi) = 2$ e $\Delta\lambda_{\max} = 2 \times 2{,}43\text{ pm} = 4{,}86\text{ pm}$.`,
+            },
+            {
+              label: r`$\phi = 0^\circ$, porque o fóton atravessa sem desviar`,
+              feedback: r`Em $\phi = 0^\circ$, $\cos 0^\circ = 1$, então $\Delta\lambda = 0$: o fóton nem colidiu!`,
+            },
+          ],
         },
       ],
     },
@@ -442,28 +1099,130 @@ export const f4Bohr: Lesson = {
   ],
   sections: [
     {
+      id: "espectros-e-crise-rutherford",
+      title: "Por que os átomos não colapsam e só emitem cores específicas",
+      blocks: [
+        {
+          type: "text",
+          text: r`Quando você aquece um sólido (como o filamento de uma lâmpada), ele emite um arco-íris contínuo de todas as cores. Mas se você der uma descarga elétrica num gás rarefeito — como hidrogênio ou neônio — e passar a luz por um prisma, verá apenas **linhas coloridas finas e isoladas** sobre um fundo preto (**espectro de emissão**). E se passar luz branca por esse mesmo gás frio, aparecerão linhas escuras **exatamente nas mesmas posições** (**espectro de absorção**). Cada elemento químico tem um código de barras único.`,
+        },
+        {
+          type: "intuition",
+          title: "O colapso clássico do átomo de Rutherford",
+          text: r`No modelo planetário clássico de Rutherford, o elétron gira em torno do núcleo sofrendo aceleração centrípeta constante. Pelo eletromagnetismo clássico, toda carga acelerada irradia energia continuamente — logo o elétron perderia energia e espiralaria até cair no núcleo em cerca de $10^{-11}\text{ s}$, emitindo um espectro contínuo. Como os átomos são estáveis e emitem linhas discretas, o mundo atômico precisa de regras novas.`,
+        },
+      ],
+    },
+    {
       id: "bohr",
       title: "Modelo de Bohr",
       blocks: [
         {
-          type: "formula",
-          title: "Níveis do hidrogênio",
-          text: r`$$E_n=-\frac{13{,}6\ \text{eV}}{n^2},\qquad r_n=n^2a_0,\ a_0=0{,}0529\ \text{nm},\qquad L=n\hbar$$ Para íons com um elétron e carga nuclear $Z$: $E_n=-\frac{13{,}6Z^2}{n^2}$ eV.`,
+          type: "list",
+          items: [
+            r`**Órbitas estacionárias:** o elétron só pode existir em certas órbitas circulares permitidas ($n = 1, 2, 3, \dots$) sem irradiar energia.`,
+            r`**Quantização do momento angular:** o momento angular orbital só assume múltiplos inteiros de $\hbar = \dfrac{h}{2\pi}$: $L = m_e v r = n\hbar$. (Mais tarde de Broglie mostrou que isso equivale a caber exatamente $n$ comprimentos de onda na circunferência da órbita: $2\pi r_n = n\lambda$!)`,
+            r`**Saltos quânticos:** o átomo só emite ou absorve um fóton quando o elétron pula entre dois níveis permitidos, com energia do fóton exatamente igual à diferença entre os níveis.`,
+          ],
         },
         {
           type: "formula",
-          title: "Transições",
-          text: r`$$hf=E_i-E_f,\qquad \frac1\lambda=R\left(\frac{1}{n_f^2}-\frac{1}{n_i^2}\right),\ R=1{,}097\times10^7\ \text{m}^{-1}$$ Séries: Lyman ($n_f=1$, UV), Balmer ($n_f=2$, visível), Paschen ($n_f=3$, IV).`,
+          title: "Níveis de energia e raios no átomo de hidrogênio",
+          text: r`$$E_n = -\frac{13{,}6\text{ eV}}{n^2}, \qquad r_n = n^2 a_0 \quad (a_0 \approx 0{,}0529\text{ nm}), \qquad L = n\hbar \quad (n = 1, 2, 3, \dots)$$
+- **$n = 1$ é o estado fundamental** ($E_1 = -13{,}6\text{ eV}$, raio de Bohr $a_0$). O sinal **negativo** significa que o elétron está preso ao próton: é preciso fornecer $+13{,}6\text{ eV}$ para levá-lo a $E_\infty = 0$ (**energia de ionização**).
+- **Para íons hidrogenoides** (apenas $1$ elétron e núcleo de carga $Ze$, como $\mathrm{He}^+$ com $Z=2$ ou $\mathrm{Li}^{2+}$ com $Z=3$):
+$$E_n = -\frac{13{,}6\,Z^2}{n^2}\text{ eV}, \qquad r_n = \frac{n^2 a_0}{Z}.$$`,
         },
         {
-          type: "text",
-          text: r`Um gás quente emite só certas cores (espectro de emissão); um gás frio na frente de luz branca absorve essas mesmas cores (linhas escuras). Cada elemento tem sua "impressão digital" espectral.`,
+          type: "formula",
+          title: "Transições espectrais e fórmula de Rydberg",
+          text: r`$$\Delta E = hf = \frac{hc}{\lambda} = |E_i - E_f|, \qquad \frac{1}{\lambda} = R\left(\frac{1}{n_f^2} - \frac{1}{n_i^2}\right) \quad (n_i > n_f)$$
+onde $R = 1{,}097 \times 10^7\text{ m}^{-1}$ é a constante de Rydberg. Principais séries do hidrogênio (emissão):
+- **Lyman ($n_f = 1$):** transições de $n_i \ge 2$ para $n_f = 1$ $\rightarrow$ **Ultravioleta** (energias $\ge 10{,}2\text{ eV}$).
+- **Balmer ($n_f = 2$):** transições de $n_i \ge 3$ para $n_f = 2$ $\rightarrow$ **Visível** (e UV próximo no limite).
+- **Paschen ($n_f = 3$):** transições de $n_i \ge 4$ para $n_f = 3$ $\rightarrow$ **Infravermelho**.`,
+        },
+        {
+          type: "compare",
+          title: "Excitação por FÓTON vs. Excitação por COLISÃO DE ELÉTRON",
+          left: {
+            label: "Fóton incidente",
+            tone: "bad",
+            items: [
+              r`Ou é **absorvido inteiro**, ou passa reto.`,
+              r`A energia $hf$ precisa bater **exatamente** com a diferença $E_n - E_1$ (ou ser $\ge 13{,}6\text{ eV}$ para ionizar).`,
+              r`Ex.: um fóton de $11{,}0\text{ eV}$ **não** é absorvido pelo H no fundamental (não há nível em $-2{,}6\text{ eV}$).`,
+            ],
+          },
+          right: {
+            label: "Elétron incidente",
+            tone: "good",
+            items: [
+              r`Pode transferir **apenas parte** da sua energia cinética e ir embora com o resto.`,
+              r`Basta ter energia cinética $K \ge E_n - E_1$.`,
+              r`Ex.: um elétron de $11{,}0\text{ eV}$ excita $n=1 \to n=2$ (que custa $10{,}2\text{ eV}$) e sai com $0{,}8\text{ eV}$ de sobra.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Transição de $n=3$ para $n=2$ no hidrogênio. Energia e comprimento de onda?`,
-          steps: [r`$\Delta E=13{,}6\left(\frac14-\frac19\right)=1{,}89$ eV.`, r`$\lambda=\frac{1240}{1{,}89}$.`],
-          answer: r`$1{,}89$ eV e $\approx656$ nm (vermelho, H-alfa)`,
+          title: "Exemplo guiado 1 — A linha vermelha H-alfa da série de Balmer",
+          open: true,
+          statement: r`Um elétron no átomo de hidrogênio sofre uma transição de $n_i = 3$ para $n_f = 2$. Calcule a energia e o comprimento de onda do fóton emitido, e diga a qual série espectral pertence.`,
+          understand: r`Como o elétron desce de $n=3$ para $n=2$ ($E_3 > E_2$), o átomo **emite** um fóton. Vamos calcular $E_3$ e $E_2$ diretamente por $E_n = -13{,}6/n^2\text{ eV}$ e depois usar $\lambda = 1240/\Delta E$.`,
+          steps: [
+            r`**Calcule as energias dos dois níveis:**
+$$E_3 = -\frac{13{,}6}{3^2} = -\frac{13{,}6}{9} \approx -1{,}51\text{ eV}, \qquad E_2 = -\frac{13{,}6}{2^2} = -\frac{13{,}6}{4} = -3{,}40\text{ eV}.$$`,
+            r`**Ache a energia do fóton emitido ($\Delta E = E_i - E_f$):**
+$$\Delta E = -1{,}51 - (-3{,}40) = 1{,}89\text{ eV} \quad \left(\text{ou } 13{,}6\left(\frac{1}{4} - \frac{1}{9}\right) = 13{,}6 \cdot \frac{5}{36} \approx 1{,}89\text{ eV}\right).$$`,
+            r`**Converta a energia em comprimento de onda:**
+$$\lambda = \frac{hc}{\Delta E} \approx \frac{1240\text{ eV}\cdot\text{nm}}{1{,}89\text{ eV}} \approx 656\text{ nm}.$$`,
+          ],
+          answer: r`$\Delta E = 1{,}89\text{ eV}$ e $\lambda \approx 656\text{ nm}$ (cor vermelha, linha H-alfa da série de Balmer)`,
+          pitfalls: [
+            r`Trocar $n_f$ e $n_i$ e obter energia negativa para o fóton, ou esquecer que os níveis têm sinal negativo ($E_3$ é *menos negativo*, logo *maior* que $E_2$).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Contando linhas e identificando uma transição",
+          open: true,
+          statement: r`Um átomo de hidrogênio no estado fundamental ($n=1$) absorve um fóton de $12{,}75\text{ eV}$. Para qual nível $n$ o elétron salta? E quantas linhas diferentes de emissão podem surgir quando um conjunto de átomos nesse nível decai de volta até o fundamental?`,
+          understand: r`Ao absorver $12{,}75\text{ eV}$, o elétron sobe de $E_1 = -13{,}6\text{ eV}$ para $E_n = E_1 + 12{,}75\text{ eV}$. Depois, ao descer de $n$ até $1$, ele pode fazer saltos diretos ou em etapas (todas as combinações de pares de níveis entre $n$ e $1$).`,
+          steps: [
+            r`**Calcule a energia do nível final $E_n$:**
+$$E_n = -13{,}6\text{ eV} + 12{,}75\text{ eV} = -0{,}85\text{ eV}.$$`,
+            r`**Descubra $n$ usando $E_n = -13{,}6/n^2$:**
+$$-0{,}85 = -\frac{13{,}6}{n^2} \implies n^2 = \frac{13{,}6}{0{,}85} = 16 \implies n = 4.$$`,
+            r`**Conte as linhas possíveis ao decair de $n=4$:** cada par distinto $(n_{\text{alto}}, n_{\text{baixo}})$ gera uma energia diferente:
+$$\binom{4}{2} = \frac{4 \times 3}{2} = 6\text{ linhas}$$
+(que são $4\to 3$, $4\to 2$, $4\to 1$, $3\to 2$, $3\to 1$ e $2\to 1$).`,
+          ],
+          answer: r`Salta para $n = 4$, podendo emitir até $6$ linhas espectrais diferentes no retorno`,
+          takeaway: r`Número máximo de linhas distintas ao decair a partir do nível $n$: $\dfrac{n(n-1)}{2}$.`,
+        },
+        {
+          type: "warning",
+          text: r`O modelo de Bohr acerta em cheio as energias do **hidrogênio e íons de 1 elétron** ($\mathrm{He}^+, \mathrm{Li}^{2+}$), mas falha para átomos com dois ou mais elétrons (pois ignora a repulsão elétron-elétron) e trata órbitas planas definidas, algo substituído pela nuvem de probabilidade da mecânica quântica.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual é a energia do estado fundamental ($n = 1$) do íon de hélio $\mathrm{He}^+$ ($Z = 2$, um único elétron)?`,
+          options: [
+            {
+              label: r`$-13{,}6\text{ eV}$, igual ao hidrogênio porque ambos têm apenas um elétron`,
+              feedback: r`Apesar de ter $1$ elétron, o núcleo do hélio tem carga $+2e$ ($Z=2$), atraindo o elétron com mais força e multiplicando a energia por $Z^2$.`,
+            },
+            {
+              label: r`$-27{,}2\text{ eV}$, multiplicando por $Z = 2$`,
+              feedback: r`Quase! A energia de ligação escala com $Z^2$, não com $Z$: uma parte vem do potencial ($\propto Z/r$) e o próprio raio encolhe ($r \propto 1/Z$).`,
+            },
+            {
+              label: r`$-54{,}4\text{ eV}$, porque $E_1 = -13{,}6\,Z^2\text{ eV}$`,
+              correct: true,
+              feedback: r`Exato! Para íons hidrogenoides, $E_n = -\dfrac{13{,}6\,Z^2}{n^2}\text{ eV}$. Com $Z = 2$ e $n = 1$, temos $-13{,}6 \times 4 = -54{,}4\text{ eV}$.`,
+            },
+          ],
         },
       ],
     },
@@ -512,28 +1271,132 @@ export const f4Dualidade: Lesson = {
   ],
   sections: [
     {
+      id: "ideia-dualidade",
+      title: "Se a luz é partícula, a matéria também é onda?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Se algo que sempre consideramos uma onda (a luz) se comporta como partícula nos efeitos fotoelétrico e Compton, em 1924 Louis de Broglie fez a pergunta inversa em sua tese de doutorado: **será que algo que sempre consideramos partícula — como um elétron — também tem comportamento ondulatório?**`,
+        },
+        {
+          type: "text",
+          text: r`Três anos depois, Davisson e Germer dispararam feixes de elétrons contra um cristal de níquel e observaram padrões de **difração** idênticos aos de raios X! Mais impressionante ainda: no experimento da fenda dupla com elétrons disparados **um de cada vez**, cada elétron deixa um pontinho localizado na tela (como partícula), mas após milhares de elétrons surge um padrão de franjas de interferência (como onda).`,
+        },
+        {
+          type: "intuition",
+          title: "Como conciliar onda e partícula?",
+          text: r`Um elétron não é uma bolinha dura nem uma onda na água: ele se **propaga** como uma onda de probabilidade (podendo interferir consigo mesmo pelos dois caminhos) e **interage/é detectado** em pontos localizados como um quantum de matéria.`,
+        },
+      ],
+    },
+    {
       id: "de-broglie",
       title: "Ondas de matéria",
       blocks: [
         {
           type: "formula",
           title: "Comprimento de onda de de Broglie",
-          text: r`$$\lambda=\frac hp=\frac{h}{mv},\qquad \text{elétron acelerado por }V:\ \lambda=\frac{h}{\sqrt{2meV}}\approx\frac{1{,}226}{\sqrt V}\ \text{nm}$$`,
+          text: r`$$\lambda = \frac{h}{p} = \frac{h}{mv} \quad (\text{não relativístico})$$
+Para uma partícula não relativística de energia cinética $K = \dfrac{p^2}{2m}$, temos $p = \sqrt{2mK}$, logo $\lambda = \dfrac{h}{\sqrt{2mK}}$.
+
+**Atalho útil para elétrons acelerados por uma tensão $V$ ($K = eV$):**
+$$\lambda = \frac{h}{\sqrt{2 m_e e V}} \approx \frac{1{,}226}{\sqrt{V}}\text{ nm} \qquad (V\text{ em Volts, válido para } V \ll 500\text{ kV}).$$`,
         },
         {
           type: "text",
-          text: r`Elétrons difratam em cristais (Davisson-Germer) e fazem franjas na fenda dupla, mesmo enviados um de cada vez. A **função de onda** $\Psi(x,t)$ descreve a partícula; $|\Psi|^2$ é a densidade de probabilidade de encontrá-la ali: $\int|\Psi|^2dx=1$.`,
+          text: r`Por que você não vê uma bola de futebol difratar ao passar por uma porta? Porque $h = 6{,}63 \times 10^{-34}\text{ J}\cdot\text{s}$ é minúsculo: para uma bola de $0{,}1\text{ kg}$ a $10\text{ m/s}$, $\lambda = 6{,}63 \times 10^{-34}\text{ m}$, trilhões de vezes menor que um próton! Já para elétrons leves acelerados por dezenas ou centenas de Volts, $\lambda$ fica na escala de $0{,}1\text{ nm}$ — exatamente o tamanho dos átomos num cristal, por isso eles difratam!`,
         },
         {
           type: "formula",
-          title: "Princípio da incerteza",
-          text: r`$$\Delta x\,\Delta p\ge\frac\hbar2,\qquad \Delta E\,\Delta t\gtrsim\frac\hbar2,\qquad \hbar=1{,}055\times10^{-34}\ \text{J·s}$$ Não é limite dos instrumentos: posição e momento não têm valores definidos ao mesmo tempo.`,
+          title: "Função de onda e interpretação probabilística de Born",
+          text: r`A onda de matéria associada a uma partícula é descrita pela **função de onda** $\Psi(x, t)$. Ela própria não é mensurável diretamente, mas o módulo ao quadrado $|\Psi(x, t)|^2$ é a **densidade de probabilidade** de encontrar a partícula na posição $x$ no instante $t$:
+$$P(a \le x \le b) = \int_a^b |\Psi(x, t)|^2\,dx, \qquad \text{com normalização }\int_{-\infty}^{+\infty} |\Psi(x, t)|^2\,dx = 1.$$`,
+        },
+        {
+          type: "formula",
+          title: "Princípio da Incerteza de Heisenberg",
+          text: r`$$\Delta x\,\Delta p_x \ge \frac{\hbar}{2}, \qquad \Delta E\,\Delta t \gtrsim \frac{\hbar}{2}, \qquad \hbar = \frac{h}{2\pi} \approx 1{,}055 \times 10^{-34}\text{ J}\cdot\text{s}$$
+Quanto mais localizada no espaço está uma onda ($\Delta x$ pequeno), mais frequências/comprimentos de onda diferentes precisam ser somados para formar o pacote ($\Delta p$ grande) — e vice-versa.`,
+        },
+        {
+          type: "compare",
+          title: "O que o Princípio da Incerteza É vs. O que NÃO é",
+          left: {
+            label: "Verdade física (natureza da onda)",
+            tone: "good",
+            items: [
+              r`É uma **limitação fundamental da natureza**, válida mesmo com aparelhos perfeitos.`,
+              r`Posição e momento simplesmente não possuem valores simultaneamente exatos.`,
+              r`Explica por que um elétron confinado num átomo ($\Delta x \sim 0{,}1\text{ nm}$) tem energia cinética mínima não nula e não cai no núcleo.`,
+            ],
+          },
+          right: {
+            label: "Mito comum (erro conceitual)",
+            tone: "bad",
+            items: [
+              r`NÃO é apenas "o sensor ser ruim" ou "descuido experimental".`,
+              r`NÃO impede medir $\Delta x$ com precisão arbitrária sozinho — só obriga $\Delta p$ a crescer quando você faz isso.`,
+              r`A constante $\hbar/2$ limita o *produto* $\Delta x\,\Delta p$, não cada incerteza isolada.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Comprimento de onda de um elétron acelerado por $100$ V.`,
-          steps: [r`$\lambda=\frac{1{,}226}{\sqrt{100}}$ nm.`],
-          answer: r`$\approx0{,}12$ nm (comparável às distâncias atômicas)`,
+          title: "Exemplo guiado 1 — Comprimento de onda de elétrons e nêutrons",
+          open: true,
+          statement: r`(a) Qual é o comprimento de onda de de Broglie de um elétron acelerado a partir do repouso por uma diferença de potencial de $100\text{ V}$? (b) Qual tensão seria necessária para obter $\lambda = 0{,}10\text{ nm}$?`,
+          understand: r`Para elétrons com $V$ da ordem de centenas de Volts ($eV \ll 511\text{ keV}$), a cinética é não relativística e podemos usar o atalho $\lambda \approx 1{,}226/\sqrt{V}\text{ nm}$ (que vem direto de $h/\sqrt{2 m_e e V}$).`,
+          steps: [
+            r`**Item (a) — Substitua $V = 100\text{ V}$ no atalho do elétron:**
+$$\lambda \approx \frac{1{,}226}{\sqrt{100}}\text{ nm} = \frac{1{,}226}{10}\text{ nm} \approx 0{,}123\text{ nm}.$$
+(Essa escala de $\sim 0{,}1\text{ nm}$ é o espaçamento típico entre átomos em um cristal!)`,
+            r`**Item (b) — Inverta a fórmula para isolar $V$:**
+$$\sqrt{V} = \frac{1{,}226}{\lambda(\text{nm})} = \frac{1{,}226}{0{,}10} = 12{,}26 \implies V = (12{,}26)^2 \approx 150\text{ V}.$$`,
+          ],
+          answer: r`(a) $\lambda \approx 0{,}123\text{ nm}$; (b) $V \approx 150\text{ V}$`,
+          pitfalls: [
+            r`Usar o atalho $1{,}226/\sqrt{V}$ para **prótons ou nêutrons**! Esse número usa a massa do *elétron* $m_e$. Para qualquer outra partícula, use $\lambda = \dfrac{h}{\sqrt{2mK}}$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Confinamento atômico pelo Princípio da Incerteza",
+          open: true,
+          statement: r`Um elétron está confinado numa região de tamanho $\Delta x = 0{,}10\text{ nm}$ (aproximadamente o tamanho de um átomo). Estime a incerteza mínima na sua velocidade e a ordem de grandeza da sua energia cinética mínima.`,
+          understand: r`Pelo princípio da incerteza, apertar o elétron em $\Delta x$ força uma dispersão mínima de momento $\Delta p \ge \hbar/(2\Delta x)$. Como o momento médio é zero num átomo estacionário, o valor típico de $p$ é pelo menos da ordem de $\Delta p$, dando $K \sim p^2/(2m_e)$.`,
+          steps: [
+            r`**Calcule $\Delta p_{\min}$:** com $\Delta x = 0{,}10\text{ nm} = 1{,}0 \times 10^{-10}\text{ m}$:
+$$\Delta p_{\min} = \frac{\hbar}{2\,\Delta x} = \frac{1{,}055 \times 10^{-34}\text{ J}\cdot\text{s}}{2 \times 1{,}0 \times 10^{-10}\text{ m}} \approx 5{,}28 \times 10^{-25}\text{ kg}\cdot\text{m/s}.$$`,
+            r`**Estime a incerteza na velocidade ($\Delta v = \Delta p/m_e$):**
+$$\Delta v = \frac{5{,}28 \times 10^{-25}}{9{,}11 \times 10^{-31}} \approx 5{,}8 \times 10^5\text{ m/s}.$$`,
+            r`**Estime a energia cinética usando $p \sim \hbar/\Delta x \approx 1{,}05 \times 10^{-24}\text{ kg}\cdot\text{m/s}$:**
+$$K \sim \frac{p^2}{2 m_e} = \frac{(1{,}05 \times 10^{-24})^2}{2 \times 9{,}11 \times 10^{-31}} \approx 6{,}1 \times 10^{-19}\text{ J} \approx 3{,}8\text{ eV}.$$`,
+          ],
+          answer: r`$\Delta v \approx 5{,}8 \times 10^5\text{ m/s}$ e $K \sim 4\text{ eV}$ (exatamente a ordem de grandeza das energias atômicas!)`,
+          takeaway: r`Esse mesmo argumento mostra por que elétrons não ficam presos dentro do núcleo ($\Delta x \sim 10^{-14}\text{ m}$): lá a incerteza daria $K \sim 20\text{ MeV}$, muito maior que a energia de ligação elétrica!`,
+        },
+        {
+          type: "warning",
+          text: r`Em microscópios eletrônicos ou difração, para obter **melhor resolução** (enxergar detalhes menores) precisamos de **$\lambda$ menor**, o que exige partículas com **maior momento $p$** (maior tensão aceleradora $V$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Num experimento de fenda dupla com elétrons enviados um a um, colocamos um detector nas fendas capaz de descobrir por qual fenda cada elétron passou. O que acontece na tela de detecção?`,
+          options: [
+            {
+              label: r`As franjas de interferência continuam iguais, apenas mais fracas`,
+              feedback: r`Não! Saber o caminho ("qual fenda") exige interagir com o elétron e destrói a coerência de fase entre os dois caminhos.`,
+            },
+            {
+              label: r`O padrão de interferência desaparece e sobram apenas duas faixas atrás das fendas`,
+              correct: true,
+              feedback: r`Exato! Pela complementaridade e pelo princípio da incerteza, medir por qual fenda o elétron passa perturba seu momento o suficiente para apagar as franjas de interferência.`,
+            },
+            {
+              label: r`Os elétrons passam pelas duas fendas ao mesmo tempo e queimam o detector`,
+              feedback: r`Um detector de caminho sempre registra o elétron inteiro em apenas uma das fendas — e justamente por isso o comportamento de interferência some.`,
+            },
+          ],
         },
       ],
     },
@@ -582,32 +1445,156 @@ export const f4Schrodinger: Lesson = {
   ],
   sections: [
     {
+      id: "por-que-schrodinger",
+      title: "De onde vem a quantização da energia?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Bohr acertou as energias do hidrogênio impondo a regra $L = n\hbar$ "na mão", mas não explicou *por que* ela vale nem conseguiu resolver outros sistemas como moléculas ou sólidos. Em 1926, Erwin Schrödinger encontrou a equação diferencial que governa a função de onda $\psi(x)$ de qualquer partícula submetida a uma energia potencial $U(x)$.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense numa corda de violão presa nas duas pontas",
+          text: r`Uma corda solta pode vibrar em qualquer frequência. Mas, se você prende as duas pontas em $x=0$ e $x=L$, só sobrevivem **ondas estacionárias** que dão zero nas extremidades (meio comprimento de onda, um inteiro, um e meio...). Na mecânica quântica é igual: **confinar a partícula** entre barreiras impõe condições de contorno sobre $\psi(x)$ — e apenas certas energias discretas $E_n$ conseguem satisfazê-las!`,
+        },
+      ],
+    },
+    {
       id: "schrodinger",
       title: "Equação e partícula na caixa",
       blocks: [
         {
           type: "formula",
-          title: "Equação de Schrödinger",
-          text: r`$$-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}+U(x)\psi=E\psi$$ As soluções aceitáveis precisam ser contínuas, normalizáveis e com derivada contínua onde $U$ é finito: isso quantiza a energia.`,
+          title: "Equação de Schrödinger independente do tempo (1D)",
+          text: r`$$-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2} + U(x)\,\psi(x) = E\,\psi(x)$$
+Onde $-\dfrac{\hbar^2}{2m}\dfrac{d^2\psi}{dx^2}$ representa a **energia cinética**, $U(x)\psi$ representa a **energia potencial**, e $E$ é a **energia total** constante de um estado estacionário. Para ser fisicamente aceitável, $\psi(x)$ precisa ser:
+- **Contínua** em todo lugar e **normalizável** ($\int_{-\infty}^{+\infty}|\psi(x)|^2\,dx = 1$);
+- Com **derivada contínua** ($d\psi/dx$ contínua) em todos os pontos onde o potencial $U(x)$ é finito.`,
         },
         {
           type: "formula",
-          title: "Partícula numa caixa de largura L",
-          text: r`$$\psi_n=\sqrt{\frac2L}\sin\frac{n\pi x}{L},\qquad E_n=\frac{n^2h^2}{8mL^2},\quad n=1,2,3\ldots$$ A menor energia não é zero (energia de ponto zero).`,
+          title: "Partícula numa caixa unidimensional (poço infinito de largura L)",
+          text: r`Dentro de $0 < x < L$, $U(x) = 0$; fora, $U = \infty$ (paredes impenetráveis, logo $\psi(0) = \psi(L) = 0$):
+$$\psi_n(x) = \sqrt{\frac{2}{L}}\sen\left(\frac{n\pi x}{L}\right), \qquad E_n = \frac{n^2 h^2}{8 m L^2} = n^2 E_1 \qquad (n = 1, 2, 3, \dots)$$
+- **$n$ não pode ser zero:** se $n=0$, então $\psi(x) \equiv 0$ em todo lugar (a partícula não existiria!). Por isso existe uma **energia de ponto zero** mínima $E_1 = \dfrac{h^2}{8mL^2} > 0$ (coerente com o princípio da incerteza).
+- **Nós internos:** $\psi_n$ possui $n - 1$ nós internos (pontos onde $|\psi_n|^2 = 0$, além das duas paredes).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Poço finito:** a função de onda penetra nas paredes com decaimento exponencial; há um número finito de níveis.`,
-            r`**Efeito túnel:** uma partícula atravessa uma barreira mais alta que sua energia com probabilidade $T\approx e^{-2\kappa L}$, $\kappa=\frac{\sqrt{2m(U-E)}}{\hbar}$.`,
-            r`**Oscilador harmônico:** $E_n=\left(n+\frac12\right)\hbar\omega$, níveis igualmente espaçados.`,
+          type: "compare",
+          title: "Partícula clássica vs. Partícula quântica na caixa",
+          left: {
+            label: "Partícula clássica",
+            tone: "neutral",
+            items: [
+              r`Pode ficar **parada** no fundo ($E_{\min} = 0$).`,
+              r`Qualquer energia $E \ge 0$ é permitida (espectro contínuo).`,
+              r`Probabilidade uniforme de estar em qualquer ponto $x \in (0, L)$.`,
+              r`Se $E < U_0$ diante de uma barreira, nunca atravessa.`,
+            ],
+          },
+          right: {
+            label: "Partícula quântica",
+            tone: "good",
+            items: [
+              r`Energia mínima $E_1 > 0$ (nunca fica totalmente parada).`,
+              r`Energias **quantizadas** ($E_n = n^2 E_1$, espaçamento cresce com $n$).`,
+              r`No estado $n=1$, é mais provável encontrá-la no centro ($L/2$); em $n=2$, no centro ela **nunca** é encontrada (nó!).`,
+              r`Pode atravessar barreiras com $E < U_0$ (**efeito túnel**).`,
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Poço finito, efeito túnel e oscilador harmônico quântico",
+          text: r`1. **Poço finito:** fora do poço ($E < U_0$), $\psi$ não zera de repente — ela **penetra na parede** com decaimento exponencial $\psi \propto e^{-\kappa x}$, aumentando o comprimento de onda efetivo e baixando as energias em relação ao poço infinito. Só existe um número finito de estados ligados.
+2. **Efeito túnel:** se a barreira de altura $U_0 > E$ tem espessura finita $L$, a função exponencial ainda chega ao outro lado com amplitude não nula! A probabilidade de transmissão (tunelamento) é aproximadamente:
+$$T \approx e^{-2\kappa L}, \qquad \kappa = \frac{\sqrt{2m(U_0 - E)}}{\hbar}.$$
+3. **Oscilador harmônico quântico** ($U(x) = \frac{1}{2}m\omega^2 x^2$): as energias são **igualmente espaçadas**:
+$$E_n = \left(n + \frac{1}{2}\right)\hbar\omega \qquad (n = 0, 1, 2, \dots)$$
+com energia de ponto zero $E_0 = \frac{1}{2}\hbar\omega$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro rápido para problemas de poço e tunelamento",
+          steps: [
+            r`**Na caixa infinita:** ache $E_1 = \dfrac{h^2}{8mL^2}$ uma única vez e use $E_n = n^2 E_1$ para qualquer nível e $E_i - E_f = (n_i^2 - n_f^2)E_1$ para fótons de transição.`,
+            r`**Para probabilidades em $(a,b)$ dentro da caixa:** calcule $P = \int_a^b |\psi_n(x)|^2\,dx = \frac{2}{L}\int_a^b \sen^2\left(\frac{n\pi x}{L}\right)dx$ (use simetria antes de integrar! Ex.: de $0$ a $L/2$ dá sempre $50\%$).`,
+            r`**No tunelamento:** calcule primeiro $(U_0 - E)$ em **Joules** (lembre: $1\text{ eV} = 1{,}6 \times 10^{-19}\text{ J}$), ache $\kappa$ em $\text{m}^{-1}$, depois faça $2\kappa L$ (adimensional) e só então $e^{-2\kappa L}$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Elétron numa caixa de $0{,}1$ nm. Energia do estado fundamental?`,
-          steps: [r`$E_1=\frac{(6{,}63\times10^{-34})^2}{8\cdot9{,}11\times10^{-31}\cdot10^{-20}}=6{,}0\times10^{-18}$ J.`],
-          answer: r`$\approx37{,}6$ eV`,
+          title: "Exemplo guiado 1 — Níveis e transição de um elétron numa caixa atômica",
+          open: true,
+          statement: r`Um elétron está confinado numa caixa unidimensional infinita de largura $L = 0{,}10\text{ nm}$. Calcule a energia do estado fundamental $E_1$ (em $\text{eV}$) e o comprimento de onda do fóton emitido na transição $n=2 \to n=1$.`,
+          understand: r`Substituímos os dados em unidades do SI na fórmula $E_1 = \frac{h^2}{8m_e L^2}$, convertemos para $\text{eV}$ dividindo por $1{,}60 \times 10^{-19}\text{ J/eV}$, e então usamos $E_2 = 4E_1$ para achar $\Delta E = 3E_1$.`,
+          steps: [
+            r`**Calcule $E_1$ em Joules** com $h = 6{,}63 \times 10^{-34}\text{ J}\cdot\text{s}$, $m_e = 9{,}11 \times 10^{-31}\text{ kg}$ e $L = 1{,}0 \times 10^{-10}\text{ m}$ ($L^2 = 1{,}0 \times 10^{-20}\text{ m}^2$):
+$$E_1 = \frac{(6{,}63 \times 10^{-34})^2}{8 \times (9{,}11 \times 10^{-31}) \times 10^{-20}} = \frac{4{,}396 \times 10^{-67}}{7{,}288 \times 10^{-50}} \approx 6{,}03 \times 10^{-18}\text{ J}.$$`,
+            r`**Converta para $\text{eV}$:**
+$$E_1 = \frac{6{,}03 \times 10^{-18}\text{ J}}{1{,}60 \times 10^{-19}\text{ J/eV}} \approx 37{,}7\text{ eV}.$$`,
+            r`**Calcule $\Delta E$ e $\lambda$ na transição $n=2 \to n=1$:** como $E_2 = 2^2 E_1 = 4E_1$, temos
+$$\Delta E = E_2 - E_1 = 3E_1 \approx 3 \times 37{,}7 = 113{,}1\text{ eV} \implies \lambda = \frac{1240\text{ eV}\cdot\text{nm}}{113{,}1\text{ eV}} \approx 11{,}0\text{ nm}.$$`,
+          ],
+          answer: r`$E_1 \approx 37{,}7\text{ eV}$ e $\lambda \approx 11{,}0\text{ nm}$ (ultravioleta extremo)`,
+          pitfalls: [
+            r`Esquecer de elevar $L$ ao quadrado: se a caixa ficar $10$ vezes maior ($L = 1{,}0\text{ nm}$), $E_1$ cai **$100$ vezes** (para $0{,}377\text{ eV}$)!`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Sensibilidade exponencial do efeito túnel",
+          open: true,
+          statement: r`Um elétron com energia $E = 1{,}0\text{ eV}$ incide sobre uma barreira de potencial retangular de altura $U_0 = 5{,}0\text{ eV}$ e largura $L = 0{,}50\text{ nm}$. Estime a probabilidade de tunelamento $T \approx e^{-2\kappa L}$.`,
+          understand: r`A diferença de energia é $U_0 - E = 4{,}0\text{ eV}$. Precisamos converter essa diferença para Joules para calcular $\kappa = \frac{\sqrt{2m_e(U_0-E)}}{\hbar}$ no SI, multiplicar por $2L$ e aplicar a exponencial.`,
+          steps: [
+            r`**Converta $(U_0 - E)$ para Joules:**
+$$U_0 - E = 4{,}0\text{ eV} \times 1{,}60 \times 10^{-19}\text{ J/eV} = 6{,}40 \times 10^{-19}\text{ J}.$$`,
+            r`**Calcule $\kappa$:**
+$$\kappa = \frac{\sqrt{2 \times 9{,}11 \times 10^{-31} \times 6{,}40 \times 10^{-19}}}{1{,}055 \times 10^{-34}} = \frac{\sqrt{1{,}166 \times 10^{-48}}}{1{,}055 \times 10^{-34}} = \frac{1{,}08 \times 10^{-24}}{1{,}055 \times 10^{-34}} \approx 1{,}02 \times 10^{10}\text{ m}^{-1}.$$`,
+            r`**Calcule o expoente $2\kappa L$ e a transmissão $T$** (com $L = 0{,}50 \times 10^{-9}\text{ m} = 5{,}0 \times 10^{-10}\text{ m}$):
+$$2\kappa L = 2 \times (1{,}02 \times 10^{10}\text{ m}^{-1}) \times (5{,}0 \times 10^{-10}\text{ m}) = 10{,}2 \implies T \approx e^{-10{,}2} \approx 3{,}7 \times 10^{-5}.$$`,
+          ],
+          answer: r`$T \approx 4 \times 10^{-5}$ (cerca de $1$ elétron em cada $25\,000$ atravessa a barreira!)`,
+          takeaway: r`Repare por que o microscópio de tunelamento (STM) vê átomos: se $L$ dobrar para $1{,}0\text{ nm}$, o expoente dobra para $20{,}4$ e $T$ despenca para $e^{-20{,}4} \approx 10^{-9}$! E para um próton ($\sim 1836$ vezes mais pesado), $\kappa$ fica $\sqrt{1836} \approx 43$ vezes maior, tornando o tunelamento praticamente zero.`,
+        },
+        {
+          type: "warning",
+          text: r`Não confunda a **indexação** dos dois modelos mais cobrados: na **caixa infinita**, o estado fundamental começa em **$n = 1$** ($E_1 = h^2/(8mL^2)$); já no **oscilador harmônico quântico**, o estado fundamental começa em **$n = 0$** ($E_0 = \frac{1}{2}\hbar\omega$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um elétron está preso numa caixa infinita de largura $L$. Se dobrarmos a largura da caixa para $2L$, o que acontece com a energia do estado fundamental $E_1$?`,
+          options: [
+            {
+              label: r`Cai pela metade ($E_1 / 2$)`,
+              feedback: r`Na fórmula $E_1 = \dfrac{h^2}{8mL^2}$, a largura $L$ está **ao quadrado** no denominador!`,
+            },
+            {
+              label: r`Cai para um quarto ($E_1 / 4$)`,
+              correct: true,
+              feedback: r`Exato! Como $E_1 \propto 1/L^2$, dobrar $L$ divide a energia por $2^2 = 4$. Mais espaço significa menos confinamento e menor energia cinética mínima.`,
+            },
+            {
+              label: r`Aumenta $4$ vezes ($4 E_1$)`,
+              feedback: r`Inverteu a proporção: $L$ está no denominador, então uma caixa *mais larga* tem energias *menores*.`,
+            },
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Se a espessura $L$ de uma barreira de tunelamento dobrar (mantendo $U_0$ e $E$ iguais), o que ocorre com a probabilidade de transmissão $T \approx e^{-2\kappa L}$?`,
+          options: [
+            {
+              label: r`Cai pela metade ($T/2$)`,
+              feedback: r`A dependência não é linear em $L$, e sim **exponencial** ($e^{-2\kappa L}$).`,
+            },
+            {
+              label: r`Eleva-se ao quadrado ($T^2$), caindo drasticamente`,
+              correct: true,
+              feedback: r`Perfeito! $e^{-2\kappa(2L)} = \left(e^{-2\kappa L}\right)^2 = T^2$. Se antes era $T = 10^{-3}$, após dobrar a espessura vira $10^{-6}$!`,
+            },
+          ],
         },
       ],
     },

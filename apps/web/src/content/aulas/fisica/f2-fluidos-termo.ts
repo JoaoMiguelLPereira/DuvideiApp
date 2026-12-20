@@ -17,22 +17,75 @@ export const f2IntroFluidos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Em fluidos, não faz sentido falar de "força num ponto": a água empurra a parede inteira. Por isso trabalhamos com **pressão** (força espalhada por área) e **densidade** (massa espalhada por volume).`,
+          text: r`Na mecânica de partículas, você acompanha forças aplicadas num ponto específico de um bloco rígido. Num fluido (líquido ou gás), isso não funciona: a água de uma piscina não empurra um único ponto da parede, ela empurra a superfície inteira ao mesmo tempo. Para descrever como massa e força se distribuem no espaço, você precisa de duas grandezas: **densidade** e **pressão**.`,
+        },
+        {
+          type: "intuition",
+          title: "Concentração de massa e concentração de força",
+          text: r`Pense na **densidade** como "quanta massa cabe em cada pedacinho de espaço" (1 litro de chumbo pesa muito mais que 1 litro de isopor). Já a **pressão** é "quanta força está apertando cada pedacinho de área": um elefante com patas largas pode afundar menos na lama do que uma pessoa de salto fino, porque o salto concentra o peso inteiro numa área minúscula.`,
         },
         {
           type: "formula",
-          title: "Definições",
-          text: r`$$\rho=\frac{m}{V},\qquad p=\frac{F_\perp}{A}$$ Água: $\rho=1000$ kg/m³ $=1$ g/cm³. Pressão em pascal ($1$ Pa $=1$ N/m²).`,
+          title: "Definições de densidade e pressão",
+          text: r`$$\rho=\frac{m}{V},\qquad p=\frac{F_\perp}{A}$$ em que $\rho$ é a densidade (massa específica), $m$ é a massa, $V$ é o volume, $F_\perp$ é o módulo da força **perpendicular** à superfície e $A$ é a área de contato. No SI, $\rho$ vem em $\text{kg/m}^3$ e $p$ em pascal ($1\text{ Pa}=1\text{ N/m}^2$). Para a água: $\rho = 1000\text{ kg/m}^3 = 1\text{ g/cm}^3$.`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** mesma força, área menor ⟹ pressão **maior**. Por isso salto fino afunda na grama e faca afiada corta. E cuidado com áreas: $1$ cm² $=10^{-4}$ m² e $1$ mm² $=10^{-6}$ m².`,
+          type: "compare",
+          title: "Conversões que salvam (ou derrubam) na prova",
+          left: {
+            label: "Conversão certa",
+            tone: "good",
+            items: [
+              r`**Área:** como $1\text{ m}=100\text{ cm}$, ao elevar ao quadrado fica $1\text{ m}^2 = 10^4\text{ cm}^2$, logo $1\text{ cm}^2 = 10^{-4}\text{ m}^2$ e $1\text{ mm}^2 = 10^{-6}\text{ m}^2$.`,
+              r`**Volume:** $1\text{ L} = 1\text{ dm}^3 = 10^{-3}\text{ m}^3$ ($1\text{ m}^3 = 1000\text{ L}$).`,
+              r`**Densidade:** de $\text{g/cm}^3$ para $\text{kg/m}^3$, multiplique por $1000$ (ex.: $0{,}8\text{ g/cm}^3 = 800\text{ kg/m}^3$).`,
+            ],
+          },
+          right: {
+            label: "Armadilha clássica",
+            tone: "bad",
+            items: [
+              r`Trocar $1\text{ cm}^2$ por $10^{-2}\text{ m}^2$ (esqueceu de elevar o $10^{-2}$ ao quadrado!).`,
+              r`Dividir por $1000$ ao passar de $\text{g/cm}^3$ para $\text{kg/m}^3$ — pense: $1\text{ m}^3$ tem um milhão de $\text{cm}^3$, então cabe muito mais massa.`,
+              r`Usar a força total quando a força está inclinada: na fórmula entra apenas $F_\perp$.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Uma pessoa de $60$ kg apoiada num salto de $1$ cm² ($g=10$). Pressão?`,
-          steps: [r`$p=\frac{600}{10^{-4}}$.`],
-          answer: r`$6\times10^6$ Pa (cerca de $60$ atm)`,
+          title: "Exemplo guiado 1 — Por que o salto fino afunda na grama",
+          open: true,
+          statement: r`Uma pessoa de $60\text{ kg}$ apoia todo o peso em um único salto fino de área $1\text{ cm}^2$ (use $g=10\text{ m/s}^2$). Qual é a pressão exercida no chão?`,
+          understand: r`Queremos $p = F_\perp/A$. A força perpendicular ao chão é o peso $P = mg$, e a área precisa estar em $\text{m}^2$ para sair em pascal.`,
+          steps: [
+            r`**Calcule a força perpendicular (peso):** $F_\perp = mg = 60 \cdot 10 = 600\text{ N}$.`,
+            r`**Converta a área para o SI:** $A = 1\text{ cm}^2 = 1 \cdot (10^{-2}\text{ m})^2 = 10^{-4}\text{ m}^2$.`,
+            r`**Divida força por área:** $$p = \frac{600}{10^{-4}} = 600 \cdot 10^4 = 6\times 10^6\text{ Pa}.$$`,
+          ],
+          answer: r`$6\times 10^6\text{ Pa}$ (cerca de $60\text{ atm}$)`,
+          pitfalls: [
+            r`Colocar $A = 10^{-2}\text{ m}^2$ daria $6\times 10^4\text{ Pa}$, errando por um fator de $100$.`,
+          ],
+          takeaway: r`Força moderada dividida por área minúscula gera pressão gigante — é exatamente assim que facas cortam e pregos perfuram.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um tijolo retangular tem faces de áreas diferentes. Se você o coloca em pé sobre uma face com **metade** da área da face anterior, o que acontece com a força no chão e com a pressão?`,
+          options: [
+            {
+              label: r`A força cai pela metade e a pressão fica igual`,
+              feedback: r`A força normal sobre o chão sustenta o peso inteiro do tijolo, que não mudou só porque você o girou.`,
+            },
+            {
+              label: r`A força fica igual e a pressão dobra`,
+              correct: true,
+              feedback: r`Isso! O peso $F_\perp = mg$ é o mesmo, mas como $p = F_\perp / A$, dividir a área por $2$ multiplica a pressão por $2$.`,
+            },
+            {
+              label: r`A força e a pressão dobram`,
+              feedback: r`A pressão realmente dobra porque a área caiu pela metade, mas a massa (e o peso) do tijolo continua exatamente a mesma.`,
+            },
+          ],
         },
       ],
     },
@@ -42,19 +95,72 @@ export const f2IntroFluidos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Vivemos no fundo de um "oceano" de ar. A coluna de ar acima de cada m² pesa cerca de $10^5$ N. Não sentimos porque o ar empurra igual de todos os lados (e o corpo empurra de volta por dentro).`,
+          text: r`Mesmo sem perceber, você vive no fundo de um "oceano" de ar com dezenas de quilômetros de altura. A coluna de ar acima de cada metro quadrado do chão pesa cerca de $10^5\text{ N}$ — equivalente a uma massa de $10$ toneladas! Não somos esmagados porque o fluido em repouso empurra em todas as direções ao mesmo tempo, e os fluidos internos do nosso corpo empurram de volta com a mesma pressão.`,
         },
         {
-          type: "list",
-          items: [
-            r`$1$ atm $=1{,}013\times10^5$ Pa $=760$ mmHg $\approx10{,}3$ m de coluna de água.`,
-            r`**Pressão manométrica** = absoluta − atmosférica. O calibrador de pneu mede a manométrica.`,
-            r`Num fluido em repouso, a pressão age igualmente em todas as direções e sempre perpendicular às superfícies.`,
-          ],
+          type: "formula",
+          title: "Unidades e pressão absoluta vs. manométrica",
+          text: r`$$1\text{ atm} = 1{,}013\times 10^5\text{ Pa} = 760\text{ mmHg} \approx 10{,}3\text{ m de coluna de água}$$ $$p_{\text{abs}} = p_{\text{atm}} + p_{\text{man}}$$ em que $p_{\text{abs}}$ é a pressão real total (absoluta), $p_{\text{atm}}$ é a pressão atmosférica local e $p_{\text{man}}$ é a **pressão manométrica** (o excesso acima da atmosfera).`,
+        },
+        {
+          type: "compare",
+          title: "Pressão absoluta vs. Pressão manométrica",
+          left: {
+            label: "Pressão manométrica (p_man)",
+            tone: "neutral",
+            items: [
+              r`É a diferença em relação ao ar de fora ($p_{\text{abs}} - p_{\text{atm}}$).`,
+              r`Um pneu vazio marca $0$ no calibrador, mesmo estando cheio de ar a $1\text{ atm}$.`,
+              r`Útil para saber o esforço nas paredes do recipiente.`,
+            ],
+          },
+          right: {
+            label: "Pressão absoluta (p_abs)",
+            tone: "good",
+            items: [
+              r`É a pressão total medida a partir do vácuo perfeito ($0$ no vácuo).`,
+              r`Obrigatória na equação dos gases ideais ($pV = nRT$) e em compressões isotérmicas ($p_1V_1 = p_2V_2$).`,
+              r`No fundo de um lago, soma a atmosfera com a coluna de água.`,
+            ],
+          },
+        },
+        {
+          type: "intuition",
+          title: "O que realmente empurra uma parede é a diferença de pressão",
+          text: r`Num fluido em repouso, a pressão atua igualmente em todas as direções e sempre **perpendicular** às superfícies. Uma janela fechada suporta toneladas de força do ar de fora sem quebrar porque o ar de dentro faz exatamente a mesma força ao contrário. Só surge uma força resultante quando existe **diferença de pressão** ($\Delta p$) entre os dois lados.`,
         },
         {
           type: "warning",
-          text: r`O que gera força numa parede é a **diferença** de pressão entre os dois lados. Uma janela fechada não explode porque há ar dos dois lados; num furacão, a pressão de fora cai e a de dentro empurra a janela para fora.`,
+          text: r`Num furacão, se o vento faz a pressão externa cair apenas $5\%$ abaixo da interna, a janela sofre $\Delta p = 0{,}05\times 10^5 = 5000\text{ Pa}$ para fora. Em $2\text{ m}^2$ de vidro, isso já dá $10\,000\text{ N}$ (cerca de $1$ tonelada-força)!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calibrador de pneu e força da atmosfera",
+          open: true,
+          statement: r`Um calibrador marca $2{,}0\text{ atm}$ de pressão manométrica num pneu, ao nível do mar ($p_{\text{atm}} = 1{,}0\text{ atm} = 1{,}0\times 10^5\text{ Pa}$). Qual é a pressão absoluta dentro do pneu? E qual força resultante o ar de dentro exerce numa válvula circular de área $0{,}5\text{ cm}^2$ que dá para o exterior?`,
+          understand: r`O calibrador mede apenas o quanto a pressão interna passa da atmosférica. Para a pressão absoluta, somamos $p_{\text{atm}}$; para a força resultante na válvula, usamos a diferença $\Delta p = p_{\text{abs}} - p_{\text{atm}} = p_{\text{man}}$.`,
+          steps: [
+            r`**Calcule a pressão absoluta:** $$p_{\text{abs}} = p_{\text{atm}} + p_{\text{man}} = 1{,}0 + 2{,}0 = 3{,}0\text{ atm} = 3{,}0\times 10^5\text{ Pa}.$$`,
+            r`**Identifique a diferença de pressão na válvula:** por dentro empurra $3{,}0\text{ atm}$ e por fora o ar empurra $1{,}0\text{ atm}$, logo $\Delta p = 2{,}0\text{ atm} = 2{,}0\times 10^5\text{ Pa}$.`,
+            r`**Converta a área e ache a força:** $A = 0{,}5\text{ cm}^2 = 0{,}5\times 10^{-4}\text{ m}^2$. Portanto, $$F = \Delta p \cdot A = (2{,}0\times 10^5)\cdot(0{,}5\times 10^{-4}) = 10\text{ N}.$$`,
+          ],
+          answer: r`$p_{\text{abs}} = 3{,}0\text{ atm}$ ($3{,}0\times 10^5\text{ Pa}$); força resultante de $10\text{ N}$ para fora`,
+          takeaway: r`Use $p_{\text{abs}}$ em leis de gases; use $\Delta p$ para calcular a força líquida numa parede entre dois meios.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quando você toma suco de canudinho, o que faz o líquido subir até a sua boca?`,
+          options: [
+            {
+              label: r`O vácuo "puxa" o líquido para cima por atração`,
+              feedback: r`Vácuo é ausência de matéria — ele não tem como puxar nada! O líquido sobe porque há uma diferença de pressão.`,
+            },
+            {
+              label: r`Você reduz a pressão dentro do canudo, e a pressão atmosférica fora empurra o líquido para cima`,
+              correct: true,
+              feedback: r`Exato! Ao sugar, você baixa a pressão no topo do canudo; a atmosfera, empurrando a superfície do copo a $1\text{ atm}$, força o líquido para cima (até o limite máximo de $\approx 10{,}3\text{ m}$ de água).`,
+            },
+          ],
         },
       ],
     },
@@ -151,19 +257,61 @@ export const f2Hidrostatica: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Mergulhando, o ouvido dói: cada metro a mais significa mais água em cima de você. A pressão num ponto é a pressão da superfície **mais** o peso da coluna de líquido acima, por área.`,
+          text: r`Quando você mergulha fundo numa piscina, o ouvido começa a doer quase na hora. O motivo é simples: quanto mais fundo você vai, maior é a coluna de água acima de você sendo sustentada pelo fluido embaixo. Esse peso extra por unidade de área faz a pressão crescer linearmente com a profundidade.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a largura da piscina não muda a pressão",
+          text: r`Imagine uma coluna cilíndrica vertical de água de área $A$ e altura $h$ em repouso. O peso dela é $mg = (\rho A h)g$. Dividindo pela área $A$ da base, a área corta e sobra $\rho g h$. Por isso a pressão depende apenas da **profundidade vertical $h$** e da densidade $\rho$, nunca do formato ou da largura do recipiente (o chamado paradoxo hidrostático).`,
         },
         {
           type: "formula",
           title: "Lei de Stevin",
-          text: r`$$p=p_0+\rho gh$$ Pontos na mesma altura do mesmo líquido em repouso têm a mesma pressão (vasos comunicantes).`,
+          text: r`$$p = p_0 + \rho g h$$ em que $p_0$ é a pressão na superfície livre (em geral $p_{\text{atm}}$), $\rho$ é a densidade do líquido (constante), $g$ é a gravidade e $h$ é a profundidade vertical medida **de cima para baixo**. Na água, cada $10\text{ m}$ de profundidade somam cerca de $1\text{ atm}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`Na água, cada $10$ m somam cerca de $1$ atm.`,
-            r`A pressão **não** depende da forma do recipiente, só da profundidade.`,
-            r`**Tubo em U com dois líquidos:** iguale as pressões no nível da interface entre eles: $\rho_1h_1=\rho_2h_2$.`,
+          type: "recipe",
+          title: "Como resolver tubos em U e vasos comunicantes",
+          steps: [
+            r`Escolha uma **linha horizontal de referência** no nível da interface (separação) entre os dois líquidos, de modo que os dois pontos estejam no **mesmo líquido contínuo**.`,
+            r`Pelo princípio dos vasos comunicantes, pontos na mesma altura de um mesmo líquido em repouso têm **pressão igual** ($p_{\text{esq}} = p_{\text{dir}}$).`,
+            r`Escreva $p_0 + \rho_1 g h_1 = p_0 + \rho_2 g h_2$; se os dois ramos estiverem abertos para o ar, $p_0$ e $g$ cancelam, sobrando $\rho_1 h_1 = \rho_2 h_2$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Tubo em U com água e óleo",
+          open: true,
+          statement: r`Um tubo em U aberto nas duas extremidades contém água ($\rho_a = 1000\text{ kg/m}^3$). Em um dos ramos, despeja-se óleo ($\rho_o = 800\text{ kg/m}^3$) até formar uma coluna de $10\text{ cm}$. Qual é a altura da coluna de água acima da interface óleo–água no outro ramo?`,
+          understand: r`Os dois ramos estão abertos para a atmosfera ($p_0$). Escolhemos a linha horizontal na interface entre o óleo e a água: a partir dali para baixo, só há água contínua ligando os dois lados.`,
+          steps: [
+            r`**Iguale as pressões no nível da interface:** do lado esquerdo há ar + $10\text{ cm}$ de óleo; do lado direito há ar + altura $h_a$ de água: $$p_0 + \rho_o g h_o = p_0 + \rho_a g h_a.$$`,
+            r`**Simplifique $p_0$ e $g$:** $$\rho_o h_o = \rho_a h_a.$$`,
+            r`**Substitua os valores** (como temos $h_o$ e $h_a$ dos dois lados, podemos deixar ambos em centímetros): $$800 \cdot 10 = 1000 \cdot h_a \implies h_a = \frac{8000}{1000} = 8\text{ cm}.$$`,
+          ],
+          answer: r`$8\text{ cm}$ de água (o óleo fica $2\text{ cm}$ mais alto que a água)`,
+          pitfalls: [
+            r`Igualar as alturas no topo das colunas em vez da interface: em equilíbrio, o líquido menos denso precisa de uma coluna mais alta para dar a mesma pressão.`,
+          ],
+          takeaway: r`Em tubos em U: trace o nível na interface mais baixa entre os líquidos e iguale $\rho_1 h_1 = \rho_2 h_2$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois vasos de formatos diferentes (um cone estreito e um cilindro largo) contêm água até a mesma altura $h = 2\text{ m}$. Em qual fundo a pressão da água é maior?`,
+          options: [
+            {
+              label: r`No cilindro largo, porque tem maior volume e maior peso de água`,
+              feedback: r`O peso total é maior, mas se distribui por uma área de fundo também maior. Além disso, paredes inclinadas sustentam parte do peso.`,
+            },
+            {
+              label: r`É exatamente igual nos dois fundos`,
+              correct: true,
+              feedback: r`Perfeito! Pela Lei de Stevin ($p = p_0 + \rho gh$), a pressão só depende da densidade, de $g$ e da profundidade vertical $h$.`,
+            },
+            {
+              label: r`No cone estreito, porque a água fica mais comprimida`,
+              feedback: r`Líquidos são praticamente incompressíveis; a pressão hidrostática depende apenas da altura da coluna vertical acima do ponto.`,
+            },
           ],
         },
       ],
@@ -173,13 +321,22 @@ export const f2Hidrostatica: Lesson = {
       title: "Pascal e a prensa hidráulica",
       blocks: [
         {
+          type: "text",
+          text: r`Se um líquido está confinado num recipiente fechado e você aperta um ponto dele (por exemplo, empurrando um êmbolo), o líquido não "guarda" esse aperto num canto só: o acréscimo de pressão $\Delta p$ chega integralmente a todos os pontos do fluido e às paredes.`,
+        },
+        {
           type: "formula",
-          title: "Prensa hidráulica",
-          text: r`$$\frac{F_1}{A_1}=\frac{F_2}{A_2},\qquad F_1d_1=F_2d_2$$ Pascal: uma variação de pressão se transmite a todo o fluido. Ganha-se força, perde-se deslocamento.`,
+          title: "Princípio de Pascal e prensa hidráulica",
+          text: r`$$\Delta p_1 = \Delta p_2 \implies \frac{F_1}{A_1} = \frac{F_2}{A_2},\qquad A_1 d_1 = A_2 d_2 \implies F_1 d_1 = F_2 d_2$$ em que $F_1, A_1, d_1$ são força, área e deslocamento no pistão menor, e $F_2, A_2, d_2$ no pistão maior.`,
+        },
+        {
+          type: "intuition",
+          title: "A prensa hidráulica não cria energia do nada",
+          text: r`A prensa funciona como uma alavanca feita de líquido: se o pistão grande tem $50$ vezes a área do pequeno, sua força é multiplicada por $50$. O preço a pagar é o **deslocamento**: o volume de óleo empurrado de um lado ($A_1 d_1$) é o mesmo que entra no outro ($A_2 d_2$), então você precisa empurrar o pistão pequeno $50\text{ cm}$ para o carro subir apenas $1\text{ cm}$. O trabalho $F \cdot d$ é idêntico!`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** a prensa "cria" energia? Não. O pistão pequeno desce muito; o grande sobe pouco. O trabalho $F\cdot d$ é o mesmo dos dois lados (como uma alavanca).`,
+          text: r`A fórmula $F_1/A_1 = F_2/A_2$ vale diretamente quando os dois pistões estão na **mesma altura**. Se houver um desnível $h$ entre eles, lembre de somar o termo de Stevin $\rho g h$ do lado mais baixo.`,
         },
       ],
     },
@@ -189,22 +346,68 @@ export const f2Hidrostatica: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um corpo submerso tem água em volta toda; embaixo, mais fundo, a pressão é maior que em cima. Essa diferença dá uma força para cima: o **empuxo**. Ele é igual ao peso da água que o corpo "tirou do lugar".`,
+          text: r`Todo mundo já notou que fica muito mais fácil levantar alguém dentro da piscina do que fora dela. Por quê? Pela Lei de Stevin, a água embaixo do corpo está mais funda do que a água em cima dele, então empurra para cima com mais força do que empurra para baixo. Essa força resultante vertical para cima é o **empuxo**.`,
         },
         {
           type: "formula",
           title: "Princípio de Arquimedes",
-          text: r`$$E=\rho_{\text{fluido}}\,V_{\text{sub}}\,g,\qquad P_{ap}=P-E,\qquad \text{flutuando: }\frac{V_{\text{sub}}}{V}=\frac{\rho_{\text{corpo}}}{\rho_{\text{fluido}}}$$`,
+          text: r`$$E = \rho_{\text{fluido}}\,V_{\text{sub}}\,g,\qquad P_{\text{ap}} = P - E$$ para um corpo **flutuando** em equilíbrio ($E = P$): $$\frac{V_{\text{sub}}}{V} = \frac{\rho_{\text{corpo}}}{\rho_{\text{fluido}}}$$ em que $\rho_{\text{fluido}}$ é a densidade do fluido, $V_{\text{sub}}$ é apenas o volume **submerso** do corpo e $P_{\text{ap}}$ é o peso aparente (leitura da balança dentro do fluido).`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** no empuxo vai a densidade do **fluido**, não a do corpo, e o volume **submerso**, não o total. Um corpo flutuando tem empuxo igual ao próprio peso.`,
+          type: "compare",
+          title: "Os dois erros mais comuns em empuxo",
+          left: {
+            label: "O que entra na fórmula de E",
+            tone: "good",
+            items: [
+              r`**Densidade do FLUIDO** ($\rho_{\text{fluido}}$), porque o empuxo é o peso do fluido deslocado.`,
+              r`**Volume SUBMERSO** ($V_{\text{sub}}$): se só metade está na água, só metade desloca água.`,
+              r`Corpo flutuando parado: $E = P_{\text{corpo}}$ diretamente!`,
+            ],
+          },
+          right: {
+            label: "Não caia nisso",
+            tone: "bad",
+            items: [
+              r`Usar a densidade do **corpo** na fórmula $E = \rho V g$ (ela só entra quando você calcula o peso $P = \rho_{\text{corpo}} V g$).`,
+              r`Achar que um navio de aço afunda porque $\rho_{\text{aço}} > \rho_{\text{água}}$: o casco é oco, então a densidade **média** do conjunto é menor que a da água.`,
+              r`Confundir flutuando com totalmente imerso: se afundou até o fundo, $V_{\text{sub}} = V$ e $E < P$.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Bloco de madeira ($600$ kg/m³) flutua na água. Que fração fica submersa? Que massa colocar em cima de um bloco de $0{,}1$ m³ para afundá-lo inteiro?`,
-          steps: [r`Fração: $\frac{600}{1000}=0{,}6$.`, r`Inteiro: $E=1000\cdot0{,}1g=100g$; peso do bloco $60g$; falta $40$ kg.`],
-          answer: r`$60\%$ submerso; $40$ kg em cima`,
+          title: "Exemplo guiado 2 — Madeira flutuando e carga para afundar",
+          open: true,
+          statement: r`Um bloco homogêneo de madeira ($\rho_m = 600\text{ kg/m}^3$) com volume total $V = 0{,}1\text{ m}^3$ flutua em equilíbrio na água ($\rho_a = 1000\text{ kg/m}^3$, $g = 10\text{ m/s}^2$). (a) Que fração do volume fica submersa? (b) Que massa máxima podemos colocar em cima dele sem que a água cubra o topo?`,
+          understand: r`Em (a), o bloco flutua sozinho, então o empuxo equilibra apenas o peso da madeira. Em (b), queremos que o bloco fique $100\%$ submerso ($V_{\text{sub}} = V$) exatamente na iminência de afundar: o empuxo máximo iguala o peso da madeira mais o peso extra.`,
+          steps: [
+            r`**Item (a) — Fração submersa:** iguale $E = P$: $$\rho_a V_{\text{sub}} g = \rho_m V g \implies \frac{V_{\text{sub}}}{V} = \frac{\rho_m}{\rho_a} = \frac{600}{1000} = 0{,}60 = 60\%.$$`,
+            r`**Item (b) — Empuxo máximo (bloco inteiro submerso):** $$E_{\text{máx}} = \rho_a V g = 1000 \cdot 0{,}1 \cdot 10 = 1000\text{ N}.$$`,
+            r`**Peso do bloco:** $m_b = \rho_m V = 600 \cdot 0{,}1 = 60\text{ kg}$, logo $P_b = 60 \cdot 10 = 600\text{ N}$.`,
+            r`**Equilibre com a massa extra $m$:** $E_{\text{máx}} = P_b + mg \implies 1000 = 600 + 10m \implies m = 40\text{ kg}$.`,
+          ],
+          answer: r`$60\%$ submerso; massa máxima de $40\text{ kg}$ em cima`,
+          takeaway: r`Quando um corpo flutua, a fração submersa é $\rho_{\text{corpo}}/\rho_{\text{fluido}}$. O empuxo "de reserva" para carregar peso extra vem da fração que ainda está fora d'água.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas esferas de mesmo volume ($V = 1\text{ L}$), uma de ferro e outra de alumínio, são totalmente submersas na água (presas por fios). Qual delas sofre maior empuxo?`,
+          options: [
+            {
+              label: r`A de ferro, porque é mais pesada`,
+              feedback: r`O peso depende da densidade da esfera, mas o empuxo é o peso da **água deslocada** ($E = \rho_{\text{água}} V_{\text{sub}} g$).`,
+            },
+            {
+              label: r`A de alumínio, porque afunda mais devagar`,
+              feedback: r`Estando ambas totalmente submersas e com o mesmo volume $V$, ambas deslocam exatamente $1\text{ L}$ de água.`,
+            },
+            {
+              label: r`As duas sofrem exatamente o mesmo empuxo`,
+              correct: true,
+              feedback: r`Correto! Como $E = \rho_{\text{fluido}} V_{\text{sub}} g$ e ambas têm o mesmo volume submerso no mesmo fluido, o empuxo é idêntico ($10\text{ N}$).`,
+            },
+          ],
         },
       ],
     },
@@ -298,16 +501,35 @@ export const f2Hidrodinamica: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Aperte a ponta da mangueira e a água sai mais rápido. A água não pode se acumular nem sumir no meio do cano: o mesmo volume que entra por segundo tem que sair. Se a passagem fica estreita, ela precisa andar mais rápido.`,
+          text: r`Saindo da água parada (hidrostática) para a água em movimento (hidrodinâmica), o primeiro princípio é pura conservação de massa: se você aperta a ponta de uma mangueira, a água sai muito mais rápido. Como um líquido incompressível não pode se amontoar nem desaparecer no meio do cano, o mesmo volume que entra por segundo numa ponta precisa sair na outra.`,
         },
         {
           type: "formula",
-          title: "Vazão e continuidade",
-          text: r`$$Q=Av,\qquad A_1v_1=A_2v_2$$ Fluido incompressível: onde o tubo afina, a velocidade aumenta.`,
+          title: "Vazão volumétrica e equação da continuidade",
+          text: r`$$Q = \frac{\Delta V}{\Delta t} = A v,\qquad A_1 v_1 = A_2 v_2$$ em que $Q$ é a vazão ($\text{m}^3/\text{s}$), $A$ é a área da seção transversal do tubo e $v$ é a velocidade do escoamento. Para fluido incompressível sem vazamentos: **tubo mais estreito $\implies$ velocidade maior**.`,
         },
         {
           type: "warning",
-          text: r`Área de tubo circular vai com o **quadrado** do diâmetro: diâmetro pela metade, área $\div4$, velocidade $\times4$.`,
+          text: r`**Armadilha do diâmetro:** em canos circulares, $A = \pi r^2 = \frac{\pi d^2}{4}$, então a área varia com o **quadrado** do raio ou do diâmetro! Se o diâmetro cai pela metade ($d_2 = d_1/2$), a área cai por $4$, logo a velocidade fica **$4$ vezes maior** (não apenas $2$ vezes).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A água escoa por um cano cujo raio interno cai para $1/3$ do valor inicial. O que acontece com a velocidade da água?`,
+          options: [
+            {
+              label: r`Fica $3$ vezes maior`,
+              feedback: r`Você usou o raio diretamente, mas na continuidade entra a **área** ($A = \pi r^2$), não o raio.`,
+            },
+            {
+              label: r`Fica $9$ vezes maior`,
+              correct: true,
+              feedback: r`Exato! Reduzir o raio a $1/3$ reduz a área a $(1/3)^2 = 1/9$; pela continuidade ($A_1 v_1 = A_2 v_2$), a velocidade multiplica por $9$.`,
+            },
+            {
+              label: r`Cai para $1/9$ do valor inicial`,
+              feedback: r`É o inverso: passagem mais estreita obriga o fluido a acelerar para manter a vazão constante.`,
+            },
+          ],
         },
       ],
     },
@@ -317,31 +539,83 @@ export const f2Hidrodinamica: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Bernoulli é a **conservação de energia** para fluidos, por unidade de volume: pressão ($p$) é energia de "empurrar", $\frac12\rho v^2$ é cinética e $\rho gy$ é potencial. O que uma ganha, as outras perdem.`,
+          text: r`A **Equação de Bernoulli** não é uma lei nova da natureza — ela é simplesmente a **conservação da energia mecânica** aplicada a um pequeno volume de fluido ideal (sem atrito viscoso, incompressível e em escoamento estacionário) ao longo de uma linha de corrente.`,
+        },
+        {
+          type: "intuition",
+          title: "Três contas de energia por unidade de volume",
+          text: r`Olhe para os três termos de Bernoulli como três formas de energia em cada metro cúbico de fluido: $p$ é a energia de pressão (o trabalho do fluido vizinho empurrando), $\frac{1}{2}\rho v^2$ é a energia cinética e $\rho g y$ é a energia potencial gravitacional. Como a soma é constante, se o fluido acelera (ganha $\frac{1}{2}\rho v^2$) na mesma altura, esse ganho tem que sair de algum lugar — então a pressão $p$ cai!`,
         },
         {
           type: "formula",
           title: "Equação de Bernoulli",
-          text: r`$$p+\tfrac12\rho v^2+\rho gy=\text{constante ao longo de uma linha de corrente}$$ Vale para fluido ideal (sem viscosidade), incompressível e escoamento estacionário.`,
+          text: r`$$p_1 + \tfrac{1}{2}\rho v_1^2 + \rho g y_1 = p_2 + \tfrac{1}{2}\rho v_2^2 + \rho g y_2$$ em que $\rho$ é a densidade do fluido, $p$ a pressão absoluta, $v$ a velocidade e $y$ a altura em relação a um referencial horizontal comum.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Roteiro:** (1) escolha dois pontos; (2) continuidade para ligar as velocidades; (3) Bernoulli entre os dois pontos.`,
-            r`**Torricelli:** água saindo de um furo a $h$ abaixo da superfície: $v=\sqrt{2gh}$ (como uma pedra caindo de $h$).`,
-            r`**Venturi:** na garganta mais estreita a velocidade sobe e a pressão cai.`,
-            r`**Sustentação:** o ar mais rápido sobre a asa tem pressão menor que o de baixo.`,
+          type: "recipe",
+          title: "Roteiro em 3 passos para problemas de Bernoulli",
+          steps: [
+            r`**Escolha dois pontos estratégicos** na mesma linha de corrente onde você conhece (ou quer) $p$, $v$ e $y$. Dica: na superfície de um tanque largo aberto, $p = p_{\text{atm}}$ e $v \approx 0$; num jato livre no ar, $p = p_{\text{atm}}$.`,
+            r`**Use a continuidade** ($A_1 v_1 = A_2 v_2$) para relacionar $v_1$ e $v_2$ caso as áreas sejam diferentes.`,
+            r`**Aplique Bernoulli** cortando termos iguais (se $y_1 = y_2$, corta $\rho g y$; se $p_1 = p_2 = p_{\text{atm}}$, corta $p$) e isole a incógnita.`,
           ],
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** "fluido mais rápido tem mais pressão" é o contrário. Na mesma altura, **onde a velocidade é maior, a pressão é menor**. Superfície de tanque aberto e jato livre estão na pressão atmosférica.`,
+          type: "compare",
+          title: "Aplicações clássicas (e a inversão que confunde todo mundo)",
+          left: {
+            label: "O que realmente acontece",
+            tone: "good",
+            items: [
+              r`**Mesma altura:** onde o fluido corre **mais rápido**, a pressão é **menor** (efeito Venturi).`,
+              r`**Teorema de Torricelli:** furo a uma profundidade $h$ abaixo da superfície livre dá $v = \sqrt{2gh}$ (mesma velocidade de queda livre).`,
+              r`**Sustentação / Telhado no vendaval:** ar passando rápido por cima tem pressão menor que o ar parado por baixo — a força resultante aponta para cima.`,
+            ],
+          },
+          right: {
+            label: "Mito intuitivo errado",
+            tone: "bad",
+            items: [
+              r`Achar que "água rápida faz mais pressão nas paredes do cano": essa é a pressão dinâmica de impacto frontal, não a pressão estática $p$ da equação de Bernoulli!`,
+              r`Esquecer de converter $\text{cm}^2$ ou usar pressão manométrica quando um lado está aberto para a atmosfera ($p_{\text{atm}}$ não cancela se o outro lado for fechado).`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Água a $2$ m/s num cano de $4$ cm² passa para $1$ cm². Nova velocidade e queda de pressão (mesma altura)?`,
-          steps: [r`$v_2=2\cdot4=8$ m/s.`, r`$\Delta p=\frac12\cdot1000(64-4)$.`],
-          answer: r`$8$ m/s e a pressão cai $30$ kPa`,
+          title: "Exemplo guiado 1 — Efeito Venturi na prática",
+          open: true,
+          statement: r`Água ($\rho = 1000\text{ kg/m}^3$) escoa na horizontal a $v_1 = 2\text{ m/s}$ por um cano de área $A_1 = 4\text{ cm}^2$, que se estreita para $A_2 = 1\text{ cm}^2$. Qual é a nova velocidade $v_2$ e de quanto cai a pressão do trecho largo para o estreito?`,
+          understand: r`Como o cano é horizontal, $y_1 = y_2$ e o termo $\rho g y$ desaparece. Primeiro usamos a continuidade para descobrir $v_2$, depois usamos Bernoulli para achar $p_1 - p_2$.`,
+          steps: [
+            r`**Ache $v_2$ pela continuidade:** $$A_1 v_1 = A_2 v_2 \implies 4 \cdot 2 = 1 \cdot v_2 \implies v_2 = 8\text{ m/s}.$$`,
+            r`**Escreva Bernoulli sem o termo de altura ($y_1 = y_2$):** $$p_1 + \tfrac{1}{2}\rho v_1^2 = p_2 + \tfrac{1}{2}\rho v_2^2.$$`,
+            r`**Isole a queda de pressão $p_1 - p_2$:** $$p_1 - p_2 = \tfrac{1}{2}\rho(v_2^2 - v_1^2) = \tfrac{1}{2}\cdot 1000\cdot(8^2 - 2^2) = 500\cdot(64 - 4) = 30\,000\text{ Pa}.$$`,
+          ],
+          answer: r`$v_2 = 8\text{ m/s}$; a pressão cai $30\text{ kPa}$`,
+          pitfalls: [
+            r`Calcular $(v_2 - v_1)^2$ em vez de $(v_2^2 - v_1^2)$ — cuidado: $8^2 - 2^2 = 60$, enquanto $(8-2)^2 = 36$!`,
+          ],
+          takeaway: r`Na horizontal, $\Delta p = \frac{1}{2}\rho(v_2^2 - v_1^2)$: a pressão sempre cai onde o tubo afina.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um tanque largo aberto no topo tem água até uma altura de $5\text{ m}$ acima de um pequeno furo na lateral ($g = 10\text{ m/s}^2$). Qual é a velocidade do jato que sai pelo furo?`,
+          options: [
+            {
+              label: r`$5\text{ m/s}$`,
+              feedback: r`Faltou multiplicar por $2$ e tirar a raiz: da conservação de energia vem $\frac{1}{2}\rho v^2 = \rho g h$.`,
+            },
+            {
+              label: r`$10\text{ m/s}$`,
+              correct: true,
+              feedback: r`Isso! Tanto o topo quanto o jato estão a $p_{\text{atm}}$ e o topo desce quase parado ($v_1 \approx 0$), dando $v = \sqrt{2gh} = \sqrt{2\cdot 10\cdot 5} = 10\text{ m/s}$.`,
+            },
+            {
+              label: r`$100\text{ m/s}$`,
+              feedback: r`Você calculou $v^2 = 2gh = 100$, mas esqueceu de extrair a raiz quadrada!`,
+            },
+          ],
         },
       ],
     },
@@ -436,23 +710,70 @@ export const f2Temperatura: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Lei zero:** se A e B estão em equilíbrio térmico com C, estão em equilíbrio entre si. Isso permite usar termômetros: o termômetro é o "C".`,
+          text: r`Antes de falar de calor ou energia, você precisa saber o que um termômetro realmente mede. Quando você encosta dois corpos em temperaturas diferentes, eles trocam energia até pararem no mesmo estado térmico — o **equilíbrio térmico**. A **Lei Zero da Termodinâmica** garante que, se A e B estão em equilíbrio térmico com um terceiro corpo C (o termômetro), então A e B estão na mesma temperatura.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que existem escalas diferentes (e por que Kelvin é especial)",
+          text: r`Celsius e Fahrenheit são escalas históricas baseadas em escolhas arbitrárias: na Celsius, $0$ e $100$ são gelo e água fervendo; na Fahrenheit, $32$ e $212$. Já o **Kelvin** parte do único zero que a natureza impõe: o **zero absoluto** ($-273{,}15\text{ °C}$), onde a agitação térmica é mínima. Por isso, sempre que uma fórmula multiplica ou divide pela temperatura (como $pV=nRT$ ou radiação $T^4$), **tem que ser em kelvin**.`,
         },
         {
           type: "formula",
-          title: "Conversões",
-          text: r`$$T_K=T_C+273{,}15,\qquad \frac{T_C}{5}=\frac{T_F-32}{9}$$ Variações: $\Delta T_K=\Delta T_C$ e $\Delta T_F=1{,}8\,\Delta T_C$.`,
+          title: "Conversões de temperatura e de variações",
+          text: r`$$T_K = T_C + 273{,}15,\qquad \frac{T_C}{5} = \frac{T_F - 32}{9}$$ Para **variações** de temperatura ($\Delta T$): $$\Delta T_K = \Delta T_C,\qquad \Delta T_F = 1{,}8\,\Delta T_C$$ e para qualquer escala linear arbitrária $X$ entre os pontos de gelo e vapor: $$\frac{X - X_{\text{gelo}}}{X_{\text{vapor}} - X_{\text{gelo}}} = \frac{T_C - 0}{100 - 0}.$$`,
         },
         {
-          type: "list",
-          items: [
-            r`**Qualquer escala linear:** monte a proporção com dois pontos fixos, $\frac{X-X_{gelo}}{X_{vapor}-X_{gelo}}=\frac{T_C-0}{100-0}$.`,
-            r`**Kelvin** começa no zero absoluto: é a escala que entra em $pV=nRT$ e na radiação.`,
+          type: "compare",
+          title: "Converter uma temperatura vs. Converter uma variação (ΔT)",
+          left: {
+            label: "Temperatura fixa (leitura no termômetro)",
+            tone: "neutral",
+            items: [
+              r`Use o deslocamento ($+273{,}15$ ou $-32$): $T_C = \frac{5}{9}(T_F - 32)$.`,
+              r`Exemplo: $20\text{ °C}$ corresponde a $293{,}15\text{ K}$ e $68\text{ °F}$.`,
+            ],
+          },
+          right: {
+            label: "Variação ΔT (quanto esquentou ou esfriou)",
+            tone: "good",
+            items: [
+              r`**NUNCA** some $273$ nem subtraia $32$! As constantes cancelam na subtração $T_f - T_i$.`,
+              r`Subir $10\text{ °C}$ é subir exatamente $10\text{ K}$, ou $1{,}8\cdot 10 = 18\text{ °F}$.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Termômetro com escala arbitrária",
+          open: true,
+          statement: r`Um termômetro desregulado (escala $X$) marca $10\text{ °X}$ no ponto de fusão do gelo e $60\text{ °X}$ no ponto de ebulição da água (ao nível do mar). Qual é a leitura correspondente a $40\text{ °C}$?`,
+          understand: r`Como todas as escalas termométricas usuais variam linearmente com a grandeza física medida, a fração do intervalo entre gelo e vapor é a mesma em qualquer escala.`,
+          steps: [
+            r`**Monte a proporção entre os dois intervalos:** $$\frac{X - X_{\text{gelo}}}{X_{\text{vapor}} - X_{\text{gelo}}} = \frac{T_C - 0}{100 - 0}.$$`,
+            r`**Substitua os pontos fixos ($10$ e $60$) e $T_C = 40$:** $$\frac{X - 10}{60 - 10} = \frac{40}{100} \implies \frac{X - 10}{50} = 0{,}4.$$`,
+            r`**Isole $X$:** $X - 10 = 50 \cdot 0{,}4 = 20 \implies X = 30\text{ °X}$.`,
           ],
+          answer: r`$30\text{ °X}$`,
+          takeaway: r`Não precisa decorar fórmula para escala inventada na prova: basta fazer regra de três entre $(T - T_{\text{gelo}})$ e $(T_{\text{vapor}} - T_{\text{gelo}})$.`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** para converter uma **temperatura** de °F para °C, desconte o $32$. Para converter uma **variação**, não: $\Delta T_F=1{,}8\,\Delta T_C$. E uma variação de $1$ °C é igual a $1$ K.`,
+          type: "checkpoint",
+          question: r`Um forno aquece uma peça de $25\text{ °C}$ até $125\text{ °C}$. Qual foi a variação de temperatura $\Delta T$ em kelvin e em graus Fahrenheit?`,
+          options: [
+            {
+              label: r`$373\text{ K}$ e $212\text{ °F}$`,
+              feedback: r`Você somou $273$ e $32$ na variação! Lembre que $\Delta T = T_f - T_i$: o termo constante some quando subtraímos.`,
+            },
+            {
+              label: r`$100\text{ K}$ e $180\text{ °F}$`,
+              correct: true,
+              feedback: r`Exato! $\Delta T_C = 125 - 25 = 100\text{ °C}$. Como o grau Kelvin tem o mesmo tamanho do Celsius, $\Delta T_K = 100\text{ K}$; em Fahrenheit, $\Delta T_F = 1{,}8 \cdot 100 = 180\text{ °F}$.`,
+            },
+            {
+              label: r`$100\text{ K}$ e $212\text{ °F}$`,
+              feedback: r`Em kelvin está certo ($100\text{ K}$), mas em Fahrenheit você somou $+32$ sem necessidade numa variação.`,
+            },
+          ],
         },
       ],
     },
@@ -462,27 +783,54 @@ export const f2Temperatura: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Aquecido, os átomos vibram mais e ficam, em média, mais afastados: o corpo cresce. Cresce **proporcionalmente** ao tamanho inicial e à variação de temperatura.`,
+          text: r`Quando um sólido ou líquido esquenta, seus átomos vibram com maior amplitude ao redor das posições de equilíbrio. Como a força que os mantém ligados é assimétrica (é mais difícil comprimir dois átomos do que afastá-los), a distância média entre eles aumenta — e o corpo inteiro cresce em todas as direções.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que um furo numa chapa AUMENTA quando esquenta",
+          text: r`Muita gente acha que o metal em volta vai "inchar para dentro" e fechar o furo. Pense no oposto: imagine que você desenhou um círculo de tinta numa chapa maciça e aqueceu a chapa. Todos os átomos se afastam uns dos outros na mesma proporção, como se você desse um **zoom fotográfico** na peça inteira! Logo, a circunferência do círculo cresce exatamente igual se você recortar o miolo fora — o furo dilata como se fosse feito do material da chapa.`,
         },
         {
           type: "formula",
-          title: "Dilatação térmica",
-          text: r`$$\Delta L=\alpha L_0\Delta T,\qquad \Delta A=2\alpha A_0\Delta T,\qquad \Delta V=\beta V_0\Delta T,\ \beta=3\alpha$$`,
+          title: "Dilatação linear, superficial e volumétrica",
+          text: r`$$\Delta L = \alpha L_0 \Delta T,\qquad \Delta A = \gamma A_0 \Delta T\ (\gamma = 2\alpha),\qquad \Delta V = \beta V_0 \Delta T\ (\beta = 3\alpha)$$ em que $L_0, A_0, V_0$ são comprimento, área e volume iniciais, $\Delta T$ é a variação de temperatura (em °C ou K, tanto faz!) e $\alpha$ é o coeficiente de dilatação linear (em $\text{°C}^{-1}$).`,
         },
         {
           type: "list",
           items: [
-            r`Um furo numa chapa dilata como se fosse feito do próprio material (não encolhe!).`,
-            r`**Dilatação aparente** de um líquido num recipiente: $\beta_{ap}=\beta_{liq}-\beta_{rec}$. O que transborda é a diferença.`,
-            r`A água se contrai de $0$ a $4$ °C (densidade máxima a $4$ °C): por isso lagos congelam de cima para baixo.`,
-            r`Tensão térmica numa barra presa nas pontas: $\sigma=E\alpha\Delta T$.`,
+            r`**Dilatação aparente de líquidos:** ao aquecer um copo cheio de líquido, os dois crescem. O volume que transborda é só a diferença: $\Delta V_{\text{ap}} = (\beta_{\text{líq}} - \beta_{\text{rec}}) V_0 \Delta T$.`,
+            r`**Anomalia da água:** entre $0\text{ °C}$ e $4\text{ °C}$, a água **contrai** ao aquecer (densidade máxima a $4\text{ °C}$). Por isso o gelo flutua e lagos congelam de cima para baixo, protegendo a vida aquática.`,
+            r`**Tensão térmica:** se uma barra de módulo de Young $E$ for impedida de dilatar entre duas paredes rígidas, surge uma tensão de compressão $\sigma = E \alpha \Delta T$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Trilho de aço ($\alpha=1{,}2\times10^{-5}$/°C) de $10$ m aquece de $10$ °C para $40$ °C. Quanto dilata?`,
-          steps: [r`$\Delta L=1{,}2\times10^{-5}\cdot10\cdot30$.`],
-          answer: r`$3{,}6$ mm`,
+          title: "Exemplo guiado 2 — Trilho de aço no sol",
+          open: true,
+          statement: r`Um trilho de aço ($\alpha = 1{,}2\times 10^{-5}\text{ °C}^{-1}$) tem comprimento $L_0 = 10\text{ m}$ às $6\text{ h}$ da manhã ($10\text{ °C}$). Ao meio-dia, chega a $40\text{ °C}$. Quanto o trilho aumenta de comprimento?`,
+          understand: r`Trata-se de dilatação linear direta. Basta achar $\Delta T$ e multiplicar $\alpha \cdot L_0 \cdot \Delta T$; a unidade final de $\Delta L$ será a mesma de $L_0$.`,
+          steps: [
+            r`**Calcule a variação de temperatura:** $\Delta T = 40 - 10 = 30\text{ °C}$.`,
+            r`**Aplique $\Delta L = \alpha L_0 \Delta T$:** $$\Delta L = (1{,}2\times 10^{-5}) \cdot 10 \cdot 30 = 360\times 10^{-5} = 3{,}6\times 10^{-3}\text{ m}.$$`,
+            r`**Converta para milímetros** para visualizar melhor: $3{,}6\times 10^{-3}\text{ m} = 3{,}6\text{ mm}$.`,
+          ],
+          answer: r`$3{,}6\text{ mm}$`,
+          takeaway: r`Parece pouco em $10\text{ m}$, mas em $1\text{ km}$ de trilho são $36\text{ cm}$ — por isso pontes e trilhos precisam de juntas de dilatação.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma lâmina bimetálica é feita colando uma tira de latão ($\alpha = 1{,}9\times 10^{-5}\text{ °C}^{-1}$) sobre uma tira de aço ($\alpha = 1{,}2\times 10^{-5}\text{ °C}^{-1}$) de mesmo comprimento. Ao aquecer o conjunto, para que lado a lâmina se curva?`,
+          options: [
+            {
+              label: r`Para o lado do latão, pois ele dilata mais e puxa a lâmina`,
+              feedback: r`Pense numa pista de corrida curva: quem percorre a raia **de fora** anda uma distância maior! Como o latão fica mais comprido, ele precisa ficar por fora da curva.`,
+            },
+            {
+              label: r`Para o lado do aço (menor α), ficando o latão do lado externo da curva`,
+              correct: true,
+              feedback: r`Exato! Como o latão dilata mais, ele ocupa o arco externo (maior raio) e empurra a lâmina curvando-a para o lado do aço.`,
+            },
+          ],
         },
       ],
     },
@@ -580,30 +928,59 @@ export const f2Calor: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`**Calor** é energia em trânsito por causa de diferença de temperatura. Um corpo não "tem" calor; ele tem energia interna, e o calor é o que passa do quente para o frio.`,
+          text: r`Na linguagem do dia a dia falamos "que calor faz hoje" ou "esse casaco guarda calor", mas em Física **calor** não é algo que um corpo *possui* — é **energia em trânsito** espontâneo de um corpo mais quente para um mais frio por causa da diferença de temperatura. O que fica guardado dentro do corpo é sua **energia interna**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a temperatura trava durante a mudança de fase",
+          text: r`Quando você aquece gelo a $-10\text{ °C}$, a energia que entra acelera as moléculas até chegar a $0\text{ °C}$. A partir daí, mesmo com a chama acesa, o termômetro estaciona em $0\text{ °C}$ até o último pedaço derreter: toda a energia está sendo gasta para quebrar as ligações rígidas do cristal sólido (**calor latente**), sem aumentar a agitação cinética média (**calor sensível**).`,
         },
         {
           type: "formula",
-          title: "Calor sensível e latente",
-          text: r`$$Q=mc\Delta T,\qquad Q=mL$$ Água: $c=1$ cal/(g·°C) $=4186$ J/(kg·K); gelo: $c=0{,}5$ cal/(g·°C); fusão $L_f=80$ cal/g; vaporização $L_v=540$ cal/g.`,
+          title: "Calor sensível e calor latente",
+          text: r`$$Q_{\text{sensível}} = m c \Delta T,\qquad Q_{\text{latente}} = \pm m L$$ em que $m$ é a massa, $c$ é o **calor específico** do material, $\Delta T = T_f - T_i$ e $L$ é o calor latente de mudança de fase ($+$ para fundir/vaporizar, $-$ para solidificar/condensar). Para a água: $c_{\text{água}} = 1\text{ cal/(g}\cdot\text{°C)} = 4186\text{ J/(kg}\cdot\text{K)}$, $c_{\text{gelo}} = 0{,}5\text{ cal/(g}\cdot\text{°C)}$, $L_f = 80\text{ cal/g}$ e $L_v = 540\text{ cal/g}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Sensível:** muda a temperatura. **Latente:** muda a fase, com temperatura constante.`,
-            r`**Equilíbrio:** num sistema isolado, $\sum Q=0$, com $Q>0$ para quem recebe e $Q<0$ para quem cede. Escrevendo sempre $\Delta T=T_f-T_i$, os sinais saem sozinhos.`,
-            r`**Com gelo, teste antes:** calcule se o calor disponível derrete todo o gelo. Se não derreter, a temperatura final é $0$ °C.`,
+          type: "recipe",
+          title: "Como resolver misturas e equilíbrio térmico sem errar sinal",
+          steps: [
+            r`Num sistema termicamente isolado (calorímetro ideal), toda energia cedida é absorvida: escreva sempre $\sum Q = 0$ com $\Delta T = T_f - T_i$ em todos os termos (os sinais $+$ e $-$ saem automaticamente!).`,
+            r`**Atenção se houver gelo ou vapor:** nunca suponha de cara que tudo derreteu. Calcule primeiro quanto calor é preciso para derreter todo o gelo ($Q_{\text{nec}} = m_{\text{gelo}} L_f$) e compare com quanto calor a água morna libera ao esfriar até $0\text{ °C}$.`,
+            r`Se o calor disponível for **menor** que $Q_{\text{nec}}$, sobra gelo e a temperatura final fica travada em $0\text{ °C}$. Se for **maior**, o gelo derrete inteiro e a água resultante esquenta até $T_f > 0\text{ °C}$.`,
           ],
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** durante a fusão a temperatura fica parada em $0$ °C mesmo recebendo calor. Esse calor está quebrando a estrutura do gelo, não aquecendo. Se esquecer o $mL$, a conta sai muito errada.`,
+          type: "example",
+          title: "Exemplo guiado 1 — Equilíbrio térmico entre duas porções de água",
+          open: true,
+          statement: r`Misturam-se $200\text{ g}$ de água a $80\text{ °C}$ com $300\text{ g}$ de água a $20\text{ °C}$ dentro de um recipiente isolado de capacidade térmica desprezível. Qual é a temperatura final de equilíbrio?`,
+          understand: r`Não há mudança de fase (ambas estão líquidas entre $20\text{ °C}$ e $80\text{ °C}$). Basta impor conservação de energia: $\sum Q = 0$ usando $Q = mc(T_f - T_i)$ para cada porção.`,
+          steps: [
+            r`**Monte o balanço $\sum Q = 0$:** $$m_1 c (T_f - 80) + m_2 c (T_f - 20) = 0.$$`,
+            r`**Simplifique $c = 1\text{ cal/(g}\cdot\text{°C)}$ e substitua as massas:** $$200(T_f - 80) + 300(T_f - 20) = 0.$$`,
+            r`**Resolva a equação do 1º grau:** $$200T_f - 16\,000 + 300T_f - 6000 = 0 \implies 500T_f = 22\,000 \implies T_f = 44\text{ °C}.$$`,
+          ],
+          answer: r`$44\text{ °C}$`,
+          takeaway: r`Note que $44\text{ °C}$ está mais perto de $20\text{ °C}$ do que de $80\text{ °C}$ — a porção com maior capacidade térmica ($mc$) "puxa" a temperatura final para o seu lado.`,
         },
         {
-          type: "example",
-          statement: r`$200$ g de água a $80$ °C misturados com $300$ g a $20$ °C. Temperatura final?`,
-          steps: [r`$200(T-80)+300(T-20)=0$.`, r`$500T=16\,000+6000$.`],
-          answer: r`$44$ °C`,
+          type: "checkpoint",
+          question: r`Você mistura $100\text{ g}$ de gelo a $0\text{ °C}$ com $100\text{ g}$ de água a $40\text{ °C}$ num calorímetro ideal ($L_f = 80\text{ cal/g}$, $c_{\text{água}} = 1\text{ cal/(g}\cdot\text{°C)}$). Qual será a temperatura final?`,
+          options: [
+            {
+              label: r`$-20\text{ °C}$, pois a equação $100\cdot 80 + 100(T-0) + 100(T-40) = 0$ dá $T = -20$`,
+              feedback: r`Cuidado! Achar $T = -20\text{ °C}$ é justamente o aviso de que a suposição "todo o gelo derrete" é falsa — a água a $40\text{ °C}$ não tem calor suficiente para fundir $100\text{ g}$ de gelo.`,
+            },
+            {
+              label: r`$0\text{ °C}$, com $50\text{ g}$ de gelo ainda sem derreter`,
+              correct: true,
+              feedback: r`Perfeito! A água até $0\text{ °C}$ libera só $100\cdot 40 = 4000\text{ cal}$, enquanto derreter todo o gelo exigiria $100\cdot 80 = 8000\text{ cal}$. Então derretem apenas $4000/80 = 50\text{ g}$ e o sistema para em $0\text{ °C}$.`,
+            },
+            {
+              label: r`$20\text{ °C}$, média simples das temperaturas`,
+              feedback: r`Fazer média simples ignora o calor latente de fusão ($80\text{ cal/g}$), que consome energia antes de qualquer aquecimento da água derretida.`,
+            },
+          ],
         },
       ],
     },
@@ -612,21 +989,66 @@ export const f2Calor: Lesson = {
       title: "Condução, convecção e radiação",
       blocks: [
         {
-          type: "formula",
-          title: "Condução e radiação",
-          text: r`$$H=\frac{kA\,\Delta T}{L},\qquad P=e\sigma AT^4$$ com $\sigma=5{,}67\times10^{-8}$ W/(m²·K⁴). Camadas em série somam resistências $R=\frac{L}{kA}$. A radiação líquida trocada com o ambiente é $e\sigma A(T^4-T_{amb}^4)$.`,
+          type: "text",
+          text: r`Sabendo quanto calor é trocado, falta responder *com que rapidez* ele viaja de um lugar para outro. A taxa de transferência de energia por segundo é o **fluxo de calor** $H = Q/\Delta t$ (medido em watts, $1\text{ W} = 1\text{ J/s}$), que acontece por três mecanismos distintos.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Condução:** o calor passa de átomo em átomo, sem o material se mover. Metal conduz bem; ar e isopor, mal.`,
-            r`**Convecção:** o fluido aquecido se move e leva o calor junto (ar quente sobe).`,
-            r`**Radiação:** ondas eletromagnéticas; não precisa de meio. É assim que o Sol aquece a Terra.`,
-          ],
+          type: "compare",
+          title: "Os três mecanismos de transporte de calor",
+          left: {
+            label: "Precisam de matéria",
+            tone: "neutral",
+            items: [
+              r`**Condução (Lei de Fourier):** os átomos vibram e passam energia aos vizinhos sem sair do lugar. Domina em sólidos (metais têm elétrons livres que conduzem muito bem).`,
+              r`**Convecção:** o próprio fluido aquecido se dilata, fica menos denso e sobe, criando correntes que carregam o calor junto (ar-condicionado no alto, congelador em cima).`,
+            ],
+          },
+          right: {
+            label: "Atravessa até o vácuo",
+            tone: "good",
+            items: [
+              r`**Radiação (Stefan-Boltzmann):** todo corpo acima de $0\text{ K}$ emite ondas eletromagnéticas. É o único jeito de o calor do Sol atravessar o vácuo até a Terra.`,
+              r`Garrafa térmica bloqueia os três: vácuo entre paredes (barra condução e convecção) e espelhamento interno (barra radiação).`,
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Fluxo de calor por condução e por radiação",
+          text: r`$$H_{\text{cond}} = \frac{k A\,\Delta T}{L} = \frac{\Delta T}{R_{\text{térm}}},\qquad P_{\text{rad}} = e \sigma A T^4$$ em que $k$ é a condutividade térmica do material, $A$ a área transversal, $L$ a espessura, $R_{\text{térm}} = \frac{L}{kA}$ é a resistência térmica (camadas em série **somam** $R_{\text{térm}}$!), $e \in [0,1]$ é a emissividade e $\sigma = 5{,}67\times 10^{-8}\text{ W/(m}^2\cdot\text{K}^4)$. A potência líquida trocada com um ambiente a $T_{\text{amb}}$ é $P_{\text{líq}} = e\sigma A(T^4 - T_{\text{amb}}^4)$.`,
         },
         {
           type: "warning",
-          text: r`Na radiação, a temperatura **tem** que estar em kelvin, e entra na quarta potência: dobrar $T$ multiplica a potência por $16$.`,
+          text: r`**Atenção à quarta potência na radiação:** em $P = e\sigma A T^4$, a temperatura $T$ **tem** que estar em **kelvin**! Como aparece elevada à $4^{\text{a}}$ potência, dobrar a temperatura absoluta multiplica a potência irradiada por $2^4 = 16$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Parede composta em série (tijolo + isopor)",
+          open: true,
+          statement: r`Uma parede de $A = 1\text{ m}^2$ é feita de $10\text{ cm}$ de tijolo ($k_1 = 0{,}6\text{ W/(m}\cdot\text{K)}$) colados em $5\text{ cm}$ de isopor ($k_2 = 0{,}03\text{ W/(m}\cdot\text{K)}$), com diferença total de $\Delta T = 20\text{ K}$ entre os dois lados. Qual é o fluxo de calor através da parede?`,
+          understand: r`Em regime estacionário, o mesmo fluxo $H$ que atravessa o tijolo precisa atravessar o isopor — exatamente como corrente elétrica em dois resistores em série. Calculamos a resistência térmica de cada camada e somamos.`,
+          steps: [
+            r`**Converta as espessuras para metros:** $L_1 = 0{,}10\text{ m}$ (tijolo) e $L_2 = 0{,}05\text{ m}$ (isopor).`,
+            r`**Calcule cada resistência térmica $R = \frac{L}{kA}$:** $$R_1 = \frac{0{,}10}{0{,}6 \cdot 1} \approx 0{,}167\text{ K/W},\qquad R_2 = \frac{0{,}05}{0{,}03 \cdot 1} \approx 1{,}667\text{ K/W}.$$`,
+            r`**Some em série e ache $H = \frac{\Delta T}{R_{\text{total}}}$:** $$R_{\text{total}} = 0{,}167 + 1{,}667 = 1{,}834\text{ K/W} \implies H = \frac{20}{1{,}834} \approx 10{,}9\text{ W}.$$`,
+          ],
+          answer: r`$\approx 10{,}9\text{ W}$`,
+          takeaway: r`Repare que $5\text{ cm}$ de isopor têm $10$ vezes mais resistência térmica que $10\text{ cm}$ de tijolo — num isolante em série, a camada de menor $k$ domina o isolamento.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Numa mesma sala a $22\text{ °C}$, você pisa descalço num piso de cerâmica e num tapete de lã. Por que a cerâmica parece muito mais fria?`,
+          options: [
+            {
+              label: r`Porque a cerâmica está a uma temperatura menor que o tapete`,
+              feedback: r`Ambos estão na mesma sala há horas, portanto em equilíbrio térmico com o ar ($22\text{ °C}$)!`,
+            },
+            {
+              label: r`Porque a cerâmica tem condutividade térmica maior e rouba calor do seu pé mais depressa`,
+              correct: true,
+              feedback: r`Isso mesmo! A pele humana não é um termômetro absoluto: ela sente a **taxa de perda de calor** ($H$). Como $k_{\text{cerâmica}} \gg k_{\text{lã}}$, a cerâmica drena energia do seu pé muito mais rápido.`,
+            },
+          ],
         },
       ],
     },
@@ -722,25 +1144,60 @@ export const f2GasesIdeais: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um gás ideal é um monte de moléculas minúsculas que só interagem quando batem. Funciona bem para gases reais a baixa pressão e temperatura não muito baixa. Toda a informação cabe numa equação.`,
+          text: r`Descrever individualmente $10^{23}$ moléculas de ar numa sala seria impossível. Felizmente, quando um gás está rarefeito (pressão baixa e temperatura longe da liquefação), o comportamento médio obedece ao modelo de **gás ideal**: moléculas pontuais em movimento desordenado que só interagem em colisões elásticas rápidas.`,
         },
         {
           type: "formula",
-          title: "Gás ideal",
-          text: r`$$pV=nRT=Nk_BT,\qquad R=8{,}31\ \text{J/(mol·K)},\quad k_B=1{,}38\times10^{-23}\ \text{J/K}$$ Para a mesma massa: $\frac{p_1V_1}{T_1}=\frac{p_2V_2}{T_2}$.`,
+          title: "Equação de Clapeyron (gás ideal)",
+          text: r`$$pV = nRT = N k_B T$$ com $R = 8{,}31\text{ J/(mol}\cdot\text{K)}$ e $k_B = 1{,}38\times 10^{-23}\text{ J/K}$. Aqui $n = m/M$ é o número de mols e $N = n N_A$ é o número de moléculas. Se a quantidade de gás não muda ($n$ fixo): $$\frac{p_1 V_1}{T_1} = \frac{p_2 V_2}{T_2}.$$`,
         },
         {
           type: "list",
           items: [
-            r`Isotérmica (Boyle): $pV$ constante.`,
-            r`Isobárica (Charles): $V/T$ constante.`,
-            r`Isocórica (Gay-Lussac): $p/T$ constante.`,
-            r`CNTP: $1$ mol ocupa $22{,}4$ L a $0$ °C e $1$ atm.`,
+            r`**Isotérmica (Lei de Boyle, $T$ fixa):** $p_1 V_1 = p_2 V_2$ — apertar o volume à metade dobra a pressão.`,
+            r`**Isobárica (Lei de Charles, $p$ fixa):** $\frac{V_1}{T_1} = \frac{V_2}{T_2}$ — volume cresce proporcionalmente à temperatura absoluta.`,
+            r`**Isocórica / Isovolumétrica ($V$ fixo):** $\frac{p_1}{T_1} = \frac{p_2}{T_2}$ — aquecer um botijão fechado aumenta a pressão.`,
+            r`**CNTP:** $1\text{ mol}$ a $0\text{ °C}$ ($273{,}15\text{ K}$) e $1\text{ atm}$ ocupa $22{,}4\text{ L}$.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** $T$ **sempre em kelvin** em $pV=nRT$. Aquecer de $20$ °C para $40$ °C **não** dobra a pressão: vai de $293$ K para $313$ K, só $7\%$. Em SI: $p$ em Pa, $V$ em m³ ($1$ L $=10^{-3}$ m³).`,
+          text: r`**Duas armadilhas fatais em gases:** (1) **$T$ sempre em kelvin!** Aquecer de $20\text{ °C}$ para $40\text{ °C}$ **não** dobra a pressão: vai de $293\text{ K}$ para $313\text{ K}$ (aumenta só $\sim 7\%$). (2) Em $pV = nRT$, $p$ precisa ser **pressão absoluta** e em SI ($p$ em Pa, $V$ em $\text{m}^3$, $1\text{ L} = 10^{-3}\text{ m}^3$). Na forma $\frac{p_1V_1}{T_1} = \frac{p_2V_2}{T_2}$, você pode deixar $p$ em atm e $V$ em L, mas $T$ continua obrigatoriamente em K!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Lei geral e armadilha do Celsius",
+          open: true,
+          statement: r`Um pneu de volume constante contém ar a $27\text{ °C}$ e pressão absoluta de $3{,}0\text{ atm}$. Após rodar na estrada, o ar interno chega a $57\text{ °C}$. Qual é a nova pressão absoluta?`,
+          understand: r`Como o pneu não vaza ($n$ constante) e praticamente não muda de volume ($V$ constante), temos uma transformação isocórica: $p/T$ é constante, desde que $T$ esteja em kelvin.`,
+          steps: [
+            r`**Converta as temperaturas para kelvin:** $$T_1 = 27 + 273 = 300\text{ K},\qquad T_2 = 57 + 273 = 330\text{ K}.$$`,
+            r`**Aplique a lei isocórica ($\frac{p_1}{T_1} = \frac{p_2}{T_2}$):** $$\frac{3{,}0}{300} = \frac{p_2}{330}.$$`,
+            r`**Isole $p_2$:** $$p_2 = 3{,}0 \cdot \frac{330}{300} = 3{,}0 \cdot 1{,}1 = 3{,}3\text{ atm}.$$`,
+          ],
+          answer: r`$3{,}3\text{ atm}$`,
+          pitfalls: [
+            r`Fazer $3{,}0 \cdot \frac{57}{27} \approx 6{,}3\text{ atm}$ — erro clássico por dividir temperaturas em °C.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois tanques rígidos a $300\text{ K}$ são ligados por uma válvula: o tanque A tem $1\text{ L}$ a $2\text{ atm}$ e o tanque B tem $2\text{ L}$ a $5\text{ atm}$. Abrindo a válvula (mantendo $T = 300\text{ K}$), qual é a pressão final de equilíbrio?`,
+          options: [
+            {
+              label: r`$3{,}5\text{ atm}$ (média das pressões)`,
+              feedback: r`Média simples só funcionaria se os volumes fossem iguais! O que se soma ao abrir a válvula é o número de mols ($n = pV/RT$).`,
+            },
+            {
+              label: r`$4{,}0\text{ atm}$`,
+              correct: true,
+              feedback: r`Exato! Como $T$ é igual em tudo, $n_1 + n_2 = n_f \implies p_1 V_1 + p_2 V_2 = p_f (V_1 + V_2) \implies 2\cdot 1 + 5\cdot 2 = p_f \cdot 3 \implies p_f = 12/3 = 4{,}0\text{ atm}$.`,
+            },
+            {
+              label: r`$7{,}0\text{ atm}$ (soma das pressões)`,
+              feedback: r`Pressões não se somam diretamente quando o volume total também muda para $3\text{ L}$. Conserve o número de mols!`,
+            },
+          ],
         },
       ],
     },
@@ -750,26 +1207,56 @@ export const f2GasesIdeais: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A pressão é o efeito médio de bilhões de moléculas batendo nas paredes. E a **temperatura mede a energia cinética média** das moléculas: gás quente = moléculas rápidas.`,
+          text: r`A equação $pV = nRT$ foi descoberta no laboratório medindo volumes e termômetros. A **teoria cinética dos gases** explica *por que* ela funciona olhando para as moléculas: pressão é o bombardeio contínuo de bilhões de moléculas batendo na parede, e **temperatura** é uma medida direta da energia cinética média de translação dessas moléculas.`,
+        },
+        {
+          type: "intuition",
+          title: "Mesma temperatura, velocidades diferentes",
+          text: r`Se você colocar gás hidrogênio ($\mathrm{H_2}$, bem leve) e oxigênio ($\mathrm{O_2}$, $16$ vezes mais pesado) na mesma sala a $300\text{ K}$, todas as moléculas têm **a mesma energia cinética média** $\bar K = \frac{1}{2}m\overline{v^2} = \frac{3}{2}k_B T$. Para compensar a massa menor e empatar na energia, as moléculas leves precisam correr muito mais rápido ($v_{\text{rms}} \propto 1/\sqrt{M}$)!`,
         },
         {
           type: "formula",
-          title: "Energia e velocidades",
-          text: r`$$\bar K=\tfrac32k_BT,\qquad v_{rms}=\sqrt{\frac{3RT}{M}},\qquad pV=\tfrac13Nm\overline{v^2}$$ Gás monoatômico: $U=\frac32nRT$; diatômico (temperatura ambiente): $U=\frac52nRT$.`,
+          title: "Energia cinética média, velocidade rms e energia interna",
+          text: r`$$\bar K = \tfrac{3}{2}k_B T,\qquad v_{\text{rms}} = \sqrt{\frac{3RT}{M}},\qquad pV = \tfrac{1}{3}N m \overline{v^2}$$ Pelo **teorema da equipartição**, cada grau de liberdade quadrático contribui com $\frac{1}{2}RT$ por mol na energia interna $U$ de um gás ideal: $$U_{\text{mono}} = \tfrac{3}{2}nRT\quad (3\text{ translações}),\qquad U_{\text{di}} = \tfrac{5}{2}nRT\quad (3\text{ translações} + 2\text{ rotações}).$$`,
         },
         {
-          type: "list",
-          items: [
-            r`Na mesma temperatura, **todos** os gases têm a mesma energia cinética média por molécula; os leves compensam sendo mais rápidos: $v_{rms}\propto\frac1{\sqrt M}$.`,
-            r`**Equipartição:** cada grau de liberdade quadrático contribui com $\frac12k_BT$ por molécula. Monoatômico: $3$ (translação). Diatômico: $5$ (translação + $2$ rotações).`,
-            r`$M$ em $v_{rms}$ é a massa molar em **kg/mol** ($0{,}028$ para N₂, não $28$).`,
-          ],
+          type: "warning",
+          text: r`**Cuidado com a unidade de $M$ em $v_{\text{rms}}$:** como $R = 8{,}31\text{ J/(mol}\cdot\text{K)}$ está no SI, a massa molar $M$ **tem** que entrar em **kg/mol**, e não em g/mol! Para o $\mathrm{N_2}$, use $M = 0{,}028\text{ kg/mol}$ (não $28$).`,
         },
         {
           type: "example",
-          statement: r`$v_{rms}$ das moléculas de $\mathrm{N_2}$ ($M=0{,}028$ kg/mol) a $300$ K.`,
-          steps: [r`$\sqrt{\frac{3\cdot8{,}31\cdot300}{0{,}028}}=\sqrt{267\,000}$.`],
-          answer: r`$\approx517$ m/s`,
+          title: "Exemplo guiado 2 — Velocidade típica das moléculas do ar",
+          open: true,
+          statement: r`Calcule a velocidade quadrática média ($v_{\text{rms}}$) das moléculas de nitrogênio ($\mathrm{N_2}$, $M = 28\text{ g/mol}$) a temperatura ambiente de $300\text{ K}$.`,
+          understand: r`Aplicamos diretamente $v_{\text{rms}} = \sqrt{3RT/M}$, lembrando de converter a massa molar de gramas por mol para quilogramas por mol.`,
+          steps: [
+            r`**Converta a massa molar para o SI:** $M = 28\text{ g/mol} = 0{,}028\text{ kg/mol}$.`,
+            r`**Substitua na expressão de $v_{\text{rms}}$:** $$v_{\text{rms}} = \sqrt{\frac{3 \cdot 8{,}31 \cdot 300}{0{,}028}} = \sqrt{\frac{7479}{0{,}028}} \approx \sqrt{267\,107}.$$`,
+            r`**Extraia a raiz:** $v_{\text{rms}} \approx 517\text{ m/s}$ (mais rápido que um avião comercial!).`,
+          ],
+          answer: r`$\approx 517\text{ m/s}$`,
+          pitfalls: [
+            r`Usar $M = 28$ em vez de $0{,}028$ daria $\approx 16{,}3\text{ m/s}$ — um valor absurdo para moléculas de ar (que precisam ser mais rápidas que a velocidade do som, $\sim 340\text{ m/s}$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`A $300\text{ K}$, $1\text{ mol}$ de hélio (gás nobre monoatômico, $\mathrm{He}$) e $1\text{ mol}$ de oxigênio (diatômico, $\mathrm{O_2}$) estão no mesmo ambiente. Qual afirmação está correta?`,
+          options: [
+            {
+              label: r`Os dois têm a mesma energia cinética média de translação por molécula, mas o $\mathrm{O_2}$ tem energia interna total $U$ maior`,
+              correct: true,
+              feedback: r`Perfeito! A translação média depende só de $T$ ($\frac{3}{2}k_B T$ para ambos), mas o $\mathrm{O_2}$ também armazena energia em $2$ rotações ($U = \frac{5}{2}nRT$ contra $\frac{3}{2}nRT$ do $\mathrm{He}$).`,
+            },
+            {
+              label: r`O hélio tem energia interna $U$ maior porque suas moléculas são mais rápidas`,
+              feedback: r`As moléculas de hélio são mais rápidas justamente porque têm massa menor, mantendo $\bar K$ de translação igual. Além disso, o $\mathrm{He}$ não armazena energia em rotação significativa.`,
+            },
+            {
+              label: r`Ambos têm exatamente a mesma energia interna $U = \frac{3}{2}RT$`,
+              feedback: r`$\frac{3}{2}nRT$ vale apenas para gases monoatômicos. Gases diatômicos como o $\mathrm{O_2}$ têm $U = \frac{5}{2}nRT$ à temperatura ambiente.`,
+            },
+          ],
         },
       ],
     },
@@ -865,16 +1352,57 @@ export const f2PrimeiraLei: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`É a conservação de energia para gases. A energia interna $U$ é como uma conta bancária: o calor $Q$ que entra é depósito, o trabalho $W$ que o gás faz (empurrando um pistão) é saque.`,
+          text: r`A **Primeira Lei da Termodinâmica** é a conservação de energia aplicada a sistemas térmicos. Um gás preso num cilindro com pistão pode mudar sua energia interna $U$ de dois jeitos: trocando **calor** ($Q$) com o ambiente ou trocando **trabalho mecânico** ($W$) ao expandir ou ser comprimido.`,
+        },
+        {
+          type: "intuition",
+          title: "A conta bancária de energia do gás",
+          text: r`Pense na energia interna $U$ como o saldo da conta bancária do gás: o calor $Q > 0$ que entra é um **depósito**, e o trabalho $W > 0$ que o gás realiza empurrando o pistão para fora é um **saque**. O que sobra no saldo é a variação $\Delta U = Q - W$. Se você comprime o gás ($W < 0$), está injetando energia nele como numa bomba de bicicleta — por isso ela esquenta!`,
         },
         {
           type: "formula",
-          title: "Energia",
-          text: r`$$\Delta U=Q-W,\qquad W=\int p\,dV$$ $Q>0$ entra calor; $W>0$ o gás realiza trabalho (expande). No diagrama $pV$, $W$ é a área sob a curva; num ciclo, a área interna.`,
+          title: "Primeira lei e trabalho no diagrama pV",
+          text: r`$$\Delta U = Q - W,\qquad W = \int_{V_i}^{V_f} p\,dV$$ em que $Q > 0$ significa calor **recebido** pelo gás e $W > 0$ significa trabalho **realizado pelo gás** (expansão). Geometricamente, $W$ é a **área sob a curva** no diagrama $p \times V$ ($+$ se vai da esquerda para a direita, $-$ se volta para a esquerda); num **ciclo fechado**, o trabalho líquido é a área interna ($+$ no sentido horário, $-$ no anti-horário).`,
         },
         {
-          type: "warning",
-          text: r`**Dúvida clássica:** sinais. Aqui $W$ é o trabalho **feito pelo gás**: expandindo, $W>0$; comprimido, $W<0$. Alguns livros usam $\Delta U=Q+W$ com $W$ feito **sobre** o gás: confira a convenção da sua prova. E $\Delta U$ de gás ideal depende **só** de $\Delta T$.`,
+          type: "compare",
+          title: "Convenção de sinais e funções de estado",
+          left: {
+            label: "Física (W feito PELO gás)",
+            tone: "good",
+            items: [
+              r`$\Delta U = Q - W$: expandir gasta energia interna ($W > 0$), comprimir fornece energia ($W < 0$).`,
+              r`**$\Delta U$ é função de estado:** só depende dos pontos inicial e final (para gás ideal, depende **só de $\Delta T$**!).`,
+              r`**$Q$ e $W$ dependem do caminho** no diagrama $pV$.`,
+            ],
+          },
+          right: {
+            label: "Cuidado com a Química",
+            tone: "neutral",
+            items: [
+              r`Muitos textos de Química definem $W$ como o trabalho feito **sobre** o gás e escrevem $\Delta U = Q + W$.`,
+              r`Antes de usar o sinal de $W$ na prova, sempre confira se o enunciado diz "trabalho realizado **pelo** gás" ou "**sobre** o gás".`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Um gás ideal vai do estado A para o estado B por dois caminhos diferentes no diagrama $pV$. No caminho 1, absorve $Q_1 = 100\text{ J}$ e realiza $W_1 = 40\text{ J}$. No caminho 2, realiza apenas $W_2 = 20\text{ J}$. Quanto calor $Q_2$ ele troca no caminho 2?`,
+          options: [
+            {
+              label: r`$100\text{ J}$, pois o calor trocado entre A e B é fixo`,
+              feedback: r`O calor $Q$ depende do caminho (da área sob a curva!). Quem é igual nos dois caminhos é $\Delta U = U_B - U_A$.`,
+            },
+            {
+              label: r`$80\text{ J}$`,
+              correct: true,
+              feedback: r`Isso! No caminho 1 achamos $\Delta U = Q_1 - W_1 = 100 - 40 = 60\text{ J}$. Como $\Delta U$ só depende de A e B, no caminho 2 temos $Q_2 = \Delta U + W_2 = 60 + 20 = 80\text{ J}$.`,
+            },
+            {
+              label: r`$40\text{ J}$`,
+              feedback: r`Você fez $60 - 20$, mas da Primeira Lei $\Delta U = Q - W$ isolamos $Q = \Delta U + W$.`,
+            },
+          ],
         },
       ],
     },
@@ -883,28 +1411,71 @@ export const f2PrimeiraLei: Lesson = {
       title: "Os quatro processos",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Isocórico:** $W=0$; $Q=\Delta U=nC_v\Delta T$.`,
-            r`**Isobárico:** $W=p\Delta V$; $Q=nC_p\Delta T$.`,
-            r`**Isotérmico:** $\Delta U=0$; $Q=W=nRT\ln\frac{V_f}{V_i}$.`,
-            r`**Adiabático:** $Q=0$; $W=-\Delta U$; $pV^\gamma$ constante e $TV^{\gamma-1}$ constante.`,
-          ],
-        },
-        {
           type: "text",
-          text: r`**Roteiro:** identifique o processo, anote o que é zero ($W$, $Q$ ou $\Delta U$), calcule $\Delta U=nC_v\Delta T$ (vale **sempre** para gás ideal) e feche com $\Delta U=Q-W$.`,
+          text: r`Na maioria dos problemas de termodinâmica, as transformações de um gás ideal acontecem mantendo alguma grandeza constante (ou impedindo troca de calor). Saber identificar imediatamente o que zera em cada processo transforma problemas longos em contas de três linhas.`,
         },
         {
           type: "formula",
-          title: "Calores específicos molares",
-          text: r`$$C_p-C_v=R,\qquad \gamma=\frac{C_p}{C_v}$$ Monoatômico: $C_v=\frac32R$, $\gamma=\frac53$. Diatômico: $C_v=\frac52R$, $\gamma=\frac75$.`,
+          title: "Calores específicos molares e relação de Mayer",
+          text: r`$$\Delta U = n C_v \Delta T\quad(\text{sempre para gás ideal!}),\qquad C_p - C_v = R,\qquad \gamma = \frac{C_p}{C_v}$$ Monoatômico: $C_v = \tfrac{3}{2}R,\; C_p = \tfrac{5}{2}R,\; \gamma = \tfrac{5}{3}$. Diatômico (ambiente): $C_v = \tfrac{5}{2}R,\; C_p = \tfrac{7}{2}R,\; \gamma = \tfrac{7}{5}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que Cp é sempre maior que Cv?",
+          text: r`Se você aquece $1\text{ mol}$ de gás com o pistão travado (volume constante), $100\%$ do calor vai para aumentar a temperatura ($\Delta U = n C_v \Delta T$). Se você libera o pistão (pressão constante), o gás **expande** enquanto esquenta e empurra o ambiente ($W = p\Delta V = nR\Delta T$). Logo, você precisa pagar $\Delta U$ **mais** o trabalho $nR\Delta T$ para obter o mesmo $\Delta T$ — daí $C_p = C_v + R$.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Isocórico ($V$ constante):** o pistão não se move, então $W = 0$. Todo calor vira energia interna: $Q = \Delta U = n C_v \Delta T$.`,
+            r`**Isobárico ($p$ constante):** $W = p\Delta V = nR\Delta T$, $Q = n C_p \Delta T$ e $\Delta U = n C_v \Delta T$.`,
+            r`**Isotérmico ($T$ constante):** para gás ideal, $\Delta U = 0$, então todo calor vira trabalho: $Q = W = nRT\ln\left(\frac{V_f}{V_i}\right)$.`,
+            r`**Adiabático ($Q = 0$, isolado ou muito rápido):** sem calor entrando ou saindo, o trabalho sai direto da energia interna ($W = -\Delta U = -n C_v \Delta T$). Vale $p V^\gamma = \text{cte}$ e $T V^{\gamma-1} = \text{cte}$.`,
+          ],
+        },
+        {
+          type: "recipe",
+          title: "Roteiro universal para qualquer processo com gás ideal",
+          steps: [
+            r`Identifique o tipo de processo e marque imediatamente quem é zero ($W=0$ no isocórico, $\Delta U=0$ no isotérmico, $Q=0$ no adiabático).`,
+            r`Calcule $\Delta U = n C_v \Delta T$ (essa fórmula vale em **qualquer** processo de gás ideal, até no isobárico e no adiabático!).`,
+            r`Calcule $W$ (ou $Q$) pela fórmula específica do processo e feche o terceiro valor com $\Delta U = Q - W$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`$2$ mol de gás monoatômico aquecidos a pressão constante de $300$ K a $400$ K. $Q$, $W$ e $\Delta U$?`,
-          steps: [r`$\Delta U=2\cdot\frac32\cdot8{,}31\cdot100=2493$ J.`, r`$W=nR\Delta T=1662$ J.`, r`$Q=\Delta U+W=4155$ J.`],
-          answer: r`$Q\approx4{,}16$ kJ, $W\approx1{,}66$ kJ, $\Delta U\approx2{,}49$ kJ`,
+          title: "Exemplo guiado 1 — Aquecimento isobárico passo a passo",
+          open: true,
+          statement: r`Aquecem-se $n = 2\text{ mol}$ de um gás ideal monoatômico à pressão constante, elevando sua temperatura de $300\text{ K}$ para $400\text{ K}$ ($R = 8{,}31\text{ J/(mol}\cdot\text{K)}$). Calcule $\Delta U$, $W$ e $Q$.`,
+          understand: r`O processo é isobárico ($p$ constante) e o gás é monoatômico ($C_v = \frac{3}{2}R$, $C_p = \frac{5}{2}R$). Como $\Delta T = 100\text{ K}$ é conhecida, calculamos $\Delta U$ primeiro, depois $W = p\Delta V = nR\Delta T$ e somamos para achar $Q$.`,
+          steps: [
+            r`**Calcule $\Delta U$ (vale sempre para gás ideal):** $$\Delta U = n C_v \Delta T = 2 \cdot \left(\frac{3}{2}\cdot 8{,}31\right)\cdot 100 = 3 \cdot 8{,}31 \cdot 100 = 2493\text{ J}.$$`,
+            r`**Calcule o trabalho isobárico $W = p\Delta V = nR\Delta T$:** $$W = 2 \cdot 8{,}31 \cdot 100 = 1662\text{ J}.$$`,
+            r`**Feche com a Primeira Lei ($\Delta U = Q - W$):** $$Q = \Delta U + W = 2493 + 1662 = 4155\text{ J}.$$ (Conferindo via $n C_p \Delta T$: $2 \cdot \frac{5}{2} \cdot 8{,}31 \cdot 100 = 4155\text{ J}$ — bate certinho!)`,
+          ],
+          answer: r`$\Delta U \approx 2{,}49\text{ kJ}$, $W \approx 1{,}66\text{ kJ}$, $Q \approx 4{,}16\text{ kJ}$`,
+          pitfalls: [
+            r`Achar que $\Delta U = n C_p \Delta T$ só porque o processo é a pressão constante! $\Delta U$ usa **sempre** $C_v$; quem usa $C_p$ é o calor $Q$ isobárico.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Você comprime rapidamente o ar dentro de uma seringa tampada (sem tempo para trocar calor com o ambiente). O que acontece com $W$, $\Delta U$ e a temperatura $T$ do ar?`,
+          options: [
+            {
+              label: r`$W > 0$, $\Delta U < 0$ e a temperatura diminui`,
+              feedback: r`Na compressão, o volume **diminui** ($\Delta V < 0$), logo o trabalho feito **pelo** gás é negativo ($W < 0$).`,
+            },
+            {
+              label: r`$W < 0$, $\Delta U > 0$ e a temperatura aumenta`,
+              correct: true,
+              feedback: r`Exato! O processo rápido é adiabático ($Q \approx 0$). Como é compressão, $W < 0$; pela Primeira Lei, $\Delta U = 0 - W = -W > 0$, então a energia interna e a temperatura sobem!`,
+            },
+            {
+              label: r`$Q = 0$, portanto $\Delta U = 0$ e a temperatura não muda`,
+              feedback: r`$Q = 0$ significa que não entra calor, mas entra energia em forma de trabalho mecânico de compressão ($W < 0$).`,
+            },
+          ],
         },
       ],
     },
@@ -999,24 +1570,58 @@ export const f2Maquinas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma máquina térmica pega calor de uma fonte quente, transforma **parte** em trabalho e joga o resto numa fonte fria. Um refrigerador faz o contrário: gasta trabalho para tirar calor do frio e jogar no quente.`,
+          text: r`Na prática, queremos transformar energia térmica (queima de combustível, vapor) em movimento contínuo. Como um pistão não pode expandir para sempre, o gás precisa trabalhar em **ciclos**, voltando sempre ao estado inicial ($\Delta U_{\text{ciclo}} = 0$). Uma **máquina térmica** absorve calor $Q_Q$ de uma fonte quente, transforma parte em trabalho líquido $W$ e obrigatoriamente rejeita o restante $|Q_F|$ numa fonte fria. Um **refrigerador** (ou ar-condicionado) roda esse filme ao contrário: gasta trabalho $W$ da tomada para bombear calor $|Q_F|$ de dentro do congelador frio e jogar $Q_Q$ na cozinha quente.`,
+        },
+        {
+          type: "intuition",
+          title: "Eficiência é sempre: o que você ganha / o que você paga",
+          text: r`Em qualquer dispositivo cíclico, a conservação de energia ($\Delta U_{\text{ciclo}} = 0$) diz que $Q_Q = W + |Q_F|$. A diferença entre rendimento ($e$) e coeficiente de desempenho ($K$ ou COP) está só no que você considera "útil": na máquina térmica, você paga $Q_Q$ para obter trabalho $W$; na geladeira, você paga trabalho elétrico $W$ para retirar calor $|Q_F|$ do interior frio.`,
         },
         {
           type: "formula",
-          title: "Rendimento e COP",
-          text: r`$$e=\frac{W}{Q_Q}=1-\frac{|Q_F|}{Q_Q},\qquad K=\frac{Q_F}{W}$$ $Q_Q$ vem da fonte quente; $Q_F$ vai para a fria.`,
+          title: "Balanço de energia, rendimento e COP",
+          text: r`$$Q_Q = W + |Q_F|,\qquad e = \frac{W}{Q_Q} = 1 - \frac{|Q_F|}{Q_Q},\qquad K_{\text{refrig}} = \frac{|Q_F|}{W} = \frac{|Q_F|}{Q_Q - |Q_F|}$$ em que $Q_Q > 0$ é o calor trocado com a fonte quente, $|Q_F|$ é o calor trocado com a fonte fria e $W$ é o trabalho líquido por ciclo. Note que $e < 1$ sempre, mas o COP ($K_{\text{refrig}}$) normalmente é **maior que $1$**!`,
         },
         {
-          type: "list",
-          items: [
-            r`**Balanço de energia** (vale para os dois): $Q_Q=W+|Q_F|$.`,
-            r`**Rendimento** é "o que você quer / o que você paga": trabalho / calor da fonte quente.`,
-            r`**COP** de geladeira também: calor tirado de dentro / trabalho. Pode passar de $1$.`,
+          type: "compare",
+          title: "Máquina Térmica vs. Refrigerador",
+          left: {
+            label: "Máquina Térmica (motor, usina)",
+            tone: "neutral",
+            items: [
+              r`Fluxo natural: quente $\to$ trabalho + frio.`,
+              r`Mede-se pelo **rendimento** $e = W/Q_Q$ (sempre entre $0$ e $1$, ou $0\%$ a $100\%$).`,
+              r`Se um motor a combustão tem $e = 30\%$, $70\%$ do calor da queima vai para o escapamento e radiador.`,
+            ],
+          },
+          right: {
+            label: "Refrigerador / Bomba de Calor",
+            tone: "good",
+            items: [
+              r`Fluxo forçado: frio + trabalho $\to$ quente.`,
+              r`Mede-se pelo **COP**: $K = |Q_F|/W$ (geladeira) ou $K_{\text{bomba}} = Q_Q/W$ (aquecedor).`,
+              r`Deixar a geladeira aberta **esquenta** a cozinha, porque ela joga fora $Q_Q = |Q_F| + W$!`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Um ar-condicionado com $\text{COP} = 3$ retira $9000\text{ J}$ por segundo ($9\text{ kW}$) de calor de uma sala fechada. Quanto calor ele joga para fora da sala por segundo?`,
+          options: [
+            {
+              label: r`$3000\text{ W}$`,
+              feedback: r`$3000\text{ W}$ é a potência elétrica $W = |Q_F|/\text{COP} = 9000/3$ consumida da tomada, mas a unidade externa joga fora o calor da sala **mais** esse trabalho!`,
+            },
+            {
+              label: r`$6000\text{ W}$`,
+              feedback: r`Você subtraiu $W$ de $|Q_F|$, mas $Q_Q = |Q_F| + W$ é sempre maior que $|Q_F|$ e maior que $W$.`,
+            },
+            {
+              label: r`$12\,000\text{ W}$`,
+              correct: true,
+              feedback: r`Perfeito! Primeiro achamos o trabalho elétrico $W = 9000/3 = 3000\text{ W}$. Pelo balanço de energia, o condensador lá fora libera $Q_Q = |Q_F| + W = 9000 + 3000 = 12\,000\text{ W}$.`,
+            },
           ],
-        },
-        {
-          type: "warning",
-          text: r`**Dúvida clássica:** em Carnot, as temperaturas vão **em kelvin**. $1-\frac{27}{127}$ em °C dá errado; o certo é $1-\frac{300}{400}$.`,
         },
       ],
     },
@@ -1025,24 +1630,55 @@ export const f2Maquinas: Lesson = {
       title: "O limite de Carnot",
       blocks: [
         {
-          type: "formula",
-          title: "Ciclo de Carnot",
-          text: r`$$e_C=1-\frac{T_F}{T_Q},\qquad K_C=\frac{T_F}{T_Q-T_F}$$ Duas isotermas e duas adiabáticas. Nenhuma máquina entre as mesmas temperaturas supera esse valor.`,
-        },
-        {
-          type: "formula",
-          title: "Ciclo Otto",
-          text: r`$$e=1-\frac{1}{r^{\gamma-1}}$$ $r$ é a taxa de compressão do motor a gasolina.`,
-        },
-        {
           type: "text",
-          text: r`**Ciclo qualquer no $pV$:** o trabalho é a área do ciclo; $Q_Q$ é a soma dos calores só das etapas em que o gás **recebe** calor (calcule cada uma com $C_v$ ou $C_p$).`,
+          text: r`Mesmo que você construa um motor sem nenhum atrito, com o melhor gás possível, ainda existe um teto máximo de rendimento imposto pelas leis da natureza entre duas temperaturas $T_Q$ e $T_F$. Esse teto é alcançado apenas por uma máquina ideal totalmente reversível — o **Ciclo de Carnot**, formado por duas isotermas (a $T_Q$ e $T_F$) ligadas por duas adiabáticas.`,
+        },
+        {
+          type: "formula",
+          title: "Rendimento de Carnot e Ciclo Otto",
+          text: r`$$e_C = 1 - \frac{T_F}{T_Q},\qquad K_C = \frac{T_F}{T_Q - T_F},\qquad e_{\text{Otto}} = 1 - \frac{1}{r^{\gamma - 1}}$$ em que $T_Q$ e $T_F$ são as temperaturas das fontes quente e fria **obrigatoriamente em kelvin**, e $r = V_{\text{máx}}/V_{\text{mín}}$ é a taxa de compressão no ciclo Otto (motor a gasolina). Nenhuma máquina real entre $T_Q$ e $T_F$ pode ter $e > e_C$.`,
+        },
+        {
+          type: "warning",
+          text: r`**Erro clássico em Carnot:** usar °C na fração! Entre $127\text{ °C}$ e $27\text{ °C}$, $1 - \frac{27}{127} = 78{,}7\%$ está completamente errado. O certo é converter primeiro para kelvin ($T_Q = 400\text{ K}$, $T_F = 300\text{ K}$): $e_C = 1 - \frac{300}{400} = 25\%$.`,
+        },
+        {
+          type: "recipe",
+          title: "Como achar o rendimento de um ciclo qualquer no diagrama pV",
+          steps: [
+            r`Calcule o trabalho líquido $W$ usando a **área interna** da figura fechada no diagrama $p \times V$.`,
+            r`Calcule o calor $Q$ de cada etapa (isocórica com $n C_v \Delta T$, isobárica com $n C_p \Delta T$, isotérmica com $nRT\ln(V_f/V_i)$).`,
+            r`Para achar $Q_Q$ (o denominador de $e = W/Q_Q$), **some APENAS os calores positivos** (etapas em que o gás absorve calor). Nunca coloque o calor líquido total no denominador!`,
+          ],
         },
         {
           type: "example",
-          statement: r`Máquina de Carnot entre $500$ K e $300$ K recebe $1000$ J por ciclo. Trabalho e calor rejeitado?`,
-          steps: [r`$e=1-0{,}6=0{,}4$.`, r`$W=400$ J; $Q_F=600$ J.`],
-          answer: r`$W=400$ J e $Q_F=600$ J`,
+          title: "Exemplo guiado 1 — Máquina de Carnot operando entre 500 K e 300 K",
+          open: true,
+          statement: r`Uma máquina de Carnot opera entre uma fonte quente a $T_Q = 500\text{ K}$ e uma fonte fria a $T_F = 300\text{ K}$, absorvendo $Q_Q = 1000\text{ J}$ da fonte quente por ciclo. Qual é o rendimento máximo, o trabalho realizado e o calor rejeitado para a fonte fria?`,
+          understand: r`Como é uma máquina de Carnot com temperaturas já dadas em kelvin, calculamos $e_C$ direto pela razão $T_F/T_Q$, obtemos $W = e_C Q_Q$ e usamos a conservação de energia para achar $|Q_F|$.`,
+          steps: [
+            r`**Calcule o rendimento de Carnot:** $$e_C = 1 - \frac{T_F}{T_Q} = 1 - \frac{300}{500} = 1 - 0{,}60 = 0{,}40\ (40\%).$$`,
+            r`**Ache o trabalho útil por ciclo:** $$W = e_C \cdot Q_Q = 0{,}40 \cdot 1000 = 400\text{ J}.$$`,
+            r`**Ache o calor rejeitado na fonte fria:** $$|Q_F| = Q_Q - W = 1000 - 400 = 600\text{ J}.$$`,
+          ],
+          answer: r`$e_C = 40\%$, $W = 400\text{ J}$ e $|Q_F| = 600\text{ J}$`,
+          takeaway: r`Num ciclo de Carnot, a razão dos calores é igual à razão das temperaturas absolutas: $\frac{|Q_F|}{Q_Q} = \frac{T_F}{T_Q}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um inventor afirma ter construído uma máquina térmica que opera entre $27\text{ °C}$ e $327\text{ °C}$, recebendo $1000\text{ J}$ de calor e produzindo $600\text{ J}$ de trabalho por ciclo. Esse projeto é viável?`,
+          options: [
+            {
+              label: r`Sim, porque $600\text{ J} < 1000\text{ J}$ e não viola a conservação de energia`,
+              feedback: r`Não viola a 1ª Lei, mas viola a **2ª Lei**! Calcule o teto de Carnot em kelvin ($300\text{ K}$ e $600\text{ K}$).`,
+            },
+            {
+              label: r`Não, porque o rendimento pretendido ($60\%$) ultrapassa o limite de Carnot ($50\%$)`,
+              correct: true,
+              feedback: r`Exato! Em kelvin, $T_F = 300\text{ K}$ e $T_Q = 600\text{ K}$, logo o rendimento máximo possível é $e_C = 1 - 300/600 = 50\%$. Produzir $600\text{ J}$ ($60\%$) com $1000\text{ J}$ é impossível!`,
+            },
+          ],
         },
       ],
     },
@@ -1137,15 +1773,20 @@ export const f2SegundaLei: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A primeira lei permitiria um café frio esquentar sozinho tirando calor da mesa. Nunca acontece. A **segunda lei** diz que processos espontâneos têm um sentido, e a grandeza que mede isso é a **entropia**.`,
+          text: r`Pela Primeira Lei, nada impediria um copo de água morna sobre a mesa de esfriar até congelar enquanto devolve calor para a mesa esquentar, ou os cacos de um prato quebrado se juntarem sozinhos. A energia total seria a mesma! Mas esses eventos nunca ocorrem: a natureza tem uma "seta do tempo", descrita pela **Segunda Lei da Termodinâmica** e quantificada pela **entropia** ($S$).`,
         },
         {
           type: "list",
           items: [
-            r`**Kelvin-Planck:** nenhuma máquina cíclica transforma todo calor em trabalho.`,
-            r`**Clausius:** calor não flui sozinho do frio para o quente.`,
-            r`Em todo processo num sistema isolado, a entropia total **não diminui**: $\Delta S\ge0$, com igualdade só se reversível.`,
+            r`**Enunciado de Kelvin-Planck:** nenhuma máquina operando em ciclos consegue converter todo o calor retirado de uma única fonte em trabalho (toda máquina precisa rejeitar calor numa fonte fria).`,
+            r`**Enunciado de Clausius:** o calor nunca flui espontaneamente de um corpo mais frio para um corpo mais quente (sem gasto de trabalho externo, como numa geladeira).`,
+            r`**Princípio do aumento da entropia:** em qualquer processo num **sistema isolado**, a entropia total nunca diminui: $$\Delta S_{\text{total}} \ge 0$$ sendo $= 0$ apenas em processos ideais **reversíveis** e $> 0$ em todo processo real **irreversível**.`,
           ],
+        },
+        {
+          type: "intuition",
+          title: "Por que os dois enunciados dizem a mesma coisa",
+          text: r`Kelvin-Planck proíbe transformar $100\%$ de calor em trabalho; Clausius proíbe calor subir de temperatura sozinho. Se você tivesse uma máquina mágica que violasse Kelvin-Planck ($100\%$ de rendimento), bastaria acoplar o trabalho dela ao motor de uma geladeira comum — e o resultado líquido seria calor passando do frio para o quente sem nenhum trabalho vindo de fora, violando Clausius!`,
         },
       ],
     },
@@ -1154,27 +1795,63 @@ export const f2SegundaLei: Lesson = {
       title: "Calculando entropia",
       blocks: [
         {
-          type: "formula",
-          title: "Variações de entropia",
-          text: r`$$\Delta S=\int\frac{dQ_{rev}}{T},\quad \text{fase: }\frac{mL}{T},\quad \text{aquecimento: }mc\ln\frac{T_f}{T_i},\quad \text{gás ideal: }nC_v\ln\frac{T_f}{T_i}+nR\ln\frac{V_f}{V_i}$$`,
+          type: "text",
+          text: r`A entropia $S$ é uma **função de estado** (como a temperatura $T$ e a energia interna $U$): sua variação $\Delta S = S_f - S_i$ depende apenas dos estados inicial e final, nunca do caminho percorrido entre eles. Isso nos dá um truque poderoso: mesmo que o processo real seja irreversível (como uma expansão livre no vácuo ou misturar água quente com fria), basta imaginar qualquer caminho **reversível** que ligue os mesmos estados inicial e final e integrar $\frac{dQ_{\text{rev}}}{T}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Entropia é função de estado:** para um processo irreversível, invente um caminho **reversível** entre os mesmos estados e calcule por ele.`,
-            r`**Reservatório** (temperatura fixa): $\Delta S=\frac{Q}{T}$, com o sinal de $Q$ do ponto de vista dele.`,
-            r`**Entropia gerada** = soma de todos os $\Delta S$ (sistema + vizinhança). É zero só se reversível.`,
+          type: "formula",
+          title: "Principais fórmulas de variação de entropia",
+          text: r`$$\Delta S = \int \frac{dQ_{\text{rev}}}{T}$$ Casos mais cobrados em prova (sempre com **$T$ em kelvin**!):
+$$\text{Reservatório ou mudança de fase (}T\text{ fixa): } \Delta S = \frac{Q}{T} = \frac{\pm mL}{T}$$
+$$\text{Aquecimento/resfriamento (}c\text{ cte): } \Delta S = m c \ln\left(\frac{T_f}{T_i}\right)$$
+$$\text{Gás ideal entre }(T_i,V_i)\text{ e }(T_f,V_f)\text{: } \Delta S = n C_v \ln\left(\frac{T_f}{T_i}\right) + n R \ln\left(\frac{V_f}{V_i}\right)$$`,
+        },
+        {
+          type: "recipe",
+          title: "Como calcular a entropia gerada (ΔS total)",
+          steps: [
+            r`Identifique todas as partes que trocam calor no sistema isolado (ex.: bloco + lago, água quente + água fria, fonte quente + fonte fria).`,
+            r`Calcule $\Delta S$ de **cada parte** separadamente, usando o sinal correto ($+$ se recebeu calor, $-$ se perdeu calor) e sempre em **kelvin**.`,
+            r`Some tudo: $\Delta S_{\text{total}} = \Delta S_{\text{sistema}} + \Delta S_{\text{vizinhança}}$. Se der $> 0$, o processo é irreversível e espontâneo; se der $< 0$, o processo é impossível sem ajuda externa.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** a entropia de um **corpo** pode diminuir (o café esfriando perde entropia). O que não pode diminuir é a entropia **total** de um sistema isolado: a sala ganha mais do que o café perde.`,
+          text: r`**Armadilha clássica:** a entropia de **um corpo** pode diminuir! Quando você congela água no freezer, a água perde calor ($Q < 0$), então $\Delta S_{\text{água}} < 0$. O que **nunca** pode diminuir é a entropia **total** do conjunto isolado (o quarto ganha mais entropia com o calor jogado atrás da geladeira do que a água perdeu).`,
         },
         {
           type: "example",
-          statement: r`$1$ kg de gelo derrete a $0$ °C ($L=334$ kJ/kg). Variação de entropia?`,
-          steps: [r`$\Delta S=\frac{334\,000}{273}$.`],
-          answer: r`$\approx1223$ J/K`,
+          title: "Exemplo guiado 1 — Fusão do gelo e fluxo de calor entre reservatórios",
+          open: true,
+          statement: r`(a) Um bloco de $1\text{ kg}$ de gelo a $0\text{ °C}$ ($273\text{ K}$) derrete totalmente mantendo a temperatura constante ($L_f = 334\text{ kJ/kg}$). Qual é $\Delta S$ do gelo? (b) Em seguida, imagine $1000\text{ J}$ fluindo diretamente de um reservatório a $500\text{ K}$ para outro a $250\text{ K}$. Qual é a entropia total gerada?`,
+          understand: r`Nos dois casos a temperatura de cada parte fica constante durante a troca de calor, então usamos diretamente $\Delta S = Q/T$ com $T$ em kelvin e respeitando o sinal de $Q$.`,
+          steps: [
+            r`**Item (a) — Fusão do gelo a $T = 273\text{ K}$:** o gelo recebe $Q = +m L_f = 1 \cdot 334\,000\text{ J}$. Logo, $$\Delta S_{\text{gelo}} = \frac{334\,000}{273} \approx +1223\text{ J/K}.$$`,
+            r`**Item (b) — Reservatório quente ($500\text{ K}$):** perde $1000\text{ J}$ ($Q = -1000\text{ J}$), então $$\Delta S_Q = \frac{-1000}{500} = -2{,}0\text{ J/K}.$$`,
+            r`**Reservatório frio ($250\text{ K}$):** recebe $1000\text{ J}$ ($Q = +1000\text{ J}$), então $$\Delta S_F = \frac{+1000}{250} = +4{,}0\text{ J/K}.$$`,
+            r`**Some para achar a entropia gerada:** $$\Delta S_{\text{total}} = -2{,}0 + 4{,}0 = +2{,}0\text{ J/K} > 0.$$`,
+          ],
+          answer: r`(a) $\approx +1223\text{ J/K}$; (b) $\Delta S_{\text{total}} = +2{,}0\text{ J/K}$`,
+          takeaway: r`Quando calor sai de um corpo quente (divisor grande) para um frio (divisor pequeno), o ganho de entropia do frio sempre supera a perda do quente.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um mol de gás ideal sofre uma **expansão livre** (para o vácuo, num recipiente isolado com $Q = 0$ e $W = 0$), dobrando de volume ($V_f = 2V_i$) sem mudar a temperatura final. Qual é $\Delta S$ do gás?`,
+          options: [
+            {
+              label: r`Zero, porque $Q = 0$`,
+              feedback: r`Cuidado! $\Delta S = \int \frac{dQ_{\text{rev}}}{T}$ só usa $Q = 0$ se o processo for **reversível**. A expansão livre é altamente irreversível!`,
+            },
+            {
+              label: r`$R \ln 2 \approx 5{,}76\text{ J/K}$`,
+              correct: true,
+              feedback: r`Excelente! Como $S$ é função de estado, calculamos por uma **isotérmica reversível** entre os mesmos estados $(T, V_i) \to (T, 2V_i)$: $\Delta S = nR\ln(2V_i/V_i) = R\ln 2 > 0$.`,
+            },
+            {
+              label: r`$-R \ln 2$, pois o gás fica mais espalhado`,
+              feedback: r`Como o processo é espontâneo num sistema isolado, a entropia obrigatoriamente aumenta ($\Delta S > 0$).`,
+            },
+          ],
         },
       ],
     },
@@ -1183,13 +1860,33 @@ export const f2SegundaLei: Lesson = {
       title: "Visão estatística",
       blocks: [
         {
-          type: "formula",
-          title: "Boltzmann",
-          text: r`$$S=k_B\ln\Omega$$ $\Omega$ é o número de microestados compatíveis com o estado macroscópico. Estados desordenados têm muito mais microestados: por isso são os prováveis.`,
+          type: "text",
+          text: r`Até aqui a entropia parecia apenas uma razão $Q/T$. Ludwig Boltzmann revelou o seu significado microscópico profundo: a natureza tende para estados de maior entropia simplesmente porque esses estados podem ser realizados de um número estupendamente maior de maneiras microscópicas.`,
         },
         {
-          type: "text",
-          text: r`A segunda lei não é "proibição": é probabilidade esmagadora. Com $10^{23}$ moléculas, o estado "misturado" tem tantos mais microestados que voltar ao "separado" nunca é observado.`,
+          type: "formula",
+          title: "Fórmula de Boltzmann",
+          text: r`$$S = k_B \ln \Omega$$ em que $k_B = 1{,}38\times 10^{-23}\text{ J/K}$ é a constante de Boltzmann e $\Omega$ é a **multiplicidade** (o número de microestados distintos compatíveis com o mesmo estado macroscópico).`,
+        },
+        {
+          type: "intuition",
+          title: "Não é proibição — é probabilidade esmagadora",
+          text: r`Imagine $4$ moedas jogadas sobre a mesa: só há $\Omega = 1$ jeito de dar "todas caras", mas $\binom{4}{2} = 6$ jeitos de dar "metade cara, metade coroa". Agora troque $4$ moedas por $10^{23}$ moléculas de ar numa sala: o número de microestados em que o ar se distribui por igual pela sala é tão absurdamente maior do que o de todas as moléculas irem juntas para a metade esquerda ($\left(\frac{1}{2}\right)^{10^{23}}$) que você nunca observará o ar se juntando num canto — não porque alguma lei de Newton impeça, mas por estatística pura.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se um gás ideal de $N$ moléculas passa a ocupar o **dobro** do volume ($V_f = 2V_i$) à mesma temperatura, cada molécula passa a ter o dobro de posições possíveis ($\Omega_f = 2^N \Omega_i$). Usando $S = k_B \ln \Omega$, quanto vale $\Delta S$?`,
+          options: [
+            {
+              label: r`$k_B \ln 2$`,
+              feedback: r`Você considerou apenas $1$ molécula! Com $N$ moléculas independentes, $\Omega$ multiplica por $2^N$, não por $2$.`,
+            },
+            {
+              label: r`$N k_B \ln 2 = n R \ln 2$`,
+              correct: true,
+              feedback: r`Exato! $\Delta S = k_B \ln(\Omega_f/\Omega_i) = k_B \ln(2^N) = N k_B \ln 2$. Como $N k_B = nR$, a fórmula estatística de Boltzmann reproduz exatamente o resultado termodinâmico!`,
+            },
+          ],
         },
       ],
     },

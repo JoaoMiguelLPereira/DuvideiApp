@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 
 import { unstable_cache } from "next/cache";
-import { PDFDocument } from "pdf-lib";
 
 import {
   dayKey,
@@ -98,6 +97,7 @@ export async function registerDocument(
 
   let pageCount: number;
   try {
+    const { PDFDocument } = await import("pdf-lib");
     const pdf = await PDFDocument.load(buffer, {
       ignoreEncryption: true,
       updateMetadata: false,

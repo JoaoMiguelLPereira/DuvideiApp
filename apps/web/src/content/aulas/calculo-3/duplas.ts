@@ -27,6 +27,11 @@ export const duplas: Lesson = {
           text: r`Imagine dividir o "chão" $D$ em uma grade de quadradinhos minúsculos, cada um com área $dA = dx\,dy$. Em cima de cada quadradinho sobe uma coluna fina de altura $f(x,y)$ e volume $f(x,y)\,dA$. Somando todas essas colunas sobre $D$, obtemos $\iint_D f(x,y)\,dA$: quando $f(x,y)\ge 0$, esse número é exatamente o **volume** do sólido abaixo da superfície $z=f(x,y)$ e acima de $D$ (e, se $f$ ficar negativa em parte de $D$, essa parte conta com sinal negativo, como na integral simples).`,
         },
         {
+          type: "formula",
+          title: "Notação e o que muda conforme f(x,y)",
+          text: r`$$\iint_D f(x,y)\,dA$$ O significado desse único número depende do que $f(x,y)$ representa sobre o chão $D$: se $f(x,y)\ge 0$ é altura, você obtém o **volume** do sólido; se $f(x,y)=1$, cada coluna tem altura $1$, então o resultado é a própria **área** de $D$; e se $f$ pode ser negativa, regiões abaixo do plano $xy$ entram subtraindo.`,
+        },
+        {
           type: "list",
           items: [
             r`**$D$ (ou $R$):** é a **região de integração** no plano $xy$ (o chão onde você integra).`,
@@ -84,6 +89,20 @@ export const duplas: Lesson = {
             r`Na hora de substituir $y=2$ em $[xy+y^2]$, substituir no lugar de $x$ por distração: escreva $y=0$ e $y=2$ nos colchetes até pegar prática.`,
           ],
           takeaway: r`Em retângulos, você não precisa decorar qual ordem usar: escolha a que der a primitiva interna mais simples.`,
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Atalho em retângulo separável",
+          open: false,
+          statement: r`Calcule $\displaystyle\iint_R x\cos y\,dA$ no retângulo $R=[0,2]\times\left[0,\frac{\pi}{2}\right]$.`,
+          understand: r`Todos os limites são constantes e o integrando é um produto $g(x)h(y)$ com $g(x)=x$ e $h(y)=\cos y$. Por isso, podemos separar em duas integrais simples multiplicadas.`,
+          steps: [
+            r`**Separe em produto de integrais simples:** $$\iint_R x\cos y\,dA = \left(\int_0^2 x\,dx\right)\!\left(\int_0^{\pi/2} \cos y\,dy\right).$$`,
+            r`**Calcule cada integral separadamente:** $$\int_0^2 x\,dx = \left[\frac{x^2}{2}\right]_0^2 = 2,\qquad \int_0^{\pi/2}\cos y\,dy = \Big[\sen y\Big]_0^{\pi/2} = 1 - 0 = 1.$$`,
+            r`**Multiplique os resultados:** $2\cdot 1 = 2$.`,
+          ],
+          answer: r`$2$`,
+          takeaway: r`Retângulo com constantes + produto $g(x)h(y)$ = duas integrais de Cálculo 1 lado a lado.`,
         },
       ],
     },
@@ -151,7 +170,25 @@ export const duplas: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — Trocando a ordem para destravar e^(y²)",
+          title: "Exemplo guiado 2 — Montando os limites a partir de duas curvas",
+          open: true,
+          statement: r`Calcule $\displaystyle\iint_D (x+y)\,dA$, onde $D$ é a região delimitada por $y=x$ e $y=x^2$ (a mesma do gráfico acima).`,
+          understand: r`O enunciado deu apenas as duas curvas de fronteira, sem os números dos limites. Primeiro precisamos descobrir onde elas se cruzam para achar o intervalo de $x$, e depois conferir qual curva fica em cima e qual fica embaixo.`,
+          steps: [
+            r`**Ache as interseções** igualando as duas curvas: $$x^2 = x \implies x^2 - x = 0 \implies x(x-1)=0.$$ Logo, as curvas se cruzam em $x=0$ e $x=1$.`,
+            r`**Veja quem fica por cima em $[0,1]$:** testando um ponto do meio, como $x=\frac{1}{2}$, temos $y_{\text{reta}}=\frac{1}{2}$ e $y_{\text{parábola}}=\left(\frac{1}{2}\right)^2=\frac{1}{4}$. Como $\frac{1}{2}>\frac{1}{4}$, a reta $y=x$ é o teto e a parábola $y=x^2$ é o piso: $$0\le x\le 1,\qquad x^2\le y\le x.$$`,
+            r`**Integre por dentro em $y$** (tratando $x$ como constante): $$\int_{x^2}^x (x+y)\,dy = \left[xy+\frac{y^2}{2}\right]_{y=x^2}^{y=x} = \left(x^2+\frac{x^2}{2}\right)-\left(x^3+\frac{x^4}{2}\right) = \frac{3}{2}x^2 - x^3 - \frac{1}{2}x^4.$$`,
+            r`**Integre por fora em $x$** de $0$ até $1$: $$\int_0^1\left(\frac{3}{2}x^2 - x^3 - \frac{1}{2}x^4\right)dx = \left[\frac{1}{2}x^3 - \frac{1}{4}x^4 - \frac{1}{10}x^5\right]_0^1 = \frac{1}{2}-\frac{1}{4}-\frac{1}{10} = \frac{10-5-2}{20} = \frac{3}{20}.$$`,
+          ],
+          answer: r`$\dfrac{3}{20}$`,
+          pitfalls: [
+            r`Assumir sem testar que $x^2 > x$: para números entre $0$ e $1$, elevar ao quadrado deixa o número **menor**, não maior.`,
+          ],
+          takeaway: r`Quando o enunciado der só as curvas, o roteiro é sempre: igualar para achar os cruzamentos → testar um ponto no meio para ver quem é piso e quem é teto.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Trocando a ordem para destravar e^(y²)",
           open: true,
           statement: r`Calcule $\displaystyle\int_0^1\!\!\int_x^1 e^{y^2}\,dy\,dx$.`,
           understand: r`A integral interna em $y$ pede $\int e^{y^2}\,dy$, que não tem primitiva em funções elementares. A saída é descrever a região de integração no plano $xy$ e inverter a ordem para $dx\,dy$.`,
@@ -207,6 +244,28 @@ export const duplas: Lesson = {
           text: r`Imagine uma fatia bem pequena entre os raios $r$ e $r+dr$ e entre os ângulos $\theta$ e $\theta+d\theta$. A espessura radial dessa "casquinha" vale $dr$, mas a largura do arco cresce conforme você se afasta do centro: ela vale $r\,d\theta$. Multiplicando os dois lados desse quase-retângulo, a área fica $dA = (dr)(r\,d\theta) = r\,dr\,d\theta$.`,
         },
         {
+          type: "compare",
+          title: "Cartesianas vs. Polares: quando trocar?",
+          left: {
+            label: "Vá para Polares",
+            tone: "good",
+            items: [
+              r`Fronteira circular: disco $x^2+y^2\le R^2$, anel $a^2\le x^2+y^2\le b^2$ ou setor.`,
+              r`Integrando com $x^2+y^2$ (em raízes, potências ou exponenciais como $e^{-(x^2+y^2)}$).`,
+              r`Regiões limitadas por retas que passam pela origem (como $y=x$, que vira $\theta=\frac{\pi}{4}$).`,
+            ],
+          },
+          right: {
+            label: "Fique em Cartesianas",
+            tone: "neutral",
+            items: [
+              r`Retângulos alinhados aos eixos $[a,b]\times[c,d]$.`,
+              r`Triângulos ou regiões presas entre parábolas e retas sem simetria circular.`,
+              r`Cuidado: se o círculo não estiver centrado na origem, $r$ passa a depender de $\theta$.`,
+            ],
+          },
+        },
+        {
           type: "recipe",
           title: "Como montar qualquer integral dupla em polares",
           steps: [
@@ -221,7 +280,7 @@ export const duplas: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 3 — Disco em coordenadas polares",
+          title: "Exemplo guiado 4 — Disco em coordenadas polares",
           open: true,
           statement: r`Calcule $\displaystyle\iint_D e^{-(x^2+y^2)}\,dA$ no disco de raio $2$ centrado na origem.`,
           understand: r`Em cartesianas teríamos limites $\pm\sqrt{4-x^2}$ e o integrando $e^{-x^2-y^2}$, que não tem primitiva elementar. Em polares, o disco vira um "retângulo polar" com limites constantes e o fator $r$ de $dA$ resolve a integral de $e^{-r^2}$.`,
@@ -238,6 +297,23 @@ export const duplas: Lesson = {
             r`Esquecer o $r$ do $dA$, ficando preso em $\int e^{-r^2}\,dr$.`,
           ],
           takeaway: r`Viu $x^2+y^2$ ou fronteira circular? Pense imediatamente em polares e já escreva $r\,dr\,d\theta$ antes de colocar o resto da conta.`,
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Semidisco com integrando y",
+          open: false,
+          statement: r`Calcule $\displaystyle\iint_D y\,dA$, onde $D$ é o semidisco superior de raio $2$ ($x^2+y^2\le 4$ com $y\ge 0$).`,
+          understand: r`Como $D$ é a metade de cima do disco de raio $2$, o ângulo $\theta$ vai apenas de $0$ até $\pi$. Além disso, como aparece $y$ no integrando, precisamos substituí-lo por $r\sen\theta$ sem esquecer o $r$ do elemento de área $dA=r\,dr\,d\theta$.`,
+          steps: [
+            r`**Descreva o semidisco em polares:** $0\le r\le 2$ e $0\le\theta\le\pi$ (pois $y\ge 0$ corresponde aos 1º e 2º quadrantes).`,
+            r`**Monte a integral** substituindo $y=r\sen\theta$ e $dA=r\,dr\,d\theta$: $$\iint_D y\,dA = \int_0^\pi\!\!\int_0^2 (r\sen\theta)\cdot r\,dr\,d\theta = \int_0^\pi\!\!\int_0^2 r^2\sen\theta\,dr\,d\theta.$$`,
+            r`**Separe e calcule cada integral:** $$\left(\int_0^\pi\sen\theta\,d\theta\right)\!\left(\int_0^2 r^2\,dr\right) = \Big[-\cos\theta\Big]_0^\pi\cdot\left[\frac{r^3}{3}\right]_0^2 = \big(-(-1)-(-1)\big)\cdot\frac{8}{3} = 2\cdot\frac{8}{3} = \frac{16}{3}.$$`,
+          ],
+          answer: r`$\dfrac{16}{3}$`,
+          pitfalls: [
+            r`Colocar $0\le\theta\le 2\pi$ no semidisco (o que daria $0$, pois a metade de baixo cancelaria a de cima).`,
+          ],
+          takeaway: r`Quando o integrando tiver $x$ ou $y$ isolado, troque para $r\cos\theta$ ou $r\sen\theta$ — junto com o $r$ de $dA$, surge sempre um $r^2$.`,
         },
         {
           type: "checkpoint",
@@ -284,8 +360,17 @@ export const duplas: Lesson = {
           text: r`Pense em $\bar x$ como uma **média ponderada** da coordenada $x$ pela massa de cada pedacinho da placa: regiões onde a densidade $\rho(x,y)$ é maior pesam mais e puxam o ponto de equilíbrio para perto delas. Dividir pela massa total $m=\iint_D \rho\,dA$ normaliza os pesos para que o resultado seja uma coordenada na placa. Se você quer o volume **entre** duas superfícies $z_{\text{topo}}\ge z_{\text{base}}$, basta integrar a diferença: $\iint_D (z_{\text{topo}}-z_{\text{base}})\,dA$.`,
         },
         {
+          type: "recipe",
+          title: "Como achar a região D em problemas de volume",
+          steps: [
+            r`**Volume sob uma superfície até o plano $xy$ ($z=0$):** faça $z=0$ na equação da superfície para descobrir a borda da "sombra" $D$ no plano $xy$.`,
+            r`**No primeiro octante ($x\ge 0, y\ge 0, z\ge 0$):** além da curva onde $z=0$, inclua as paredes $x=0$ e $y=0$ — normalmente a base $D$ vira um triângulo ou um quarto de disco.`,
+            r`**Volume entre duas superfícies $z_1$ e $z_2$:** iguale $z_1(x,y)=z_2(x,y)$ para achar a sombra $D$ onde elas se encontram, e integre $(z_{\text{topo}}-z_{\text{base}})$ sobre $D$.`,
+          ],
+        },
+        {
           type: "example",
-          title: "Exemplo guiado 4 — Massa e centro de massa de uma placa",
+          title: "Exemplo guiado 5 — Massa e centro de massa de uma placa",
           open: true,
           statement: r`Uma placa retangular ocupa a região $D=[0,2]\times[0,1]$ e tem densidade superficial $\rho(x,y)=x+2$. Calcule a massa $m$ e a coordenada $\bar x$ do centro de massa.`,
           understand: r`Primeiro integramos a densidade $\rho(x,y)$ em $D$ para achar a massa total $m$. Depois integramos $x\,\rho(x,y)$ em $D$ e dividimos o resultado por $m$ para obter $\bar x$.`,
