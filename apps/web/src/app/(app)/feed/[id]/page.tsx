@@ -19,7 +19,7 @@ export default async function FeedPostPage({
   if (!user) redirect("/entrar");
 
   const { id } = await params;
-  const item = await getFeedItem(id, user.id);
+  const item = await getFeedItem(id, user.id, isModerator(user));
 
   return (
     <div className="mx-auto max-w-xl space-y-6">

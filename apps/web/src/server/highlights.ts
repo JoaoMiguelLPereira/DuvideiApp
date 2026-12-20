@@ -7,6 +7,11 @@ import {
 import { prisma } from "@respondeaki/db";
 
 import { detectImageType } from "@/lib/images";
+import {
+  BLOCKED_IMAGE_MESSAGE,
+  fileAutomaticReport,
+  moderateImage,
+} from "@/server/image-moderation";
 
 export class HighlightError extends Error {
   constructor(
@@ -60,7 +65,14 @@ export async function createHighlight(
     );
   }
 
-  return prisma.profileHighlight.create({
+  // bloqueada nem é salva; na dúvida salva e manda a conta para a fila
+  const moderation = await moderateImage(bytes, contentType);
+  if (moderation.verdict === "block") {
+    console.warn("[highlights] foto bloqueada:", userId, moderation.reasons.join("; "));
+    throw new HighlightError(BLOCKED_IMAGE_MESSAGE, 422);
+  }
+
+  const highlight = await prisma.profileHighlight.create({
     data: {
       userId,
       kind: input.kind,
@@ -72,6 +84,11 @@ export async function createHighlight(
     },
     select: { id: true },
   });
+
+  if (moderation.verdict === "review") {
+    await fileAutomaticReport("USER", userId, moderation.reasons, "Foto fixada no perfil");
+  }
+  return highlight;
 }
 
 /** A dona tira as suas; moderadores tiram qualquer uma. */

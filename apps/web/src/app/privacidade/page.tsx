@@ -229,6 +229,12 @@ export default function PrivacidadePage() {
             entregar os avisos.
           </li>
           <li>
+            <strong>Sightengine:</strong> analisa automaticamente as fotos
+            enviadas ao feed, a foto de perfil e as fotos fixadas, para barrar
+            conteúdo sexual, violento ou ofensivo antes de ele aparecer. Ela
+            recebe só a imagem, sem nome nem e-mail.
+          </li>
+          <li>
             <strong>Google:</strong> autentica quem escolhe “Continuar com
             Google”.
           </li>

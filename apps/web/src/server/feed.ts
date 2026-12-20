@@ -14,6 +14,11 @@ import {
 } from "@/server/affinity";
 import { getAvatarUrls } from "@/server/avatars";
 import { getBlockedUserIds } from "@/server/blocks";
+import {
+  BLOCKED_IMAGE_MESSAGE,
+  fileAutomaticReport,
+  moderateImage,
+} from "@/server/image-moderation";
 
 export class FeedError extends Error {
   constructor(
@@ -47,7 +52,14 @@ export type FeedItem = {
   likes: number;
   comments: number;
   liked: boolean;
+  /** escondida até a moderação revisar; só o autor e moderadores a veem */
+  hidden: boolean;
 };
+
+/** Escondidas ficam de fora para todos, menos para o próprio autor. */
+const visibleTo = (viewerId: string): Prisma.FeedPostWhereInput => ({
+  OR: [{ hiddenAt: null }, { authorId: viewerId }],
+});
 
 const itemSelect = (viewerId: string) =>
   ({
@@ -55,6 +67,7 @@ const itemSelect = (viewerId: string) =>
     kind: true,
     text: true,
     createdAt: true,
+    hiddenAt: true,
     author: {
       select: {
         id: true,
@@ -119,6 +132,7 @@ async function toItems(
     likes: post._count.likes,
     comments: post._count.comments,
     liked: post.likes.length > 0,
+    hidden: post.hiddenAt !== null,
   }));
 }
 
@@ -148,10 +162,11 @@ export async function listFeed({
               { author: { followers: { some: { followerId: viewerId } } } },
             ],
           },
+          visibleTo(viewerId),
           ...(notBlocked ? [notBlocked] : []),
         ],
       }
-    : notBlocked;
+    : { AND: [visibleTo(viewerId), ...(notBlocked ? [notBlocked] : [])] };
 
   const posts = await prisma.feedPost.findMany({
     where,
@@ -185,14 +200,15 @@ export async function listUserPosts({
   kind?: FeedPostKind;
   take?: number;
 }): Promise<{ items: FeedItem[]; counts: Partial<Record<FeedPostKind, number>>; total: number }> {
+  const base: Prisma.FeedPostWhereInput = { authorId, ...visibleTo(viewerId) };
   const [posts, kinds] = await Promise.all([
     prisma.feedPost.findMany({
-      where: kind ? { authorId, kind } : { authorId },
+      where: kind ? { ...base, kind } : base,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take,
       select: itemSelect(viewerId),
     }),
-    prisma.feedPost.findMany({ where: { authorId }, select: { kind: true } }),
+    prisma.feedPost.findMany({ where: base, select: { kind: true } }),
   ]);
 
   const counts: Partial<Record<FeedPostKind, number>> = {};
@@ -201,9 +217,11 @@ export async function listUserPosts({
   return { items: await toItems(posts, viewerId), counts, total: kinds.length };
 }
 
+/** Moderadores veem também as escondidas (o link "ver no feed" da fila). */
 export async function getFeedItem(
   postId: string,
   viewerId: string,
+  canModerate = false,
 ): Promise<FeedItem | null> {
   const [post, blockedIds] = await Promise.all([
     prisma.feedPost.findUnique({
@@ -213,6 +231,7 @@ export async function getFeedItem(
     getBlockedUserIds(viewerId),
   ]);
   if (!post || blockedIds.includes(post.author.id)) return null;
+  if (post.hiddenAt && post.author.id !== viewerId && !canModerate) return null;
   return (await toItems([post], viewerId))[0];
 }
 
@@ -239,7 +258,7 @@ export async function createFeedPost(
   authorId: string,
   input: CreateFeedPostInput,
   photoBytes: Buffer | null,
-): Promise<{ id: string }> {
+): Promise<{ id: string; hidden: boolean }> {
   // projeto, pesquisa etc. podem ser só texto
   if (!input.sessionId && !photoBytes && !input.text) {
     throw new FeedError("Escreva algo, ou escolha uma sessão de estudo ou uma foto.", 422);
@@ -283,17 +302,35 @@ export async function createFeedPost(
     };
   }
 
+  // foto bloqueada nem é salva; na dúvida (ou com a API fora) publica
+  // escondida e manda para a fila
+  const moderation = photo && photoBytes
+    ? await moderateImage(photoBytes, photo.contentType)
+    : null;
+  if (moderation?.verdict === "block") {
+    console.warn("[feed] foto bloqueada:", authorId, moderation.reasons.join("; "));
+    throw new FeedError(BLOCKED_IMAGE_MESSAGE, 422);
+  }
+  const needsReview = moderation?.verdict === "review" || moderation?.verdict === "error";
+
   try {
-    return await prisma.feedPost.create({
+    const post = await prisma.feedPost.create({
       data: {
         authorId,
         kind: input.kind,
         sessionId: input.sessionId ?? null,
         text: input.text || null,
+        ...(needsReview
+          ? { hiddenAt: new Date(), hiddenReason: "Moderação automática da foto" }
+          : {}),
         ...(photo ? { photo: { create: photo } } : {}),
       },
       select: { id: true },
     });
+    if (needsReview) {
+      await fileAutomaticReport("FEED_POST", post.id, moderation?.reasons ?? [], "Foto da publicação");
+    }
+    return { id: post.id, hidden: needsReview };
   } catch (error) {
     // dois envios da mesma sessão ao mesmo tempo
     if ((error as { code?: string }).code === "P2002") {
@@ -319,4 +356,35 @@ export async function readFeedPhoto(postId: string) {
     where: { postId },
     select: { contentType: true, bytes: true },
   });
+}
+
+/** Foto do feed só para quem pode ver a publicação. */
+export async function canSeeFeedPost(
+  postId: string,
+  viewer: { id: string; moderator: boolean },
+): Promise<boolean> {
+  const post = await prisma.feedPost.findUnique({
+    where: { id: postId },
+    select: { authorId: true, hiddenAt: true },
+  });
+  if (!post) return false;
+  return !post.hiddenAt || post.authorId === viewer.id || viewer.moderator;
+}
+
+/**
+ * Esconde ou libera uma publicação (moderadores). Liberar não fecha as
+ * denúncias: isso continua pela fila.
+ */
+export async function setFeedPostHidden(
+  postId: string,
+  hidden: boolean,
+  reason?: string,
+): Promise<void> {
+  const { count } = await prisma.feedPost.updateMany({
+    where: { id: postId },
+    data: hidden
+      ? { hiddenAt: new Date(), hiddenReason: reason ?? "Escondida pela moderação" }
+      : { hiddenAt: null, hiddenReason: null },
+  });
+  if (count === 0) throw new FeedError("Publicação não encontrada.", 404);
 }

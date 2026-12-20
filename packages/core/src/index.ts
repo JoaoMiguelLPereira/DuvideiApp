@@ -20,3 +20,4 @@ export * from "./schemas/subject";
 export * from "./flashcards/schedule";
 export * from "./study/by-subject";
 export * from "./study/stats";
+export * from "./moderation/image-verdict";

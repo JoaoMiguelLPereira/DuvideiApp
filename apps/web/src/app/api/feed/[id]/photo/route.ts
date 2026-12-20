@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { getCurrentUser } from "@/lib/session";
-import { readFeedPhoto } from "@/server/feed";
+import { getCurrentUser, isModerator } from "@/lib/session";
+import { canSeeFeedPost, readFeedPhoto } from "@/server/feed";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -13,6 +13,10 @@ export async function GET(_request: Request, { params }: Params) {
   }
 
   const { id } = await params;
+  // escondida pela moderação: só o autor e moderadores
+  if (!(await canSeeFeedPost(id, { id: user.id, moderator: isModerator(user) }))) {
+    return NextResponse.json({ error: "Sem foto." }, { status: 404 });
+  }
   const photo = await readFeedPhoto(id);
 
   if (!photo) {
