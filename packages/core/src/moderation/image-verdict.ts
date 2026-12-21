@@ -91,6 +91,10 @@ export function imageVerdict(response: unknown): ImageModerationResult {
       ["personal", "dado pessoal"],
       ["link", "link"],
       ["social", "rede social"],
+      ["spam", "spam"],
+      ["content-trade", "venda de conteúdo"],
+      ["money-transaction", "pedido de dinheiro"],
+      ["extremism", "extremismo"],
     ];
     for (const [key, name] of kinds) {
       if (list(source[key]).length > 0) review.push(`${name} ${label}`);

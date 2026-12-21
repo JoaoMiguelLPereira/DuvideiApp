@@ -13,42 +13,175 @@ export const tensaoDeformacao: Lesson = {
   ],
   sections: [
     {
-      id: "tensao",
-      title: "Tensão",
+      id: "por-que-tensao",
+      title: "Por que falar em tensão, e não só em força?",
       blocks: [
         {
           type: "text",
-          text: r`**Tensão** é força por unidade de área. Em engenharia se usa MPa: $1$ MPa $=1$ N/mm². Trabalhar em N e mm evita a maior parte dos erros de unidade.`,
+          text: r`Imagine apoiar um bloco de $100$ kg sobre uma tábua larga de madeira ou sobre a ponta de uma agulha. A força é exatamente a mesma, mas a agulha afunda e a tábua aguenta. O que decide se um material entorta ou quebra não é a força isolada, e sim **quanta força passa por cada milímetro quadrado** da peça. É exatamente isso que chamamos de **tensão**.`,
+        },
+        {
+          type: "intuition",
+          title: "O segredo das unidades que evita 90% dos erros",
+          text: r`Em Resistência dos Materiais, quase toda conta mistura força em kN, medidas em mm ou m, e tensão em MPa. A regra de ouro é: **passe tudo para newtons (N) e milímetros (mm)**. Como $1\text{ MPa} = 10^6\text{ N/m}^2$ e $1\text{ m}^2 = 10^6\text{ mm}^2$, os fatores $10^6$ se cancelam e sobra a equivalência mágica: $$1\text{ MPa} = 1\text{ N/mm}^2.$$ E para módulos de elasticidade em GPa, lembre-se de que $1\text{ GPa} = 1000\text{ MPa} = 1000\text{ N/mm}^2$.`,
+        },
+      ],
+    },
+    {
+      id: "tensao",
+      title: "Tensões médias e dimensionamento",
+      blocks: [
+        {
+          type: "text",
+          text: r`Dependendo de como uma força atua sobre a superfície de corte ou contato, ela recebe um nome e uma fórmula própria. O segredo é sempre identificar **qual área** está resistindo àquela força.`,
         },
         {
           type: "formula",
-          title: "Tensões médias",
-          text: r`Normal: $\sigma=\frac{N}{A}$ (tração positiva). Cisalhamento: $\tau=\frac{V}{A}$; num pino em **cisalhamento duplo**, $\tau=\frac{V}{2A}$. Esmagamento (contato pino-chapa): $\sigma_e=\frac{P}{d\,t}$.`,
+          title: "Tensões médias: normal, cisalhamento e esmagamento",
+          text: r`$$\sigma=\frac{N}{A},\qquad \tau=\frac{V}{A}\ \text{(ou }\frac{V}{2A}\text{ no corte duplo)},\qquad \sigma_e=\frac{P}{d\,t}.$$`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Tensão normal ($\sigma$):** a força interna $N$ é **perpendicular** à seção de área $A$ (puxando ou empurrando). Por convenção, **tração é positiva** ($\sigma>0$) e **compressão é negativa** ($\sigma<0$).`,
+            r`**Tensão de cisalhamento ($\tau$):** a força cortante $V$ atua **paralela** à seção, tentando "fatiar" a peça (como acontece em parafusos, pinos e rebites).`,
+            r`**Tensão de esmagamento ($\sigma_e$):** ocorre no contato lateral entre um pino de diâmetro $d$ e uma chapa de espessura $t$. Usa-se a **área retangular projetada** $A_e = d\,t$.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Cisalhamento simples vs. Cisalhamento duplo",
+          left: {
+            label: "Cisalhamento simples (1 plano de corte)",
+            tone: "neutral",
+            items: [
+              r`Duas chapas sobrepostas presas por um parafuso: para separar, o parafuso precisa romper em **uma** única seção.`,
+              r`Toda a força $V$ passa por uma área $A$: $\tau = \dfrac{V}{A}$.`,
+            ],
+          },
+          right: {
+            label: "Cisalhamento duplo (2 planos de corte)",
+            tone: "good",
+            items: [
+              r`Uma chapa central puxada entre duas chapas externas (garfo): para soltar, o pino precisa ser cortado em **dois** lugares ao mesmo tempo.`,
+              r`A força divide entre as duas seções: $\tau = \dfrac{V}{2A}$ (metade da tensão!).`,
+            ],
+          },
         },
         {
           type: "formula",
-          title: "Dimensionamento",
-          text: r`$\sigma_{adm}=\frac{\sigma_{esc}}{FS}$, com $FS>1$ o coeficiente de segurança. Área mínima: $A\ge\frac{N}{\sigma_{adm}}$.`,
+          title: "Dimensionamento com coeficiente de segurança",
+          text: r`$$\sigma_{adm}=\frac{\sigma_{esc}}{FS},\qquad A\ge\frac{N}{\sigma_{adm}},$$ onde $\sigma_{esc}$ é a tensão de escoamento (ou de ruptura, em materiais frágeis) e $FS>1$ é o **coeficiente de segurança**. O mesmo vale para cisalhamento ($\tau_{adm}=\tau_{esc}/FS$).`,
+        },
+        {
+          type: "text",
+          text: r`Na prática, nunca projetamos uma peça para trabalhar exatamente no limite em que o material falha: o fator $FS>1$ cria uma margem de segurança para cobrir cargas inesperadas, imperfeições de fabricação e desgaste ao longo do tempo.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Pino em cisalhamento duplo e esmagamento",
+          open: true,
+          statement: r`Uma chapa central de espessura $t=10$ mm é puxada por $P=24$ kN e está ligada a um garfo externo por um pino de diâmetro $d=12$ mm. Calcule a tensão de cisalhamento no pino e a tensão de esmagamento na chapa central.`,
+          understand: r`Como a chapa central está entre as duas abas do garfo, o pino trabalha em **cisalhamento duplo** (duas seções circulares cortadas). Já o esmagamento acontece na parede do furo da chapa central, sobre a área projetada $d\cdot t$.`,
+          steps: [
+            r`**Converta para N e mm:** $P = 24\text{ kN} = 24\,000\text{ N}$, $d = 12\text{ mm}$ e $t = 10\text{ mm}$.`,
+            r`**Calcule a área transversal do pino:** $$A = \frac{\pi d^2}{4} = \frac{\pi \cdot 12^2}{4} = 36\pi \approx 113{,}10\text{ mm}^2.$$`,
+            r`**Calcule $\tau$ no cisalhamento duplo** (duas seções resistindo à carga $P$): $$\tau = \frac{P}{2A} = \frac{24\,000}{2\cdot 113{,}10} \approx 106{,}1\text{ N/mm}^2 = 106{,}1\text{ MPa}.$$`,
+            r`**Calcule a tensão de esmagamento** usando a área projetada $A_e = d\cdot t = 12\cdot 10 = 120\text{ mm}^2$: $$\sigma_e = \frac{P}{d\,t} = \frac{24\,000}{120} = 200\text{ MPa}.$$`,
+          ],
+          answer: r`$\tau \approx 106{,}1$ MPa e $\sigma_e = 200$ MPa`,
+          pitfalls: [
+            r`Usar $A = \pi d^2$ esquecendo o $/4$, ou confundir diâmetro com raio.`,
+            r`Calcular o esmagamento usando a área circular do pino em vez da área retangular $d\cdot t$.`,
+          ],
+          takeaway: r`Em ligações com pinos e chapas, verifique sempre os dois modos de falha: o corte no pino ($\tau$) e o amassamento do furo ($\sigma_e$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um parafuso suporta uma força de corte $V$ em cisalhamento simples com tensão $\tau = 80$ MPa. Se mudarmos a montagem para cisalhamento duplo mantendo a mesma força $V$ e o mesmo parafuso, qual passa a ser a tensão de cisalhamento?`,
+          options: [
+            {
+              label: r`$160$ MPa`,
+              feedback: r`Ao contrário: em cisalhamento duplo existem **duas** seções dividindo a força, então a tensão diminui em vez de dobrar.`,
+            },
+            {
+              label: r`$40$ MPa`,
+              correct: true,
+              feedback: r`Isso mesmo! Como duas seções transversais resistem juntas à mesma força $V$, $\tau = \frac{V}{2A} = \frac{80}{2} = 40$ MPa.`,
+            },
+            {
+              label: r`$80$ MPa`,
+              feedback: r`A força no parafuso continua sendo $V$, mas agora ela se reparte por duas seções de área $A$, reduzindo a tensão pela metade.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "deformacao",
-      title: "Deformação e lei de Hooke",
+      title: "Deformação, lei de Hooke e efeito Poisson",
       blocks: [
         {
-          type: "formula",
-          title: "Deformações",
-          text: r`Normal: $\varepsilon=\frac{\delta}{L}$ (adimensional). De cisalhamento: $\gamma$, a variação do ângulo reto, em radianos.`,
+          type: "text",
+          text: r`Todo material real muda de forma quando recebe carga. Mas esticar $1$ mm significa coisas bem diferentes num cabo de $10$ m e num fio de $10$ mm. Para comparar materiais independentemente do tamanho da peça, medimos a mudança **relativa**: a **deformação específica**.`,
         },
         {
           type: "formula",
-          title: "Lei de Hooke",
-          text: r`$$\sigma=E\,\varepsilon,\qquad\tau=G\,\gamma,\qquad G=\frac{E}{2(1+\nu)}.$$ Aço: $E\approx200$ GPa; alumínio: $E\approx70$ GPa.`,
+          title: "Deformações específicas",
+          text: r`$$\varepsilon=\frac{\delta}{L},\qquad \gamma=\text{variação do ângulo reto (em radianos)}.$$ Aqui, $\delta$ é o alongamento (ou encurtamento) total e $L$ é o comprimento inicial; $\varepsilon$ é **adimensional** (mm/mm). Já $\gamma$ mede a **distorção** angular causada pelo cisalhamento.`,
+        },
+        {
+          type: "formula",
+          title: "Lei de Hooke e constantes elásticas",
+          text: r`$$\sigma=E\,\varepsilon,\qquad \tau=G\,\gamma,\qquad G=\frac{E}{2(1+\nu)}.$$`,
         },
         {
           type: "text",
-          text: r`**Poisson:** ao esticar uma barra, ela afina: $\varepsilon_{trans}=-\nu\,\varepsilon_{long}$, com $\nu$ entre $0$ e $0{,}5$ (aço $\approx0{,}3$).`,
+          text: r`Na região elástica (pequenas deformações), tensão e deformação são proporcionais. O **módulo de elasticidade** $E$ (módulo de Young) mede a rigidez à tração/compressão — quanto maior $E$, menos o material estica para a mesma tensão (aço: $E\approx 200$ GPa; alumínio: $E\approx 70$ GPa). Já $G$ é o **módulo de cisalhamento**, ligado a $E$ pelo coeficiente de Poisson $\nu$.`,
+        },
+        {
+          type: "intuition",
+          title: "O efeito Poisson: esticar afina, comprimir engrossa",
+          text: r`Pegue um elástico e puxe: além de ficar mais comprido, ele fica visivelmente mais fino. Se você apertar uma borracha, ela "esparrama" para os lados. Esse acoplamento lateral é quantificado pelo **coeficiente de Poisson** $\nu$ (entre $0$ e $0{,}5$; no aço vale cerca de $0{,}3$).`,
+        },
+        {
+          type: "formula",
+          title: "Deformação transversal",
+          text: r`$$\varepsilon_{trans}=-\nu\,\varepsilon_{long},$$ onde o sinal negativo indica que uma tração longitudinal ($\varepsilon_{long}>0$) provoca **contração** transversal ($\varepsilon_{trans}<0$), reduzindo a largura ou o diâmetro em $\Delta d = \varepsilon_{trans}\,d$.`,
+        },
+        {
+          type: "warning",
+          text: r`Atenção redobrada com $E$ e $G$: os enunciados quase sempre dão $E = 200$ GPa, mas você precisa de MPa para combinar com $\sigma$. Converta antes: $200\text{ GPa} = 200\,000\text{ MPa}$. Esquecer esses três zeros é o erro de unidade mais comum da prova.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Deformação, tensão e variação de diâmetro",
+          open: true,
+          statement: r`Uma barra cilíndrica de aço ($E=200$ GPa, $\nu=0{,}3$) com comprimento $L=1{,}5$ m e diâmetro $d=20$ mm sofre um alongamento axial $\delta=1{,}2$ mm sob tração. Calcule $\varepsilon_{long}$, a tensão normal $\sigma$, a carga $N$ aplicada e a variação do diâmetro $\Delta d$.`,
+          understand: r`Primeiro achamos a deformação longitudinal $\varepsilon_{long}$ com $\delta$ e $L$ na mesma unidade. Daí tiramos a tensão pela Lei de Hooke, a força pela área e o afinamento lateral pelo coeficiente de Poisson.`,
+          steps: [
+            r`**Calcule $\varepsilon_{long}$** (tudo em mm, com $L=1500$ mm): $$\varepsilon_{long} = \frac{\delta}{L} = \frac{1{,}2}{1500} = 8\times 10^{-4}.$$`,
+            r`**Aplique a Lei de Hooke** (usando $E = 200\,000$ MPa): $$\sigma = E\,\varepsilon_{long} = 200\,000\cdot 8\times 10^{-4} = 160\text{ MPa}.$$`,
+            r`**Ache a carga $N$** com a área $A = \frac{\pi\cdot 20^2}{4} = 100\pi \approx 314{,}16\text{ mm}^2$: $$N = \sigma\,A = 160\cdot 314{,}16 \approx 50\,265\text{ N} \approx 50{,}3\text{ kN}.$$`,
+            r`**Calcule a contração lateral** com Poisson: $$\varepsilon_{trans} = -\nu\,\varepsilon_{long} = -0{,}3\cdot 8\times 10^{-4} = -2{,}4\times 10^{-4},$$ $$\Delta d = \varepsilon_{trans}\cdot d = -2{,}4\times 10^{-4}\cdot 20 = -0{,}0048\text{ mm}.$$`,
+          ],
+          answer: r`$\varepsilon_{long}=8\times 10^{-4}$, $\sigma=160$ MPa, $N\approx 50{,}3$ kN e $\Delta d=-0{,}0048$ mm`,
+          takeaway: r`Repare na ordem das escalas: o alongamento foi de $1{,}2$ mm, enquanto o diâmetro encolheu apenas $0{,}0048$ mm — bem pequeno, mas real!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma barra é comprimida longitudinalmente, sofrendo $\varepsilon_{long} = -0{,}002$. Se $\nu = 0{,}3$, o que acontece com sua largura (deformação transversal $\varepsilon_{trans}$)?`,
+          options: [
+            {
+              label: r`$\varepsilon_{trans} = -0{,}0006$ (afina)`,
+              feedback: r`Faltou o sinal negativo da fórmula $\varepsilon_{trans} = -\nu\,\varepsilon_{long}$. Como $\varepsilon_{long}$ já é negativo (compressão), o produto com $-\nu$ fica positivo!`,
+            },
+            {
+              label: r`$\varepsilon_{trans} = +0{,}0006$ (engrossa)`,
+              correct: true,
+              feedback: r`Exato! $\varepsilon_{trans} = -0{,}3\cdot(-0{,}002) = +0{,}0006$: ao comprimir no comprimento, a barra expande para os lados.`,
+            },
+          ],
         },
       ],
     },
@@ -57,17 +190,52 @@ export const tensaoDeformacao: Lesson = {
       title: "Diagrama tensão-deformação",
       blocks: [
         {
+          type: "text",
+          text: r`Como sabemos valores como $E$ e $\sigma_{esc}$ na prática? Levamos um corpo de prova do material para uma máquina de ensaio de tração, vamos puxando até ele arrebentar e desenhamos o gráfico de $\sigma$ em função de $\varepsilon$. Cada trecho dessa curva conta uma etapa do comportamento do material:`,
+        },
+        {
           type: "list",
           items: [
-            r`**Região elástica:** reta de inclinação $E$ até o limite de proporcionalidade; ao descarregar, volta ao início.`,
-            r`**Escoamento:** a deformação cresce quase sem aumento de carga; fica deformação permanente.`,
-            r`**Endurecimento** até a **tensão última** (máxima), depois **estricção** e ruptura.`,
-            r`Material **dúctil** deforma muito antes de romper (aço, alumínio); **frágil** rompe quase sem deformar (ferro fundido, vidro, concreto).`,
+            r`**Região elástica:** uma reta inicial de inclinação $E$ até o limite de proporcionalidade. Se você soltar a carga aqui, a peça volta exatamente ao tamanho original (como uma mola).`,
+            r`**Escoamento:** a partir de $\sigma_{esc}$, o material começa a deformar bastante quase sem aumento de força. Daqui em diante surge **deformação permanente** (plástica).`,
+            r`**Endurecimento (encruamento):** a curva volta a subir até atingir o ponto mais alto do gráfico, a **tensão última** (ou limite de resistência) $\sigma_u$.`,
+            r`**Estricção e ruptura:** a peça começa a afinar visivelmente num ponto específico ("pescoço") e logo em seguida se rompe.`,
           ],
         },
         {
+          type: "compare",
+          title: "Material dúctil vs. Material frágil",
+          left: {
+            label: "Dúctil (aço, alumínio, cobre)",
+            tone: "good",
+            items: [
+              r`Deforma muito antes de quebrar (avisa antes de cair!).`,
+              r`Tem região plástica longa e escoamento bem definido.`,
+              r`Dimensionado pela **tensão de escoamento** ($\sigma_{esc}$).`,
+            ],
+          },
+          right: {
+            label: "Frágil (ferro fundido, vidro, concreto)",
+            tone: "neutral",
+            items: [
+              r`Rompe quase sem deformação plástica prévia (quebra de repente).`,
+              r`Não apresenta escoamento claro.`,
+              r`Dimensionado diretamente pela **tensão última** ($\sigma_u$).`,
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Resiliência e tenacidade (energia por volume)",
+          text: r`$$u_r=\frac{\sigma_{esc}^2}{2E}\quad\text{(módulo de resiliência)},\qquad u_t=\int_0^{\varepsilon_f}\sigma\,d\varepsilon\quad\text{(tenacidade)}.$$`,
+        },
+        {
           type: "text",
-          text: r`A área sob a parte elástica é o **módulo de resiliência**, $u=\frac{\sigma^2}{2E}$; a área total é a **tenacidade**.`,
+          text: r`Geometricamente, a **resiliência** é a área do triângulo sob a parte elástica da curva (ou $u=\frac{\sigma^2}{2E}$ até um nível elástico $\sigma$): ela mede quanta energia por volume o material consegue absorver e devolver sem deformação permanente. Já a **tenacidade** é a área **total** sob a curva até a ruptura — mede quanta energia o material absorve antes de quebrar (materiais dúcteis são muito mais tenazes que os frágeis).`,
+        },
+        {
+          type: "warning",
+          text: r`O que acontece se você passar do escoamento e depois **descarregar** a barra? Ela não volta pela mesma curva nem volta ao zero: o retorno ocorre numa reta **paralela à reta elástica inicial** (inclinação $E$), deixando uma deformação plástica permanente no eixo horizontal.`,
         },
       ],
     },
@@ -118,21 +286,81 @@ export const cargasAxiais: Lesson = {
   sections: [
     {
       id: "alongamento",
-      title: "Alongamento",
+      title: "Alongamento axial",
       blocks: [
         {
+          type: "text",
+          text: r`Quando um tirante de ponte ou um pilar de edifício recebe cargas ao longo do seu eixo, quanto ele estica ou encurta? Para descobrir, não precisamos de nenhuma lei física nova — basta juntar as três relações da aula passada.`,
+        },
+        {
+          type: "intuition",
+          title: "De onde sai a fórmula (não é mágica, é só Hooke!)",
+          text: r`Pegue a Lei de Hooke $\sigma = E\varepsilon$, substitua $\sigma = \dfrac{N}{A}$ e $\varepsilon = \dfrac{\delta}{L}$: $$\frac{N}{A} = E\,\frac{\delta}{L} \implies \delta = \frac{NL}{EA}.$$ Pronto! Quanto maior a força $N$ ou o comprimento $L$, mais a barra estica; quanto maior a área $A$ ou a rigidez do material $E$, menos ela estica.`,
+        },
+        {
           type: "formula",
-          title: "Barra prismática",
-          text: r`$$\delta=\frac{NL}{EA}.$$ Com vários trechos, some: $\delta=\sum\frac{N_iL_i}{E_iA_i}$. A rigidez axial é $k=\frac{EA}{L}$.`,
+          title: "Alongamento axial e rigidez",
+          text: r`$$\delta=\frac{NL}{EA},\qquad \delta_{\text{trechos}}=\sum_i \frac{N_i L_i}{E_i A_i},\qquad k=\frac{EA}{L}.$$`,
         },
         {
           type: "text",
-          text: r`Para achar a força normal $N$ de cada trecho, corte a barra ali e faça o equilíbrio de um dos pedaços. **Saint-Venant:** longe dos pontos de aplicação da carga, a tensão é uniforme na seção.`,
+          text: r`Se a barra muda de área, material ou força interna ao longo do comprimento, você **divide em trechos** onde $N_i$, $E_i$ e $A_i$ sejam constantes e soma algebricamente cada $\delta_i$ (se a força ou a área variarem de forma contínua, como num cone ou sob o peso próprio, a soma vira integral: $\delta=\int_0^L\frac{N(x)}{E(x)A(x)}\,dx$). O termo $k=\frac{EA}{L}$ é a **rigidez axial** da barra — exatamente como a constante de uma mola ($N = k\delta$).`,
+        },
+        {
+          type: "recipe",
+          title: "Como calcular o alongamento em barras com vários trechos",
+          steps: [
+            r`**Divida a barra** nos pontos onde muda a área $A$, o material $E$ ou onde há uma força externa aplicada.`,
+            r`**Corte cada trecho** por dentro e faça o equilíbrio de **apenas um dos lados** do corte (escolha o lado da ponta livre para não precisar nem achar a reação no apoio!).`,
+            r`**Respeite os sinais:** força saindo da seção = **tração** ($N_i > 0$, alonga); força entrando na seção = **compressão** ($N_i < 0$, encurta).`,
+            r`**Converta tudo para N e mm** (com $E$ em MPa = N/mm²), calcule cada $\delta_i = \dfrac{N_i L_i}{E_i A_i}$ com seu sinal e some tudo.`,
+          ],
+        },
+        {
+          type: "text",
+          text: r`**Princípio de Saint-Venant:** a fórmula $\sigma = N/A$ assume que a tensão se espalha igualmente por toda a seção. Bem em cima do ponto onde um parafuso ou pino aplica a carga, as tensões ficam concentradas localmente; mas, a uma distância da ordem da largura da barra, a distribuição já fica uniforme.`,
         },
         {
           type: "formula",
-          title: "Concentração de tensões e energia",
-          text: r`Em furos e entalhes, $\sigma_{max}=K\,\sigma_{med}$. Energia armazenada: $U=\frac{N^2L}{2EA}=\frac{N\delta}{2}$.`,
+          title: "Concentração de tensões e energia de deformação",
+          text: r`$$\sigma_{max}=K\,\sigma_{med},\qquad U=\frac{N^2L}{2EA}=\frac{N\delta}{2}.$$ Em furos, rasgos ou mudanças bruscas de diâmetro, o fator geométrico $K>1$ multiplica a tensão média da seção reduzida. Já $U$ é a energia elástica armazenada na barra (área do triângulo força $\times$ deslocamento).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Barra escalonada com duas cargas",
+          open: true,
+          statement: r`Uma barra vertical de aço ($E=200$ GPa) está engastada no teto e tem dois trechos: o superior (1) com $L_1=1{,}0$ m e $A_1=400$ mm², e o inferior (2) com $L_2=0{,}8$ m e $A_2=200$ mm². Uma carga de $20$ kN puxa para baixo na emenda entre os trechos e outra de $10$ kN puxa para baixo na ponta livre. Qual é o deslocamento total da ponta livre?`,
+          understand: r`O erro clássico aqui é achar que no trecho superior passa só $20$ kN. Na verdade, o trecho superior segura tanto a carga da emenda quanto a carga da ponta! Cortando a barra de baixo para cima (olhando sempre o pedaço abaixo do corte), achamos $N_2$ e $N_1$ sem nem precisar da reação no teto.`,
+          steps: [
+            r`**Força normal no trecho inferior (2):** cortando no meio do trecho 2 e equilibrando a ponta de baixo, só há a carga de $10$ kN puxando para baixo, logo $N_2 = +10\,000\text{ N}$ (tração).`,
+            r`**Força normal no trecho superior (1):** cortando no meio do trecho 1 e equilibrando tudo o que está abaixo do corte, atuam $20$ kN na emenda e $10$ kN na ponta: $$N_1 = +20\,000 + 10\,000 = +30\,000\text{ N}\ \text{(tração)}.$$`,
+            r`**Calcule o alongamento de cada trecho** (usando $E = 200\,000$ MPa, $L_1 = 1000$ mm e $L_2 = 800$ mm): $$\delta_1 = \frac{30\,000\cdot 1000}{200\,000\cdot 400} = 0{,}375\text{ mm},\qquad \delta_2 = \frac{10\,000\cdot 800}{200\,000\cdot 200} = 0{,}200\text{ mm}.$$`,
+            r`**Some os dois trechos:** $$\delta_{total} = \delta_1 + \delta_2 = 0{,}375 + 0{,}200 = 0{,}575\text{ mm}.$$`,
+          ],
+          answer: r`$\delta_{total} = 0{,}575$ mm (para baixo)`,
+          pitfalls: [
+            r`Usar $N_1 = 20$ kN esquecendo que a força da ponta de $10$ kN também precisa subir até o teto pelo trecho 1.`,
+          ],
+          takeaway: r`Sempre faça o corte imaginário no meio do trecho e some **todas** as forças que estão de um mesmo lado do corte.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Na mesma barra vertical do exemplo, se a força na emenda continuasse puxando $20$ kN para baixo, mas a força na ponta livre fosse de $10$ kN **empurrando para cima**, qual seria a força normal $N_1$ no trecho superior?`,
+          options: [
+            {
+              label: r`$30$ kN de tração`,
+              feedback: r`Agora as duas forças apontam em sentidos opostos! Fazendo o equilíbrio abaixo do corte no trecho 1, uma ajuda a cancelar parte da outra.`,
+            },
+            {
+              label: r`$10$ kN de tração`,
+              correct: true,
+              feedback: r`Perfeito! $20$ kN para baixo com $10$ kN para cima dão resultante de $10$ kN para baixo puxando o trecho superior (tração).`,
+            },
+            {
+              label: r`$10$ kN de compressão`,
+              feedback: r`Como $20$ kN para baixo vence $10$ kN para cima, a resultante abaixo do corte puxa para baixo, esticando o trecho superior (tração, e não compressão).`,
+            },
+          ],
         },
       ],
     },
@@ -141,13 +369,71 @@ export const cargasAxiais: Lesson = {
       title: "Efeitos térmicos",
       blocks: [
         {
-          type: "formula",
-          title: "Dilatação livre",
-          text: r`$\delta_T=\alpha\,\Delta T\,L$ (aço: $\alpha\approx12\times10^{-6}$ /°C). Livre, a barra dilata sem tensão.`,
+          type: "text",
+          text: r`Quando a temperatura muda em $\Delta T = T_f - T_0$, os materiais dilatam (se aquecem) ou contraem (se esfriam). Mas atenção à diferença fundamental: **variação de temperatura só gera tensão se a barra estiver impedida de deformar**.`,
         },
         {
-          type: "text",
-          text: r`Se a barra está **presa entre paredes**, a dilatação é impedida e aparece compressão $\sigma=E\alpha\Delta T$. Com folga $g$, só a parte que passa da folga gera tensão: $\sigma=\frac{E(\alpha\Delta TL-g)}{L}$.`,
+          type: "formula",
+          title: "Dilatação térmica livre",
+          text: r`$$\delta_T=\alpha\,\Delta T\,L,\qquad \varepsilon_T=\alpha\,\Delta T,$$ onde $\alpha$ é o coeficiente de dilatação térmica linear (para o aço, $\alpha\approx 12\times 10^{-6}\text{ }^\circ\text{C}^{-1}$). Se a barra estiver livre para expandir, a tensão é **zero** ($\sigma = 0$).`,
+        },
+        {
+          type: "intuition",
+          title: "Pense em dois tempos quando a barra está presa",
+          text: r`Imagine uma barra encostada entre duas paredes rígidas quando é aquecida. Como calcular a compressão que aparece? Solte mentalmente uma parede: a barra gostaria de crescer $\delta_T = \alpha\Delta T L$. Agora empurre a barra de volta esse mesmo $\delta_T$ até ela caber de novo entre as paredes! Essa força de empurrão é exatamente a força normal térmica.`,
+        },
+        {
+          type: "compare",
+          title: "Barra livre vs. Barra presa entre paredes rígidas",
+          left: {
+            label: "Livre ou com folga suficiente",
+            tone: "good",
+            items: [
+              r`Sem apoio bloqueando, ou quando $\alpha\Delta T L \le g$ (folga $g$).`,
+              r`A barra estica livremente e **não gera tensão nenhuma** ($\sigma = 0$).`,
+            ],
+          },
+          right: {
+            label: "Presa sem folga (ou passa da folga $g$)",
+            tone: "bad",
+            items: [
+              r`Sem folga: toda a dilatação é impedida, gerando compressão $\sigma = E\alpha\Delta T$ (repare que não depende do comprimento $L$!).`,
+              r`Com folga $g$: fecha a folga sem força; só a sobra $\delta_{imp} = \alpha\Delta T L - g$ gera tensão $\sigma = \dfrac{E(\alpha\Delta T L - g)}{L}$.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Aquecimento com folga inicial",
+          open: true,
+          statement: r`Uma barra de aço ($E=200$ GPa, $\alpha=12\times 10^{-6}\text{ }^\circ\text{C}^{-1}$) de comprimento $L=1{,}2$ m tem uma folga $g=0{,}36$ mm até uma parede rígida. A temperatura sobe de $20^\circ\text{C}$ para $70^\circ\text{C}$. Qual a tensão final na barra?`,
+          understand: r`Primeiro verificamos quanto a barra dilataria se estivesse totalmente livre. Só se essa dilatação livre for **maior** que a folga $g$ é que a barra encosta na parede e começa a ser comprimida.`,
+          steps: [
+            r`**Calcule a variação de temperatura:** $\Delta T = 70 - 20 = 50^\circ\text{C}$.`,
+            r`**Calcule a dilatação térmica livre** (com $L = 1200$ mm): $$\delta_T = \alpha\,\Delta T\,L = 12\times 10^{-6}\cdot 50\cdot 1200 = 0{,}72\text{ mm}.$$`,
+            r`**Desconte a folga:** como $\delta_T = 0{,}72\text{ mm} > g = 0{,}36\text{ mm}$, a barra fecha a folga e fica impedida de expandir: $$\delta_{imp} = \delta_T - g = 0{,}72 - 0{,}36 = 0{,}36\text{ mm}.$$`,
+            r`**Converta o encurtamento impedido em tensão de compressão** ($E = 200\,000$ MPa): $$\sigma = E\,\frac{\delta_{imp}}{L} = 200\,000\cdot\frac{0{,}36}{1200} = 60\text{ MPa (compressão)}.$$`,
+          ],
+          answer: r`$60$ MPa de compressão`,
+          pitfalls: [
+            r`Aplicar direto $\sigma = E\alpha\Delta T$ ignorando a folga $g$ (daria o dobro: $120$ MPa).`,
+            r`Esquecer de verificar se $\delta_T > g$: se o aquecimento fosse menor e $\delta_T \le g$, a tensão seria zero!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Se uma barra de aço presa perfeitamente entre duas paredes rígidas (sem folga) for **resfriada** em $30^\circ\text{C}$, o que acontece com ela?`,
+          options: [
+            {
+              label: r`Fica comprimida, porque o aço sempre gera compressão por temperatura`,
+              feedback: r`Ao resfriar, a barra tenta encolher! Como as paredes a seguram no lugar e não a deixam encurtar, elas acabam **puxando** a barra.`,
+            },
+            {
+              label: r`Fica tracionada com $\sigma = E\alpha|\Delta T|$`,
+              correct: true,
+              feedback: r`Exato! Como ela tenta encurtar e os engastes impedem, surge tração para manter o comprimento fixo.`,
+            },
+          ],
         },
       ],
     },
@@ -157,20 +443,59 @@ export const cargasAxiais: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Quando o equilíbrio não basta, junte uma equação de **compatibilidade** (como as deformações se relacionam) e use $\delta=\frac{NL}{EA}$ para escrever as deformações em termos das forças.`,
+          text: r`Quando uma barra está presa nas duas pontas ou sustentada por vários cabos ao mesmo tempo, as equações da estática ($\sum F=0$, $\sum M=0$) dão **menos equações do que reações desconhecidas**. Chamamos esses problemas de **hiperestáticos** (ou estaticamente indeterminados). Para resolvê-los, precisamos olhar para a **geometria da deformação**.`,
+        },
+        {
+          type: "recipe",
+          title: "Método da compatibilidade em 4 passos",
+          steps: [
+            r`**Equilíbrio:** desenhe o diagrama de corpo livre e escreva $\sum F = 0$ (e $\sum M = 0$, se houver barra rígida girando).`,
+            r`**Compatibilidade geométrica:** escreva uma equação ligando as deformações $\delta_i$ dos trechos (ex.: entre dois engastes fixos, $\delta_{total} = 0$; em barras paralelas ligadas a um bloco rígido, $\delta_1 = \delta_2$).`,
+            r`**Lei constitutiva:** troque cada $\delta_i$ por $\dfrac{N_i L_i}{E_i A_i}$ (somando $+\alpha\Delta T L_i$ se houver mudança de temperatura).`,
+            r`**Resolva o sistema:** agora você tem o mesmo número de equações e incógnitas!`,
+          ],
         },
         {
           type: "example",
-          statement: r`Barra bi-engastada de comprimento $L$ com carga $P$ a uma distância $a$ de $A$ (e $b$ de $B$). Reações?`,
+          title: "Exemplo guiado 3 — Barra bi-engastada com carga intermediária",
+          open: true,
+          statement: r`Uma barra prismática de comprimento $L$, área $A$ e módulo $E$ está engastada nas duas extremidades ($A$ e $B$) e recebe uma carga axial $P$ (apontando para a direita) aplicada no ponto $C$, a uma distância $a$ de $A$ e $b=L-a$ de $B$. Determine as reações $R_A$ e $R_B$.`,
+          understand: r`Só na horizontal temos uma equação de equilíbrio ($\sum F_x = 0$) para duas reações ($R_A$ e $R_B$, ambas apontando para a esquerda para segurar $P$). A segunda equação vem do fato de as paredes não se moverem: o que o trecho esquerdo $AC$ alonga precisa ser exatamente igual ao que o trecho direito $CB$ encurta.`,
           steps: [
-            r`Equilíbrio: $R_A+R_B=P$.`,
-            r`Compatibilidade: o trecho $AC$ alonga o que $CB$ encurta: $\frac{R_Aa}{EA}=\frac{R_Bb}{EA}$.`,
+            r`**Equação de equilíbrio:** $$R_A + R_B = P.$$`,
+            r`**Forças internas em cada trecho:** cortando $AC$ e olhando para a esquerda, o trecho está puxado por $R_A$ ($N_{AC} = +R_A$, tração). Cortando $CB$ e olhando para a direita, o trecho está empurrado por $R_B$ ($N_{CB} = -R_B$, compressão).`,
+            r`**Compatibilidade entre paredes fixas:** a soma dos deslocamentos vale zero ($\delta_{AC} + \delta_{CB} = 0$): $$\frac{R_A\,a}{EA} - \frac{R_B\,b}{EA} = 0 \implies R_A\,a = R_B\,b.$$`,
+            r`**Resolva o sistema:** substituindo $R_B = R_A\,\dfrac{a}{b}$ na equação de equilíbrio (e lembrando que $a+b=L$): $$R_A\left(1 + \frac{a}{b}\right) = P \implies R_A\,\frac{b+a}{b} = P \implies R_A = \frac{Pb}{L},\qquad R_B = \frac{Pa}{L}.$$`,
           ],
-          answer: r`$R_A=\frac{Pb}{L}$ e $R_B=\frac{Pa}{L}$`,
+          answer: r`$R_A=\dfrac{Pb}{L}$ e $R_B=\dfrac{Pa}{L}$`,
+          pitfalls: [
+            r`Trocar $a$ por $b$ na hora de escrever a resposta pronta: pense na física! Se a carga $P$ está bem perto de $A$ ($a$ pequeno e $b$ grande), o lado $A$ é mais curto e mais rígido, então **$R_A$ fica com a maior fatia da força** (por isso $R_A$ leva $b$ no numerador).`,
+          ],
+          takeaway: r`Em barras hiperestáticas, o trecho mais rígido ($k = EA/L$ maior) sempre absorve a maior fração da carga!`,
         },
         {
-          type: "text",
-          text: r`Barras em paralelo com o mesmo alongamento dividem a carga na proporção de suas rigidezes $EA$.`,
+          type: "intuition",
+          title: "Barras em paralelo e vigas rígidas articuladas",
+          text: r`Dois casos aparecem direto em prova: (1) **Barras em paralelo** que esticam o mesmo $\delta$ dividem a carga total na proporção direta de suas rigidezes $k_i = \frac{E_i A_i}{L_i}$ (se tiverem o mesmo comprimento $L$, dividem proporcionalmente a $E_i A_i$). (2) Quando cabos seguram uma **viga rígida articulada**, a viga gira em torno do pino formando triângulos semelhantes — então o cabo que está ao dobro da distância do pino sofre o **dobro do alongamento** ($\delta_2 = 2\delta_1$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas barras de mesmo comprimento $L$ sustentam juntas, em paralelo (mesmo alongamento $\delta$), uma carga de $80$ kN. Se a barra 1 tem rigidez $EA_1 = 3\,EA_2$, quanto de carga cada barra suporta?`,
+          options: [
+            {
+              label: r`$40$ kN na barra 1 e $40$ kN na barra 2`,
+              feedback: r`Elas só dividiriam meio a meio se tivessem a mesma rigidez $EA$. Como sofrem o mesmo $\delta$, a barra mais rígida precisa de mais força para esticar igual.`,
+            },
+            {
+              label: r`$60$ kN na barra 1 e $20$ kN na barra 2`,
+              correct: true,
+              feedback: r`Exato! Como $\delta = \frac{N_1 L}{EA_1} = \frac{N_2 L}{EA_2}$, temos $N_1 = 3N_2$. Com $3N_2 + N_2 = 80$, sai $N_2 = 20$ kN e $N_1 = 60$ kN.`,
+            },
+            {
+              label: r`$20$ kN na barra 1 e $60$ kN na barra 2`,
+              feedback: r`A proporção é $3:1$, mas quem leva a parte maior é a barra mais rígida (barra 1), não a mais flexível!`,
+            },
+          ],
         },
       ],
     },
@@ -221,21 +546,90 @@ export const torcao: Lesson = {
   sections: [
     {
       id: "tensao",
-      title: "Tensão de cisalhamento",
+      title: "Tensão de cisalhamento na torção",
       blocks: [
+        {
+          type: "text",
+          text: r`Eixos de motores, transmissões de carros, brocas e chaves de fenda transmitem giro sob a ação de um **torque** (momento torsor) $T$. Diferente da carga axial, que puxa a seção, o torque faz uma fatia do eixo tentar **escorregar em rotação** sobre a fatia vizinha — gerando tensões de cisalhamento $\tau$ no plano da seção.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a tensão é zero no centro e máxima na casca?",
+          text: r`Imagine torcer um cilindro de borracha com uma grade desenhada por fora: as seções circulares giram como discos rígidos. Um ponto bem no eixo central não sai do lugar ($\gamma = 0$), enquanto um ponto na superfície externa percorre o maior arco possível ($\gamma_{max}$). Pela Lei de Hooke ($\tau = G\gamma$), a tensão de cisalhamento cresce **em linha reta** do centro até a superfície!`,
+        },
         {
           type: "formula",
           title: "Fórmula da torção",
-          text: r`$$\tau=\frac{T\rho}{J},\qquad\tau_{max}=\frac{Tc}{J}.$$ A tensão cresce **linearmente** do centro ($0$) até a superfície ($\rho=c$).`,
+          text: r`$$\tau=\frac{T\rho}{J},\qquad\tau_{max}=\frac{Tc}{J}.$$ Aqui, $T$ é o torque interno na seção, $\rho$ é a distância radial do centro até o ponto desejado ($0\le\rho\le c$), $c$ é o raio externo do eixo e $J$ é o **momento polar de inércia** da seção.`,
         },
         {
           type: "formula",
-          title: "Momento polar de inércia",
-          text: r`Maciço: $J=\frac{\pi c^4}{2}=\frac{\pi d^4}{32}$. Vazado: $J=\frac{\pi(c_e^4-c_i^4)}{2}$. Para maciço, $\tau_{max}=\frac{16T}{\pi d^3}$.`,
+          title: "Momento polar de inércia (J)",
+          text: r`$$\text{Eixo maciço: }\ J=\frac{\pi c^4}{2}=\frac{\pi d^4}{32}\quad\Longrightarrow\quad \tau_{max}=\frac{16T}{\pi d^3}.$$ $$\text{Eixo vazado (tubo): }\ J=\frac{\pi(c_e^4-c_i^4)}{2}=\frac{\pi(d_e^4-d_i^4)}{32}.$$`,
+        },
+        {
+          type: "compare",
+          title: "Eixo maciço vs. Eixo vazado (tubo)",
+          left: {
+            label: "Eixo maciço",
+            tone: "neutral",
+            items: [
+              r`Mais simples de fabricar e tem menor diâmetro externo para o mesmo $J$.`,
+              r`Porém, o material perto do centro ($\rho\approx 0$) tem tensão quase nula — fica ali só fazendo peso.`,
+            ],
+          },
+          right: {
+            label: "Eixo vazado",
+            tone: "good",
+            items: [
+              r`Retira o miolo pouco solicitado, economizando muito peso ($A\propto r^2$) com perda mínima de resistência ($J\propto r^4$).`,
+              r`Na face interna ($\rho=c_i$), a tensão não é zero: vale $\tau_{min} = \dfrac{c_i}{c_e}\,\tau_{max}$.`,
+            ],
+          },
+        },
+        {
+          type: "warning",
+          text: r`Armadilha clássica no eixo vazado: na fórmula de $J$, é a **diferença das quartas potências** ($c_e^4 - c_i^4$), e **NUNCA** $(c_e - c_i)^4$! Além disso, confira sempre se você está usando raio ($c^4/2$) ou diâmetro ($d^4/32$).`,
         },
         {
           type: "text",
-          text: r`Como o miolo do eixo trabalha pouco, eixos **vazados** são mais eficientes para o mesmo peso. Materiais frágeis rompem numa hélice a $45^\circ$, onde a tração é máxima.`,
+          text: r`**Como rompem os materiais na torção?** Um estado de cisalhamento puro equivale a tração e compressão inclinadas a $45^\circ$. Por isso, materiais **dúcteis** (aço) falham por cisalhamento num plano reto perpendicular ao eixo, enquanto materiais **frágeis** (giz, ferro fundido) rompem por tração ao longo de uma superfície em **hélice a $45^\circ$**.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Tensões em um eixo tubular",
+          open: true,
+          statement: r`Um eixo circular vazado com diâmetro externo $d_e=60$ mm e diâmetro interno $d_i=40$ mm transmite um torque constante $T=2$ kN·m. Calcule o momento polar de inércia $J$, a tensão máxima $\tau_{max}$ (face externa) e a tensão $\tau_{min}$ (face interna).`,
+          understand: r`Como $\tau = T\rho/J$ cresce linearmente com o raio $\rho$, a tensão máxima está no raio externo $c_e=30$ mm e a mínima do tubo está no raio interno $c_i=20$ mm. Basta achar $J$ e manter todas as unidades em N e mm.`,
+          steps: [
+            r`**Converta os dados para N e mm:** $T = 2\text{ kN}\cdot\text{m} = 2\times 10^6\text{ N}\cdot\text{mm}$, $c_e = \frac{60}{2} = 30\text{ mm}$ e $c_i = \frac{40}{2} = 20\text{ mm}$.`,
+            r`**Calcule o momento polar de inércia $J$:** $$J = \frac{\pi(c_e^4 - c_i^4)}{2} = \frac{\pi(30^4 - 20^4)}{2} = \frac{\pi(810\,000 - 160\,000)}{2} = 325\,000\pi \approx 1{,}021\times 10^6\text{ mm}^4.$$`,
+            r`**Calcule $\tau_{max}$ na superfície externa ($\rho = c_e = 30$ mm):** $$\tau_{max} = \frac{T\,c_e}{J} = \frac{2\times 10^6 \cdot 30}{1{,}021\times 10^6} \approx 58{,}8\text{ MPa}.$$`,
+            r`**Calcule $\tau_{min}$ na parede interna ($\rho = c_i = 20$ mm)** usando a proporcionalidade linear: $$\tau_{min} = \tau_{max}\,\frac{c_i}{c_e} = 58{,}8\cdot\frac{20}{30} \approx 39{,}2\text{ MPa}.$$`,
+          ],
+          answer: r`$J\approx 1{,}021\times 10^6$ mm⁴, $\tau_{max}\approx 58{,}8$ MPa e $\tau_{min}\approx 39{,}2$ MPa`,
+          pitfalls: [
+            r`Converter $2\text{ kN}\cdot\text{m}$ multiplicando apenas por $10^3$: lembre que $\text{kN}\to\text{N}$ é $10^3$ e $\text{m}\to\text{mm}$ é mais $10^3$, totalizando $10^6\text{ N}\cdot\text{mm}$!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Se você dobrar o diâmetro de um eixo circular maciço mantendo o mesmo torque $T$, o que acontece com a tensão máxima $\tau_{max}$?`,
+          options: [
+            {
+              label: r`Cai pela metade ($\frac{1}{2}$)`,
+              feedback: r`Isso valeria se $\tau_{max}$ dependesse de $1/d$, mas na torção maciça $\tau_{max} = \frac{16T}{\pi d^3}$ — o diâmetro entra ao **cubo**!`,
+            },
+            {
+              label: r`Cai a $\frac{1}{4}$`,
+              feedback: r`Quase: $1/4$ acontece na área ($d^2$), mas o momento polar $J$ cresce com $d^4$ e o raio $c$ cresce com $d$, deixando $d^3$ no denominador.`,
+            },
+            {
+              label: r`Cai a $\frac{1}{8}$`,
+              correct: true,
+              feedback: r`Exato! Como $\tau_{max} = \frac{16T}{\pi d^3}$, dobrar o diâmetro multiplica o denominador por $2^3 = 8$, reduzindo a tensão a um oitavo!`,
+            },
+          ],
         },
       ],
     },
@@ -244,29 +638,122 @@ export const torcao: Lesson = {
       title: "Ângulo de torção e potência",
       blocks: [
         {
-          type: "formula",
-          title: "Ângulo de torção",
-          text: r`$$\phi=\frac{TL}{GJ}\ \text{(rad)},$$ somando trecho a trecho se o torque ou a seção mudam.`,
+          type: "text",
+          text: r`Em muitos projetos, um eixo não falha por quebrar ($\tau_{max} \le \tau_{adm}$), mas por **torcer demais** e desalinhar engrenagens ou gerar vibração. Por isso precisamos controlar o quanto uma ponta gira em relação à outra: o **ângulo de torção** $\phi$.`,
         },
         {
           type: "formula",
-          title: "Potência",
-          text: r`$P=T\omega$, com $\omega=2\pi f$ (rad/s). De rpm: $\omega=\frac{2\pi n}{60}$.`,
+          title: "Ângulo de torção",
+          text: r`$$\phi=\frac{TL}{GJ}\ \text{(em radianos)},\qquad \phi_{\text{trechos}}=\sum_i \frac{T_i L_i}{G_i J_i}.$$ Repare na semelhança exata com $\delta = \dfrac{NL}{EA}$: trocou $N\to T$, $E\to G$ e $A\to J$. Na superfície externa, a distorção angular vale $\gamma_{max} = \dfrac{c\,\phi}{L}$.`,
+        },
+        {
+          type: "warning",
+          text: r`A fórmula $\phi = \frac{TL}{GJ}$ devolve o resultado sempre em **radianos**, nunca em graus! Se a questão pedir em graus, multiplique no final por $\frac{180^\circ}{\pi}$. E quando houver vários torques aplicados ao longo do eixo, faça o corte em cada trecho (usando a regra da mão direita para os sinais) exatamente como fazemos na barra axial.`,
+        },
+        {
+          type: "formula",
+          title: "Potência e rotação em eixos",
+          text: r`$$P=T\,\omega,\qquad \omega=2\pi f=\frac{2\pi n}{60},$$ onde $P$ é a potência em watts ($\text{W}=\text{N}\cdot\text{m/s}$), $T$ é o torque em $\text{N}\cdot\text{m}$, $\omega$ é a velocidade angular em $\text{rad/s}$, $f$ é a frequência em $\text{Hz}$ (rotações por segundo) e $n$ é a rotação em $\text{rpm}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que motores de alta rotação têm torque menor para a mesma potência?",
+          text: r`Como $P = T\omega$, uma mesma potência pode ser entregue girando devagar com muita força ($T$ alto, $\omega$ baixo — como na 1ª marcha de um carro) ou girando rápido com menos força ($T$ baixo, $\omega$ alto — como na 5ª marcha). É por isso que redutores de velocidade **multiplicam o torque** na saída!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Da potência do motor ao ângulo de torção",
+          open: true,
+          statement: r`Um motor elétrico transmite $P=15$ kW a $n=1200$ rpm através de um eixo maciço de aço ($G=80$ GPa) com diâmetro $d=40$ mm e comprimento $L=1{,}5$ m. Determine o torque $T$ no eixo, a tensão máxima $\tau_{max}$ e o ângulo de torção $\phi$ em graus.`,
+          understand: r`É uma cadeia de 3 passos clássicos de prova: (1) converter $P$ e $n$ em torque $T$; (2) calcular $J$ do eixo maciço; (3) aplicar $\tau_{max}=Tc/J$ e $\phi=TL/(GJ)$ lembrando de converter $\phi$ de radianos para graus.`,
+          steps: [
+            r`**Calcule a velocidade angular $\omega$ e o torque $T$:** $$\omega = \frac{2\pi n}{60} = \frac{2\pi\cdot 1200}{60} = 40\pi \approx 125{,}66\text{ rad/s},$$ $$T = \frac{P}{\omega} = \frac{15\,000}{125{,}66} \approx 119{,}4\text{ N}\cdot\text{m} = 119\,400\text{ N}\cdot\text{mm}.$$`,
+            r`**Calcule $J$ do eixo maciço** ($c = 20$ mm): $$J = \frac{\pi c^4}{2} = \frac{\pi\cdot 20^4}{2} = 80\,000\pi \approx 251\,327\text{ mm}^4.$$`,
+            r`**Calcule $\tau_{max}$:** $$\tau_{max} = \frac{T\,c}{J} = \frac{119\,400\cdot 20}{251\,327} \approx 9{,}5\text{ MPa}.$$`,
+            r`**Calcule $\phi$ em radianos e converta para graus** ($G = 80\,000$ MPa, $L = 1500$ mm): $$\phi = \frac{T\,L}{G\,J} = \frac{119\,400\cdot 1500}{80\,000\cdot 251\,327} \approx 0{,}00891\text{ rad},$$ $$\phi_{\text{graus}} = 0{,}00891\cdot\frac{180^\circ}{\pi} \approx 0{,}51^\circ.$$`,
+          ],
+          answer: r`$T\approx 119{,}4$ N·m, $\tau_{max}\approx 9{,}5$ MPa e $\phi\approx 0{,}51^\circ$`,
+          pitfalls: [
+            r`Jogar $n = 1200$ rpm direto em $P = T n$ sem passar para rad/s via $\frac{2\pi n}{60}$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois eixos transmitem exatamente a mesma potência $P$: o eixo A gira a $600$ rpm e o eixo B gira a $1800$ rpm. Qual deles sofre o maior torque?`,
+          options: [
+            {
+              label: r`O eixo A, com o triplo do torque do eixo B`,
+              correct: true,
+              feedback: r`Isso! Como $T = \frac{P}{\omega}$ e $\omega_A$ é um terço de $\omega_B$, o eixo mais lento (A) precisa suportar o triplo do torque.`,
+            },
+            {
+              label: r`O eixo B, porque gira três vezes mais rápido`,
+              feedback: r`Como $P = T\omega$ é constante, velocidade maior significa torque **menor**, e não maior.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "hiperestaticos",
-      title: "Eixos hiperestáticos e parede fina",
+      title: "Eixos hiperestáticos e tubos de parede fina",
       blocks: [
         {
           type: "text",
-          text: r`Eixo bi-engastado com torque $T$ aplicado a $a$ de $A$ e $b$ de $B$: equilíbrio $T_A+T_B=T$ e compatibilidade $\frac{T_Aa}{GJ}=\frac{T_Bb}{GJ}$, logo $T_A=\frac{Tb}{L}$ e $T_B=\frac{Ta}{L}$.`,
+          text: r`Assim como nas barras axiais, um eixo preso nas duas extremidades tem duas reações ($T_A$ e $T_B$) e apenas uma equação de equilíbrio ($\sum T = 0$). Resolvemos usando a **compatibilidade dos ângulos de torção**: como as pontas estão engastadas, o giro relativo de uma parede até a outra é zero!`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver um eixo bi-engastado",
+          steps: [
+            r`**Equilíbrio de torques:** se um torque $T$ é aplicado entre os engastes $A$ e $B$, então $T_A + T_B = T$.`,
+            r`**Compatibilidade de giros:** a soma algébrica dos ângulos dos trechos é zero ($\phi_{AC} + \phi_{CB} = 0$), ou seja, o giro de $A$ até $C$ iguala o giro de $B$ até $C$: $\dfrac{T_A L_1}{G_1 J_1} = \dfrac{T_B L_2}{G_2 J_2}$.`,
+            r`**Caso particular (mesmo $G$ e mesmo $J$):** só quando a seção e o material são constantes vale o atalho $T_A = \dfrac{Tb}{L}$ e $T_B = \dfrac{Ta}{L}$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Eixo bi-engastado com mudança de diâmetro",
+          open: true,
+          statement: r`Um eixo de mesmo material $G$ está engastado em $A$ e $B$, com comprimento total $L=1{,}2$ m. O trecho $AC$ tem comprimento $L_1=0{,}4$ m e momento polar $J_1=2J$, enquanto o trecho $CB$ tem $L_2=0{,}8$ m e $J_2=J$. Um torque $T=900$ N·m é aplicado no ponto $C$. Determine os torques de reação $T_A$ e $T_B$.`,
+          understand: r`Aqui o $J$ muda de um trecho para o outro, então **não** podemos aplicar o atalho $T_A = Tb/L$ diretamente! Precisamos montar o equilíbrio e a equação de compatibilidade com cada $L_i$ e $J_i$.`,
+          steps: [
+            r`**Equilíbrio:** $$T_A + T_B = 900.$$`,
+            r`**Compatibilidade de giro em $C$** ($\phi_{AC} = \phi_{CB}$): $$\frac{T_A \cdot 0{,}4}{G\,(2J)} = \frac{T_B \cdot 0{,}8}{G\,J}.$$`,
+            r`**Simplifique $G$ e $J$** dos dois lados: $$0{,}2\,T_A = 0{,}8\,T_B \implies T_A = 4\,T_B.$$`,
+            r`**Substitua no equilíbrio:** $$4T_B + T_B = 900 \implies 5T_B = 900 \implies T_B = 180\text{ N}\cdot\text{m},\qquad T_A = 720\text{ N}\cdot\text{m}.$$`,
+          ],
+          answer: r`$T_A = 720$ N·m e $T_B = 180$ N·m`,
+          takeaway: r`O trecho $AC$ é mais curto e tem o dobro de $J$ (é $4$ vezes mais rígido à torção), por isso ele absorve $4$ vezes mais torque que o trecho $CB$.`,
+        },
+        {
+          type: "intuition",
+          title: "E se o tubo não for circular? Tubos de parede fina",
+          text: r`A fórmula $\tau = T\rho/J$ só vale para seções **circulares** (em seções quadradas ou retangulares maciças, a seção empena e o cálculo é outro). Mas existe um caso não circular super comum na engenharia que tem fórmula simples: **tubos fechados de parede fina** (como perfil quadrado vazado ou asa de avião). Como a espessura $t$ é pequena, a tensão $\tau$ fica praticamente uniforme ao longo da espessura!`,
         },
         {
           type: "formula",
-          title: "Tubo de parede fina",
-          text: r`$\tau=\frac{T}{2tA_m}$, com $A_m$ a área delimitada pela linha média da parede.`,
+          title: "Fórmula de Bredt para tubo fechado de parede fina",
+          text: r`$$\tau=\frac{T}{2\,t\,A_m},\qquad \phi=\frac{T\,L}{4\,G\,A_m^2}\oint\frac{ds}{t},$$ onde $t$ é a espessura da parede e $A_m$ é a área delimitada pela **linha média** da parede ao redor do furo.`,
+        },
+        {
+          type: "warning",
+          text: r`Erro clássico em parede fina: confundir $A_m$ com a área do material da parede! $A_m$ é toda a área interna cercada pela linha média do tubo (ex.: num tubo quadrado de lado médio $a$, $A_m = a^2$; num tubo circular de raio médio $r_m$, $A_m = \pi r_m^2$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para calcular a tensão de cisalhamento num tubo quadrado de parede fina com espessura $t=2$ mm e lado médio $a=40$ mm usando $\tau=\frac{T}{2tA_m}$, quanto vale $A_m$?`,
+          options: [
+            {
+              label: r`$4\cdot 40\cdot 2 = 320$ mm² (área do material da parede)`,
+              feedback: r`Cuidado! $320$ mm² é a área metálica das 4 paredes. A fórmula de Bredt usa a área **englobada** no centro pela linha média.`,
+            },
+            {
+              label: r`$40^2 = 1600$ mm² (área delimitada pela linha média)`,
+              correct: true,
+              feedback: r`Perfeito! $A_m$ é a área cercada pela linha média do contorno fechado: para um quadrado de lado médio $40$ mm, $A_m = 40\cdot 40 = 1600$ mm².`,
+            },
+          ],
         },
       ],
     },
@@ -317,44 +804,138 @@ export const flexao: Lesson = {
   sections: [
     {
       id: "diagramas",
-      title: "Esforços internos",
+      title: "Esforços internos e diagramas de V e M",
       blocks: [
         {
           type: "text",
-          text: r`Cortando a viga numa seção $x$, aparecem o **esforço cortante** $V$ e o **momento fletor** $M$ que equilibram o pedaço. Os diagramas mostram como eles variam ao longo da viga.`,
+          text: r`Quando uma viga sustenta cargas transversais (como o peso de um piso ou de carros sobre uma ponte), ela enverga e tende a escorregar verticalmente. Se cortarmos a viga numa posição $x$, o pedaço precisa ficar em equilíbrio graças a dois esforços internos: o **esforço cortante** $V(x)$ e o **momento fletor** $M(x)$.`,
+        },
+        {
+          type: "intuition",
+          title: "A regra do sorriso para nunca errar os sinais",
+          text: r`**Momento fletor positivo ($M>0$)** curva a viga com a barriga para baixo (fazendo um "sorriso": comprime as fibras de cima e estica as de baixo). **Momento negativo ($M<0$)** faz "cara feia" (com a barriga para cima, típico perto de engastes em balanço). Já o **cortante positivo ($V>0$)** tende a girar o pedaço no sentido horário (empurrando o lado esquerdo do corte para cima e o lado direito para baixo).`,
         },
         {
           type: "formula",
-          title: "Relações diferenciais",
-          text: r`$$\frac{dV}{dx}=-q,\qquad\frac{dM}{dx}=V.$$ O momento é **máximo** onde $V=0$. Sob carga uniforme $V$ é reta e $M$ parábola; sob cargas concentradas, $V$ pula e $M$ tem bico.`,
+          title: "Relações diferenciais entre q, V e M",
+          text: r`$$\frac{dV}{dx}=-q(x),\qquad \frac{dM}{dx}=V(x),$$ onde $q(x)$ é a carga distribuída apontando para baixo. Integrando de $x_1$ até $x_2$: $$\Delta V = -\text{(área de }q\text{)},\qquad \Delta M = \text{(área do diagrama de }V\text{)}.$$`,
+        },
+        {
+          type: "text",
+          text: r`Essas duas equações contam toda a geometria dos diagramas: como a derivada de $M$ é $V$, o momento fletor atinge um **máximo ou mínimo local onde $V=0$** (ou onde $V$ cruza o eixo trocando de sinal)! Além disso, sob carga distribuída constante $q$, $V(x)$ é uma **reta** e $M(x)$ é uma **parábola**; sob cargas concentradas, $V(x)$ dá um **salto vertical** e $M(x)$ forma um **bico**.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro rápido para traçar V(x) e M(x)",
+          steps: [
+            r`**Calcule as reações nos apoios** usando $\sum F_y = 0$ e $\sum M = 0$.`,
+            r`**Trace $V(x)$ da esquerda para a direita:** forças concentradas para cima sobem o gráfico; forças para baixo descem; carga distribuída $q$ para baixo faz $V$ cair em reta com inclinação $-q$.`,
+            r`**Ache os pontos em que $V(x)=0$:** ali estarão os candidatos a $M_{max}$.`,
+            r`**Trace $M(x)$ somando as áreas de $V$:** área positiva de $V$ faz $M$ subir; área negativa faz $M$ descer. (Momentos concentrados aplicados na viga dão saltos em $M$.)`,
+          ],
         },
         {
           type: "list",
           items: [
-            r`Biapoiada com $P$ no meio: $M_{max}=\frac{PL}{4}$.`,
-            r`Biapoiada com $q$ uniforme: $M_{max}=\frac{qL^2}{8}$.`,
-            r`Balanço com $P$ na ponta: $M_{max}=PL$ no engaste.`,
+            r`**Biapoiada com $P$ no centro:** $M_{max}=\dfrac{PL}{4}$ no meio do vão.`,
+            r`**Biapoiada com $q$ uniforme:** $M_{max}=\dfrac{qL^2}{8}$ no meio do vão.`,
+            r`**Balanço com $P$ na ponta:** $|M_{max}|=PL$ junto ao engaste (negativo se $P$ aponta para baixo).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Diagramas pelo método das áreas",
+          open: true,
+          statement: r`Uma viga biapoiada de vão $L=4$ m suporta uma carga distribuída uniforme $q=10$ kN/m para baixo ao longo de todo o vão. Determine as reações, a equação de $V(x)$, onde ocorre $M_{max}$ e qual é o seu valor.`,
+          understand: r`Em vez de fazer vários cortes algébricos, podemos achar as reações por simetria e construir $M(x)$ direto pela área do gráfico de $V(x)$.`,
+          steps: [
+            r`**Reações de apoio:** a carga total é $qL = 10\cdot 4 = 40$ kN. Por simetria, cada apoio recebe metade: $$R_A = R_B = 20\text{ kN (para cima)}.$$`,
+            r`**Diagrama de cortante $V(x)$:** em $x=0$, o apoio $A$ joga $V$ para $+20$ kN. Ao caminhar $x$ metros, a carga $q$ desce $10x$: $$V(x) = 20 - 10x\text{ (kN)},$$ chegando a $-20$ kN antes do apoio $B$ (que fecha no zero).`,
+            r`**Onde $V(x)=0$:** $$20 - 10x = 0 \implies x = 2\text{ m (no centro da viga)}.$$`,
+            r`**Momento máximo pela área de $V$:** de $x=0$ até $x=2$ m, o diagrama de $V$ é um triângulo de base $2$ m e altura $20$ kN. Como $M(0)=0$: $$M_{max} = M(2) = \frac{2\cdot 20}{2} = 20\text{ kN}\cdot\text{m}.$$ (Conferindo com a fórmula clássica: $\frac{qL^2}{8} = \frac{10\cdot 4^2}{8} = 20\text{ kN}\cdot\text{m}$.)`,
+          ],
+          answer: r`$R_A=R_B=20$ kN, $V(x)=20-10x$ kN e $M_{max}=20$ kN·m em $x=2$ m`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Numa viga sob carga distribuída para baixo, em uma região onde o diagrama de esforço cortante $V(x)$ cruza o zero indo de valores positivos para negativos, o que acontece com o momento fletor $M(x)$?`,
+          options: [
+            {
+              label: r`$M(x)$ também vale zero nesse ponto`,
+              feedback: r`Não! $V$ é a **derivada** de $M$ ($\frac{dM}{dx}=V$). Quando a derivada zera indo de $+$ para $-$, a função $M$ atinge um pico (máximo), e não zero.`,
+            },
+            {
+              label: r`$M(x)$ atinge um máximo local`,
+              correct: true,
+              feedback: r`Exato! Como $\frac{dM}{dx}=V$, antes do cruzamento $M$ está subindo ($V>0$) e depois passa a descer ($V<0$), formando um máximo local.`,
+            },
           ],
         },
       ],
     },
     {
       id: "tensoes",
-      title: "Tensões de flexão",
+      title: "Tensões de flexão e momento de inércia",
       blocks: [
         {
-          type: "formula",
-          title: "Fórmula da flexão",
-          text: r`$$\sigma=-\frac{My}{I},\qquad\sigma_{max}=\frac{M}{W},\ W=\frac{I}{c}.$$ A tensão é zero na **linha neutra** (que passa pelo centroide) e máxima nas fibras extremas.`,
+          type: "text",
+          text: r`Quando uma viga dobra sob momento positivo $M>0$, a face de cima é comprimida, a face de baixo é esticada e, no meio, existe uma superfície que não muda de comprimento: a **linha neutra**, onde a tensão normal é zero (e que passa sempre pelo **centroide** da seção transversal).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que vigas de aço têm formato de I?",
+          text: r`A tensão de flexão cresce em linha reta com a distância $y$ até a linha neutra ($\sigma = -My/I$). Isso significa que o material bem no meio da altura quase não trabalha! Os perfis I concentram bastante área bem longe da linha neutra (nas mesas superior e inferior), multiplicando o momento de inércia $I$ sem desperdiçar aço no centro.`,
         },
         {
           type: "formula",
-          title: "Momentos de inércia",
-          text: r`Retângulo: $I=\frac{bh^3}{12}$ e $W=\frac{bh^2}{6}$. Círculo: $I=\frac{\pi d^4}{64}$. Seções compostas: **Steiner**, $I=\sum(I_i+A_id_i^2)$, com $d_i$ a distância do centroide da parte ao centroide total.`,
+          title: "Fórmula da flexão e módulo resistente",
+          text: r`$$\sigma=-\frac{My}{I},\qquad \sigma_{max}=\frac{|M|\,c}{I}=\frac{|M|}{W},\qquad W=\frac{I}{c}.$$ Aqui, $y$ é a distância vertical medida a partir da linha neutra (positiva para cima: com $M>0$ e $y>0$, $\sigma<0$, indicando compressão em cima!), $c$ é a distância da linha neutra até a fibra mais afastada, $I$ é o momento de inércia centroidal e $W$ é o **módulo resistente**.`,
+        },
+        {
+          type: "formula",
+          title: "Momentos de inércia e Teorema de Steiner",
+          text: r`$$\text{Retângulo: }\ I=\frac{bh^3}{12},\quad W=\frac{bh^2}{6}.\qquad \text{Círculo: }\ I=\frac{\pi d^4}{64}.$$ $$\text{Seções compostas (Steiner): }\ y_{CG}=\frac{\sum A_i y_i}{\sum A_i},\qquad I=\sum\left(I_i+A_i d_i^2\right),$$ onde $d_i=|y_i-y_{CG}|$ é a distância do centroide da parte $i$ ao centroide total da seção.`,
+        },
+        {
+          type: "warning",
+          text: r`Dois erros fatais em prova: (1) em seções compostas (T, L, C), **nunca** some só os $I_i$ das partes esquecendo o termo de transporte $A_i d_i^2$ de Steiner; (2) no retângulo $bh^3/12$, a dimensão elevada ao **cubo** é sempre a altura $h$ perpendicular ao eixo de flexão (uma régua aguenta muito mais peso em pé do que deitada!).`,
         },
         {
           type: "text",
-          text: r`Com força normal junto (**flexão composta**): $\sigma=\frac{N}{A}\pm\frac{M}{W}$. Curvatura: $\frac1\rho=\frac{M}{EI}$.`,
+          text: r`**Flexão composta e curvatura:** se além do momento $M$ houver uma força axial $N$, somamos os dois efeitos por superposição: $\sigma=\dfrac{N}{A}\pm\dfrac{My}{I}$ (nos extremos de uma seção simétrica: $\sigma=\dfrac{N}{A}\pm\dfrac{M}{W}$). A curvatura da viga é dada por $\dfrac{1}{\rho}=\dfrac{M}{EI}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Centroide, Steiner e tensões extremas numa seção T",
+          open: true,
+          statement: r`Uma viga de seção T tem mesa superior de $100\times 20$ mm e alma inferior de $20\times 100$ mm, e sofre um momento fletor positivo $M=+4$ kN·m (comprime em cima, traciona embaixo). Calcule a altura do centroide $y_{CG}$ a partir da base, o momento de inércia $I$ e as tensões no topo e na base.`,
+          understand: r`Como a seção T não é simétrica na vertical, a linha neutra não fica na metade da altura! Primeiro localizamos $y_{CG}$, depois transportamos cada retângulo com Steiner até $y_{CG}$, e por fim aplicamos $\sigma = -My/I$ para os dois extremos ($y_{topo}$ e $y_{base}$ têm distâncias diferentes!).`,
+          steps: [
+            r`**Localize o centroide a partir da base ($y=0$):** a alma (1) tem $A_1 = 20\cdot 100 = 2000\text{ mm}^2$ com centro em $y_1 = 50\text{ mm}$; a mesa (2) tem $A_2 = 100\cdot 20 = 2000\text{ mm}^2$ com centro em $y_2 = 100 + 10 = 110\text{ mm}$. $$y_{CG} = \frac{2000\cdot 50 + 2000\cdot 110}{2000 + 2000} = 80\text{ mm}.$$`,
+            r`**Calcule $I$ pelo Teorema de Steiner:** as distâncias ao $y_{CG}$ valem $d_1 = |50 - 80| = 30\text{ mm}$ e $d_2 = |110 - 80| = 30\text{ mm}$. $$I_{\text{alma}} = \frac{20\cdot 100^3}{12} + 2000\cdot 30^2 \approx 1{,}667\times 10^6 + 1{,}800\times 10^6 = 3{,}467\times 10^6\text{ mm}^4,$$ $$I_{\text{mesa}} = \frac{100\cdot 20^3}{12} + 2000\cdot 30^2 \approx 0{,}067\times 10^6 + 1{,}800\times 10^6 = 1{,}867\times 10^6\text{ mm}^4,$$ $$I = 3{,}467\times 10^6 + 1{,}867\times 10^6 \approx 5{,}333\times 10^6\text{ mm}^4.$$`,
+            r`**Calcule as tensões no topo e na base** (com $M = 4\times 10^6\text{ N}\cdot\text{mm}$): do centroide ($80$ mm) até o topo ($120$ mm) temos $y_{topo} = +40\text{ mm}$, e até a base ($0$ mm) temos $y_{base} = -80\text{ mm}$. $$\sigma_{topo} = -\frac{4\times 10^6\cdot 40}{5{,}333\times 10^6} = -30\text{ MPa (compressão)},$$ $$\sigma_{base} = -\frac{4\times 10^6\cdot(-80)}{5{,}333\times 10^6} = +60\text{ MPa (tração)}.$$`,
+          ],
+          answer: r`$y_{CG}=80$ mm, $I\approx 5{,}33\times 10^6$ mm⁴, $\sigma_{topo}=-30$ MPa e $\sigma_{base}=+60$ MPa`,
+          takeaway: r`Em seções assimétricas, a maior tensão acontece sempre na fibra **mais distante** da linha neutra (neste caso, a base a $80$ mm, que sofre o dobro da tensão do topo a $40$ mm).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma viga de madeira de seção retangular $50\times 150$ mm é usada primeiro "em pé" ($b=50$ mm, $h=150$ mm) e depois "deitada" ($b=150$ mm, $h=50$ mm) sob o mesmo momento $M$. O que acontece com a tensão máxima $\sigma_{max}$ quando ela é deitada?`,
+          options: [
+            {
+              label: r`Fica $3$ vezes maior`,
+              correct: true,
+              feedback: r`Exato! Como $\sigma_{max} = \frac{M}{W}$ e $W = \frac{bh^2}{6}$: em pé $W_1 = \frac{50\cdot 150^2}{6}$, deitada $W_2 = \frac{150\cdot 50^2}{6} = \frac{W_1}{3}$. Com $W$ caindo a um terço, a tensão triplica!`,
+            },
+            {
+              label: r`Fica igual, porque a área da seção é a mesma`,
+              feedback: r`A área não muda, mas a resistência à flexão depende da altura ao quadrado em $W=\frac{bh^2}{6}$ (e ao cubo em $I=\frac{bh^3}{12}$).`,
+            },
+            {
+              label: r`Fica $9$ vezes maior`,
+              feedback: r`Cuidado: $I = \frac{bh^3}{12}$ cai $9$ vezes, mas a distância até a borda $c = h/2$ também cai $3$ vezes, então $W = I/c$ cai $3$ vezes (e $\sigma_{max}$ triplica).`,
+            },
+          ],
         },
       ],
     },
@@ -363,9 +944,57 @@ export const flexao: Lesson = {
       title: "Cisalhamento na flexão",
       blocks: [
         {
+          type: "text",
+          text: r`Imagine dobrar um baralho de cartas: as cartas escorregam horizontalmente umas sobre as outras. Se você colar ou pregar essas cartas para impedir o escorregamento, a cola sofre uma força de cisalhamento. Dentro de uma viga real acontece a mesma coisa: sempre que há esforço cortante $V$, surgem tensões de cisalhamento horizontais (e, por equilíbrio de um cubinho, também verticais de mesmo valor) tentando fazer as camadas da viga deslizarem.`,
+        },
+        {
           type: "formula",
-          title: "Fórmula do cisalhamento",
-          text: r`$$\tau=\frac{VQ}{It},$$ com $Q$ o momento estático da área acima do ponto. Na seção retangular, $\tau_{max}=\frac{3V}{2A}$ na linha neutra. Fluxo de cisalhamento (para pregos e soldas): $q=\frac{VQ}{I}$.`,
+          title: "Fórmula de Jourawski e fluxo de cisalhamento",
+          text: r`$$\tau=\frac{V\,Q}{I\,t},\qquad q=\frac{V\,Q}{I},$$ onde $V$ é o esforço cortante na seção, $I$ é o momento de inércia da seção inteira, $t$ é a **largura da seção na altura onde você quer calcular $\tau$**, e $Q = A'\,\bar{y}'$ é o **momento estático** da área $A'$ acima (ou abaixo) daquela linha em relação à linha neutra ($\bar{y}'$ é a distância do centroide de $A'$ até a linha neutra).`,
+        },
+        {
+          type: "intuition",
+          title: "Onde o cisalhamento na flexão é zero e onde é máximo?",
+          text: r`Ao contrário da tensão normal $\sigma$ (que é zero no centro e máxima nas bordas), $\tau$ faz o oposto! Nas superfícies externas de cima e de baixo da viga não há mais material para além da borda ($A'=0 \implies Q=0$), então **$\tau = 0$ nas bordas**. Já na **linha neutra**, acumulamos metade inteira da seção ($Q$ é máximo), então é ali que $\tau$ atinge o pico! Para uma seção retangular de área $A$, a distribuição é parabólica com pico $\tau_{max}=\dfrac{3V}{2A}$.`,
+        },
+        {
+          type: "text",
+          text: r`Quando construímos uma viga composta pregando, parafusando ou soldando tábuas ou chapas, o **fluxo de cisalhamento** $q = \dfrac{VQ}{I}$ indica diretamente a força de escorregamento por unidade de comprimento (em $\text{N/mm}$). Se cada prego ou parafuso suporta uma força cortante $F_{prego}$, o espaçamento máximo permitido entre eles ao longo da viga é: $$s = \frac{F_{prego}}{q} = \frac{F_{prego}\,I}{V\,Q}.$$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Espaçamento de pregos numa viga T",
+          open: true,
+          statement: r`A viga de seção T do Exemplo 2 ($y_{CG}=80$ mm da base, $I\approx 5{,}333\times 10^6$ mm⁴) é montada pregando a mesa superior ($100\times 20$ mm) no topo da alma ($20\times 100$ mm). Para um esforço cortante $V=2$ kN e pregos que suportam $F_{prego}=1{,}8$ kN cada, qual o espaçamento máximo $s$ entre os pregos?`,
+          understand: r`Os pregos estão exatamente na emenda entre a mesa e a alma ($y=100$ mm). Então calculamos o momento estático $Q$ apenas da peça que os pregos precisam "segurar" para não escorregar (a mesa superior), achamos o fluxo $q=VQ/I$ e dividimos $F_{prego}$ por $q$.`,
+          steps: [
+            r`**Calcule $Q$ da mesa superior** em relação à linha neutra ($y_{CG}=80$ mm): a mesa tem área $A' = 100\cdot 20 = 2000\text{ mm}^2$ e seu centroide está em $y'=110$ mm, portanto $\bar{y}' = 110 - 80 = 30\text{ mm}$. $$Q = A'\,\bar{y}' = 2000\cdot 30 = 60\,000\text{ mm}^3.$$`,
+            r`**Calcule o fluxo de cisalhamento $q$** na emenda (com $V = 2000$ N): $$q = \frac{V\,Q}{I} = \frac{2000\cdot 60\,000}{5{,}333\times 10^6} = 22{,}5\text{ N/mm}.$$`,
+            r`**Calcule o espaçamento máximo $s$** ($F_{prego} = 1800$ N): $$s = \frac{F_{prego}}{q} = \frac{1800}{22{,}5} = 80\text{ mm}.$$`,
+          ],
+          answer: r`$s = 80$ mm`,
+          pitfalls: [
+            r`Calcular $Q$ na linha neutra em vez de calcular na **linha exata da emenda/prego**. Para dimensionar os pregos, $A'$ é sempre o pedaço isolado pelos pregos!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Em uma viga de seção retangular submetida à flexão com esforço cortante $V \ne 0$, em que altura da seção transversal ocorrem $\sigma_{max}$ e $\tau_{max}$, respectivamente?`,
+          options: [
+            {
+              label: r`Ambas ocorrem nas bordas superior e inferior`,
+              feedback: r`Nas bordas $\sigma$ é máxima, mas $Q=0$, então $\tau$ vale zero nas bordas!`,
+            },
+            {
+              label: r`$\sigma_{max}$ nas bordas extremas e $\tau_{max}$ na linha neutra`,
+              correct: true,
+              feedback: r`Isso mesmo! A tensão normal $\sigma$ cresce com a distância $y$ até a linha neutra (máxima nas bordas), enquanto o cisalhamento $\tau$ é zero nas bordas e máximo na linha neutra ($\frac{3V}{2A}$).`,
+            },
+            {
+              label: r`$\sigma_{max}$ na linha neutra e $\tau_{max}$ nas bordas`,
+              feedback: r`É exatamente o inverso: na linha neutra, $y=0$, então $\sigma = 0$; já $Q$ é máximo na linha neutra, dando $\tau_{max}$.`,
+            },
+          ],
         },
       ],
     },

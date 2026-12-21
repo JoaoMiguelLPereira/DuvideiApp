@@ -63,7 +63,7 @@ export const solucoes: Lesson = {
         },
         {
           type: "recipe",
-          title: "Como ir de porcentagem ($\%$) e densidade ($d$) até a molaridade ($M$)",
+          title: r`Como ir de porcentagem ($\%$) e densidade ($d$) até a molaridade ($M$)`,
           steps: [
             r`**Escolha uma base de cálculo fixa:** adote $1\text{ L} = 1000\text{ mL}$ de solução (assim o número de mols encontrado já será a própria molaridade).`,
             r`**Ache a massa da solução usando a densidade:** $m_{\text{solução}} = d \cdot 1000\text{ mL}$ (com $d$ em g/mL).`,
@@ -380,7 +380,7 @@ export const termoquimica: Lesson = {
           type: "compare",
           title: "Exotérmica vs. Endotérmica",
           left: {
-            label: "Exotérmica ($\Delta H < 0$)",
+            label: r`Exotérmica ($\Delta H < 0$)`,
             tone: "neutral",
             items: [
               r`**Libera** calor para a vizinhança (o frasco esquenta).`,
@@ -389,7 +389,7 @@ export const termoquimica: Lesson = {
             ],
           },
           right: {
-            label: "Endotérmica ($\Delta H > 0$)",
+            label: r`Endotérmica ($\Delta H > 0$)`,
             tone: "neutral",
             items: [
               r`**Absorve** calor da vizinhança (o frasco esfria).`,
@@ -405,6 +405,10 @@ export const termoquimica: Lesson = {
             r`**Multiplicar a reação multiplica o $\Delta H$:** o dobro de reagentes libera ou absorve o dobro de calor.`,
             r`**O estado físico importa:** formar $\mathrm{H_2O(l)}$ libera mais calor do que formar $\mathrm{H_2O(g)}$, porque passar de vapor para líquido também libera calor.`,
           ],
+        },
+        {
+          type: "warning",
+          text: r`Cuidado quando a prova escreve o calor **dentro** da equação sem o símbolo $\Delta H$: se está do lado dos **produtos** ($\mathrm{A \to B + 50\text{ kJ}}$), o processo **liberou** calor ($\Delta H = -50\text{ kJ}$, exotérmico). Se está do lado dos **reagentes** ($\mathrm{A + 50\text{ kJ} \to B}$), o processo **absorveu** calor ($\Delta H = +50\text{ kJ}$, endotérmico).`,
         },
         {
           type: "checkpoint",
@@ -453,7 +457,7 @@ export const termoquimica: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 1 — Encontrando $\Delta H$ pela Lei de Hess",
+          title: r`Exemplo guiado 1 — Encontrando $\Delta H$ pela Lei de Hess`,
           open: true,
           statement: r`Dadas as equações:
 (I) $\mathrm{C(s) + O_2(g) \rightarrow CO_2(g)} \quad \Delta H_1 = -394\text{ kJ}$
@@ -472,6 +476,25 @@ Calcule o $\Delta H$ da formação de $\mathrm{CO}$: $\mathrm{C(s) + \tfrac{1}{2
           ],
           takeaway: r`Use substâncias exclusivas de uma única equação como guia — quem aparece em todas (como $\mathrm{O_2}$) se ajeita sozinho no cancelamento.`,
         },
+        {
+          type: "checkpoint",
+          question: r`Se $\mathrm{N_2(g) + 3H_2(g) \rightarrow 2NH_3(g)}$ tem $\Delta H = -92\text{ kJ}$, qual é o $\Delta H$ da reação inversa dividida por $2$, isto é, $\mathrm{NH_3(g) \rightarrow \tfrac{1}{2}N_2(g) + \tfrac{3}{2}H_2(g)}$?`,
+          options: [
+            {
+              label: r`$-46\text{ kJ}$`,
+              feedback: r`Você dividiu por $2$, mas esqueceu de inverter o sinal ao inverter a reação!`,
+            },
+            {
+              label: r`$+46\text{ kJ}$`,
+              correct: true,
+              feedback: r`Perfeito! Inverter a reação troca $-92$ para $+92\text{ kJ}$, e dividir os coeficientes por $2$ reduz pela metade: $+46\text{ kJ}$.`,
+            },
+            {
+              label: r`$+184\text{ kJ}$`,
+              feedback: r`Você inverteu o sinal corretamente, mas multiplicou por $2$ em vez de dividir por $2$.`,
+            },
+          ],
+        },
       ],
     },
     {
@@ -484,19 +507,19 @@ Calcule o $\Delta H$ da formação de $\mathrm{CO}$: $\mathrm{C(s) + \tfrac{1}{2
         },
         {
           type: "formula",
-          title: "1. Por entalpias de formação ($\Delta H_f^\circ$)",
+          title: r`1. Por entalpias de formação ($\Delta H_f^\circ$)`,
           text: r`$$\Delta H = \sum n\,\Delta H_f^\circ(\text{produtos}) - \sum n\,\Delta H_f^\circ(\text{reagentes}).$$ A entalpia padrão de formação ($\Delta H_f^\circ$) é o $\Delta H$ para formar $1\text{ mol}$ da substância a partir de suas **substâncias simples no estado padrão** ($\mathrm{O_2(g)}$, $\mathrm{H_2(g)}$, $\mathrm{C(\text{grafite})}$ etc.), as quais têm $\Delta H_f^\circ = 0$ por definição. Multiplique sempre pelos coeficientes estequiométricos $n$.`,
         },
         {
           type: "formula",
-          title: "2. Por energias de ligação ($E_{\text{lig}}$)",
+          title: r`2. Por energias de ligação ($E_{\text{lig}}$)`,
           text: r`Quebrar uma ligação química sempre **absorve** energia ($+$); formar uma ligação nova sempre **libera** energia ($-$). Por isso, o balanço fica invertido em relação à formação: $$\Delta H = \sum E(\text{ligações quebradas}) - \sum E(\text{ligações formadas}).$$`,
         },
         {
           type: "compare",
           title: "Não confunda a ordem da subtração!",
           left: {
-            label: "Por entalpia de formação ($\Delta H_f$)",
+            label: r`Por entalpia de formação ($\Delta H_f$)`,
             tone: "neutral",
             items: [
               r`**Produtos $-$ Reagentes** (igual à própria definição $\Delta H = H_f - H_i$).`,
@@ -516,7 +539,7 @@ Calcule o $\Delta H$ da formação de $\mathrm{CO}$: $\mathrm{C(s) + \tfrac{1}{2
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — Calculando $\Delta H$ por entalpias de formação",
+          title: r`Exemplo guiado 2 — Calculando $\Delta H$ por entalpias de formação`,
           open: true,
           statement: r`Calcule o $\Delta H$ da combustão do metano: $\mathrm{CH_4(g) + 2O_2(g) \rightarrow CO_2(g) + 2H_2O(l)}$.
 Dados ($\Delta H_f^\circ$ em kJ/mol): $\mathrm{CH_4(g)} = -75$; $\mathrm{CO_2(g)} = -394$; $\mathrm{H_2O(l)} = -286$.`,
@@ -533,7 +556,7 @@ Dados ($\Delta H_f^\circ$ em kJ/mol): $\mathrm{CH_4(g)} = -75$; $\mathrm{CO_2(g)
         },
         {
           type: "example",
-          title: "Tente você antes de abrir — Calculando $\Delta H$ por energias de ligação",
+          title: r`Tente você antes de abrir — Calculando $\Delta H$ por energias de ligação`,
           open: false,
           statement: r`Calcule o $\Delta H$ de $\mathrm{H_2(g) + Cl_2(g) \rightarrow 2HCl(g)}$ sabendo as energias de ligação (kJ/mol): $\mathrm{H-H} = 436$, $\mathrm{Cl-Cl} = 243$ e $\mathrm{H-Cl} = 432$.`,
           understand: r`Nos reagentes quebramos $1$ ligação $\mathrm{H-H}$ e $1$ ligação $\mathrm{Cl-Cl}$; nos produtos formamos $2$ ligações $\mathrm{H-Cl}$.`,
@@ -547,8 +570,24 @@ Dados ($\Delta H_f^\circ$ em kJ/mol): $\mathrm{CH_4(g)} = -75$; $\mathrm{CO_2(g)
         },
         {
           type: "formula",
-          title: "3. Calorimetria ($q = m\,c\,\Delta T$)",
+          title: r`3. Calorimetria ($q = m\,c\,\Delta T$)`,
           text: r`$$q = m\,c\,\Delta T$$ Em um calorímetro, o calor $q$ absorvido ou perdido pela água (ou solução) depende da massa $m$ (em g), do calor específico $c$ (para a água, $c = 4{,}18\text{ J/(g}\cdot^\circ\text{C)} \approx 1\text{ cal/(g}\cdot^\circ\text{C)}$) e da variação de temperatura $\Delta T = T_f - T_i$. Se a água esquentou ($q_{\text{água}} > 0$), quem liberou esse calor foi a reação ($q_{\text{reação}} = -q_{\text{água}}$).`,
+        },
+        {
+          type: "example",
+          title: r`Exemplo guiado 3 — Do calorímetro para o $\Delta H$ em kJ/mol`,
+          open: true,
+          statement: r`A combustão de $0{,}01\text{ mol}$ de um combustível aquece $200\text{ g}$ de água de $20\,^\circ\mathrm{C}$ para $25\,^\circ\mathrm{C}$ em um calorímetro ideal. Calcule o $\Delta H$ de combustão por mol desse combustível. (Dado: $c_{\text{água}} = 4{,}18\text{ J/(g}\cdot^\circ\text{C)}$.)`,
+          understand: r`Primeiro medimos quanto calor a água recebeu usando $q_{\text{água}} = m\,c\,\Delta T$. Depois invertemos o sinal para achar o calor liberado pela reação e dividimos pelos $0{,}01\text{ mol}$ queimados para obter o valor por mol.`,
+          steps: [
+            r`**Calcule o calor absorvido pela água** ($\Delta T = 25 - 20 = 5\,^\circ\mathrm{C}$): $$q_{\text{água}} = 200 \times 4{,}18 \times 5 = 4180\text{ J} = 4{,}18\text{ kJ}.$$`,
+            r`**Troque o sinal para a reação:** a água esquentou porque a combustão liberou calor: $$q_{\text{reação}} = -4{,}18\text{ kJ}.$$`,
+            r`**Divida pelo número de mols reagidos ($0{,}01\text{ mol}$):** $$\Delta H = \frac{-4{,}18\text{ kJ}}{0{,}01\text{ mol}} = -418\text{ kJ/mol}.$$`,
+          ],
+          answer: r`$-418\text{ kJ/mol}$`,
+          pitfalls: [
+            r`Esquecer o sinal negativo (toda combustão tem $\Delta H < 0$) ou deixar a resposta em Joules por $0{,}01\text{ mol}$ sem dividir pelo número de mols.`,
+          ],
         },
         {
           type: "checkpoint",
@@ -717,6 +756,38 @@ export const equilibriosFisicos: Lesson = {
             ],
           },
         },
+        {
+          type: "example",
+          title: r`Exemplo guiado 2 — Lendo trajetórias no diagrama do $\mathrm{CO_2}$`,
+          open: true,
+          statement: r`Sabendo que o ponto triplo do $\mathrm{CO_2}$ está a $5{,}1\text{ atm}$ e $-56{,}6\,^\circ\mathrm{C}$, o que acontece ao aquecer $\mathrm{CO_2}$ sólido devagar a $1\text{ atm}$? E se aquecermos a $10\text{ atm}$?`,
+          understand: r`No diagrama $P \times T$, aquecer à pressão constante significa caminhar numa **linha horizontal** da esquerda para a direita. A $1\text{ atm}$ estamos abaixo do ponto triplo ($5{,}1\text{ atm}$); a $10\text{ atm}$ estamos acima dele.`,
+          steps: [
+            r`**A $1\text{ atm}$ (abaixo do ponto triplo):** a linha horizontal cruza apenas a fronteira sólido–vapor, sem passar pela região do líquido. Portanto, o $\mathrm{CO_2}$ sólido passa direto para gás (**sublimação**).`,
+            r`**A $10\text{ atm}$ (acima do ponto triplo):** a linha horizontal cruza primeiro a curva sólido–líquido (**fusão**) e, em temperatura maior, cruza a curva líquido–vapor (**ebulição**).`,
+          ],
+          answer: r`A $1\text{ atm}$ ocorre sublimação; a $10\text{ atm}$ ocorre fusão seguida de ebulição.`,
+          takeaway: r`Líquido só existe em pressões **acima** da pressão do ponto triplo (exceto para substâncias anômalas perto da curva, mas a regra da linha horizontal sempre resolve!).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A água possui uma curva de fusão (sólido-líquido) com inclinação negativa no diagrama de fases. Se você pegar gelo a $-1\,^\circ\mathrm{C}$ e $1\text{ atm}$ e aumentar muito a pressão mantendo a temperatura fixa, o que tende a acontecer?`,
+          options: [
+            {
+              label: r`O gelo derrete, formando água líquida`,
+              correct: true,
+              feedback: r`Exato! Como a água líquida é mais densa (ocupa menos volume) que o gelo, subir na vertical no diagrama a $-1\,^\circ\mathrm{C}$ cruza a curva inclinada para a esquerda e entra na região líquida.`,
+            },
+            {
+              label: r`O gelo sublima direto para vapor`,
+              feedback: r`Sublimação ocorre quando diminuímos a pressão (ou aquecemos em pressões muito baixas abaixo do ponto triplo), não ao comprimir.`,
+            },
+            {
+              label: r`Nada muda, porque aumentar a pressão sempre solidifica líquidos`,
+              feedback: r`Isso vale para a maioria das substâncias (inclinação positiva), mas a água é a famosa exceção porque o gelo flutua na água líquida.`,
+            },
+          ],
+        },
       ],
     },
     {
@@ -748,7 +819,7 @@ export const equilibriosFisicos: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — Calculando a temperatura de congelamento",
+          title: "Exemplo guiado 3 — Calculando a temperatura de congelamento",
           open: true,
           statement: r`A que temperatura congela uma solução aquosa $1{,}0\text{ mol/kg}$ de $\mathrm{NaCl}$? (Dado: $K_c = 1{,}86\,^\circ\mathrm{C}\cdot\text{kg/mol}$.)`,
           understand: r`Como o $\mathrm{NaCl}$ é um sal solúvel (eletrólito forte), cada mol de fórmula se dissocia em $1\text{ mol}$ de $\mathrm{Na^+}$ e $1\text{ mol}$ de $\mathrm{Cl^-}$, dando $i = 2$. Calculamos $\Delta T_c$ e depois **subtraímos** de $0\,^\circ\mathrm{C}$.`,
@@ -761,6 +832,19 @@ export const equilibriosFisicos: Lesson = {
           pitfalls: [
             r`Esquecer de multiplicar por $i=2$ (que daria $-1{,}86\,^\circ\mathrm{C}$, o valor da glicose) ou responder $+3{,}72\,^\circ\mathrm{C}$ esquecendo que o congelamento **desce**.`,
           ],
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Pressão osmótica",
+          open: false,
+          statement: r`Calcule a pressão osmótica de uma solução $0{,}10\text{ mol/L}$ de glicose ($\mathrm{C_6H_{12}O_6}$) a $27\,^\circ\mathrm{C}$. (Dado: $R = 0{,}082\text{ atm}\cdot\text{L/(mol}\cdot\text{K)}$.)`,
+          understand: r`A glicose é molecular ($i = 1$). Usamos $\pi = M \cdot R \cdot T \cdot i$, lembrando de converter a temperatura para Kelvin ($27 + 273 = 300\text{ K}$).`,
+          steps: [
+            r`**Converta $T$ para Kelvin:** $T = 27 + 273 = 300\text{ K}$.`,
+            r`**Aplique $\pi = M \cdot R \cdot T \cdot i$:** $$\pi = 0{,}10 \times 0{,}082 \times 300 \times 1 = 2{,}46\text{ atm}.$$`,
+          ],
+          answer: r`$2{,}46\text{ atm}$`,
+          takeaway: r`Na pressão osmótica, use sempre $M$ em mol/L, $T$ em Kelvin e $R = 0{,}082\text{ atm}\cdot\text{L/(mol}\cdot\text{K)}$ se a resposta for em atm.`,
         },
         {
           type: "warning",
@@ -846,6 +930,19 @@ export const cineticaQuimica: Lesson = {
           text: r`$$v = \frac{|\Delta[\ ]|}{\Delta t} \quad (\text{em }\text{mol/(L}\cdot\text{s)})$$ Mede o quanto a concentração molar ($[\ ]$) varia em um intervalo de tempo $\Delta t$. Para comparar substâncias diferentes de uma mesma equação balanceada ($a\mathrm{A}+b\mathrm{B}\to c\mathrm{C}$), divida cada velocidade pelo seu coeficiente estequiométrico: $$v_{\text{reação}} = \frac{v_A}{a} = \frac{v_B}{b} = \frac{v_C}{c}.$$`,
         },
         {
+          type: "example",
+          title: "Exemplo guiado 1 — Relacionando velocidades pela estequiometria",
+          open: true,
+          statement: r`Na síntese da amônia, $\mathrm{N_2(g) + 3H_2(g) \to 2NH_3(g)}$, o gás hidrogênio ($\mathrm{H_2}$) é consumido a uma taxa de $0{,}60\text{ mol/(L}\cdot\text{s)}$. Qual é a velocidade de formação da amônia ($\mathrm{NH_3}$)?`,
+          understand: r`Para cada $3\text{ mols}$ de $\mathrm{H_2}$ consumidos, formam-se $2\text{ mols}$ de $\mathrm{NH_3}$. Por isso não são iguais: usamos a igualdade com os coeficientes estequiométricos.`,
+          steps: [
+            r`**Monte a proporção com os coeficientes** ($3$ para $\mathrm{H_2}$ e $2$ para $\mathrm{NH_3}$): $$\frac{v_{\mathrm{H_2}}}{3} = \frac{v_{\mathrm{NH_3}}}{2}.$$`,
+            r`**Substitua $v_{\mathrm{H_2}} = 0{,}60$ e isole $v_{\mathrm{NH_3}}$:** $$\frac{0{,}60}{3} = \frac{v_{\mathrm{NH_3}}}{2} \;\Longrightarrow\; 0{,}20 = \frac{v_{\mathrm{NH_3}}}{2} \;\Longrightarrow\; v_{\mathrm{NH_3}} = 0{,}40\text{ mol/(L}\cdot\text{s)}.$$`,
+          ],
+          answer: r`$0{,}40\text{ mol/(L}\cdot\text{s)}$`,
+          takeaway: r`A velocidade média de reação ($0{,}20\text{ mol/(L}\cdot\text{s)}$) é única; a velocidade de cada substância é essa taxa multiplicada pelo respectivo coeficiente.`,
+        },
+        {
           type: "intuition",
           title: "Teoria das colisões: encostar não basta",
           text: r`Para que reagentes virem produtos, suas moléculas precisam colidir atendendo a **duas exigências ao mesmo tempo**: ter **orientação adequada** (bater no ângulo certo para que as ligações novas se formem) e ter energia mínima suficiente para vencer a barreira inicial — a **energia de ativação ($E_a$)**. Por isso apenas uma pequena fração das colisões resulta em reação.`,
@@ -929,7 +1026,7 @@ export const cineticaQuimica: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 1 — Achando ordens e a constante $k$ numa tabela",
+          title: r`Exemplo guiado 2 — Achando ordens e a constante $k$ numa tabela`,
           open: true,
           statement: r`Para a reação $\mathrm{A + B \to produtos}$, obtiveram-se os dados:
 • Exp. 1: $[A] = 0{,}1\text{ mol/L}$, $[B] = 0{,}1\text{ mol/L}$, $v = 0{,}002\text{ mol/(L}\cdot\text{s)}$
@@ -948,7 +1045,29 @@ Determine a lei de velocidade e o valor de $k$.`,
         },
         {
           type: "text",
-          text: r`Quando uma reação ocorre em **várias etapas (mecanismo)**, ela é como um pedágio com várias cancelas em série: quem limita o fluxo de carros é o gargalo. Por isso, a velocidade global é determinada pela **etapa lenta** (a etapa determinante da velocidade).`,
+          text: r`Quando uma reação ocorre em **várias etapas (mecanismo)**, ela é como um pedágio com várias cancelas em série: quem limita o fluxo de carros é o gargalo. Por isso, a velocidade global é determinada pela **etapa lenta** (a etapa determinante da velocidade). Como cada etapa isolada de um mecanismo é elementar, a lei de velocidade da reação global coincide com a lei da **etapa lenta** (desde que nela não apareçam intermediários instáveis).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para a reação $\mathrm{2NO_2 + F_2 \to 2NO_2F}$, o mecanismo proposto tem duas etapas:
+(1) $\mathrm{NO_2 + F_2 \to NO_2F + F}$ (lenta)
+(2) $\mathrm{NO_2 + F \to NO_2F}$ (rápida)
+Qual é a lei de velocidade prevista por esse mecanismo?`,
+          options: [
+            {
+              label: r`$v = k[\mathrm{NO_2}]^2[\mathrm{F_2}]$`,
+              feedback: r`Cuidado! Você copiou os coeficientes da equação global, mas a reação não ocorre em uma etapa só.`,
+            },
+            {
+              label: r`$v = k[\mathrm{NO_2}][\mathrm{F_2}]$`,
+              correct: true,
+              feedback: r`Exato! Quem manda na velocidade é a etapa lenta (1), que é elementar e envolve $1\text{ mol}$ de $\mathrm{NO_2}$ e $1\text{ mol}$ de $\mathrm{F_2}$.`,
+            },
+            {
+              label: r`$v = k[\mathrm{NO_2}][\mathrm{F}]$`,
+              feedback: r`Essa seria a velocidade da etapa rápida (2). Quem limita a velocidade global é sempre o gargalo: a etapa lenta.`,
+            },
+          ],
         },
       ],
     },
@@ -967,7 +1086,7 @@ Determine a lei de velocidade e o valor de $k$.`,
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — Contando meias-vidas na prática",
+          title: "Exemplo guiado 3 — Contando meias-vidas na prática",
           open: true,
           statement: r`Um fármaco é eliminado do organismo por cinética de primeira ordem com meia-vida de $4\text{ horas}$. Se um paciente recebe $80\text{ mg}$, quanto resta após $12\text{ horas}$?`,
           understand: r`Como $12\text{ h}$ é um múltiplo exato de $4\text{ h}$, nem precisamos usar logaritmo ou exponencial: basta contar quantas meias-vidas se passaram e dividir por $2$ esse número de vezes.`,
@@ -980,8 +1099,24 @@ Determine a lei de velocidade e o valor de $k$.`,
         },
         {
           type: "formula",
-          title: "Equação de Arrhenius (efeito da temperatura em $k$)",
+          title: r`Equação de Arrhenius (efeito da temperatura em $k$)`,
           text: r`$$k = A\,e^{-E_a/(RT)} \qquad\text{e}\qquad \ln\frac{k_2}{k_1} = \frac{E_a}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$$ Aqui, $A$ é o fator de frequência/orientação das colisões, $E_a$ é a energia de ativação (em $\text{J/mol}$), $R = 8{,}314\text{ J/(mol}\cdot\text{K)}$ e $T_1, T_2$ são as temperaturas **em Kelvin**. Repare no expoente negativo $-E_a/(RT)$: quanto maior a temperatura $T$ (ou menor a barreira $E_a$), maior fica a constante $k$.`,
+        },
+        {
+          type: "example",
+          title: r`Tente você antes de abrir — Estimando $E_a$ pela equação de Arrhenius`,
+          open: false,
+          statement: r`A constante de velocidade $k$ de uma reação dobra quando a temperatura sobe de $300\text{ K}$ para $310\text{ K}$. Estime a energia de ativação $E_a$ em kJ/mol. (Dado: $\ln 2 \approx 0{,}693$ e $R = 8{,}314\text{ J/(mol}\cdot\text{K)}$.)`,
+          understand: r`Se $k$ dobra, então $\dfrac{k_2}{k_1} = 2$. Substituímos $T_1 = 300\text{ K}$ e $T_2 = 310\text{ K}$ na forma de dois pontos da equação de Arrhenius para isolar $E_a$ em J/mol e depois dividir por $1000$.`,
+          steps: [
+            r`**Calcule a diferença dos inversos de temperatura:** $$\frac{1}{300} - \frac{1}{310} = \frac{310 - 300}{300 \times 310} = \frac{10}{93\,000} \approx 1{,}075 \times 10^{-4}\text{ K}^{-1}.$$`,
+            r`**Substitua na equação de Arrhenius:** $$\ln 2 = \frac{E_a}{8{,}314}\left(1{,}075 \times 10^{-4}\right) \;\Longrightarrow\; 0{,}693 = \frac{E_a \cdot 1{,}075 \times 10^{-4}}{8{,}314}.$$`,
+            r`**Isole $E_a$ e converta para kJ/mol:** $$E_a \approx \frac{0{,}693 \times 8{,}314}{1{,}075 \times 10^{-4}} \approx 53\,600\text{ J/mol} \approx 53{,}6\text{ kJ/mol}.$$`,
+          ],
+          answer: r`$\approx 53{,}6\text{ kJ/mol}$`,
+          pitfalls: [
+            r`Trocar a ordem de $\left(\tfrac{1}{T_1} - \tfrac{1}{T_2}\right)$ e achar $E_a$ negativo (energia de ativação é sempre positiva!).`,
+          ],
         },
         {
           type: "checkpoint",

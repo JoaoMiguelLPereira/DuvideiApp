@@ -14,40 +14,154 @@ export const bombasCompressores: Lesson = {
   sections: [
     {
       id: "bombas",
-      title: "Bombas",
+      title: "Bombas: altura manométrica, potência e escolha",
       blocks: [
         {
-          type: "formula",
-          title: "Altura manométrica e potência",
-          text: r`$$H=\Delta z+\frac{\Delta p}{\rho g}+\frac{\Delta V^2}{2g}+h_L,\qquad P=\frac{\rho gQH}{\eta}.$$`,
+          type: "text",
+          text: r`Mover líquidos de um tanque mais baixo para outro mais alto — ou vencer longos trechos de tubulação cheia de válvulas e curvas — exige fornecer energia ao fluido. Em operações unitárias, medimos essa energia não em joules, mas como **altura manométrica ($H$)**, que representa a energia entregue pela bomba por unidade de peso de fluido (em metros de coluna do próprio líquido).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Centrífugas:** vazão alta e contínua; a vazão cai quando a pressão de descarga sobe. Controladas por válvula ou inversor de frequência.`,
-            r`**Deslocamento positivo** (pistão, engrenagem, diafragma): vazão quase fixa, qualquer que seja a pressão; boas para fluidos viscosos e dosagem. Nunca opere com a descarga fechada: precisam de válvula de alívio.`,
-            r`O ponto de operação é o cruzamento das curvas da bomba e do sistema. Em **série** somam-se as alturas; em **paralelo**, as vazões.`,
-            r`Evite cavitação garantindo $NPSH_{disp}>NPSH_{req}$.`,
+          type: "intuition",
+          title: "Por que a energia vem em metros?",
+          text: r`Dizer que uma bomba fornece $H = 20\text{ m}$ significa que ela consegue empurrar o líquido a uma coluna equivalente a $20\text{ m}$ de altura, somando três tarefas: subir o desnível ($\Delta z$), vencer a diferença de pressão ($\Delta p$) e compensar o atrito nas tubulações ($h_L$).`,
+        },
+        {
+          type: "formula",
+          title: "Altura manométrica e potência de eixo",
+          text: r`$$H = \Delta z + \frac{\Delta p}{\rho g} + \frac{\Delta V^2}{2g} + h_L, \qquad P = \frac{\rho g Q H}{\eta}$$ onde $\rho$ é a massa específica do líquido ($\text{kg/m}^3$), $g \approx 9{,}81\text{ m/s}^2$, $Q$ é a vazão volumétrica ($\text{m}^3/\text{s}$), $h_L$ é a perda de carga total ($\text{m}$) e $\eta$ ($0<\eta<1$) é a eficiência global da bomba.`,
+        },
+        {
+          type: "text",
+          text: r`Repare que a eficiência $\eta$ entra no **denominador**: como há atrito mecânico e hidráulico na bomba, o motor precisa entregar uma potência elétrica/mecânica $P$ **maior** que a potência hidráulica útil $\rho g Q H$. Quando os dois tanques são grandes e abertos à atmosfera, $\Delta p = 0$ e $\Delta V \approx 0$, restando simplesmente $H = \Delta z + h_L$.`,
+        },
+        {
+          type: "compare",
+          title: "Qual bomba escolher: Centrífuga vs. Deslocamento positivo",
+          left: {
+            label: "Centrífuga",
+            tone: "neutral",
+            items: [
+              r`Usa um rotor giratório que acelera o líquido: entrega **vazão alta e contínua**.`,
+              r`A vazão **cai** quando a pressão/altura de descarga sobe (segue uma curva $H \times Q$).`,
+              r`Controlada por válvula na descarga ou por **inversor de frequência** (variando a rotação $N$, vale $Q \propto N$, $H \propto N^2$ e **$P \propto N^3$**).`,
+            ],
+          },
+          right: {
+            label: "Deslocamento positivo (pistão, engrenagem, diafragma)",
+            tone: "neutral",
+            items: [
+              r`Aprisiona e empurra um volume fixo a cada ciclo: **vazão quase fixa**, independente da pressão.`,
+              r`Ideal para **fluidos muito viscosos** e **dosagem precisa**.`,
+              r`Não depende de válvula estranguladora; a vazão se ajusta pela rotação/curso.`,
+            ],
+          },
+        },
+        {
+          type: "warning",
+          text: r`**Nunca feche a descarga de uma bomba de deslocamento positivo!** Como ela força sempre o mesmo volume a sair, a pressão sobe indefinidamente até romper a tubulação ou a carcaça. Por isso, ela exige obrigatoriamente uma **válvula de alívio** na saída.`,
+        },
+        {
+          type: "text",
+          text: r`Em instalações reais, o **ponto de operação** é o cruzamento entre a curva da bomba e a curva do sistema (onde a perda de carga cresce com $Q^2$). Se precisar de mais pressão ou mais vazão, você pode associar bombas: em **série**, somam-se as alturas ($H$) para a mesma vazão; em **paralelo**, somam-se as vazões ($Q$) para a mesma altura — mas cuidado, em um sistema com atrito, duas bombas iguais em paralelo entregam **menos que o dobro da vazão**, pois dobrar $Q$ quadruplica a perda de carga!`,
+        },
+        {
+          type: "text",
+          text: r`Por fim, fique atento à **cavitação**: se a pressão na entrada (sucção) cair abaixo da pressão de vapor do líquido, formam-se bolhas de vapor que implodem violentamente dentro do rotor, corroendo o metal. Para evitar isso, garanta sempre que o NPSH disponível no sistema supere o exigido pelo fabricante: $NPSH_{\text{disp}} > NPSH_{\text{req}}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Altura, potência e inversor de frequência",
+          open: true,
+          statement: r`Deseja-se bombear água ($\rho = 1000\text{ kg/m}^3$) a uma vazão de $Q = 0{,}01\text{ m}^3/\text{s}$ entre dois tanques abertos com desnível de $15\text{ m}$ e $5\text{ m}$ de perda de carga na linha. A eficiência da bomba centrífuga é $\eta = 0{,}70$. Calcule $H$, a potência necessária e a nova potência se um inversor reduzir a rotação em $20\%$.`,
+          understand: r`Como os dois tanques são abertos à atmosfera e grandes, $\Delta p = 0$ e $\Delta V \approx 0$. Depois de achar $P$, aplicamos a lei de afinidade $P \propto N^3$.`,
+          steps: [
+            r`**Calcule a altura manométrica $H$:** $$H = \Delta z + h_L = 15 + 5 = 20\text{ m}.$$`,
+            r`**Calcule a potência de eixo $P$:** $$P = \frac{\rho g Q H}{\eta} = \frac{1000 \cdot 9{,}81 \cdot 0{,}01 \cdot 20}{0{,}70} = \frac{1962}{0{,}70} \approx 2803\text{ W} \approx 2{,}8\text{ kW}.$$`,
+            r`**Aplique a redução de $20\%$ na rotação ($N_2 = 0{,}8\,N_1$):** como $P \propto N^3$, a nova potência cai para $(0{,}8)^3 = 0{,}512$ da original (cerca de $51\%$), ou seja, $P_2 \approx 0{,}512 \cdot 2{,}8 \approx 1{,}43\text{ kW}$.`,
+          ],
+          answer: r`$H = 20\text{ m}$, $P \approx 2{,}8\text{ kW}$, e com $-20\%$ na rotação cai para $\approx 51\%$ ($\approx 1{,}43\text{ kW}$)`,
+          takeaway: r`Reduzir um pouco a rotação no inversor gera uma economia enorme de energia por causa do expoente cúbico ($N^3$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao colocar duas bombas centrífugas idênticas em paralelo em uma tubulação com bastante perda de carga, o que acontece com a vazão do sistema?`,
+          options: [
+            {
+              label: r`A vazão dobra exatamente`,
+              feedback: r`A soma exata das vazões só vale para uma mesma altura fixa. Como a perda de carga do sistema cresce com $Q^2$, a altura necessária sobe e o novo cruzamento das curvas ocorre abaixo do dobro da vazão.`,
+            },
+            {
+              label: r`A vazão aumenta, mas fica abaixo do dobro`,
+              correct: true,
+              feedback: r`Exato! Maior vazão gera mais atrito ($h_L \propto Q^2$), empurrando o ponto de operação para cima na curva das bombas — logo, cada bomba entrega menos vazão do que sozinha.`,
+            },
+            {
+              label: r`A altura manométrica dobra e a vazão fica igual`,
+              feedback: r`Somar alturas mantendo a vazão é o efeito da associação em **série**, não em paralelo.`,
+            },
           ],
         },
       ],
     },
     {
       id: "compressores",
-      title: "Compressores",
+      title: "Compressores: aquecimento, trabalho e múltiplos estágios",
       blocks: [
         {
           type: "text",
-          text: r`Gases são compressíveis: comprimir aumenta a pressão **e** a temperatura. A **razão de compressão** é $r=\frac{p_2}{p_1}$ (pressões absolutas). Tipos: alternativos (altas razões), parafuso, centrífugos e axiais (grandes vazões).`,
-        },
-        {
-          type: "formula",
-          title: "Compressão isentrópica de gás ideal",
-          text: r`$$T_2=T_1\,r^{(k-1)/k},\qquad w_s=c_p(T_2-T_1),$$ com $k=1{,}4$ para o ar ($c_p\approx1005$ J/(kg·K)). O trabalho real é $\frac{w_s}{\eta_s}$.`,
+          text: r`Diferentemente dos líquidos, gases são compressíveis: ao empurrar um gás de uma pressão baixa $p_1$ para uma pressão alta $p_2$, você não apenas aumenta a pressão — o trabalho realizado sobre o gás também eleva sua **temperatura**. A **razão de compressão** é definida sempre com pressões absolutas: $r = \dfrac{p_2}{p_1}$.`,
         },
         {
           type: "text",
-          text: r`Em **múltiplos estágios** com resfriamento intermediário até a temperatura inicial, o trabalho total é mínimo quando todos os estágios têm a mesma razão: $r_{estágio}=r^{1/n}$. Isso economiza energia e evita temperaturas de descarga perigosas.`,
+          text: r`Os principais tipos industriais são os **alternativos** (pistão, ideais para altas razões de compressão; possuem um *espaço morto* no fim do curso onde o gás retido reexpande e reduz a eficiência volumétrica), **de parafuso**, **centrífugos** e **axiais** (para grandes vazões; os centrífugos podem sofrer *surge*, uma instabilidade com refluxo periódico quando a vazão cai abaixo de um limite mínimo).`,
+        },
+        {
+          type: "formula",
+          title: "Compressão isentrópica e real de gás ideal",
+          text: r`$$T_2 = T_1\,r^{(k-1)/k}, \qquad w_s = c_p(T_2 - T_1), \qquad w_{\text{real}} = \frac{w_s}{\eta_s}$$ onde $T_1$ e $T_2$ estão em **Kelvin**, $k = c_p/c_v$ ($k = 1{,}4$ e $c_p \approx 1005\text{ J/(kg}\cdot\text{K)}$ para o ar) e $\eta_s$ é a eficiência isentrópica. A potência real é $\dot{W}_{\text{real}} = \dot{m}\,w_{\text{real}}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que comprimir em estágios com resfriamento intermediário?",
+          text: r`Comprimir um gás já quente gasta muito mais trabalho do que comprimir o mesmo gás frio, porque o gás quente ocupa mais volume. Além disso, razões $r$ muito altas em um único estágio geram temperaturas de descarga perigosas, que degradam o óleo lubrificante e podem provocar ignição. Se pudéssemos resfriar o gás continuamente durante toda a compressão (**isotérmica**, $w_T = R T_1 \ln r$), gastaríamos o mínimo possível de energia. Na prática, aproximamos esse ideal dividindo em $n$ estágios com um trocador de calor (*intercooler*) entre eles.`,
+        },
+        {
+          type: "formula",
+          title: "Razão ótima em n estágios",
+          text: r`Resfriando o gás de volta à temperatura inicial $T_1$ entre os estágios, o trabalho total é mínimo quando todos os estágios têm a mesma razão de compressão: $$r_{\text{estágio}} = r^{1/n}.$$`,
+        },
+        {
+          type: "warning",
+          text: r`Em problemas de compressores, converta **todas** as pressões para absolutas e **todas** as temperaturas para Kelvin antes de aplicar $T_2 = T_1 r^{(k-1)/k}$. Usar °C nessa conta é erro garantido.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Comparando 1 estágio vs. 2 estágios",
+          open: true,
+          statement: r`Ar a $T_1 = 300\text{ K}$ ($k = 1{,}4$, $c_p = 1005\text{ J/(kg}\cdot\text{K)}$) é comprimido isentropicamente com razão total $r = 9$. Compare a temperatura de descarga e o trabalho específico em $1$ estágio e em $2$ estágios ótimos com resfriamento intermediário de volta a $300\text{ K}$.`,
+          understand: r`Calculamos $(k-1)/k = 0{,}4/1{,}4 \approx 0{,}2857$. Em $2$ estágios, dividimos a razão total igualmente com $r_{\text{estágio}} = \sqrt{9} = 3$ e somamos os trabalhos dos dois estágios.`,
+          steps: [
+            r`**Em $1$ estágio ($r = 9$):** $$T_2 = 300 \cdot 9^{0{,}2857} \approx 300 \cdot 1{,}873 \approx 562\text{ K}.$$ O trabalho isentrópico é: $$w_s = 1005 \cdot (562 - 300) \approx 263\,310\text{ J/kg} \approx 263\text{ kJ/kg}.$$`,
+            r`**Em $2$ estágios ótimos ($r_{\text{estágio}} = 9^{1/2} = 3$):** em cada estágio, o gás entra a $300\text{ K}$ e sai a $$T_2 = 300 \cdot 3^{0{,}2857} \approx 300 \cdot 1{,}369 \approx 411\text{ K}.$$`,
+            r`**Trabalho total nos $2$ estágios:** cada estágio gasta $w_{s,1} = 1005 \cdot (411 - 300) \approx 111{,}5\text{ kJ/kg}$, totalizando $$w_{s,\text{total}} = 2 \cdot 111{,}5 \approx 223\text{ kJ/kg}.$$`,
+          ],
+          answer: r`$1$ estágio: $562\text{ K}$ e $\approx 263\text{ kJ/kg}$; $2$ estágios: $411\text{ K}$ e $\approx 223\text{ kJ/kg}$`,
+          takeaway: r`Dividir em $2$ estágios com resfriamento derrubou a temperatura máxima em $151\text{ K}$ e economizou $\approx 15\%$ de energia (aproximando o limite isotérmico $RT\ln 9 \approx 189\text{ kJ/kg}$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para atingir uma razão de compressão total $r = 27$ com $3$ estágios iguais e resfriamento intermediário até $T_1$, qual deve ser a razão em cada estágio?`,
+          options: [
+            {
+              label: r`$9$`,
+              feedback: r`Cuidado! Os estágios multiplicam suas razões ($r_1 \cdot r_2 \cdot r_3 = r$), não somam nem dividem por $3$. Com $9$ em cada estágio, a razão final seria $9^3 = 729$.`,
+            },
+            {
+              label: r`$3$`,
+              correct: true,
+              feedback: r`Perfeito! Pela regra $r_{\text{estágio}} = r^{1/n} = 27^{1/3} = 3$, pois $3 \times 3 \times 3 = 27$.`,
+            },
+          ],
         },
       ],
     },
@@ -98,54 +212,139 @@ export const sistemasParticulados: Lesson = {
   sections: [
     {
       id: "caracterizacao",
-      title: "Caracterização",
+      title: "Caracterização de partículas: tamanho, forma e Sauter",
       blocks: [
+        {
+          type: "text",
+          text: r`Grãos de areia, pós farmacêuticos e pelotas de catalisador raramente são esferas perfeitas. Para projetar reatores, filtros e leitos porosos, precisamos resumir uma amostra irregular em números práticos de tamanho, forma e área superficial.`,
+        },
         {
           type: "list",
           items: [
-            r`**Diâmetro equivalente:** de peneira, de volume (esfera de mesmo volume) ou de Stokes.`,
-            r`**Esfericidade** $\phi=\frac{\text{área da esfera de mesmo volume}}{\text{área da partícula}}$: $1$ para esferas, $\approx0{,}81$ para cubos, menor para lascas.`,
-            r`**Área específica** (por volume de sólido): $a=\frac{6}{\phi d}$.`,
+            r`**Diâmetro equivalente:** pode ser medido pela abertura da peneira que retém o grão, pelo diâmetro da esfera de mesmo volume ($d_v$) ou pela velocidade de queda (diâmetro de Stokes).`,
+            r`**Esfericidade ($\phi$):** $\phi = \dfrac{\text{área da esfera de mesmo volume}}{\text{área da partícula}}$ ($0 < \phi \le 1$). Vale $1$ para esferas perfeitas, $\approx 0{,}81$ para cubos e cai bastante para lascas ou agulhas, pois elas têm muita superfície para o mesmo volume.`,
+            r`**Área específica ($a$):** área superficial por unidade de volume de sólido: $a = \dfrac{6}{\phi d}$. Para esferas de $1\text{ mm}$ ($\phi=1$), $a = 6000\text{ m}^2/\text{m}^3$.`,
           ],
+        },
+        {
+          type: "text",
+          text: r`No laboratório, separamos tamanhos por **peneiramento** em séries padronizadas (Tyler, ASTM). As peneiras vão da mais grossa no topo até a mais fina embaixo. Cuidado com a escala: o número de **"mesh"** conta quantos fios existem por polegada, então **quanto maior o mesh, menor a abertura**. Os dados viram curvas de fração retida e acumulada passante, ajustadas por modelos como Rosin-Rammler.`,
         },
         {
           type: "formula",
           title: "Diâmetro médio de Sauter",
-          text: r`$$d_{32}=\frac{1}{\sum x_i/d_i},$$ com $x_i$ a fração mássica de cada faixa. Tem a mesma razão volume/área da amostra e é o usado em leitos e reações.`,
+          text: r`$$d_{32} = \frac{1}{\sum \dfrac{x_i}{d_i}}$$ onde $x_i$ é a fração mássica retida na faixa de diâmetro médio $d_i$.`,
         },
         {
-          type: "text",
-          text: r`No **peneiramento**, a amostra passa por uma série de peneiras (Tyler, ASTM). Quanto maior o número de "mesh", menor a abertura. Os dados viram curvas de fração retida e acumulada passante, ajustadas por modelos como Rosin-Rammler.`,
+          type: "intuition",
+          title: "Por que usar Sauter e não a média comum?",
+          text: r`Partículas pequenas têm muito mais área externa por quilo do que partículas grandes. O diâmetro de Sauter ($d_{32}$) é uma média harmônica ponderada pela massa que garante que uma amostra uniforme de esferas de tamanho $d_{32}$ tenha exatamente a **mesma razão volume/área** da mistura real — por isso ele é o padrão em leitos porosos e reações heterogêneas.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Calculando o diâmetro de Sauter",
+          open: true,
+          statement: r`Uma amostra tem $50\%$ de sua massa composta por esferas de $1\text{ mm}$ e $50\%$ por esferas de $2\text{ mm}$. Calcule o diâmetro médio de Sauter $d_{32}$.`,
+          understand: r`As frações mássicas são $x_1 = 0{,}5$ ($d_1 = 1\text{ mm}$) e $x_2 = 0{,}5$ ($d_2 = 2\text{ mm}$). Substituímos diretamente na média harmônica ponderada.`,
+          steps: [
+            r`**Calcule o somatório $\sum x_i / d_i$:** $$\frac{0{,}5}{1} + \frac{0{,}5}{2} = 0{,}5 + 0{,}25 = 0{,}75\text{ mm}^{-1}.$$`,
+            r`**Inverta o resultado:** $$d_{32} = \frac{1}{0{,}75} \approx 1{,}33\text{ mm}.$$`,
+          ],
+          answer: r`$d_{32} \approx 1{,}33\text{ mm}$`,
+          takeaway: r`Repare que $1{,}33\text{ mm}$ é menor que a média aritmética ($1{,}5\text{ mm}$): as partículas menores puxam o Sauter para baixo porque dominam a área superficial.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao comparar uma peneira de $100$ mesh com uma de $20$ mesh, qual delas tem os furos menores?`,
+          options: [
+            {
+              label: r`A de $20$ mesh, pois o número é menor`,
+              feedback: r`Ao contrário! O mesh mede fios por polegada: $20$ fios por polegada deixam furos grandes; $100$ fios comprimidos na mesma polegada deixam furos bem menores.`,
+            },
+            {
+              label: r`A de $100$ mesh, pois há mais fios por polegada`,
+              correct: true,
+              feedback: r`Correto! Mais fios por polegada significa aberturas menores, retendo partículas mais finas.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "leitos",
-      title: "Leitos porosos",
+      title: "Leitos porosos e equação de Ergun",
       blocks: [
         {
           type: "text",
-          text: r`A **porosidade** $\varepsilon$ é a fração de vazios do leito (esferas soltas: $\approx0{,}4$). A velocidade superficial $V$ é a vazão dividida pela área da coluna vazia.`,
+          text: r`Quando um fluido atravessa uma coluna recheada com sólidos (um leito fixo de areia ou catalisador), ele precisa serpentear pelos espaços vazios entre os grãos. Descrevemos essa geometria com dois parâmetros:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Porosidade ($\varepsilon$):** fração do volume total ocupada pelos vazios ($\varepsilon = V_{\text{vazios}}/V_{\text{total}}$). Logo, $1 - \varepsilon$ é a fração de sólidos. Para esferas soltas jogadas ao acaso, $\varepsilon \approx 0{,}4$.`,
+            r`**Velocidade superficial ($V$):** vazão volumétrica dividida pela área da coluna vazia ($V = Q / A_{\text{coluna}}$). É mais prática que a velocidade real dentro dos poros ($V/\varepsilon$), pois você mede $Q$ e o diâmetro da coluna diretamente.`,
+          ],
         },
         {
           type: "formula",
           title: "Equação de Ergun",
-          text: r`$$\frac{\Delta p}{L}=150\frac{\mu V(1-\varepsilon)^2}{\varepsilon^3(\phi d)^2}+1{,}75\frac{\rho V^2(1-\varepsilon)}{\varepsilon^3\phi d}.$$ O primeiro termo (viscoso, Kozeny-Carman) domina em velocidades baixas; o segundo, em altas.`,
+          text: r`$$\frac{\Delta p}{L} = 150\,\frac{\mu V(1-\varepsilon)^2}{\varepsilon^3(\phi d)^2} + 1{,}75\,\frac{\rho V^2(1-\varepsilon)}{\varepsilon^3\phi d}$$ onde $L$ é a altura do leito, $\mu$ a viscosidade e $\rho$ a densidade do fluido.`,
+        },
+        {
+          type: "intuition",
+          title: "Os dois termos de Ergun têm significados físicos distintos",
+          text: r`O primeiro termo (**Kozeny-Carman**, linear em $\mu V$ e proporcional a $1/d^2$) mede o atrito **viscoso** nas paredes dos microporos e domina em **velocidades baixas** (regime laminar). O segundo termo (**Burke-Plummer**, proporcional a $\rho V^2$ e $1/d$) mede as perdas **inerciais** e turbulência nas curvas entre partículas e domina em **velocidades altas**.`,
+        },
+        {
+          type: "warning",
+          text: r`Note o $\varepsilon^3$ no denominador! Se o leito compactar um pouco e a porosidade cair de $0{,}5$ para $0{,}4$, o fator $\dfrac{(1-\varepsilon)^2}{\varepsilon^3}$ salta de $2{,}0$ para $5{,}6$ — quase triplicando a perda de carga! Do mesmo modo, dobrar o diâmetro das partículas ($d$) no regime viscoso reduz $\Delta p$ a $\dfrac{1}{4}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Comparando os dois termos da equação de Ergun",
+          open: true,
+          statement: r`Água ($\mu = 10^{-3}\text{ Pa}\cdot\text{s}$, $\rho = 1000\text{ kg/m}^3$) escoa a $V = 10^{-3}\text{ m/s}$ por um leito de esferas ($\phi = 1$) de $d = 1\text{ mm} = 10^{-3}\text{ m}$ com porosidade $\varepsilon = 0{,}4$. Calcule o termo viscoso e o termo inercial de $\Delta p/L$.`,
+          understand: r`Aplicamos os dados separadamente em cada parcela da equação de Ergun para ver qual regime controla o escoamento.`,
+          steps: [
+            r`**Termo viscoso (Kozeny-Carman):** $$\left(\frac{\Delta p}{L}\right)_{\text{visc}} = 150\,\frac{10^{-3} \cdot 10^{-3} \cdot (1 - 0{,}4)^2}{0{,}4^3 \cdot (10^{-3})^2} = 150\,\frac{10^{-6} \cdot 0{,}36}{0{,}064 \cdot 10^{-6}} \approx 844\text{ Pa/m}.$$`,
+            r`**Termo inercial (Burke-Plummer):** $$\left(\frac{\Delta p}{L}\right)_{\text{iner}} = 1{,}75\,\frac{1000 \cdot (10^{-3})^2 \cdot 0{,}6}{0{,}4^3 \cdot 10^{-3}} = 1{,}75\,\frac{10^{-3} \cdot 0{,}6}{0{,}064 \cdot 10^{-3}} \approx 16{,}4\text{ Pa/m}.$$`,
+          ],
+          answer: r`Termo viscoso $\approx 844\text{ Pa/m}$; termo inercial $\approx 16\text{ Pa/m}$ (total $\approx 860\text{ Pa/m}$)`,
+          takeaway: r`Em baixa velocidade ($1\text{ mm/s}$), o termo inercial é menor que $2\%$ do total e pode ser desprezado.`,
         },
       ],
     },
     {
       id: "fluidizacao",
-      title: "Fluidização",
+      title: "Fluidização: o leito em suspensão",
       blocks: [
         {
           type: "text",
-          text: r`Aumentando a vazão de fluido para cima, chega-se a um ponto em que a queda de pressão iguala o peso aparente do leito: as partículas ficam suspensas e o leito se comporta como um líquido.`,
+          text: r`Imagine agora injetar o fluido **de baixo para cima** no leito e ir abrindo a válvula aos poucos. No início o leito permanece fixo e $\Delta p$ sobe com $V$. Mas chega um instante crítico em que o arraste para cima iguala o peso aparente (peso menos empuxo) de todas as partículas: os grãos se descolam, ficam suspensos e o leito passa a se comportar como um líquido fervente (**fluidização**).`,
         },
         {
           type: "formula",
-          title: "Condição de fluidização",
-          text: r`$\frac{\Delta p}{L}=(1-\varepsilon)(\rho_p-\rho)g$. Para partículas pequenas (regime viscoso): $$V_{mf}\approx\frac{(\rho_p-\rho)g\,(\phi d)^2\,\varepsilon_{mf}^3}{150\,\mu\,(1-\varepsilon_{mf})}.$$ Acima de $V_{mf}$ a queda de pressão fica constante; aumentando ainda mais, surgem bolhas e, no limite, arraste.`,
+          title: "Queda de pressão e velocidade mínima de fluidização",
+          text: r`No ponto de fluidização, a queda de pressão iguala o peso aparente por área: $$\frac{\Delta p}{L} = (1-\varepsilon)(\rho_p - \rho)g.$$ Igualando isso ao termo viscoso de Ergun (para partículas pequenas), obtemos a **velocidade mínima de fluidização**: $$V_{mf} \approx \frac{(\rho_p - \rho)g\,(\phi d)^2\,\varepsilon_{mf}^3}{150\,\mu\,(1-\varepsilon_{mf})}.$$`,
+        },
+        {
+          type: "text",
+          text: r`Repare no que acontece **depois** que você ultrapassa $V_{mf}$: ao aumentar ainda mais a vazão, o leito se expande (a porosidade $\varepsilon$ aumenta e a altura $L$ cresce), mas **a queda de pressão $\Delta p$ permanece praticamente constante**, pois continua sustentando exatamente a mesma massa de sólidos! Em leitos fluidizados com gás surgem bolhas que agitam intensamente o reator — garantindo temperatura uniforme, excelente troca térmica e fácil retirada contínua de sólidos. Se a velocidade subir ainda mais até atingir a velocidade terminal das partículas, elas são arrastadas para fora do equipamento.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um leito já está fluidizado. Se você aumentar a vazão ascendente de fluido em $30\%$ (sem atingir o arraste), o que acontece com a queda de pressão $\Delta p$ através do leito?`,
+          options: [
+            {
+              label: r`Cresce fortemente, proporcional a $V$ ou $V^2$`,
+              feedback: r`Isso só acontece enquanto o leito está **fixo** (antes de $V_{mf}$). Depois de fluidizar, as partículas ficam livres para se afastar umas das outras.`,
+            },
+            {
+              label: r`Fica praticamente constante, pois o leito expande`,
+              correct: true,
+              feedback: r`Exato! A queda de pressão no leito fluidizado equivale ao peso aparente total das partículas dividido pela área — como a massa de sólidos não mudou, $\Delta p$ estabiliza e o leito apenas aumenta de altura.`,
+            },
+          ],
         },
       ],
     },
@@ -196,55 +395,131 @@ export const separacaoParticulas: Lesson = {
   sections: [
     {
       id: "sedimentacao",
-      title: "Sedimentação e centrifugação",
+      title: "Sedimentação por gravidade e centrifugação",
       blocks: [
         {
-          type: "formula",
-          title: "Velocidade terminal (Stokes)",
-          text: r`$v_t=\frac{(\rho_p-\rho)gd^2}{18\mu}$, válida para $Re<1$. Partículas finas caem muito devagar.`,
-        },
-        {
           type: "text",
-          text: r`**Decantador contínuo (Hazen):** uma partícula é removida se $v_t\ge\frac{Q}{A}$, a taxa de aplicação superficial. A área necessária é $A=\frac{Q}{v_t}$ e não depende da profundidade.`,
+          text: r`Separar sólidos suspensos em um líquido ou gás depende de criar uma força que puxe a partícula contra o fluido mais rápido do que a corrente consegue carregá-la. Quando o peso aparente (ou a força centrífuga) se equilibra com o arraste do fluido, a partícula passa a cair em **velocidade terminal** constante $v_t$.`,
         },
         {
           type: "formula",
-          title: "Centrífugas",
-          text: r`A gravidade vira $\omega^2r$. Fator $G=\frac{\omega^2r}{g}$; a velocidade de sedimentação fica multiplicada por $G$.`,
+          title: "Velocidade terminal (Lei de Stokes)",
+          text: r`$$v_t = \frac{(\rho_p - \rho)\,g\,d^2}{18\,\mu}, \qquad \text{válida para } Re_p = \frac{\rho v_t d}{\mu} < 1$$ onde $\rho_p$ e $d$ são a densidade e o diâmetro da partícula, e $\rho$ e $\mu$ são a densidade e a viscosidade do fluido.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a área do decantador não depende da altura?",
+          text: r`Num **decantador contínuo (teoria de Hazen)** com vazão $Q$ e área de piso $A$, o fluido atravessa o tanque enquanto a partícula cai. A razão $Q/A$ é chamada de **taxa de aplicação superficial**: uma partícula só chega ao fundo antes de sair se $v_t \ge \dfrac{Q}{A}$, logo a área necessária é $$A = \frac{Q}{v_t}.$$ Se você dobrar a profundidade do tanque mantendo $A$, a partícula leva o dobro do tempo para cair até o fundo, mas o fluido também demora o dobro do tempo para atravessar o tanque — os dois efeitos se cancelam! É exatamente por isso que **decantadores lamelares** empilham placas inclinadas: multiplicam a área projetada de sedimentação sem ocupar mais espaço no piso.`,
+        },
+        {
+          type: "formula",
+          title: "Centrífugas e fator G",
+          text: r`Como $v_t \propto d^2$, partículas muito finas sedimentam em milímetros por minuto sob gravidade. Numa **centrífuga**, trocamos $g$ pela aceleração centrífuga $\omega^2 r$: $$G = \frac{\omega^2 r}{g}, \qquad v_{t,\text{cent}} = G \cdot v_t$$ onde $\omega = \dfrac{2\pi \cdot \text{rpm}}{60}$ (em $\text{rad/s}$) e $r$ é o raio de rotação.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Stokes, verificação de Reynolds e centrífuga",
+          open: true,
+          statement: r`Uma partícula de $d = 50\text{ }\mu\text{m}$ ($5 \times 10^{-5}\text{ m}$) e $\rho_p = 2000\text{ kg/m}^3$ está suspensa em água ($\rho = 1000\text{ kg/m}^3$, $\mu = 10^{-3}\text{ Pa}\cdot\text{s}$). Calcule sua velocidade terminal pela gravidade, confirme se Stokes é válido e ache a velocidade em uma centrífuga a $3000\text{ rpm}$ com $r = 0{,}1\text{ m}$.`,
+          understand: r`Primeiro aplicamos Stokes com $g = 9{,}81\text{ m/s}^2$, depois checamos se $Re_p < 1$, e por fim multiplicamos $v_t$ pelo fator $G$ da centrífuga.`,
+          steps: [
+            r`**Calcule $v_t$ pela Lei de Stokes:** $$v_t = \frac{(2000 - 1000) \cdot 9{,}81 \cdot (5 \times 10^{-5})^2}{18 \cdot 10^{-3}} = \frac{9810 \cdot 2{,}5 \times 10^{-9}}{0{,}018} \approx 1{,}36 \times 10^{-3}\text{ m/s} \approx 1{,}4\text{ mm/s}.$$`,
+            r`**Verifique a validade ($Re_p < 1$):** $$Re_p = \frac{1000 \cdot 0{,}00136 \cdot 5 \times 10^{-5}}{10^{-3}} \approx 0{,}068 < 1 \quad\text{(Stokes vale!).}$$`,
+            r`**Calcule o fator $G$ a $3000\text{ rpm}$:** $$\omega = \frac{2\pi \cdot 3000}{60} \approx 314{,}2\text{ rad/s} \implies G = \frac{314{,}2^2 \cdot 0{,}1}{9{,}81} \approx 1006.$$`,
+            r`**Multiplique $v_t$ por $G$:** $$v_{t,\text{cent}} \approx 1006 \cdot 1{,}4\text{ mm/s} \approx 1{,}4\text{ m/s}.$$`,
+          ],
+          answer: r`$v_t \approx 1{,}4\text{ mm/s}$ ($Re_p \approx 0{,}07 < 1$); na centrífuga, $G \approx 1000$ e $v_{t,\text{cent}} \approx 1{,}4\text{ m/s}$`,
+          takeaway: r`A centrífuga acelera a separação mil vezes sem mudar a partícula — basta lembrar de converter $\text{rpm}$ para $\text{rad/s}$ antes de elevar ao quadrado.`,
         },
       ],
     },
     {
       id: "ciclones",
-      title: "Ciclones e eficiência",
+      title: "Ciclones e eficiência de coleta",
       blocks: [
         {
           type: "text",
-          text: r`No **ciclone**, o gás entra tangencialmente e gira; as partículas são jogadas contra a parede e descem. Não tem peças móveis e é bom para partículas acima de $\sim5$ μm.`,
+          text: r`Para remover pó de um gás sem partes móveis nem manutenção pesada, usa-se o **ciclone**. O gás sujo entra tangencialmente no topo e desce em espiral: a força centrífuga arremessa as partículas contra a parede do cone, onde elas escorregam para o fundo, enquanto o gás limpo inverte o sentido e sobe pelo vórtice central. É ótimo e barato para partículas acima de $\sim 5\text{ }\mu\text{m}$.`,
         },
         {
           type: "formula",
-          title: "Diâmetro de corte (Lapple)",
-          text: r`$$d_{50}=\sqrt{\frac{9\mu b}{2\pi N_eV_i(\rho_p-\rho)}},$$ o tamanho coletado com $50\%$ de eficiência ($b$: largura da entrada; $N_e$: voltas; $V_i$: velocidade de entrada).`,
+          title: "Diâmetro de corte (Lapple) e eficiência global",
+          text: r`$$d_{50} = \sqrt{\frac{9\,\mu\,b}{2\pi\,N_e\,V_i\,(\rho_p - \rho)}}, \qquad \eta = \sum x_i\,\eta_i$$ onde $d_{50}$ é o tamanho de partícula coletado com $50\%$ de eficiência, $b$ é a largura do duto de entrada, $N_e$ é o número efetivo de voltas do gás e $V_i$ é a velocidade de entrada.`,
         },
         {
           type: "text",
-          text: r`**Eficiência global:** $\eta=\sum x_i\eta_i$, ponderando a eficiência de cada faixa de tamanho pela fração mássica. Para partículas finas: filtros de manga, precipitadores eletrostáticos e lavadores.`,
+          text: r`Como $d_{50} \propto \dfrac{1}{\sqrt{V_i}}$, aumentar a velocidade de entrada reduz $d_{50}$ (ou seja, melhora a coleta de partículas menores, ao custo de mais perda de carga). Quando a mistura tem vários tamanhos, a **eficiência global** $\eta$ pondera a eficiência $\eta_i$ de cada faixa pela sua fração mássica $x_i$ (ou diretamente $\eta = \dot{m}_{\text{retido}}/\dot{m}_{\text{entrada}}$). Para partículas submicrométricas ($< 1\text{ }\mu\text{m}$), ciclones não dão conta: recorre-se a **filtros de mangas**, **precipitadores eletrostáticos** ou **lavadores (*scrubbers*)**.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se você dobrar a profundidade de um decantador contínuo ideal mantendo a mesma área superficial $A$ e a mesma vazão $Q$, o que ocorre com a menor partícula que ele consegue remover?`,
+          options: [
+            {
+              label: r`Passa a remover partículas menores porque o tanque tem o dobro do volume`,
+              feedback: r`Apesar de o tempo de residência dobrar, a altura que a partícula precisa cair até o fundo também dobra — um efeito cancela o outro.`,
+            },
+            {
+              label: r`Nada muda: a remoção depende apenas da taxa $Q/A$`,
+              correct: true,
+              feedback: r`Correto! Pela teoria de Hazen, a condição de coleta é $v_t \ge Q/A$, independente da profundidade.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "filtracao",
-      title: "Filtração",
+      title: "Filtração a pressão constante (equação de Ruth)",
       blocks: [
+        {
+          type: "text",
+          text: r`Na filtração em torta, uma suspensão é pressionada contra um tecido ou tela (**meio filtrante**). Os sólidos ficam retidos formando uma camada chamada **torta**, que fica mais espessa a cada segundo. Por isso, mesmo mantendo a queda de pressão $\Delta p$ constante, a vazão de filtrado vai caindo ao longo do tempo.`,
+        },
         {
           type: "formula",
           title: "Equação de Ruth (pressão constante)",
-          text: r`$$\frac{t}{V}=\frac{K}{2}V+B,\quad K=\frac{\mu\alpha c}{A^2\Delta p},\quad B=\frac{\mu R_m}{A\Delta p}.$$ Com dados de laboratório, $\frac tV$ contra $V$ é uma reta: a inclinação dá a resistência da torta ($\alpha$) e o intercepto, a do meio filtrante ($R_m$).`,
+          text: r`$$\frac{t}{V} = \frac{K}{2}V + B, \qquad K = \frac{\mu\,\alpha\,c}{A^2\,\Delta p}, \qquad B = \frac{\mu\,R_m}{A\,\Delta p}$$ onde $t$ é o tempo, $V$ o volume acumulado de filtrado, $A$ a área de filtração, $c$ a massa de sólidos secos por volume de filtrado, $\alpha$ a resistência específica da torta e $R_m$ a resistência do meio filtrante.`,
         },
         {
-          type: "text",
-          text: r`Tortas **compressíveis** têm $\alpha=\alpha_0\Delta p^s$: aumentar a pressão ajuda menos do que o esperado.`,
+          type: "recipe",
+          title: "Como analisar dados de laboratório com a equação de Ruth",
+          steps: [
+            r`Meça vários pares $(t, V)$ em pressão constante $\Delta p$ e calcule $t/V$ para cada ponto.`,
+            r`Plote $\dfrac{t}{V}$ (eixo vertical) contra $V$ (eixo horizontal): a curva vira uma **reta**.`,
+            r`Use a **inclinação** ($\dfrac{K}{2}$) para determinar a resistência da torta ($\alpha$) e o **intercepto** ($B$) para achar a resistência do meio filtrante ($R_m$).`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`**Armadilha das tortas compressíveis!** Em muitas tortas biológicas ou gelatinosas, aumentar a pressão esmaga os poros: $\alpha = \alpha_0\,\Delta p^s$ ($0 < s < 1$). Enquanto numa torta incompressível ($s=0$) dobrar $\Delta p$ faz $K$ e o tempo caírem à metade, numa torta compressível com $s = 0{,}5$ temos $K \propto \dfrac{\Delta p^{0{,}5}}{\Delta p} = \Delta p^{-0{,}5}$, então dobrar $\Delta p$ reduz o termo da torta apenas para $2^{-0{,}5} \approx 71\%$!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando tempo de filtração pela equação de Ruth",
+          open: true,
+          statement: r`Um ensaio de filtração a pressão constante forneceu a reta $\dfrac{t}{V} = 2000\,V + 500$, com $t$ em segundos e $V$ em $\text{m}^3$. Quanto tempo leva para coletar $V = 0{,}5\text{ m}^3$ de filtrado?`,
+          understand: r`A equação dá $t/V$ em função de $V$; multiplicando ambos os lados por $V$, obtemos $t = 2000V^2 + 500V$ diretamente.`,
+          steps: [
+            r`**Isole $t$ multiplicando por $V$:** $$t = 2000\,V^2 + 500\,V.$$`,
+            r`**Substitua $V = 0{,}5\text{ m}^3$:** $$t = 2000\cdot(0{,}5)^2 + 500\cdot(0{,}5) = 2000\cdot 0{,}25 + 250 = 500 + 250 = 750\text{ s}.$$`,
+          ],
+          answer: r`$t = 750\text{ s}$ ($12\text{ min e }30\text{ s}$)`,
+          takeaway: r`Na reta $\frac{t}{V} = \frac{K}{2}V + B$, a inclinação $2000$ já é $\frac{K}{2}$ (e não $K$!) — atenção se precisar isolar $K$ para achar $\alpha$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao plotar $\dfrac{t}{V}$ contra $V$ em um teste a pressão constante, o que você obtém diretamente a partir da inclinação e do intercepto da reta?`,
+          options: [
+            {
+              label: r`Inclinação dá a resistência do meio ($R_m$) e intercepto dá a da torta ($\alpha$)`,
+              feedback: r`É exatamente o inverso! O termo que cresce com o volume filtrado $V$ vem do acúmulo da torta ($K/2$), enquanto a resistência fixa do tecido ($R_m$) aparece no termo constante $B$.`,
+            },
+            {
+              label: r`Inclinação dá a resistência da torta ($\alpha$) e intercepto dá a do meio ($R_m$)`,
+              correct: true,
+              feedback: r`Isso mesmo! A inclinação vale $K/2$ (proporcional a $\alpha$) e o intercepto vale $B$ (proporcional a $R_m$).`,
+            },
+          ],
         },
       ],
     },
@@ -295,53 +570,146 @@ export const colunasSeparacao: Lesson = {
   sections: [
     {
       id: "elv",
-      title: "Equilíbrio líquido-vapor",
+      title: "Equilíbrio líquido-vapor (ELV), Raoult e volatilidade relativa",
       blocks: [
         {
+          type: "text",
+          text: r`Destilação, absorção e *stripping* funcionam porque duas fases em contato não dividem os componentes por igual: a substância mais volátil tende a se concentrar no vapor. Medimos essa tendência pelo **coeficiente de distribuição** $K_i = \dfrac{y_i}{x_i}$, em que $y_i$ é a fração molar no vapor e $x_i$ no líquido.`,
+        },
+        {
           type: "formula",
-          title: "Lei de Raoult (soluções ideais)",
-          text: r`$$y_iP=x_iP_i^{sat},\qquad K_i=\frac{y_i}{x_i}=\frac{P_i^{sat}}{P}.$$ **Ponto de bolha:** $P=\sum x_iP_i^{sat}$. **Ponto de orvalho:** $\frac1P=\sum\frac{y_i}{P_i^{sat}}$.`,
+          title: "Lei de Raoult, ponto de bolha e ponto de orvalho",
+          text: r`Para soluções ideais: $$y_i P = x_i P_i^{\text{sat}}, \qquad K_i = \frac{y_i}{x_i} = \frac{P_i^{\text{sat}}}{P}.$$ **Ponto de bolha** (dado $x_i$, soma $\sum y_i = 1$): $$P = \sum x_i P_i^{\text{sat}}.$$ **Ponto de orvalho** (dado $y_i$, soma $\sum x_i = 1$): $$\frac{1}{P} = \sum \frac{y_i}{P_i^{\text{sat}}}.$$`,
+        },
+        {
+          type: "text",
+          text: r`Aqui, $P$ é a pressão total do sistema e $P_i^{\text{sat}}(T)$ é a pressão de vapor do componente puro na temperatura $T$. No **ponto de bolha**, você parte do líquido conhecido ($x_i$) e acha em que pressão aparece a primeira bolha de vapor; no **ponto de orvalho**, parte do vapor conhecido ($y_i$) e acha em que pressão condensa a primeira gota de líquido.`,
         },
         {
           type: "formula",
           title: "Volatilidade relativa",
-          text: r`$\alpha=\frac{K_A}{K_B}=\frac{P_A^{sat}}{P_B^{sat}}$. Num binário: $$y=\frac{\alpha x}{1+(\alpha-1)x}.$$ Quanto maior $\alpha$, mais fácil a separação; com $\alpha=1$ ela é impossível.`,
+          text: r`$$\alpha = \frac{K_A}{K_B} = \frac{P_A^{\text{sat}}}{P_B^{\text{sat}}} \quad\implies\quad y = \frac{\alpha x}{1 + (\alpha - 1)x}\quad\text{(mistura binária)}$$ onde $A$ é o componente mais volátil ($\alpha \ge 1$).`,
         },
         {
-          type: "text",
-          text: r`**Azeótropos** (como etanol-água a $\approx95\%$) têm $y=x$ num ponto: a destilação comum não passa dali.`,
+          type: "intuition",
+          title: "O que α diz sobre o equipamento?",
+          text: r`Quanto maior $\alpha$, mais a curva de equilíbrio $y(x)$ se afasta da diagonal $y = x$, e mais fácil (e barata) é a separação. Se $\alpha = 1$, temos $y = x$: líquido e vapor têm a mesma composição e a destilação comum não separa nada.`,
+        },
+        {
+          type: "warning",
+          text: r`**Cuidado com os azeótropos!** Em misturas reais não-ideais (como etanol-água a $\approx 95\%$ em massa), existe uma composição específica onde $y = x$, isto é, a mistura ferve mantendo exatamente a mesma composição nas duas fases. A destilação simples trava nesse ponto — para ir além, é preciso mudar a pressão ou usar destilação extrativa/azeotrópica.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Pontos de bolha e orvalho para benzeno-tolueno",
+          open: true,
+          statement: r`A certa temperatura, benzeno ($B$) tem $P_B^{\text{sat}} = 100\text{ kPa}$ e tolueno ($T$) tem $P_T^{\text{sat}} = 40\text{ kPa}$. Calcule: (a) a pressão de bolha e $y_B$ para um líquido com $x_B = 0{,}5$; (b) a volatilidade relativa $\alpha$; (c) a pressão de orvalho para um vapor com $y_B = 0{,}5$.`,
+          understand: r`Para a bolha, ponderamos $P_i^{\text{sat}}$ por $x_i$ e depois achamos $y_B = x_B P_B^{\text{sat}}/P$. Para o orvalho, somamos os inversos ponderados por $y_i$.`,
+          steps: [
+            r`**Pressão de bolha ($x_B = 0{,}5$, $x_T = 0{,}5$):** $$P_{\text{bolha}} = 0{,}5 \cdot 100 + 0{,}5 \cdot 40 = 50 + 20 = 70\text{ kPa}.$$ A composição da primeira bolha de vapor é: $$y_B = \frac{x_B P_B^{\text{sat}}}{P_{\text{bolha}}} = \frac{50}{70} \approx 0{,}714.$$`,
+            r`**Volatilidade relativa:** $$\alpha = \frac{P_B^{\text{sat}}}{P_T^{\text{sat}}} = \frac{100}{40} = 2{,}5.$$`,
+            r`**Pressão de orvalho ($y_B = 0{,}5$, $y_T = 0{,}5$):** $$\frac{1}{P_{\text{orv}}} = \frac{0{,}5}{100} + \frac{0{,}5}{40} = 0{,}005 + 0{,}0125 = 0{,}0175\text{ kPa}^{-1} \implies P_{\text{orv}} = \frac{1}{0{,}0175} \approx 57{,}1\text{ kPa}.$$`,
+          ],
+          answer: r`$P_{\text{bolha}} = 70\text{ kPa}$ ($y_B \approx 0{,}71$), $\alpha = 2{,}5$, $P_{\text{orv}} \approx 57{,}1\text{ kPa}$`,
+          takeaway: r`Note que, na mesma temperatura, $P_{\text{bolha}} > P_{\text{orv}}$: acima de $70\text{ kPa}$ tudo é líquido; abaixo de $57{,}1\text{ kPa}$ tudo é vapor; entre as duas pressões coexistem líquido e vapor.`,
         },
       ],
     },
     {
       id: "estagios",
-      title: "Estágios",
+      title: "Estágios de equilíbrio, pratos reais e recheio",
       blocks: [
         {
           type: "text",
-          text: r`Num **estágio de equilíbrio** (teórico), o vapor e o líquido que saem estão em equilíbrio. Colunas empilham estágios em contracorrente para multiplicar o efeito de cada um.`,
+          text: r`Um **estágio de equilíbrio** (ou estágio teórico) é um modelo ideal em que as correntes de vapor e líquido que saem do prato atingiram exatamente o equilíbrio térmico e de fases. Como um estágio só dá um enriquecimento limitado, colunas empilham vários estágios em **contracorrente**: o vapor sobe trocando massa com o líquido que desce.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Pratos reais:** $N_{real}=\frac{N_{teórico}}{E_O}$ (eficiência global).`,
-            r`**Recheio:** altura $Z=N\cdot HETP$ (altura equivalente a um prato teórico).`,
+          type: "compare",
+          title: "Da teoria para o equipamento real: Pratos vs. Recheio",
+          left: {
+            label: "Coluna de pratos",
+            tone: "neutral",
+            items: [
+              r`O contato nos pratos não atinge $100\%$ do equilíbrio, então corrigimos com a **eficiência global** $E_O$ ($0 < E_O < 1$): $$N_{\text{real}} = \frac{N_{\text{teórico}}}{E_O}$$ (sempre arredondado para o inteiro acima).`,
+              r`Preferida em colunas de grande diâmetro, altas pressões ou fluidos que formam incrustações (mais fácil de limpar).`,
+            ],
+          },
+          right: {
+            label: "Coluna recheada",
+            tone: "neutral",
+            items: [
+              r`O contato é contínuo ao longo de um leito de anéis/selas. A altura do leito é dada pelo **HETP** (altura equivalente a um prato teórico): $$Z = N_{\text{teórico}} \cdot HETP.$$`,
+              r`Ideal para diâmetros pequenos, baixa queda de pressão (vácuo) e **fluidos corrosivos** (recheio cerâmico ou plástico sai muito mais barato).`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Um projeto pediu $10$ estágios teóricos para uma coluna de pratos com eficiência global $E_O = 70\%$. Quantos pratos reais você deve construir?`,
+          options: [
+            {
+              label: r`$7$ pratos`,
+              feedback: r`Cuidado! Se cada prato real é *menos* eficiente que um prato teórico, você precisa de **mais** pratos reais, não menos — divida por $E_O$, não multiplique.`,
+            },
+            {
+              label: r`$15$ pratos`,
+              correct: true,
+              feedback: r`Exato! $N_{\text{real}} = \frac{10}{0{,}70} \approx 14{,}29$, que arredondamos para cima para garantir a pureza: $15$ pratos reais.`,
+            },
           ],
         },
       ],
     },
     {
       id: "absorcao",
-      title: "Absorção",
+      title: "Absorção gasosa: Lei de Henry, vazão mínima e Kremser",
       blocks: [
         {
           type: "text",
-          text: r`Na **absorção**, um gás solúvel passa para um líquido (lavar $\mathrm{CO_2}$ com aminas). O inverso é o **esgotamento** ("stripping"). Para gases diluídos vale a lei de **Henry**: $y=mx$.`,
+          text: r`Na **absorção**, um gás carregando um soluto indesejado (como $\text{CO}_2$ em gás natural) sobe por uma coluna enquanto um solvente líquido desce lavando e dissolvendo o soluto. O processo inverso — usar um gás limpo ou vapor para arrastar um soluto do líquido — é o **esgotamento (*stripping*)**.`,
+        },
+        {
+          type: "text",
+          text: r`Para gases diluídos, o equilíbrio obedece à **Lei de Henry**: $y = m x$, onde $m$ é a inclinação da linha de equilíbrio. Pense numa garrafa de refrigerante fechada e gelada: quanto **maior a pressão** e **menor a temperatura**, menor é $m$ e mais fácil é dissolver o gás no líquido — exatamente as condições que favorecem a absorção!`,
         },
         {
           type: "formula",
-          title: "Vazão mínima e fator de absorção",
-          text: r`$\left(\frac LV\right)_{min}=\frac{y_{ent}-y_{saí}}{x^*_{saí}-x_{ent}}$, com $x^*_{saí}=\frac{y_{ent}}{m}$. Fator de absorção $A=\frac{L}{mV}$; na prática $A\approx1{,}2$ a $2$. Fração absorvida com $N$ estágios (Kremser, líquido limpo): $\frac{A^{N+1}-A}{A^{N+1}-1}$.`,
+          title: "Vazão mínima, fator de absorção e equação de Kremser",
+          text: r`$$\left(\frac{L}{V}\right)_{\min} = \frac{y_{\text{ent}} - y_{\text{saí}}}{x^*_{\text{saí}} - x_{\text{ent}}}, \qquad x^*_{\text{saí}} = \frac{y_{\text{ent}}}{m}, \qquad A = \frac{L}{mV}$$ Para líquido entrando limpo ($x_{\text{ent}} = 0$) em $N$ estágios teóricos (com $A \ne 1$): $$\text{Fração absorvida} = \frac{y_{\text{ent}} - y_{\text{saí}}}{y_{\text{ent}}} = \frac{A^{N+1} - A}{A^{N+1} - 1}.$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que operar com fator de absorção A entre 1,2 e 2?",
+          text: r`O fator de absorção $A = \dfrac{L}{mV}$ compara a inclinação da linha de operação ($L/V$) com a da curva de equilíbrio ($m$). Se $A \le 1$, falta solvente e mesmo infinitos pratos não atingem separação total; se $A$ ficar próximo de $1$, você precisa de uma torre altíssima (muitos estágios). Por outro lado, se $A$ for enorme, você gasta solvente demais e encarece a recuperação dele depois. Na prática, **$A \approx 1{,}2\text{ a }2$** é o equilíbrio econômico ideal. (No *stripping*, usa-se o inverso: o fator de esgotamento $S = \dfrac{mV}{L} = \dfrac{1}{A}$.)`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Razão mínima e fração absorvida por Kremser",
+          open: true,
+          statement: r`Um gás com $y_{\text{ent}} = 0{,}02$ deve sair com $y_{\text{saí}} = 0{,}002$ usando um solvente limpo ($x_{\text{ent}} = 0$) com constante de equilíbrio $m = 2$. Calcule $(L/V)_{\min}$ e, se operarmos com $L/V = 3$ em $N = 3$ estágios teóricos, qual a fração absorvida?`,
+          understand: r`Primeiro achamos a concentração máxima possível no líquido de saída ($x^*_{\text{saí}}$ em equilíbrio com $y_{\text{ent}}$) para obter $(L/V)_{\min}$. Depois calculamos $A = L/(mV)$ e substituímos em Kremser.`,
+          steps: [
+            r`**Concentração de equilíbrio na saída e vazão mínima:** $$x^*_{\text{saí}} = \frac{y_{\text{ent}}}{m} = \frac{0{,}02}{2} = 0{,}01 \implies \left(\frac{L}{V}\right)_{\min} = \frac{0{,}02 - 0{,}002}{0{,}01 - 0} = \frac{0{,}018}{0{,}01} = 1{,}8.$$`,
+            r`**Fator de absorção com $L/V = 3$:** $$A = \frac{L}{mV} = \frac{3}{2} = 1{,}5.$$`,
+            r`**Fração absorvida em $N = 3$ estágios (Kremser):** $$\frac{A^{3+1} - A}{A^{3+1} - 1} = \frac{1{,}5^4 - 1{,}5}{1{,}5^4 - 1} = \frac{5{,}0625 - 1{,}5}{5{,}0625 - 1} = \frac{3{,}5625}{4{,}0625} \approx 0{,}877 \approx 88\%.$$`,
+          ],
+          answer: r`$(L/V)_{\min} = 1{,}8$; com $A = 1{,}5$ e $N = 3$, absorve $\approx 88\%$ do soluto`,
+          takeaway: r`Note que $L/V = 3$ é cerca de $1{,}67$ vezes $(L/V)_{\min}$, bem dentro da faixa prática ($A = 1{,}5$).`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quais condições de operação favorecem a **absorção** de um gás em um solvente líquido?`,
+          options: [
+            {
+              label: r`Pressão baixa e temperatura alta`,
+              feedback: r`Isso favorece o processo oposto (*stripping*/desgaseificação), pois expulsa o gás do líquido — pense num refrigerante quente e aberto perdendo o gás.`,
+            },
+            {
+              label: r`Pressão alta e temperatura baixa`,
+              correct: true,
+              feedback: r`Exato! Pressão alta empurra o gás para a fase líquida e temperatura baixa aumenta a solubilidade (reduz $m$ na Lei de Henry).`,
+            },
+          ],
         },
       ],
     },
@@ -392,56 +760,153 @@ export const flashDestilacao: Lesson = {
   sections: [
     {
       id: "flash",
-      title: "Flash",
+      title: "Vaporização flash: um estágio de equilíbrio",
       blocks: [
         {
           type: "text",
-          text: r`No **flash**, a alimentação passa por uma válvula ou é aquecida e se separa num tambor em vapor $V$ e líquido $L$ em equilíbrio: é um único estágio.`,
+          text: r`Imagine uma corrente líquida quente sob pressão que passa por uma válvula e entra em um tambor de pressão mais baixa. Parte dela vaporiza instantaneamente (*flash*), separando a alimentação $F$ (composição $z_i$) em um vapor $V$ ($y_i$) e um líquido $L$ ($x_i$) que saem em **equilíbrio** ($y_i = K_i x_i$). É o equipamento mais simples de separação: exatamente **um estágio de equilíbrio**.`,
         },
         {
           type: "formula",
-          title: "Rachford-Rice",
-          text: r`Com $\psi=\frac VF$: $$\sum_i\frac{z_i(K_i-1)}{1+\psi(K_i-1)}=0,$$ e depois $x_i=\frac{z_i}{1+\psi(K_i-1)}$, $y_i=K_ix_i$. Num binário com $K_A$ e $K_B$ conhecidos: $x_A=\frac{1-K_B}{K_A-K_B}$.`,
+          title: "Equação de Rachford-Rice",
+          text: r`Definindo a fração molar vaporizada $\psi = \dfrac{V}{F}$ ($0 < \psi < 1$): $$\sum_i \frac{z_i(K_i - 1)}{1 + \psi(K_i - 1)} = 0, \qquad x_i = \frac{z_i}{1 + \psi(K_i - 1)}, \qquad y_i = K_i x_i.$$ Num **binário** ($A, B$) com $K_A, K_B$ conhecidos, sai direto sem tentativa e erro: $$x_A = \frac{1 - K_B}{K_A - K_B}, \qquad y_A = K_A x_A, \qquad \psi = \frac{z_A - x_A}{y_A - x_A}.$$`,
+        },
+        {
+          type: "intuition",
+          title: "De onde vem a equação de Rachford-Rice?",
+          text: r`Do balanço de massa ($z_i = \psi y_i + (1-\psi)x_i$) com $y_i = K_i x_i$, isolamos $x_i$ e $y_i$. Em vez de resolver $\sum x_i = 1$, impomos $\sum (y_i - x_i) = 0$ — isso gera uma função estritamente decrescente em $\psi$, fácil de resolver. E um truque valioso de prova: **qualquer componente com $K_i = 1$ zera seu termo e desaparece da soma!**`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Flash binário e flash multicomponente",
+          open: true,
+          statement: r`(a) Um flash binário opera com $K_A = 2$, $K_B = 0{,}5$ e alimentação $z_A = 0{,}5$. Ache $x_A$, $y_A$ e $\psi$. (b) Em um flash ternário com $z = (0{,}3;\,0{,}4;\,0{,}3)$ e $K = (3;\,1;\,0{,}3)$, ache $\psi$.`,
+          understand: r`No binário, achamos $x_A$ e $y_A$ diretamente de $K_A, K_B$ e depois $\psi$ pelo balanço. No ternário, o componente do meio tem $K_2 = 1$, sumindo da soma e reduzindo Rachford-Rice a uma equação de $1^{\circ}$ grau!`,
+          steps: [
+            r`**Item (a) — Composições no binário:** $$x_A = \frac{1 - 0{,}5}{2 - 0{,}5} = \frac{0{,}5}{1{,}5} = \frac{1}{3} \approx 0{,}333, \qquad y_A = 2 \cdot \frac{1}{3} = \frac{2}{3} \approx 0{,}667.$$`,
+            r`**Item (a) — Fração vaporizada $\psi$:** $$\psi = \frac{z_A - x_A}{y_A - x_A} = \frac{0{,}5 - 1/3}{2/3 - 1/3} = \frac{1/6}{1/3} = 0{,}5.$$`,
+            r`**Item (b) — Rachford-Rice no ternário ($K_2 - 1 = 0$):** $$\frac{0{,}3(3-1)}{1+2\psi} + 0 + \frac{0{,}3(0{,}3-1)}{1-0{,}7\psi} = 0 \implies \frac{0{,}6}{1+2\psi} = \frac{0{,}21}{1-0{,}7\psi}.$$`,
+            r`**Resolva para $\psi$:** $$0{,}6(1 - 0{,}7\psi) = 0{,}21(1 + 2\psi) \implies 0{,}6 - 0{,}42\psi = 0{,}21 + 0{,}42\psi \implies 0{,}39 = 0{,}84\psi \implies \psi \approx 0{,}464.$$`,
+          ],
+          answer: r`(a) $x_A \approx 0{,}333$, $y_A \approx 0{,}667$, $\psi = 0{,}5$; (b) $\psi \approx 0{,}46$`,
+          takeaway: r`Se um componente tiver $K = 1$, risque o termo dele da soma na hora — isso costuma transformar um problema aparentemente numérico em conta de cabeça.`,
         },
       ],
     },
     {
       id: "coluna",
-      title: "Coluna e McCabe-Thiele",
+      title: "Coluna de destilação e método de McCabe-Thiele",
       blocks: [
         {
+          type: "text",
+          text: r`Quando um único flash não atinge a pureza desejada, empilhamos vários estágios em uma **coluna de destilação**. No topo, um **condensador** liquefaz o vapor que sai: uma fração sai como produto **destilado ($D$, fração $x_D$)** e o restante volta para dentro como **refluxo ($L$)**, definido pela **razão de refluxo** $R = \dfrac{L}{D}$. No fundo, um **refervedor** vaporiza parte do líquido para manter o vapor subindo e retira o **produto de fundo ($B$, fração $x_B$)**.`,
+        },
+        {
           type: "formula",
-          title: "Balanços globais",
-          text: r`$F=D+B$ e $Fz_F=Dx_D+Bx_B$, logo $D=F\frac{z_F-x_B}{x_D-x_B}$.`,
+          title: "Balanços globais e linhas de operação (McCabe-Thiele)",
+          text: r`$$F = D + B, \qquad F z_F = D x_D + B x_B \implies D = F\,\frac{z_F - x_B}{x_D - x_B}$$ Sob a hipótese de **transbordamento molar constante** (vazões molares de líquido e vapor constantes em cada seção), a **retificação** segue $y = \dfrac{R}{R+1}x + \dfrac{x_D}{R+1}$ (carga do condensador $V = (R+1)D$) e a **linha $q$** segue $y = \dfrac{q}{q-1}x - \dfrac{z_F}{q-1}$.`,
         },
         {
           type: "list",
           items: [
-            r`**Retificação** (acima da alimentação): $y=\frac{R}{R+1}x+\frac{x_D}{R+1}$, com $R=\frac LD$ a razão de refluxo.`,
-            r`**Linha** $q$ da alimentação: $y=\frac{q}{q-1}x-\frac{z_F}{q-1}$. Líquido saturado: $q=1$ (vertical); vapor saturado: $q=0$ (horizontal).`,
-            r`**Esgotamento:** liga o ponto $(x_B,x_B)$ ao cruzamento das outras duas.`,
-            r`**McCabe-Thiele** (vazões molares constantes): degraus entre a curva de equilíbrio e as linhas de operação contam os estágios. O prato ótimo de alimentação é onde as linhas se cruzam.`,
+            r`**Linha de esgotamento (abaixo da alimentação):** reta de inclinação $\dfrac{L'}{V'} > 1$ que liga $(x_B, x_B)$ ao cruzamento entre a retificação e a linha $q$.`,
+            r`**Líquido saturado ($q = 1$):** linha $q$ **vertical** em $x = z_F$.`,
+            r`**Vapor saturado ($q = 0$):** linha $q$ **horizontal** em $y = z_F$.`,
+            r`**Líquido sub-resfriado / frio ($q > 1$):** ao entrar na coluna, condensa parte do vapor para se aquecer até o ponto de bolha (inclinação positiva $> 1$).`,
           ],
         },
         {
-          type: "text",
-          text: r`Condensador: $V=(R+1)D$ precisa ser condensado; refervedor, parecido. Mais refluxo significa menos pratos e mais energia.`,
+          type: "recipe",
+          title: "Roteiro do método gráfico de McCabe-Thiele",
+          steps: [
+            r`Desenhe a curva de equilíbrio $y(x)$ e a diagonal auxiliar $y = x$.`,
+            r`Trace a reta de **retificação** passando por $(x_D, x_D)$ com inclinação $\dfrac{R}{R+1}$ (intercepto $\dfrac{x_D}{R+1}$), e a **linha $q$** partindo de $(z_F, z_F)$.`,
+            r`Ligue $(x_B, x_B)$ ao ponto onde a retificação e a linha $q$ se cruzam para traçar a reta de **esgotamento**.`,
+            r`Comece em $(x_D, x_D)$ e vá descendo em degraus (horizontal até a curva de equilíbrio, vertical até a linha de operação) até passar de $x_B$. Cada degrau é um estágio teórico; o **prato ótimo de alimentação** é aquele em que o degrau cruza a interseção das linhas de operação.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma coluna recebe alimentação como **líquido saturado** ($q = 1$) com fração $z_F = 0{,}5$. Como é a linha $q$ no diagrama de McCabe-Thiele?`,
+          options: [
+            {
+              label: r`Uma reta horizontal em $y = 0{,}5$`,
+              feedback: r`Reta horizontal em $y = z_F$ ocorre para **vapor saturado** ($q = 0$).`,
+            },
+            {
+              label: r`Uma reta vertical em $x = 0{,}5$`,
+              correct: true,
+              feedback: r`Exato! Quando $q = 1$, o denominador $q - 1$ zera na forma explícita, indicando uma reta vertical passando por $(0{,}5;\,0{,}5)$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "limites",
-      title: "Refluxo total e mínimo",
+      title: "Refluxo total, refluxo mínimo e compromisso de projeto",
       blocks: [
         {
-          type: "formula",
-          title: "Fenske (refluxo total)",
-          text: r`$$N_{min}=\frac{\ln\left[\frac{x_D}{1-x_D}\cdot\frac{1-x_B}{x_B}\right]}{\ln\alpha}.$$`,
+          type: "text",
+          text: r`Ao projetar uma coluna para atingir $x_D$ e $x_B$, você escolhe a razão de refluxo $R$. Essa escolha fica presa entre dois extremos físicos impossíveis de operar comercialmente:`,
+        },
+        {
+          type: "compare",
+          title: "Os dois limites de operação",
+          left: {
+            label: "Refluxo total (R → ∞, D = 0)",
+            tone: "neutral",
+            items: [
+              r`Todo o condensado volta ($D = 0$): as linhas de operação colam na diagonal $y = x$.`,
+              r`Exige o **número mínimo de estágios ($N_{\min}$)** possível — mas não entrega produto e consome energia infinita por mol destilado.`,
+            ],
+          },
+          right: {
+            label: "Refluxo mínimo (R = R_min)",
+            tone: "neutral",
+            items: [
+              r`O cruzamento das linhas toca a curva de equilíbrio (ponto de *pinch*).`,
+              r`Consome o **mínimo de energia**, mas exigiria **infinitos pratos** para vencer o estrangulamento.`,
+            ],
+          },
         },
         {
           type: "formula",
-          title: "Refluxo mínimo",
-          text: r`Seriam precisos infinitos pratos ("pinch"). Para alimentação líquida saturada num binário: $R_{min}=\frac{x_D-y^*}{y^*-x^*}$, com $x^*=z_F$ e $y^*$ o equilíbrio de $z_F$. Opera-se com $R\approx1{,}2$ a $1{,}5\,R_{min}$; o número de pratos real se estima pela correlação de Gilliland.`,
+          title: "Fenske (refluxo total) e R_min",
+          text: r`$$N_{\min} = \frac{\ln\!\left[\dfrac{x_D}{1-x_D}\cdot\dfrac{1-x_B}{x_B}\right]}{\ln\alpha}, \qquad R_{\min} = \frac{x_D - y^*}{y^* - x^*}\;\;\text{(liq. saturado, } x^*=z_F,\; y^*=y(z_F)\text{)}.$$`,
+        },
+        {
+          type: "text",
+          text: r`Na indústria, escolhe-se um meio-termo econômico: **$R \approx 1{,}2\text{ a }1{,}5\,R_{\min}$**. Mais refluxo reduz o número de pratos (menos investimento na torre), mas exige um refervedor e condensador maiores (mais gasto contínuo de vapor e água de resfriamento). Definido $R$, estima-se o número real de estágios $N$ a partir de $N_{\min}$ e $R_{\min}$ pela **correlação de Gilliland**.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando N_min, R_min e carga do condensador",
+          open: true,
+          statement: r`Para uma mistura com $\alpha = 2{,}5$, alimentação líquida saturada $z_F = 0{,}5$, $x_D = 0{,}95$ e $x_B = 0{,}05$, calcule $N_{\min}$ (Fenske) e $R_{\min}$. Se escolhermos $R = 1{,}3\,R_{\min}$, qual será o refluxo de operação?`,
+          understand: r`Aplicamos Fenske diretamente para $N_{\min}$. Para $R_{\min}$, achamos primeiro $y^*$ em equilíbrio com $x^* = z_F = 0{,}5$ usando a fórmula da volatilidade relativa.`,
+          steps: [
+            r`**Calcule $N_{\min}$ por Fenske:** $$N_{\min} = \frac{\ln\!\left(\dfrac{0{,}95}{0{,}05}\cdot\dfrac{0{,}95}{0{,}05}\right)}{\ln 2{,}5} = \frac{\ln(19 \cdot 19)}{\ln 2{,}5} = \frac{\ln 361}{\ln 2{,}5} \approx \frac{5{,}889}{0{,}916} \approx 6{,}4\text{ estágios.}$$`,
+            r`**Ache $y^*$ em equilíbrio com $x^* = 0{,}5$:** $$y^* = \frac{\alpha x^*}{1 + (\alpha - 1)x^*} = \frac{2{,}5 \cdot 0{,}5}{1 + 1{,}5 \cdot 0{,}5} = \frac{1{,}25}{1{,}75} \approx 0{,}714.$$`,
+            r`**Calcule $R_{\min}$ e $R$ de operação:** $$R_{\min} = \frac{0{,}95 - 0{,}714}{0{,}714 - 0{,}5} = \frac{0{,}236}{0{,}214} \approx 1{,}10 \implies R = 1{,}3 \cdot 1{,}10 \approx 1{,}43.$$`,
+          ],
+          answer: r`$N_{\min} \approx 6{,}4$ estágios, $R_{\min} \approx 1{,}1$, e $R_{\text{op}} \approx 1{,}43$`,
+          takeaway: r`Lembre que Fenske inclui o refervedor parcial no total de estágios quando aplicável, e que $R_{\min}$ depende fortemente da condição térmica $q$ da carga.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se o engenheiro aumentar muito a razão de refluxo $R$ de uma coluna de destilação (mantendo $x_D$ e $x_B$), o que acontece com o projeto?`,
+          options: [
+            {
+              label: r`Precisa de menos pratos, mas gasta mais energia no condensador e no refervedor`,
+              correct: true,
+              feedback: r`Perfeito! Aumentar $R$ afasta as linhas de operação da curva de equilíbrio (menos degraus), mas faz mais vapor circular ($V = (R+1)D$), aumentando a carga térmica.`,
+            },
+            {
+              label: r`Precisa de mais pratos e gasta menos energia`,
+              feedback: r`É o contrário! Isso ocorre quando você *reduz* $R$ em direção a $R_{\min}$.`,
+            },
+          ],
         },
       ],
     },
@@ -492,52 +957,151 @@ export const agitacao: Lesson = {
   sections: [
     {
       id: "equipamentos",
-      title: "Tanques e impelidores",
+      title: "Tanques agitados, impelidores e chicanas",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Fluxo radial** (turbina Rushton, pás retas): cisalhamento alto; bom para dispersar gás e líquidos.`,
-            r`**Fluxo axial** (hélice, pás inclinadas): muito bombeamento com pouca potência; bom para misturar e suspender sólidos.`,
-            r`**Âncora e fita helicoidal:** para fluidos muito viscosos, raspando a parede.`,
-            r`**Chicanas** (em geral $4$ placas na parede) evitam o vórtice e transformam rotação em mistura.`,
-          ],
+          type: "text",
+          text: r`Agitar um tanque não é apenas fazer o líquido girar em círculos. Se o fluido rodar todo junto como um bloco sólido em volta do eixo, quase não há troca entre as camadas — forma-se um **vórtice** fundo no centro que desperdiça potência, mistura mal e ainda pode sugar ar para dentro do processo.`,
+        },
+        {
+          type: "text",
+          text: r`Para evitar isso, instalam-se **chicanas** (em geral $4$ placas verticais presas à parede do tanque): elas quebram o giro puro e convertem rotação em circulação vertical e turbulência. Além delas, escolhemos o **impelidor** certo para cada tarefa:`,
+        },
+        {
+          type: "compare",
+          title: "Escolha do impelidor pelo objetivo",
+          left: {
+            label: "Fluxo radial e viscosos",
+            tone: "neutral",
+            items: [
+              r`**Turbina Rushton (pás retas, radial):** joga o fluido para a parede com **alto cisalhamento**; excelente para dispersar bolhas de gás e gotículas em emulsões.`,
+              r`**Âncora e fita helicoidal:** para líquidos muito viscosos (mel, pastas, polímeros); giram raspando a parede para evitar zonas mortas.`,
+            ],
+          },
+          right: {
+            label: "Fluxo axial (bombeamento)",
+            tone: "neutral",
+            items: [
+              r`**Hélice e turbina de pás inclinadas (axial):** empurram o fluido para cima e para baixo gerando **muito bombeamento com pouca potência**.`,
+              r`Ideais para homogeneizar líquidos miscíveis e manter **sólidos em suspensão** (na *rotação de suspensão completa* de Zwietering, nenhuma partícula fica parada no fundo por mais de $1\text{ a }2\text{ s}$).`,
+            ],
+          },
         },
       ],
     },
     {
       id: "potencia",
-      title: "Reynolds e potência",
+      title: "Reynolds de agitação, regimes e potência",
       blocks: [
         {
-          type: "formula",
-          title: "Números adimensionais",
-          text: r`$$Re=\frac{\rho ND^2}{\mu},\qquad N_p=\frac{P}{\rho N^3D^5},$$ com $N$ em rotações por segundo e $D$ o diâmetro do impelidor. Laminar abaixo de $\sim10$; turbulento acima de $\sim10^4$.`,
+          type: "text",
+          text: r`Para prever a potência exigida pelo motor, caracterizamos o escoamento no tanque com o **número de Reynolds de agitação** e o **número de potência ($N_p$)**.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Laminar:** $N_pRe=K_L$, ou seja, $P=K_L\mu N^2D^3$ (não depende de $\rho$).`,
-            r`**Turbulento com chicanas:** $N_p$ constante (Rushton $\approx5$; hélice $\approx0{,}3$ a $0{,}5$), logo $P\propto N^3D^5$.`,
-            r`Vazão bombeada: $Q=N_QND^3$. Velocidade de ponta: $\pi ND$.`,
+          type: "formula",
+          title: "Números adimensionais, bombeamento e velocidade de ponta",
+          text: r`$$Re = \frac{\rho N D^2}{\mu}, \qquad N_p = \frac{P}{\rho N^3 D^5}, \qquad Q = N_Q N D^3, \qquad v_{\text{ponta}} = \pi N D$$ onde $N$ é a rotação em **rps** (rotações por segundo, $\text{s}^{-1}$), $D$ é o diâmetro do impelidor ($\text{m}$) e $N_Q$ é o número de bombeamento.`,
+        },
+        {
+          type: "compare",
+          title: "Regime laminar vs. Regime turbulento",
+          left: {
+            label: "Laminar (Re < 10)",
+            tone: "neutral",
+            items: [
+              r`$N_p \cdot Re = K_L$ (constante da geometria do impelidor).`,
+              r`Substituindo $N_p$ e $Re$: **$P = K_L\,\mu N^2 D^3$**.`,
+              r`A potência **não depende da densidade $\rho$**, apenas da viscosidade $\mu$!`,
+            ],
+          },
+          right: {
+            label: "Turbulento com chicanas (Re > 10⁴)",
+            tone: "neutral",
+            items: [
+              r`$N_p$ torna-se constante (Rushton $\approx 5$; hélice $\approx 0{,}3\text{ a }0{,}5$).`,
+              r`Logo: **$P = N_p\,\rho N^3 D^5$**.`,
+              r`Não depende da viscosidade, mas explode com **$N^3$** e **$D^5$** (dobrar $N$ multiplica $P$ por $8$; dobrar $D$ multiplica $P$ por $32$!).`,
+            ],
+          },
+        },
+        {
+          type: "warning",
+          text: r`Nunca jogue a rotação em **rpm** diretamente nas fórmulas! Divida sempre por $60$ para converter em **rps** antes de calcular $Re$ ou $N^3$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Potência no regime turbulento vs. laminar",
+          open: true,
+          statement: r`(a) Água ($\rho = 1000\text{ kg/m}^3$, $\mu = 10^{-3}\text{ Pa}\cdot\text{s}$) é agitada por uma turbina Rushton ($N_p = 5$) de $D = 0{,}3\text{ m}$ a $N = 2\text{ rps}$. Calcule $Re$, $P$ e $v_{\text{ponta}}$. (b) Se o tanque tiver mel ($\mu = 10\text{ Pa}\cdot\text{s}$, $\rho = 1400\text{ kg/m}^3$) com $N = 1\text{ rps}$ e $K_L = 65$, qual é a potência?`,
+          understand: r`Primeiro calculamos $Re$ para descobrir o regime. Na água, $Re$ será alto (turbulento, usa $P = N_p\rho N^3 D^5$). No mel, $Re$ será baixo (laminar, usa $P = K_L\mu N^2 D^3$).`,
+          steps: [
+            r`**Item (a) — Reynolds na água:** $$Re = \frac{1000 \cdot 2 \cdot (0{,}3)^2}{10^{-3}} = \frac{180}{10^{-3}} = 1{,}8 \times 10^5 > 10^4 \quad\text{(turbulento).}$$`,
+            r`**Item (a) — Potência e velocidade de ponta:** $$P = 5 \cdot 1000 \cdot 2^3 \cdot (0{,}3)^5 = 5 \cdot 1000 \cdot 8 \cdot 0{,}00243 \approx 97{,}2\text{ W}, \qquad v_{\text{ponta}} = \pi \cdot 2 \cdot 0{,}3 \approx 1{,}9\text{ m/s}.$$`,
+            r`**Item (b) — Reynolds e potência no mel:** $$Re = \frac{1400 \cdot 1 \cdot (0{,}3)^2}{10} = 12{,}6 \quad\text{(regime laminar/transição)}.$$ Usando a lei laminar: $$P = K_L\mu N^2 D^3 = 65 \cdot 10 \cdot 1^2 \cdot (0{,}3)^3 = 650 \cdot 0{,}027 \approx 17{,}6\text{ W}.$$`,
+          ],
+          answer: r`(a) $Re = 1{,}8 \times 10^5$, $P \approx 97\text{ W}$, $v_{\text{ponta}} \approx 1{,}9\text{ m/s}$; (b) $Re \approx 13$, $P \approx 17{,}6\text{ W}$`,
+          takeaway: r`Repare no efeito de $D^5$: mesmo um impelidor de $30\text{ cm}$ exige quase $100\text{ W}$ na água; se você dobrasse $D$ para $60\text{ cm}$ mantendo $2\text{ rps}$, a potência saltaria $32$ vezes para mais de $3\text{ kW}$!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Em um tanque agitado no regime **laminar** ($Re < 10$), se o fluido for trocado por outro de mesma viscosidade $\mu$, mas com o dobro da densidade $\rho$, o que acontece com a potência $P$?`,
+          options: [
+            {
+              label: r`Dobra, porque $P = N_p \rho N^3 D^5$`,
+              feedback: r`Cuidado! No regime laminar $N_p = K_L / Re$ é inversamente proporcional a $\rho$, então $\rho$ corta da equação da potência.`,
+            },
+            {
+              label: r`Permanece igual, pois no laminar $P = K_L\mu N^2 D^3$ não depende de $\rho$`,
+              correct: true,
+              feedback: r`Correto! No regime laminar as forças viscosas dominam completamente a inércia, e $\rho$ desaparece da fórmula de $P$.`,
+            },
           ],
         },
       ],
     },
     {
       id: "escala",
-      title: "Ampliação de escala",
+      title: "Ampliação de escala (scale-up)",
       blocks: [
         {
           type: "text",
-          text: r`Com semelhança geométrica (todas as dimensões na mesma proporção), escolhe-se o que manter constante:`,
+          text: r`Passar um processo de um tanque piloto de laboratório ($D_1$) para um reator industrial ($D_2$) mantendo **semelhança geométrica** (todas as proporções do tanque iguais) traz um dilema clássico: é matematicamente impossível manter $Re$, $P/V$, $v_{\text{ponta}}$ e tempo de mistura iguais ao mesmo tempo. Por isso, você precisa escolher qual critério físico comanda o seu processo:`,
         },
         {
-          type: "list",
-          items: [
-            r`**Potência por volume** (mistura, transferência de massa): $N_2=N_1\left(\frac{D_1}{D_2}\right)^{2/3}$.`,
-            r`**Velocidade de ponta** (cisalhamento): $N_2=N_1\frac{D_1}{D_2}$.`,
-            r`**Tempo de mistura** igual: $N$ constante, o que custa muita potência na escala grande.`,
+          type: "recipe",
+          title: "Critérios de ampliação de escala (regime turbulento)",
+          steps: [
+            r`**Potência por unidade de volume ($P/V$) constante** (ideal para mistura, dispersão e transferência de massa $k_L a$): como $P \propto N^3 D^5$ e $V \propto D^3$, temos $P/V \propto N^3 D^2$, logo $$N_2 = N_1\left(\frac{D_1}{D_2}\right)^{2/3}.$$ A potência total cresce na mesma proporção do volume ($D^3$).`,
+            r`**Velocidade de ponta ($\pi N D$) constante** (ideal quando há limite de cisalhamento máximo, como células vivas ou flocos frágeis): $$N_2 = N_1\,\frac{D_1}{D_2}.$$`,
+            r`**Tempo de mistura constante** ($N$ constante): exige $N_2 = N_1$, mas então $P/V \propto D^2$ e $P \propto D^5$ — o custo energético explode na escala grande e raramente é viável.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Dobrando a escala do tanque",
+          open: true,
+          statement: r`Um tanque piloto com $N_1 = 2\text{ rps}$ terá suas dimensões lineares dobradas ($D_2 = 2\,D_1$) mantendo semelhança geométrica no regime turbulento. Calcule a nova rotação $N_2$ e o aumento da potência total pelos critérios de (a) $P/V$ constante e (b) velocidade de ponta constante.`,
+          understand: r`Como $D_1/D_2 = 0{,}5$ e o volume aumenta $2^3 = 8$ vezes, aplicamos os dois expoentes de ampliação de escala.`,
+          steps: [
+            r`**Com $P/V$ constante:** $$N_2 = 2 \cdot (0{,}5)^{2/3} \approx 2 \cdot 0{,}630 = 1{,}26\text{ rps}.$$ Como $P/V$ é fixo e o volume cresceu $8$ vezes, a potência total $P$ aumenta **$8$ vezes**.`,
+            r`**Com velocidade de ponta constante:** $$N_2 = 2 \cdot 0{,}5 = 1{,}0\text{ rps}.$$ Nesse caso $P \propto N^3 D^5 \propto (0{,}5)^3 \cdot 2^5 = 4\text{ vezes}$.`,
+          ],
+          answer: r`(a) $N_2 \approx 1{,}26\text{ rps}$ e $P_2 = 8\,P_1$; (b) $N_2 = 1{,}0\text{ rps}$ e $P_2 = 4\,P_1$`,
+          takeaway: r`Na ampliação de escala industrial, a rotação quase sempre **diminui** ($N_2 < N_1$), enquanto a velocidade de ponta pode subir (no critério de $P/V$ constante) ou ficar igual.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Por que quase nunca ampliamos um tanque industrial mantendo o mesmo tempo de mistura ($N$ constante)?`,
+          options: [
+            {
+              label: r`Porque o volume cai com $D^3$`,
+              feedback: r`O volume *cresce* com $D^3$, não cai.`,
+            },
+            {
+              label: r`Porque $P/V$ cresce com $D^2$ e a potência total explode com $D^5$`,
+              correct: true,
+              feedback: r`Exato! Se $N$ fica fixo e $D$ dobra, $P/V$ quadruplica e a potência total aumenta $32$ vezes — um motor gigantesco e cisalhamento excessivo.`,
+            },
           ],
         },
       ],

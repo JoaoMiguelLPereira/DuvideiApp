@@ -488,21 +488,81 @@ export const ciclosSegundaLei: Lesson = {
       title: "Segunda lei e Carnot",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Kelvin-Planck:** nenhuma máquina operando em ciclo converte todo o calor recebido de um reservatório em trabalho.`,
-            r`**Clausius:** calor não passa sozinho do corpo frio para o quente; é preciso trabalho.`,
+          type: "text",
+          text: r`A Primeira Lei garante que a energia se conserva, mas não diz nada sobre o *sentido* em que os processos acontecem. Uma xícara de café quente esfria sobre a mesa, mas o café nunca esquenta sozinho roubando calor do ar da sala — mesmo que isso não violasse o balanço de energia. A **Segunda Lei da Termodinâmica** impõe essa direção natural e fixa o limite máximo de desempenho de qualquer máquina.`,
+        },
+        {
+          type: "compare",
+          title: "Os dois enunciados clássicos da Segunda Lei",
+          left: {
+            label: "Kelvin-Planck (máquinas térmicas)",
+            tone: "neutral",
+            items: [
+              r`Nenhuma máquina operando em ciclo consegue converter $100\%$ do calor recebido de uma única fonte em trabalho.`,
+              r`Todo motor precisa rejeitar uma parcela $Q_L > 0$ para um reservatório frio.`,
+            ],
+          },
+          right: {
+            label: "Clausius (refrigeradores)",
+            tone: "neutral",
+            items: [
+              r`O calor não passa espontaneamente de um corpo frio para um corpo quente.`,
+              r`Para bombear calor do frio para o quente (geladeira, ar-condicionado), é obrigatório fornecer trabalho $W$.`,
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Eficiência térmica e Coeficiente de Desempenho (COP)",
+          text: r`$$\eta=\frac{W_{liq}}{Q_H}=1-\frac{Q_L}{Q_H},\qquad COP_R=\frac{Q_L}{W_{liq}},\qquad COP_{BC}=\frac{Q_H}{W_{liq}}=COP_R+1$$ onde $Q_H$ é o calor trocado com a fonte quente (a $T_H$), $Q_L$ é o calor trocado com a fonte fria (a $T_L$) e $W_{liq}$ é o trabalho líquido do ciclo (todos tomados em módulo nessas definições).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a eficiência nunca passa de 100%, mas o COP passa de 1?",
+          text: r`Em um **motor térmico**, você paga $Q_H$ e colhe uma parte disso como trabalho $W_{liq}$; como sempre sobra $Q_L > 0$, a eficiência é menor que $1$ ($100\%$). Já em uma **geladeira** ou **bomba de calor**, você não fabrica calor a partir da eletricidade: você apenas *transporta* calor que já estava no ambiente frio ($Q_L$) para o lado quente ($Q_H = Q_L + W$). Por isso é comum mover $3$ ou $4$ kJ de calor gastando apenas $1$ kJ de trabalho ($COP = 3$ ou $4$). E como o lado quente recebe os dois juntos, $COP_{BC}$ é sempre igual a $COP_R + 1$.`,
+        },
+        {
+          type: "formula",
+          title: "Limites reversíveis de Carnot",
+          text: r`$$\eta_{Carnot}=1-\frac{T_L}{T_H},\qquad COP_{R,Carnot}=\frac{T_L}{T_H-T_L},\qquad COP_{BC,Carnot}=\frac{T_H}{T_H-T_L}$$ com **$T_L$ e $T_H$ obrigatoriamente em kelvin**. Nenhuma máquina real operando entre os mesmos dois reservatórios pode superar o valor de Carnot.`,
+        },
+        {
+          type: "warning",
+          text: r`**Dois erros clássicos em questões de Carnot:** usar temperaturas em °C (em $1 - T_L/T_H$, esquecer de somar $273{,}15$ destrói a razão) e achar que aumentar $T_H - T_L$ melhora tudo. Afastar $T_H$ de $T_L$ sobe a eficiência de um motor, mas **reduz** o COP de uma geladeira (fica mais difícil bombear calor através de uma diferença maior de temperatura).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Testando a afirmação de um inventor",
+          open: true,
+          statement: r`Um inventor afirma ter construído uma máquina térmica que recebe $1000$ kJ de calor de uma fornalha a $727$ °C, rejeita calor para o ambiente a $27$ °C e entrega $750$ kJ de trabalho líquido. Essa máquina é possível? Qual é o trabalho máximo teórico entre essas temperaturas?`,
+          understand: r`Para julgar se um ciclo viola a Segunda Lei, comparamos a eficiência alegada com o teto máximo permitido pelo ciclo de Carnot entre as mesmas temperaturas absolutas.`,
+          steps: [
+            r`**Converta as temperaturas para kelvin:** $T_H = 727 + 273{,}15 = 1000{,}15\text{ K}\approx 1000\text{ K}$ e $T_L = 27 + 273{,}15 = 300{,}15\text{ K}\approx 300\text{ K}$.`,
+            r`**Calcule o limite de Carnot:** $$\eta_{Carnot} = 1 - \frac{T_L}{T_H} = 1 - \frac{300}{1000} = 0{,}70 = 70\%.$$`,
+            r`**Compare com a máquina proposta:** a eficiência alegada é $\eta = \dfrac{W}{Q_H} = \dfrac{750}{1000} = 75\%$. Como $\eta > \eta_{Carnot}$, a máquina é **impossível** (viola a Segunda Lei).`,
+            r`**Calcule o máximo teórico para $Q_H = 1000$ kJ:** $$W_{max} = \eta_{Carnot}\,Q_H = 0{,}70 \cdot 1000 = 700\text{ kJ},$$ o que exige rejeitar pelo menos $Q_{L,min} = 1000 - 700 = 300$ kJ ao ambiente.`,
           ],
+          answer: r`Impossível ($75\% > 70\%$ de Carnot); o máximo teórico é $700$ kJ de trabalho.`,
+          takeaway: r`Toda alegação de desempenho se testa da mesma forma: converta para kelvin, calcule o limite de Carnot e compare ($\eta \le \eta_{Carnot}$ ou $COP \le COP_{Carnot}$).`,
         },
         {
-          type: "formula",
-          title: "Eficiência e COP",
-          text: r`$$\eta=\frac{W}{Q_H}=1-\frac{Q_L}{Q_H},\qquad COP_R=\frac{Q_L}{W},\qquad COP_{BC}=\frac{Q_H}{W}=COP_R+1$$`,
-        },
-        {
-          type: "formula",
-          title: "Limites de Carnot",
-          text: r`$$\eta_{Carnot}=1-\frac{T_L}{T_H},\qquad COP_{R,Carnot}=\frac{T_L}{T_H-T_L}$$ com temperaturas em kelvin. Nenhuma máquina real entre os mesmos reservatórios passa desses valores.`,
+          type: "checkpoint",
+          question: r`Uma bomba de calor reversível opera entre os mesmos reservatórios de um refrigerador que possui $COP_R = 3{,}2$. Quanto vale o $COP_{BC}$ dessa bomba de calor?`,
+          options: [
+            {
+              label: r`$2{,}2$`,
+              feedback: r`Cuidado com o sinal: a bomba de calor entrega $Q_H = Q_L + W$, que é maior que $Q_L$, então seu COP é sempre maior que o do refrigerador.`,
+            },
+            {
+              label: r`$3{,}2$`,
+              feedback: r`Quase: esse é o $COP_R$ (que mede o calor retirado da fonte fria, $Q_L/W$). Na bomba de calor, o efeito útil é o calor entregue à fonte quente, $Q_H/W$.`,
+            },
+            {
+              label: r`$4{,}2$`,
+              correct: true,
+              feedback: r`Exato! Como $Q_H = Q_L + W$, dividindo tudo por $W$ temos $COP_{BC} = COP_R + 1 = 3{,}2 + 1 = 4{,}2$.`,
+            },
+          ],
         },
       ],
     },
@@ -511,19 +571,68 @@ export const ciclosSegundaLei: Lesson = {
       title: "Entropia",
       blocks: [
         {
-          type: "formula",
-          title: "Definição e desigualdade",
-          text: r`$$dS=\left(\frac{\delta Q}{T}\right)_{rev},\qquad S_2-S_1=\int\frac{\delta Q}{T}+S_{ger},\quad S_{ger}\ge0$$`,
+          type: "text",
+          text: r`Enquanto Carnot analisa ciclos inteiros, a **entropia ($S$)** permite medir o grau de irreversibilidade de *qualquer* processo individual. Atrito mecânico, expansão brusca e transferência de calor através de uma diferença finita de temperatura degradam a qualidade da energia — e cada uma dessas perdas cria uma quantidade positiva chamada **geração de entropia ($S_{ger}$)**.`,
         },
         {
           type: "formula",
-          title: "Variação de entropia",
-          text: r`Gás ideal: $$\Delta s=c_p\ln\frac{T_2}{T_1}-R\ln\frac{P_2}{P_1}$$ Sólidos e líquidos: $\Delta s=c\ln\frac{T_2}{T_1}$. Isentrópico de gás ideal: $\frac{T_2}{T_1}=\left(\frac{P_2}{P_1}\right)^{(k-1)/k}$.`,
+          title: "Definição e princípio do aumento de entropia",
+          text: r`$$dS=\left(\frac{\delta Q}{T}\right)_{rev},\qquad \Delta S = S_2-S_1=\int_1^2\frac{\delta Q}{T}+S_{ger},\qquad S_{ger}\ge0$$ onde $S$ é uma propriedade de estado (depende só dos extremos 1 e 2), o termo integral é a transferência de entropia junto com o calor na fronteira, e $S_{ger}$ é a entropia gerada internamente ($S_{ger} = 0$ no processo reversível, $S_{ger} > 0$ no processo real e $S_{ger} < 0$ é impossível).`,
+        },
+        {
+          type: "intuition",
+          title: "Adiabático nem sempre significa isentrópico",
+          text: r`Se um processo é adiabático ($\delta Q = 0$), nenhuma entropia atravessa a fronteira com o calor, mas atritos internos ainda geram entropia: $\Delta S = S_{ger} \ge 0$. Por isso, um processo só é **isentrópico** ($\Delta S = 0$, ou $s_2 = s_1$) quando for **adiabático e reversível** ao mesmo tempo.`,
         },
         {
           type: "formula",
-          title: "Eficiências isentrópicas",
-          text: r`$$\eta_T=\frac{h_1-h_2}{h_1-h_{2s}},\qquad \eta_C=\frac{h_{2s}-h_1}{h_2-h_1}$$ A turbina real produz menos que a ideal; o compressor real consome mais.`,
+          title: "Variação de entropia e processo isentrópico (calores específicos constantes)",
+          text: r`Para **gás ideal**: $$\Delta s=c_p\ln\frac{T_2}{T_1}-R\ln\frac{P_2}{P_1}=c_v\ln\frac{T_2}{T_1}+R\ln\frac{v_2}{v_1}$$ Para **sólidos e líquidos** (incompressíveis): $\Delta s = c\ln\dfrac{T_2}{T_1}$. Quando o gás ideal passa por um processo **isentrópico** ($\Delta s = 0$): $$\frac{T_2}{T_1}=\left(\frac{P_2}{P_1}\right)^{(k-1)/k}=\left(\frac{v_1}{v_2}\right)^{k-1},\qquad Pv^k=\text{cte}$$`,
+        },
+        {
+          type: "formula",
+          title: "Eficiências isentrópicas de turbinas e compressores",
+          text: r`$$\eta_T=\frac{w_T}{w_{Ts}}=\frac{h_1-h_2}{h_1-h_{2s}},\qquad \eta_C=\frac{w_{Cs}}{w_C}=\frac{h_{2s}-h_1}{h_2-h_1}$$ onde o estado $2s$ representa a saída ideal (mantendo $s_{2s} = s_1$ até a mesma pressão final $P_2$), e o estado $2$ representa a saída real.`,
+        },
+        {
+          type: "warning",
+          text: r`Para nunca inverter a fração da eficiência isentrópica, lembre que $\eta$ é sempre $\le 1$, ou seja, **o menor fica em cima**: a turbina real produz *menos* trabalho que a ideal ($\eta_T = w_{real}/w_s$), enquanto o compressor real consome *mais* trabalho que o ideal ($\eta_C = w_s/w_{real}$). Para gás ideal com $c_p$ constante, troque $\Delta h$ por $c_p\Delta T$ e o $c_p$ cancela na fração.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Temperatura real na saída de um compressor",
+          open: true,
+          statement: r`Ar ($k = 1{,}4$) entra em um compressor adiabático a $100$ kPa e $300$ K e é comprimido até $800$ kPa. Sabendo que a eficiência isentrópica do compressor é $\eta_C = 0{,}80$, qual é a temperatura real de saída $T_2$?`,
+          understand: r`A eficiência isentrópica sempre compara o equipamento real com um modelo ideal de mesma entrada e mesma pressão de saída, mas com entropia constante. Portanto, calculamos primeiro a temperatura ideal $T_{2s}$ e depois usamos $\eta_C$ para achar a temperatura real $T_2$.`,
+          steps: [
+            r`**Calcule a temperatura isentrópica $T_{2s}$** com $(k-1)/k = 0{,}4/1{,}4 \approx 0{,}2857$: $$T_{2s} = T_1\left(\frac{P_2}{P_1}\right)^{(k-1)/k} = 300\cdot\left(\frac{800}{100}\right)^{0{,}2857} = 300\cdot 8^{0{,}2857} \approx 300\cdot 1{,}811 = 543{,}4\text{ K}.$$`,
+            r`**Escreva a eficiência isentrópica do compressor** em termos de temperatura (pois $\Delta h = c_p\Delta T$ para gás ideal): $$\eta_C = \frac{h_{2s} - h_1}{h_2 - h_1} = \frac{T_{2s} - T_1}{T_2 - T_1}.$$`,
+            r`**Isole a temperatura real $T_2$:** $$T_2 - T_1 = \frac{T_{2s} - T_1}{\eta_C} = \frac{543{,}4 - 300}{0{,}80} = \frac{243{,}4}{0{,}80} = 304{,}3\text{ K} \implies T_2 = 300 + 304{,}3 \approx 604\text{ K}.$$`,
+          ],
+          answer: r`$T_2 \approx 604$ K`,
+          pitfalls: [
+            r`Multiplicar $T_{2s} - T_1$ por $0{,}80$ em vez de dividir: isso daria $T_2 < T_{2s}$, o que significaria que o compressor real gastou *menos* energia que o ideal — impossível.`,
+          ],
+          takeaway: r`Irreversibilidades em máquinas de escoamento sempre jogam a entalpia (e a temperatura, em gases ideais) da saída real *para cima* em relação ao estado $2s$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um gás dentro de um cilindro perfeitamente isolado ($\delta Q = 0$) expande rapidamente contra um pistão com atrito. O que podemos afirmar sobre $\Delta S$ do gás?`,
+          options: [
+            {
+              label: r`$\Delta S = 0$, porque o processo é adiabático`,
+              feedback: r`Armadilha clássica! Adiabático zera apenas o fluxo $\int \delta Q/T$, mas o atrito interno cria entropia ($S_{ger} > 0$).`,
+            },
+            {
+              label: r`$\Delta S > 0$, porque há geração de entropia pelas irreversibilidades`,
+              correct: true,
+              feedback: r`Correto! Pelo balanço $\Delta S = \int \delta Q/T + S_{ger}$, como $\delta Q = 0$ e o processo real tem atrito ($S_{ger} > 0$), resulta $\Delta S = S_{ger} > 0$.`,
+            },
+            {
+              label: r`$\Delta S < 0$, porque a temperatura do gás cai na expansão`,
+              feedback: r`Cuidado: numa expansão adiabática a temperatura cai, mas o volume cresce — e num processo real adiabático com atrito, o balanço de entropia garante $\Delta S = S_{ger} > 0$.`,
+            },
+          ],
         },
       ],
     },
@@ -532,19 +641,52 @@ export const ciclosSegundaLei: Lesson = {
       title: "Ciclos de potência",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Rankine** (vapor): bomba → caldeira → turbina → condensador. $\eta=\frac{W_T-W_B}{Q_{cald}}$. Sobe com maior pressão na caldeira, superaquecimento, reaquecimento e menor pressão no condensador.`,
-            r`**Brayton** (turbina a gás): compressor → câmara de combustão → turbina. Ideal: $\eta=1-r_p^{-(k-1)/k}$, com $r_p=P_2/P_1$.`,
-            r`**Otto** (ignição por centelha): $\eta=1-r^{1-k}$, com $r=V_{max}/V_{min}$.`,
-            r`**Diesel** (ignição por compressão): calor entra a pressão constante; para a mesma taxa de compressão, $\eta_{Diesel}<\eta_{Otto}$, mas o Diesel trabalha com $r$ maior.`,
+          type: "text",
+          text: r`Usinas termelétricas, turbinas de aviões e motores de automóveis aplicam a Primeira e a Segunda Leis em sequência fechada: o fluido é comprimido, recebe calor em alta temperatura, expande produzindo trabalho e rejeita calor para recomeçar. O que diferencia os quatro ciclos clássicos é o **fluido** (vapor que muda de fase ou gás) e a forma como o calor entra.`,
+        },
+        {
+          type: "recipe",
+          title: "Os quatro ciclos clássicos passo a passo",
+          steps: [
+            r`**Rankine (usinas a vapor):** usa água mudando de fase em 4 equipamentos: bomba ($1\to2$), caldeira a pressão constante ($2\to3$), turbina ($3\to4$) e condensador ($4\to1$). A eficiência é $\eta=\dfrac{w_T-w_B}{q_{cald}}$ e aumenta quando elevamos a pressão da caldeira, superaquecemos o vapor, usamos reaquecimento ou baixamos a pressão do condensador.`,
+            r`**Brayton (turbinas a gás e propulsão):** opera apenas com gás em escoamento: compressor isentrópico ($1\to2$), câmara de combustão a pressão constante ($2\to3$), turbina isentrópica ($3\to4$) e rejeição a pressão constante ($4\to1$). Para o ciclo ideal com razão de pressões $r_p = P_2/P_1$, $\eta = 1 - r_p^{-(k-1)/k}$.`,
+            r`**Otto (motores a gasolina / ignição por centelha):** a faísca queima a mistura tão rápido que o calor entra a **volume constante** ($2\to3$), entre uma compressão ($1\to2$) e uma expansão ($3\to4$) isentrópicas. Com a taxa de compressão $r = V_{max}/V_{min}$, $\eta = 1 - r^{1-k}$.`,
+            r`**Diesel (ignição por compressão):** o ar é comprimido sozinho até aquecer o combustível injetado gradualmente, fazendo o calor entrar a **pressão constante** ($2\to3$). Com taxa de compressão $r = V_{max}/V_{min}$ e razão de corte $r_c = V_3/V_2$, $\eta = 1 - r^{1-k}\left[\dfrac{r_c^k-1}{k(r_c-1)}\right]$.`,
           ],
         },
         {
+          type: "compare",
+          title: "Não confunda nas fórmulas dos ciclos a ar",
+          left: {
+            label: "Brayton vs. Otto nos expoentes",
+            tone: "neutral",
+            items: [
+              r`**Brayton** usa razão de **pressões** ($r_p = P_2/P_1$), por isso o expoente é $-\dfrac{k-1}{k}$ (para $k=1{,}4$, dá $-0{,}2857$).`,
+              r`**Otto e Diesel** usam razão de **volumes** ($r = V_{max}/V_{min}$), por isso o expoente é $1-k$ (para $k=1{,}4$, dá $-0{,}4$).`,
+            ],
+          },
+          right: {
+            label: "Por que o Diesel rende mais na rua?",
+            tone: "neutral",
+            items: [
+              r`Para uma **mesma** taxa de compressão $r$, o fator entre colchetes do Diesel é maior que $1$, então $\eta_{Diesel} < \eta_{Otto}$.`,
+              r`Mas no motor Otto $r$ é limitado ($\approx 8\text{ a }11$) para evitar autoignição. O Diesel comprime só ar, permitindo $r \approx 15\text{ a }22$ e eficiência prática maior.`,
+            ],
+          },
+        },
+        {
           type: "example",
-          statement: r`Ciclo Otto ideal com $r=8$ e $k=1{,}4$. Eficiência?`,
-          steps: [r`$\eta=1-8^{-0{,}4}$.`, r`$8^{0{,}4}=2{,}297$.`, r`$\eta=1-0{,}435$.`],
-          answer: r`$\eta\approx56{,}5\%$`,
+          title: "Exemplo guiado — Eficiência e trabalho líquido no ciclo Otto",
+          open: true,
+          statement: r`Um ciclo Otto ideal operando com ar ($k=1{,}4$) tem taxa de compressão $r=8$ e recebe $q_{in}=1200$ kJ/kg durante a combustão. Calcule a eficiência térmica $\eta$ e o trabalho líquido produzido por kg de ar.`,
+          understand: r`No ciclo Otto ideal com calores específicos constantes, a eficiência depende exclusivamente da taxa de compressão $r$ e da razão $k = c_p/c_v$. Achada a eficiência, o trabalho líquido sai direto da definição $\eta = w_{liq}/q_{in}$.`,
+          steps: [
+            r`**Aplique a expressão da eficiência do ciclo Otto** com $r=8$ e $k=1{,}4$: $$\eta = 1 - r^{1-k} = 1 - 8^{1-1{,}4} = 1 - 8^{-0{,}4}.$$`,
+            r`**Calcule a potência:** como $8^{0{,}4} \approx 2{,}297$, temos $8^{-0{,}4} = \dfrac{1}{2{,}297} \approx 0{,}4353$, logo $$\eta = 1 - 0{,}4353 = 0{,}5647 \approx 56{,}5\%.$$`,
+            r`**Determine o trabalho líquido por massa de ar:** $$w_{liq} = \eta \cdot q_{in} = 0{,}5647 \cdot 1200 \approx 678\text{ kJ/kg}.$$`,
+          ],
+          answer: r`$\eta\approx 56{,}5\%$ e $w_{liq} \approx 678$ kJ/kg`,
+          takeaway: r`Antes de escolher a fórmula, confira se o enunciado deu razão de volumes ($r$) ou razão de pressões ($r_p$).`,
         },
       ],
     },
@@ -553,19 +695,59 @@ export const ciclosSegundaLei: Lesson = {
       title: "Relações termodinâmicas",
       blocks: [
         {
+          type: "text",
+          text: r`Não existe um aparelho capaz de medir diretamente a entropia $s$ ou a energia interna $u$ dentro de um tubo. Em laboratório, medimos apenas grandezas acessíveis — pressão $P$, volume específico $v$, temperatura $T$ e calores específicos. As **relações termodinâmicas** são a ponte matemática que permite calcular $u$, $h$ e $s$ a partir dessas medidas diretas.`,
+        },
+        {
           type: "formula",
-          title: "Equações de Gibbs",
-          text: r`$$du=T\,ds-P\,dv,\qquad dh=T\,ds+v\,dP$$ Com $a=u-Ts$ (Helmholtz) e $g=h-Ts$ (Gibbs): $da=-s\,dT-P\,dv$, $dg=-s\,dT+v\,dP$.`,
+          title: "Equações de Gibbs e potenciais termodinâmicos",
+          text: r`$$du=T\,ds-P\,dv,\qquad dh=T\,ds+v\,dP$$ Com a energia de Helmholtz $a=u-Ts$ e a energia de Gibbs $g=h-Ts$: $$da=-s\,dT-P\,dv,\qquad dg=-s\,dT+v\,dP$$ Apesar de deduzidas a partir de um processo reversível ($\delta q_{rev}=T\,ds$ e $\delta w_{rev}=P\,dv$), essas equações ligam apenas **propriedades de estado**, portanto valem entre quaisquer dois estados de equilíbrio.`,
+        },
+        {
+          type: "intuition",
+          title: "Como obter as Relações de Maxwell sem decorar às cegas",
+          text: r`Toda diferencial exata $dz = M\,dx + N\,dy$ satisfaz a igualdade das derivadas parciais mistas: $\left(\dfrac{\partial M}{\partial y}\right)_x = \left(\dfrac{\partial N}{\partial x}\right)_y$. Aplicando exatamente essa regra às quatro equações acima ($du, dh, da, dg$), transformamos derivadas parciais da entropia $s$ em derivadas envolvendo só $P$, $v$ e $T$! Um macete para conferir o sinal: quando a equação geradora tem um termo $+$ e outro $-$ ($du$ e $dg$), a relação de Maxwell ganha sinal negativo; quando os dois termos têm o mesmo sinal ($dh$ e $da$), os dois lados ficam com sinal $+$.`,
         },
         {
           type: "formula",
           title: "Relações de Maxwell",
-          text: r`$$\left(\frac{\partial T}{\partial v}\right)_s=-\left(\frac{\partial P}{\partial s}\right)_v,\quad \left(\frac{\partial T}{\partial P}\right)_s=\left(\frac{\partial v}{\partial s}\right)_P$$ $$\left(\frac{\partial s}{\partial v}\right)_T=\left(\frac{\partial P}{\partial T}\right)_v,\quad \left(\frac{\partial s}{\partial P}\right)_T=-\left(\frac{\partial v}{\partial T}\right)_P$$`,
+          text: r`$$\left(\frac{\partial T}{\partial v}\right)_s=-\left(\frac{\partial P}{\partial s}\right)_v,\qquad \left(\frac{\partial T}{\partial P}\right)_s=\left(\frac{\partial v}{\partial s}\right)_P$$ $$\left(\frac{\partial s}{\partial v}\right)_T=\left(\frac{\partial P}{\partial T}\right)_v,\qquad \left(\frac{\partial s}{\partial P}\right)_T=-\left(\frac{\partial v}{\partial T}\right)_P$$`,
         },
         {
           type: "formula",
-          title: "Equação de Clapeyron",
-          text: r`$$\left(\frac{dP}{dT}\right)_{sat}=\frac{h_{fg}}{T\,v_{fg}}$$ Com vapor como gás ideal e $v_f$ desprezível, vira Clausius-Clapeyron: $\ln\frac{P_2}{P_1}=\frac{h_{fg}}{R}\left(\frac1{T_1}-\frac1{T_2}\right)$.`,
+          title: "Equação de Clapeyron e aproximação de Clausius-Clapeyron",
+          text: r`$$\left(\frac{dP}{dT}\right)_{sat}=\frac{h_{fg}}{T\,v_{fg}}$$ Aplicando a terceira relação de Maxwell numa mudança de fase (onde $P$ e $T$ permanecem constantes), obtemos a inclinação exata da curva de saturação. Em pressões baixas, desprezando $v_f$ frente a $v_g$ e modelando o vapor como gás ideal ($v_g = RT/P$), a integração com $h_{fg}$ constante leva à equação de **Clausius-Clapeyron**: $$\ln\frac{P_2}{P_1}\approx\frac{h_{fg}}{R}\left(\frac{1}{T_1}-\frac{1}{T_2}\right)$$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Estimando pressão de saturação por Clausius-Clapeyron",
+          open: true,
+          statement: r`Sabendo que a água ferve a $100$ °C ($373{,}15$ K) sob $P_1 = 101{,}3$ kPa com $h_{fg} = 2257$ kJ/kg, estime a pressão de saturação a $120$ °C ($393{,}15$ K). Dado para o vapor d'água: $R = 0{,}4615$ kJ/(kg·K).`,
+          understand: r`Queremos ligar duas pressões e duas temperaturas ao longo da curva de saturação líquido-vapor usando a equação de Clausius-Clapeyron. Como $h_{fg}$ e $R$ estão ambos por quilograma, a razão $h_{fg}/R$ tem unidade de kelvin e combina diretamente com $1/T_1 - 1/T_2$.`,
+          steps: [
+            r`**Calcule a diferença dos inversos das temperaturas absolutas:** $$\frac{1}{T_1} - \frac{1}{T_2} = \frac{1}{373{,}15} - \frac{1}{393{,}15} \approx 0{,}0026799 - 0{,}0025436 = 0{,}0001363\text{ K}^{-1}.$$`,
+            r`**Calcule o termo $\ln(P_2/P_1)$:** $$\ln\frac{P_2}{P_1} = \frac{2257}{0{,}4615} \cdot 0{,}0001363 \approx 4890{,}6 \cdot 0{,}0001363 \approx 0{,}6667.$$`,
+            r`**Exponencie os dois lados e ache $P_2$:** $$\frac{P_2}{P_1} = e^{0{,}6667} \approx 1{,}948 \implies P_2 \approx 101{,}3 \cdot 1{,}948 \approx 197{,}3\text{ kPa}.$$`,
+          ],
+          answer: r`$P_2 \approx 197$ kPa (valor real de tabela: $198{,}5$ kPa)`,
+          pitfalls: [
+            r`Usar $\bar R = 8{,}314$ kJ/(kmol·K) com $h_{fg}$ em kJ/kg: misturar base molar com base mássica gera um erro de fator $M = 18{,}015$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Na equação de Clausius-Clapeyron, $\ln\dfrac{P_2}{P_1} = \dfrac{h_{fg}}{R}\left(\dfrac{1}{T_1}-\dfrac{1}{T_2}\right)$, quais unidades devem ser usadas?`,
+          options: [
+            {
+              label: r`$T$ em kelvin, com $h_{fg}$ e $R$ na mesma base (ambos mássicos ou ambos molares)`,
+              correct: true,
+              feedback: r`Perfeito! Assim $h_{fg}/R$ fica em kelvin e cancela exatamente com $\text{K}^{-1}$ vindo de $(1/T_1 - 1/T_2)$, deixando o argumento de $\ln(P_2/P_1)$ adimensional.`,
+            },
+            {
+              label: r`$T$ em °C, desde que $P_1$ e $P_2$ estejam em kPa`,
+              feedback: r`Não! A integração de $dT/T^2$ só dá $1/T_1 - 1/T_2$ com $T$ na escala absoluta em kelvin.`,
+            },
+          ],
         },
       ],
     },
@@ -621,17 +803,73 @@ export const misturasPsicrometria: Lesson = {
       title: "Misturas de gases ideais",
       blocks: [
         {
+          type: "text",
+          text: r`Na engenharia, quase sempre lidamos com misturas de gases em vez de um gás puro — do ar que entra num motor aos gases que saem pelo escapamento. Quando a pressão é baixa o suficiente para cada componente se comportar como gás ideal, podemos descrever a mistura inteira apenas pela sua composição e pelas propriedades individuais de cada gás.`,
+        },
+        {
           type: "formula",
-          title: "Frações e lei de Dalton",
-          text: r`$$y_i=\frac{n_i}{n},\qquad P_i=y_iP,\qquad M=\sum y_iM_i,\qquad mf_i=\frac{y_iM_i}{M}$$`,
+          title: "Frações molares, frações mássicas e massa molar aparente",
+          text: r`$$y_i=\frac{n_i}{n_{total}},\qquad mf_i=\frac{m_i}{m_{total}},\qquad M_{mist}=\sum y_iM_i,\qquad mf_i=\frac{y_iM_i}{M_{mist}}$$ onde $y_i$ é a fração molar, $mf_i$ é a fração mássica e $M_i$ é a massa molar do componente $i$ (com $\sum y_i = 1$ e $\sum mf_i = 1$). A constante do gás da mistura vale $R_{mist} = \dfrac{\bar R}{M_{mist}}$. Para o ar seco, $M \approx 28{,}97$ kg/kmol.`,
+        },
+        {
+          type: "compare",
+          title: "Lei de Dalton vs. Lei de Amagat",
+          left: {
+            label: "Dalton (pressões parciais)",
+            tone: "neutral",
+            items: [
+              r`Cada gás é imaginado ocupando sozinho o **volume total $V$** na temperatura $T$ da mistura.`,
+              r`As pressões parciais somam a pressão total: $P = \sum P_i$.`,
+              r`Para gases ideais, a pressão parcial é proporcional à fração molar: $P_i = y_i P$.`,
+            ],
+          },
+          right: {
+            label: "Amagat (volumes parciais)",
+            tone: "neutral",
+            items: [
+              r`Cada gás é imaginado na **pressão total $P$** e temperatura $T$ da mistura.`,
+              r`Os volumes parciais somam o volume total: $V = \sum V_i$.`,
+              r`Para gases ideais, a fração volumétrica coincide com a molar: $V_i/V = y_i$.`,
+            ],
+          },
         },
         {
           type: "text",
-          text: r`**Dalton:** cada gás age como se estivesse sozinho no volume total; as pressões parciais somam a pressão total. **Amagat:** os volumes parciais (cada gás na $T$ e $P$ da mistura) somam o volume total. Para gases ideais, as duas visões coincidem.`,
+          text: r`As propriedades da mistura são médias ponderadas dos componentes, respeitando a base de cada grandeza: propriedades **por quilograma** ($u, h, c_p, c_v$) usam a **fração mássica** ($c_{p,mist} = \sum mf_i\,c_{p,i}$), enquanto propriedades **por kmol** ($\bar u, \bar h, \bar c_p$) usam a **fração molar** ($\bar c_{p,mist} = \sum y_i\,\bar c_{p,i}$).`,
         },
         {
-          type: "text",
-          text: r`Propriedades da mistura são médias ponderadas: $c_{p,mist}=\sum mf_i\,c_{p,i}$ (base mássica). O ar seco tem $M\approx28{,}97$ kg/kmol.`,
+          type: "warning",
+          text: r`**Nunca misture as bases!** Um erro clássico de prova é multiplicar $c_{p,i}$ em kJ/(kg·K) pela fração molar $y_i$. Se o enunciado deu porcentagens em *volume* ou *mols* ($y_i$), converta primeiro para frações mássicas ($mf_i = y_i M_i / M_{mist}$) antes de calcular o $c_p$ mássico da mistura.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Convertendo fração molar em mássica e achando cp",
+          open: true,
+          statement: r`Uma mistura de gases ideais a $200$ kPa tem $75\%$ de $\mathrm{N_2}$ ($M=28$ kg/kmol, $c_p=1{,}039$ kJ/(kg·K)) e $25\%$ de $\mathrm{CO_2}$ ($M=44$ kg/kmol, $c_p=0{,}846$ kJ/(kg·K)) em base molar. Calcule a pressão parcial do $\mathrm{CO_2}$, a massa molar da mistura e o $c_p$ em base mássica.`,
+          understand: r`A pressão parcial sai direto da fração molar pela Lei de Dalton. Porém, como os valores de $c_p$ são por quilograma, precisamos achar primeiro as frações mássicas $mf_i$ usando a massa molar aparente da mistura.`,
+          steps: [
+            r`**Pressão parcial do $\mathrm{CO_2}$ (Dalton):** $$P_{\mathrm{CO_2}} = y_{\mathrm{CO_2}}\,P = 0{,}25 \cdot 200 = 50\text{ kPa}.$$`,
+            r`**Massa molar da mistura:** $$M_{mist} = y_{\mathrm{N_2}}M_{\mathrm{N_2}} + y_{\mathrm{CO_2}}M_{\mathrm{CO_2}} = 0{,}75 \cdot 28 + 0{,}25 \cdot 44 = 21 + 11 = 32\text{ kg/kmol}.$$`,
+            r`**Converta para frações mássicas:** $$mf_{\mathrm{N_2}} = \frac{21}{32} = 0{,}65625,\qquad mf_{\mathrm{CO_2}} = \frac{11}{32} = 0{,}34375.$$`,
+            r`**Calcule o $c_p$ ponderado pela massa:** $$c_{p,mist} = 0{,}65625 \cdot 1{,}039 + 0{,}34375 \cdot 0{,}846 \approx 0{,}682 + 0{,}291 = 0{,}973\text{ kJ/(kg}\cdot\text{K)}.$$`,
+          ],
+          answer: r`$P_{\mathrm{CO_2}} = 50$ kPa, $M_{mist} = 32$ kg/kmol e $c_{p,mist} \approx 0{,}973$ kJ/(kg·K)`,
+          takeaway: r`Na fórmula $M_{mist} = \sum y_i M_i$, cada parcela $y_i M_i$ já é a massa daquele gás em $1$ kmol da mistura — dividir pelo total $M_{mist}$ dá $mf_i$ na hora.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um tanque contém $50\%$ de $\mathrm{H_2}$ ($M=2$ kg/kmol) e $50\%$ de $\mathrm{O_2}$ ($M=32$ kg/kmol) em **base molar**. A fração mássica de $\mathrm{O_2}$ também vale $50\%$?`,
+          options: [
+            {
+              label: r`Sim, porque metade das moléculas são de cada gás`,
+              feedback: r`Mesmo havendo o mesmo número de moléculas de cada tipo, as moléculas têm massas muito diferentes!`,
+            },
+            {
+              label: r`Não: cada molécula de $\mathrm{O_2}$ pesa $16$ vezes mais que uma de $\mathrm{H_2}$, então a massa é quase toda de $\mathrm{O_2}$`,
+              correct: true,
+              feedback: r`Exato! $M_{mist} = 0{,}5\cdot 2 + 0{,}5\cdot 32 = 17$ kg/kmol, logo $mf_{\mathrm{O_2}} = 16/17 \approx 94{,}1\%$, enquanto $mf_{\mathrm{H_2}} \approx 5{,}9\%$.`,
+            },
+          ],
         },
       ],
     },
@@ -640,37 +878,90 @@ export const misturasPsicrometria: Lesson = {
       title: "Ar úmido e psicrometria",
       blocks: [
         {
-          type: "formula",
-          title: "Umidades",
-          text: r`$$\omega=\frac{m_v}{m_a}=0{,}622\frac{P_v}{P-P_v},\qquad \phi=\frac{P_v}{P_g(T)}$$ $\omega$ é a umidade absoluta (kg de vapor por kg de ar seco); $\phi$ a umidade relativa.`,
+          type: "text",
+          text: r`O ar atmosférico é uma mistura de **ar seco** e **vapor d'água**. Embora os dois possam ser tratados como gases ideais na pressão ambiente, há uma diferença essencial em relação à seção anterior: o vapor d'água pode **condensar** quando o ar esfria ou recebe umidade demais. A **psicrometria** estuda exatamente esse equilíbrio em sistemas de climatização e torres de resfriamento.`,
         },
         {
           type: "formula",
-          title: "Entalpia do ar úmido",
-          text: r`$$h=c_{p,a}T+\omega\,h_g\approx1{,}005\,T+\omega(2501+1{,}82\,T)$$ em kJ por kg de ar seco, com $T$ em °C.`,
+          title: "Umidade absoluta (ω) e umidade relativa (φ)",
+          text: r`$$\omega=\frac{m_v}{m_a}=0{,}622\,\frac{P_v}{P-P_v},\qquad \phi=\frac{P_v}{P_g(T)}$$ onde $P = P_a + P_v$ é a pressão total do ar úmido, $P_v$ é a pressão parcial do vapor d'água, $P_g(T) = P_{sat}(T)$ é a pressão de saturação da água na temperatura do ar, e o fator $0{,}622$ vem da razão $M_{\mathrm{H_2O}}/M_{ar} = 18{,}015/28{,}97$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Ponto de orvalho:** temperatura em que o ar, resfriado a pressão constante, satura: $T_{orv}=T_{sat}(P_v)$.`,
-            r`**Temperatura de bulbo úmido:** medida com o bulbo envolto em pano molhado; quanto mais seco o ar, maior a diferença para o bulbo seco.`,
-            r`**Carta psicrométrica:** com duas propriedades (por exemplo bulbo seco e $\phi$) lê-se o resto.`,
-          ],
+          type: "compare",
+          title: "Umidade absoluta (ω) vs. Umidade relativa (φ)",
+          left: {
+            label: "Umidade absoluta ω",
+            tone: "neutral",
+            items: [
+              r`Mede a **massa real de vapor** ($m_v$) por kg de ar seco.`,
+              r`Só muda se água entrar no ar (evaporação) ou sair dele (condensação).`,
+              r`Aquecer ou esfriar o ar sem condensar mantém $\omega$ **constante**.`,
+            ],
+          },
+          right: {
+            label: "Umidade relativa φ",
+            tone: "neutral",
+            items: [
+              r`Mede o quão perto o ar está de saturar ($\phi = 100\%$ quando $P_v = P_g$).`,
+              r`Depende fortemente da temperatura porque $P_g(T)$ sobe rápido quando esquenta.`,
+              r`Aquecer o ar sem tirar água faz $P_g(T)$ subir e **$\phi$ cair**.`,
+            ],
+          },
         },
         {
-          type: "list",
-          items: [
-            r`**Aquecimento simples:** $\omega$ constante, $\phi$ cai.`,
-            r`**Resfriamento com desumidificação:** resfria abaixo do orvalho, a água condensa, $\omega$ cai.`,
-            r`**Resfriamento evaporativo:** bulbo úmido quase constante; $T$ cai e $\omega$ sobe.`,
-            r`**Mistura adiabática de duas correntes:** o estado final fica na reta entre os dois estados na carta.`,
+          type: "formula",
+          title: "Entalpia do ar úmido (por kg de ar seco)",
+          text: r`$$h=h_a+\omega\,h_v\approx c_{p,a}T+\omega\,h_g(T)\approx1{,}005\,T+\omega(2501+1{,}82\,T)$$ em **kJ por kg de ar seco**, com $T$ em °C. Todas as propriedades na psicrometria são referenciadas a $1$ kg de ar seco ($\dot m_a$), porque a massa de ar seco se conserva do começo ao fim do equipamento enquanto a água varia.`,
+        },
+        {
+          type: "intuition",
+          title: "Ponto de orvalho, bulbo úmido e carta psicrométrica",
+          text: r`Se você esfriar o ar mantendo $\omega$ e $P$ constantes, $P_v$ não muda, mas $P_g(T)$ vai caindo até encontrar $P_v$: essa temperatura limite em que surge a primeira gota de condensação é o **ponto de orvalho** $T_{orv} = T_{sat}(P_v)$ (é por isso que uma lata gelada abaixo de $T_{orv}$ fica molhada por fora). Já a **temperatura de bulbo úmido** ($T_{bu}$) é lida por um termômetro envolvido em pano molhado: quanto mais seco está o ar, mais água evapora do pano e mais $T_{bu}$ cai abaixo da temperatura normal (**bulbo seco** $T_{bs}$). Na **carta psicrométrica**, basta conhecer duas propriedades (por exemplo $T_{bs}$ e $\phi$) para ler todas as outras diretamente no gráfico.`,
+        },
+        {
+          type: "recipe",
+          title: "Os quatro processos clássicos de condicionamento de ar",
+          steps: [
+            r`**Aquecimento ou resfriamento simples:** sem adição nem remoção de água, $\omega$ é constante (linha horizontal na carta). Aquecer reduz $\phi$; resfriar eleva $\phi$ até chegar a $100\%$ no ponto de orvalho.`,
+            r`**Resfriamento com desumidificação:** ao passar por uma serpentina abaixo de $T_{orv}$, parte do vapor condensa e sai como líquido ($\dot m_{cond} = \dot m_a(\omega_1 - \omega_2)$), deixando o ar mais frio e com menor $\omega$.`,
+            r`**Resfriamento evaporativo:** borrifar água num ar quente e seco sem trocar calor com o exterior segue praticamente uma linha de $T_{bu}$ constante — a temperatura $T_{bs}$ cai enquanto $\omega$ sobe.`,
+            r`**Mistura adiabática de duas correntes:** na carta psicrométrica, o estado final fica sobre o **segmento de reta** entre os dois estados de entrada, mais próximo da corrente com maior vazão mássica de ar seco $\dot m_a$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Ar a $25$ °C e $100$ kPa com $\phi=60\%$ ($P_g(25\,°C)=3{,}17$ kPa). Calcule $\omega$.`,
-          steps: [r`$P_v=0{,}6\cdot3{,}17=1{,}90$ kPa.`, r`$\omega=0{,}622\cdot\frac{1{,}90}{98{,}1}$.`],
-          answer: r`$\omega\approx0{,}0121$ kg de vapor por kg de ar seco`,
+          title: "Exemplo guiado — Umidade absoluta e entalpia do ar ambiente",
+          open: true,
+          statement: r`Ar atmosférico a $25$ °C e $100$ kPa possui umidade relativa $\phi=60\%$ (dado: $P_g(25^\circ\text{C})=3{,}17$ kPa). Calcule a umidade absoluta $\omega$ e a entalpia específica $h$ por kg de ar seco.`,
+          understand: r`Com a temperatura e a umidade relativa $\phi$, achamos primeiro a pressão parcial do vapor $P_v$. A partir de $P_v$ e da pressão total $P$, calculamos $\omega$ e então substituímos na expressão de entalpia.`,
+          steps: [
+            r`**Calcule a pressão parcial do vapor $P_v$:** $$P_v = \phi\,P_g(25^\circ\text{C}) = 0{,}60 \cdot 3{,}17 = 1{,}902\text{ kPa}.$$`,
+            r`**Determine a umidade absoluta $\omega$** (note que a pressão do ar seco é $P_a = P - P_v = 100 - 1{,}902 = 98{,}10$ kPa): $$\omega = 0{,}622 \cdot \frac{P_v}{P - P_v} = 0{,}622 \cdot \frac{1{,}902}{98{,}10} \approx 0{,}0121\text{ kg de vapor / kg de ar seco}.$$`,
+            r`**Calcule a entalpia $h$** usando $T = 25$ °C: $$h \approx 1{,}005 \cdot 25 + 0{,}0121 \cdot (2501 + 1{,}82 \cdot 25) = 25{,}13 + 0{,}0121 \cdot 2546{,}5 \approx 55{,}9\text{ kJ/kg de ar seco}.$$`,
+          ],
+          answer: r`$\omega \approx 0{,}0121$ kg/kg ar seco e $h \approx 55{,}9$ kJ/kg ar seco`,
+          pitfalls: [
+            r`Colocar $P_g$ em vez de $P_v$ na fórmula de $\omega$, ou esquecer de subtrair $P_v$ da pressão total no denominador ($P - P_v$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Num dia frio, ar externo a $10$ °C e $\phi = 80\%$ é captado e aquecido até $25$ °C dentro de uma sala, sem umidificador nem condensação. O que acontece com $\omega$ e $\phi$?`,
+          options: [
+            {
+              label: r`$\omega$ permanece constante e $\phi$ diminui`,
+              correct: true,
+              feedback: r`Isso mesmo! Como nenhuma água entrou ou saiu, a umidade absoluta $\omega$ (e $P_v$) não muda; mas ao aquecer, $P_g(T)$ aumenta bastante, derrubando $\phi = P_v/P_g$ e deixando o ar interno bem mais seco.`,
+            },
+            {
+              label: r`$\omega$ diminui e $\phi$ diminui`,
+              feedback: r`Atenção: $\omega$ só diminui se houver condensação (retirada de água), o que não acontece ao aquecer o ar.`,
+            },
+            {
+              label: r`$\omega$ permanece constante e $\phi$ aumenta`,
+              feedback: r`Ao contrário: ar mais quente comporta mais vapor ($P_g$ cresce), então a mesma quantidade de água representa uma fração menor da saturação ($\phi$ cai).`,
+            },
+          ],
         },
       ],
     },
@@ -680,17 +971,54 @@ export const misturasPsicrometria: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Na combustão completa, C vira $\mathrm{CO_2}$, H vira $\mathrm{H_2O}$ e S vira $\mathrm{SO_2}$. O ar é modelado como $\mathrm{O_2}+3{,}76\,\mathrm{N_2}$ (21% de oxigênio em mols).`,
+          text: r`Em motores, turbinas a gás e caldeiras, a energia térmica vem de uma reação química de **combustão**. Na **combustão completa**, todo carbono do combustível vira $\mathrm{CO_2}$, todo hidrogênio vira $\mathrm{H_2O}$ e todo enxofre vira $\mathrm{SO_2}$ (se faltar oxigênio, aparecem $\mathrm{CO}$ ou fuligem — combustão incompleta). Como o ar atmosférico seco tem aproximadamente $21\%$ de $\mathrm{O_2}$ e $79\%$ de $\mathrm{N_2}$ em base molar, cada $1$ kmol de $\mathrm{O_2}$ vem acompanhado de $79/21 \approx 3{,}76$ kmol de $\mathrm{N_2}$, formando o modelo $\mathrm{O_2} + 3{,}76\,\mathrm{N_2}$ ($4{,}76$ kmol de ar no total, com $M_{ar} \approx 28{,}97$ kg/kmol).`,
         },
         {
           type: "formula",
-          title: "Ar teórico e relação ar-combustível",
-          text: r`$$\mathrm{C_xH_y}+a\,(\mathrm{O_2}+3{,}76\mathrm{N_2})\to x\,\mathrm{CO_2}+\tfrac y2\mathrm{H_2O}+3{,}76a\,\mathrm{N_2},\quad a=x+\tfrac y4$$ $AC=\frac{m_{ar}}{m_{comb}}$, com $m_{ar}=4{,}76\,a\cdot28{,}97$. Com $150\%$ de ar teórico, sobra $0{,}5a$ de $\mathrm{O_2}$ nos produtos.`,
+          title: "Ar teórico e relação ar-combustível (AC)",
+          text: r`$$\mathrm{C_xH_y}+a\,(\mathrm{O_2}+3{,}76\,\mathrm{N_2})\to x\,\mathrm{CO_2}+\tfrac y2\,\mathrm{H_2O}+3{,}76a\,\mathrm{N_2},\qquad a=x+\tfrac y4$$ $$AC=\frac{m_{ar}}{m_{comb}},\qquad m_{ar}=4{,}76\,a_{\text{real}}\cdot 28{,}97\text{ kg (por kmol de combustível)}$$ onde $a$ é a quantidade mínima (teórica ou estequiométrica) de $\mathrm{O_2}$ para queimar $1$ kmol de combustível sem sobras.`,
+        },
+        {
+          type: "text",
+          text: r`Na prática, queimadores usam **excesso de ar** para evitar que falte oxigênio em alguma região da câmara. O nitrogênio não reage (em primeira aproximação), mas entra e sai levando energia e reduzindo a temperatura de chama; já o excesso de $\mathrm{O_2}$ aparece intacto nos produtos.`,
+        },
+        {
+          type: "warning",
+          text: r`**Atenção à diferença entre "% de ar teórico" e "% de excesso de ar":** usar **$150\%$ de ar teórico** significa fornecer $1{,}5\,a$ de oxigênio (ou seja, **$50\%$ de excesso**, sobrando $0{,}5\,a$ de $\mathrm{O_2}$ nos produtos). Já **$150\%$ de excesso de ar** equivaleria a $250\%$ de ar teórico ($2{,}5\,a$)!`,
         },
         {
           type: "formula",
-          title: "Calor de reação",
-          text: r`$$Q=\sum_{prod}n\,(\bar h_f^\circ+\Delta\bar h)-\sum_{reag}n\,(\bar h_f^\circ+\Delta\bar h)$$ Poder calorífico superior (PCS): água dos produtos líquida; inferior (PCI): água como vapor. $PCS-PCI=m_{H_2O}\,h_{fg}$.`,
+          title: "Calor de reação e Poder Calorífico (PCS e PCI)",
+          text: r`$$Q=\sum_{prod}n\,(\bar h_f^\circ+\Delta\bar h)-\sum_{reag}n\,(\bar h_f^\circ+\Delta\bar h)$$ onde $\bar h_f^\circ$ é a entalpia de formação padrão ($0$ para elementos puros estáveis como $\mathrm{O_2}$ e $\mathrm{N_2}$ a $25$ °C e $1$ atm) e $\Delta\bar h = \bar h(T) - \bar h(25^\circ\text{C})$. Para o calor liberado a $25$ °C por kg de combustível: no **PCS** (Poder Calorífico Superior), a $\mathrm{H_2O}$ dos produtos está **líquida**; no **PCI** (Inferior), sai como **vapor**, e a diferença é o calor latente da água formada: $PCS - PCI = \dfrac{m_{\mathrm{H_2O}}}{m_{comb}}\,h_{fg}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado — Combustão do propano com 120% de ar teórico",
+          open: true,
+          statement: r`Propano ($\mathrm{C_3H_8}$, $M=44$ kg/kmol) sofre combustão completa com $120\%$ de ar teórico ($20\%$ de excesso de ar). Escreva a reação balanceada para $1$ kmol de propano e calcule a relação ar-combustível ($AC$) em base mássica.`,
+          understand: r`Balanceamos primeiro os produtos de carbono e hidrogênio para achar o ar teórico $a = x + y/4$. Depois multiplicamos a entrada de ar por $1{,}20$ e colocamos o oxigênio não consumido do lado dos produtos.`,
+          steps: [
+            r`**Calcule o oxigênio teórico $a$** para $x=3$ e $y=8$: $$a = 3 + \frac{8}{4} = 5\text{ kmol de }\mathrm{O_2}.$$`,
+            r`**Aplique $120\%$ de ar teórico:** entram $1{,}2 \cdot 5 = 6$ kmol de $\mathrm{O_2}$ (trazendo $6 \cdot 3{,}76 = 22{,}56$ kmol de $\mathrm{N_2}$). Como a queima consome $5$ kmol de $\mathrm{O_2}$, sobra $6 - 5 = 1$ kmol de $\mathrm{O_2}$ nos produtos: $$\mathrm{C_3H_8} + 6\,(\mathrm{O_2} + 3{,}76\,\mathrm{N_2}) \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O} + 1\,\mathrm{O_2} + 22{,}56\,\mathrm{N_2}.$$`,
+            r`**Calcule a massa de ar e a razão $AC$** (total de mols de ar $= 6 \cdot 4{,}76 = 28{,}56$ kmol): $$m_{ar} = 28{,}56 \cdot 28{,}97 \approx 827{,}4\text{ kg},\qquad AC = \frac{m_{ar}}{m_{comb}} = \frac{827{,}4}{1 \cdot 44} \approx 18{,}8\text{ kg ar/kg propano}.$$`,
+          ],
+          answer: r`$\mathrm{C_3H_8}+6(\mathrm{O_2}+3{,}76\mathrm{N_2})\to 3\mathrm{CO_2}+4\mathrm{H_2O}+\mathrm{O_2}+22{,}56\mathrm{N_2}$ e $AC \approx 18{,}8$ kg ar/kg comb.`,
+          takeaway: r`Balanceie sempre o combustível primeiro para achar $a$, multiplique pelo fator de ar ($1{,}2$ para $120\%$) e lance o $\mathrm{O_2}$ que sobrar nos produtos.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Por que o Poder Calorífico Superior (PCS) de um hidrocarboneto é sempre maior que o Poder Calorífico Inferior (PCI)?`,
+          options: [
+            {
+              label: r`Porque no PCS o combustível é queimado com oxigênio puro`,
+              feedback: r`Não — ambos se referem à combustão completa com o mesmo combustível e reagentes. A diferença está no estado físico da água nos produtos.`,
+            },
+            {
+              label: r`Porque no PCS a água formada nos produtos condensa para líquido, liberando o calor latente $h_{fg}$ extra`,
+              correct: true,
+              feedback: r`Exato! Quando o vapor d'água nos gases de exaustão condensa até $25$ °C, ele devolve sua entalpia de vaporização $h_{fg}$, aumentando o calor total liberado.`,
+            },
+          ],
         },
       ],
     },

@@ -33,10 +33,30 @@ export const equilibrioQuimico: Lesson = {
         {
           type: "list",
           items: [
-            r`**Sólidos e líquidos puros não entram** na expressão de $K_c$ ou $K_p$, pois suas concentrações são constantes e já ficam embutidas no valor de $K$. Entram apenas gases e espécies dissolvidas em solução.`,
+            r`**Sólidos e líquidos puros não entram** na expressão de $K_c$ ou $K_p$, pois suas concentrações (densidades) são constantes e já ficam embutidas no valor de $K$. Entram apenas gases ($\mathrm{g}$) e espécies dissolvidas em solução ($\mathrm{aq}$).`,
             r`**Interpretando o tamanho de $K$:** se $K \gg 1$, o numerador domina e os **produtos** predominam no equilíbrio; se $K \ll 1$, o denominador domina e os **reagentes** predominam.`,
-            r`**Quociente reacional $Q$:** tem exatamente a mesma fórmula de $K$, mas calculado com concentrações em **qualquer instante**. Se $Q < K$, há pouco produto e a reação anda para a **direita**; se $Q = K$, já está em equilíbrio; se $Q > K$, há excesso de produto e a reação volta para a **esquerda**.`,
+            r`**Quando $K_p = K_c$?** Se o número de mols gasosos não muda ($\Delta n = 0$), então $(RT)^0 = 1$ e $K_p = K_c$.`,
           ],
+        },
+        {
+          type: "compare",
+          title: "Para onde a reação está indo? Quociente reacional (Q) vs. K",
+          left: {
+            label: "Fora do equilíbrio (Q ≠ K)",
+            tone: "neutral",
+            items: [
+              r`**$Q < K$:** há poucos produtos em relação aos reagentes. A reação anda para a **direita** (forma mais produto) até $Q$ subir para $K$.`,
+              r`**$Q > K$:** há excesso de produtos. A reação anda para a **esquerda** (consome produto e regenera reagente) até $Q$ cair para $K$.`,
+            ],
+          },
+          right: {
+            label: "No equilíbrio (Q = K)",
+            tone: "good",
+            items: [
+              r`O quociente reacional $Q$ tem a mesma fórmula de $K$, mas usa concentrações de **qualquer instante**.`,
+              r`Quando $Q = K$, $v_{\text{direta}}=v_{\text{inversa}}$ e o sistema atingiu o equilíbrio.`,
+            ],
+          },
         },
         {
           type: "recipe",
@@ -68,6 +88,20 @@ export const equilibrioQuimico: Lesson = {
           ],
           takeaway: r`Quando numerador e denominador aparecem ao quadrado, tirar a raiz quadrada dos dois lados evita resolver uma equação do 2º grau.`,
         },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Equilíbrio heterogêneo e conversão entre Kc e Kp",
+          open: true,
+          statement: r`Para a decomposição térmica $\mathrm{CaCO_3(s)\rightleftharpoons CaO(s)+CO_2(g)}$, escreva a expressão de $K_c$ e descubra quanto vale $\Delta n$ na relação $K_p=K_c(RT)^{\Delta n}$.`,
+          understand: r`Em equilíbrios heterogêneos, precisamos filtrar primeiro os estados físicos: sólidos puros ficam de fora tanto de $K_c$ quanto da contagem de mols gasosos $\Delta n$.`,
+          steps: [
+            r`**Elimine os sólidos puros:** $\mathrm{CaCO_3(s)}$ e $\mathrm{CaO(s)}$ têm concentração constante, então não entram em $K_c$. Sobra apenas o gás $\mathrm{CO_2}$ nos produtos: $$K_c=[\mathrm{CO_2}].$$`,
+            r`**Conte os mols de gás de cada lado:** nos reagentes não há gás ($n_{\text{reag}}=0$); nos produtos há $1$ mol de $\mathrm{CO_2(g)}$ ($n_{\text{prod}}=1$).`,
+            r`**Calcule $\Delta n$:** $$\Delta n = n_{\text{prod}} - n_{\text{reag}} = 1 - 0 = 1 \implies K_p = K_c(RT)^1.$$`,
+          ],
+          answer: r`$K_c=[\mathrm{CO_2}]$ e $\Delta n=1$ ($K_p=K_cRT$)`,
+          takeaway: r`Na expressão de $K$ e na contagem de $\Delta n$, ignore completamente sólidos e líquidos puros.`,
+        },
       ],
     },
     {
@@ -91,6 +125,20 @@ export const equilibrioQuimico: Lesson = {
             r`**Temperatura:** aquecer favorece o sentido **endotérmico** ($\Delta H>0$, que absorve calor); resfriar favorece o sentido **exotérmico** ($\Delta H<0$, que libera calor).`,
             r`**Catalisador:** acelera igualmente as reações direta e inversa. Ele faz o sistema atingir o equilíbrio **mais rápido**, mas **não desloca** a composição de equilíbrio nem altera $K$.`,
           ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Prevendo quatro perturbações de uma vez",
+          open: true,
+          statement: r`Na produção de metanol $\mathrm{CO(g)+2H_2(g)\rightleftharpoons CH_3OH(g)}$ ($\Delta H=-90\text{ kJ/mol}$), o que acontece com a quantidade de $\mathrm{CH_3OH}$ ao: (a) injetar mais $\mathrm{CO}$; (b) reduzir o volume do reator pela metade; (c) aquecer o reator; (d) adicionar catalisador?`,
+          understand: r`Analisamos cada perturbação separadamente pela lógica de compensação de Le Chatelier, lembrando que $\Delta H<0$ indica sentido direto exotérmico (e inverso endotérmico).`,
+          steps: [
+            r`**(a) Injetar $\mathrm{CO}$:** aumenta a concentração de um reagente; o sistema consome o excesso deslocando para a **direita** $\to$ forma **mais** $\mathrm{CH_3OH}$.`,
+            r`**(b) Reduzir o volume (aumenta a pressão):** há $1+2=3$ mols de gás nos reagentes contra $1$ mol de gás nos produtos. O equilíbrio foge para o lado de menor volume gasoso (**direita**) $\to$ **mais** $\mathrm{CH_3OH}$.`,
+            r`**(c) Aquecer o reator:** aquecer favorece o sentido endotérmico (o inverso, já que o direto libera calor). O equilíbrio volta para a **esquerda** $\to$ **menos** $\mathrm{CH_3OH}$ (e $K$ diminui).`,
+            r`**(d) Adicionar catalisador:** acelera ida e volta na mesma proporção $\to$ quantidade de $\mathrm{CH_3OH}$ **não muda** (só chega mais depressa ao equilíbrio).`,
+          ],
+          answer: r`(a) aumenta; (b) aumenta; (c) diminui; (d) não muda`,
         },
         {
           type: "warning",
@@ -131,6 +179,10 @@ export const equilibrioQuimico: Lesson = {
           text: r`$$\mathrm{pH}=-\log[\mathrm{H^+}], \qquad \mathrm{pOH}=-\log[\mathrm{OH^-}], \qquad \mathrm{pH}+\mathrm{pOH}=14$$ Cada $1$ unidade de $\mathrm{pH}$ a menos significa uma solução **$10$ vezes mais ácida** (maior $[\mathrm{H^+}]$). Em $25\,^\circ\mathrm{C}$, meio neutro tem $\mathrm{pH}=7$; ácido, $\mathrm{pH}<7$; básico, $\mathrm{pH}>7$.`,
         },
         {
+          type: "warning",
+          text: r`Quando o problema der uma **base** ($\mathrm{NaOH}$, $\mathrm{NH_3}$), o cálculo inicial fornece $[\mathrm{OH^-}]$ e $\mathrm{pOH}$. **Não pare no $\mathrm{pOH}$!** Faça $\mathrm{pH}=14-\mathrm{pOH}$ para dar a resposta certa (em bases, o $\mathrm{pH}$ a $25\,^\circ\mathrm{C}$ é maior que $7$).`,
+        },
+        {
           type: "compare",
           title: "Ácido/base forte vs. Ácido/base fraco",
           left: {
@@ -146,9 +198,14 @@ export const equilibrioQuimico: Lesson = {
             tone: "neutral",
             items: [
               r`Exemplos: ácido acético ($\mathrm{CH_3COOH}$), $\mathrm{HF}$, amônia ($\mathrm{NH_3}$).`,
-              r`Ioniza pouco: $[\mathrm{H^+}]\approx\sqrt{K_a\,C}$ para ácido fraco e $[\mathrm{OH^-}]\approx\sqrt{K_b\,C}$ para base fraca (válido quando a fração ionizada é pequena, $<5\%$).`,
+              r`Ioniza pouco: $[\mathrm{H^+}]\approx\sqrt{K_a\,C}$ para ácido fraco e $[\mathrm{OH^-}]\approx\sqrt{K_b\,C}$ para base fraca (válido quando o grau de ionização $\alpha=\frac{[\mathrm{H^+}]}{C}<5\%$).`,
             ],
           },
+        },
+        {
+          type: "intuition",
+          title: "De onde sai a raiz quadrada √(Ka·C)?",
+          text: r`Não é mágica: vem da mesma tabela I-V-E! Para um ácido fraco $\mathrm{HA\rightleftharpoons H^++A^-}$ partindo de concentração $C$, formam-se $x$ de $\mathrm{H^+}$ e $x$ de $\mathrm{A^-}$, restando $C-x$ de $\mathrm{HA}$. Logo $K_a=\frac{x^2}{C-x}$. Como $K_a$ é pequeno, $x$ é minúsculo frente a $C$ ($C-x\approx C$), sobrando $K_a\approx\frac{x^2}{C}\implies x\approx\sqrt{K_a C}$.`,
         },
         {
           type: "text",
@@ -161,7 +218,7 @@ export const equilibrioQuimico: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — pH de ácido fraco puro e de solução-tampão",
+          title: "Exemplo guiado 4 — pH de ácido fraco puro e de solução-tampão",
           open: true,
           statement: r`Para o ácido acético ($K_a=1{,}8\times10^{-5}$, $\mathrm{p}K_a=4{,}74$), calcule o $\mathrm{pH}$ de: (a) uma solução $0{,}10\text{ mol/L}$ do ácido puro; (b) um tampão com $0{,}10\text{ mol/L}$ de ácido acético e $0{,}20\text{ mol/L}$ de acetato de sódio (dado $\log 2\approx 0{,}30$).`,
           understand: r`Em (a), só há ácido fraco em água, então usamos $[\mathrm{H^+}]\approx\sqrt{K_a\,C}$. Em (b), ácido fraco e base conjugada estão juntos em solução, então aplicamos diretamente Henderson-Hasselbalch.`,
@@ -196,8 +253,41 @@ export const equilibrioQuimico: Lesson = {
           text: r`Cada mol de $\mathrm{Ag_2CrO_4}$ que se dissolve libera **dois** mols de $\mathrm{Ag^+}$, portanto $[\mathrm{Ag^+}]=2s$. Esse $2$ entra **dentro** dos parênteses antes de elevar ao quadrado do coeficiente: $(2s)^2=4s^2$, que multiplicado por $s$ resulta em $4s^3$.`,
         },
         {
+          type: "compare",
+          title: "Vai precipitar? Compare o quociente iônico Q com Kps",
+          left: {
+            label: "Q ≤ Kps (sem precipitado)",
+            tone: "neutral",
+            items: [
+              r`**$Q < K_{ps}$:** solução insaturada; ainda cabem mais íons dissolvidos.`,
+              r`**$Q = K_{ps}$:** solução exatamente saturada, no limite do equilíbrio.`,
+            ],
+          },
+          right: {
+            label: "Q > Kps (precipita!)",
+            tone: "bad",
+            items: [
+              r`A solução está supersaturada logo após misturar as soluções.`,
+              r`O excesso de íons **precipita** como sólido até o produto iônico cair de volta para $K_{ps}$.`,
+            ],
+          },
+        },
+        {
           type: "text",
-          text: r`Para prever se uma mistura vai formar precipitado, calcule o quociente iônico $Q$ com as concentrações presentes logo após misturar: se $Q>K_{ps}$, a solução está supersaturada e **precipita** até $Q$ cair para $K_{ps}$. Além disso, adicionar um **íon comum** já presente em solução desloca o equilíbrio para o sólido (Le Chatelier) e diminui muito a solubilidade $s$, sem alterar o valor de $K_{ps}$.`,
+          text: r`Outro efeito fundamental é o **efeito do íon comum**: se você tenta dissolver $\mathrm{AgCl}$ em uma solução que já contém $\mathrm{NaCl}$ (ou seja, já tem bastante $\mathrm{Cl^-}$), pelo princípio de Le Chatelier o equilíbrio $\mathrm{AgCl(s)\rightleftharpoons Ag^++Cl^-}$ é empurrado para a esquerda. A solubilidade $s$ do sal **cai drasticamente**, embora o valor de $K_{ps}$ permaneça o mesmo.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 5 — Solubilidade em água pura vs. com íon comum",
+          open: true,
+          statement: r`Sabendo que $K_{ps}(\mathrm{AgCl})=1{,}8\times 10^{-10}$, calcule a solubilidade molar do $\mathrm{AgCl}$: (a) em água pura; (b) em uma solução de $\mathrm{NaCl}\;0{,}10\text{ mol/L}$.`,
+          understand: r`Em água pura, os dois íons vêm exclusivamente do $\mathrm{AgCl}$ ($[\mathrm{Ag^+}]=[\mathrm{Cl^-}]=s$). Em $\mathrm{NaCl}\;0{,}10\text{ mol/L}$, o $\mathrm{Cl^-}$ vindo do $\mathrm{NaCl}$ já é enorme perto de $s$, então aproximamos $[\mathrm{Cl^-}]=0{,}10+s\approx 0{,}10$.`,
+          steps: [
+            r`**Item (a) — água pura:** $$K_{ps}=s^2=1{,}8\times 10^{-10} \implies s=\sqrt{1{,}8\times 10^{-10}}\approx 1{,}34\times 10^{-5}\text{ mol/L}.$$`,
+            r`**Item (b) — com íon comum $\mathrm{Cl^-}$:** substituindo $[\mathrm{Ag^+}]=s$ e $[\mathrm{Cl^-}]\approx 0{,}10$: $$s\cdot 0{,}10 = 1{,}8\times 10^{-10} \implies s=\frac{1{,}8\times 10^{-10}}{0{,}10}=1{,}8\times 10^{-9}\text{ mol/L}.$$`,
+            r`**Compare os resultados:** o íon comum reduziu a solubilidade de $1{,}34\times 10^{-5}$ para $1{,}8\times 10^{-9}\text{ mol/L}$ — quase **$7.500$ vezes menor**!`,
+          ],
+          answer: r`(a) $1{,}34\times 10^{-5}\text{ mol/L}$; (b) $1{,}8\times 10^{-9}\text{ mol/L}$`,
         },
         {
           type: "checkpoint",
@@ -304,6 +394,16 @@ export const analises: Lesson = {
           text: r`Todo cálculo volumétrico sai da estequiometria em **mols**. Para $a\,\mathrm{A} + b\,\mathrm{B} \to \text{produtos}$: $$\frac{n_{\mathrm{A}}}{a}=\frac{n_{\mathrm{B}}}{b}, \qquad \text{com } n = M \cdot V\text{ (volume em litros)}.$$ Só quando a proporção é $1:1$ (como $\mathrm{HCl}+\mathrm{NaOH}$) isso se reduz a $M_aV_a=M_bV_b$. Para $\mathrm{H_2SO_4+2NaOH}$, cada mol de ácido consome $2$ mols de base, logo $n_{\mathrm{NaOH}}=2\,n_{\mathrm{H_2SO_4}}$.`,
         },
         {
+          type: "recipe",
+          title: "Roteiro para resolver qualquer cálculo de titulação",
+          steps: [
+            r`**Escreva a reação balanceada** entre titulante e titulado para descobrir a proporção $a:b$.`,
+            r`**Calcule os mols do titulante gastos:** $n_{\text{titulante}} = M_{\text{titulante}}\cdot V_{\text{titulante}}$ (sempre passe $\text{mL}$ para $\text{L}$!).`,
+            r`**Converta em mols do analito** pela razão estequiométrica $\dfrac{n_{\text{analito}}}{a}=\dfrac{n_{\text{titulante}}}{b}$.`,
+            r`**Divida pelo volume da amostra** (para achar $\text{mol/L}$) ou multiplique pela massa molar (para achar massa, $\text{g/L}$ ou pureza $\%$).`,
+          ],
+        },
+        {
           type: "example",
           title: "Exemplo guiado 1 — Concentração de ácido acético no vinagre",
           open: true,
@@ -323,16 +423,56 @@ export const analises: Lesson = {
           ],
         },
         {
+          type: "example",
+          title: "Exemplo guiado 2 — Quando a proporção NÃO é 1:1 (titulação redox)",
+          open: true,
+          statement: r`Uma amostra contendo íons $\mathrm{Fe^{2+}}$ consome $20{,}0\text{ mL}$ de $\mathrm{KMnO_4}$ $0{,}020\text{ mol/L}$ em meio ácido, segundo $\mathrm{MnO_4^-+5Fe^{2+}+8H^+\to Mn^{2+}+5Fe^{3+}+4H_2O}$. Quantos mols de $\mathrm{Fe^{2+}}$ havia na amostra?`,
+          understand: r`Aqui a reação não é $1:1$: cada mol de permanganato ($\mathrm{MnO_4^-}$) oxida **$5$ mols** de $\mathrm{Fe^{2+}}$.`,
+          steps: [
+            r`**Calcule os mols de titulante ($\mathrm{MnO_4^-}$):** $$n_{\mathrm{MnO_4^-}}=0{,}020\text{ mol/L}\times 0{,}020\text{ L}=4{,}0\times 10^{-4}\text{ mol}.$$`,
+            r`**Aplique a estequiometria $1:5$:** $$n_{\mathrm{Fe^{2+}}}=5\cdot n_{\mathrm{MnO_4^-}}=5\times 4{,}0\times 10^{-4}=2{,}0\times 10^{-3}\text{ mol}.$$`,
+          ],
+          answer: r`$2{,}0\times 10^{-3}\text{ mol}$ de $\mathrm{Fe^{2+}}$`,
+          takeaway: r`Nunca use $M_1V_1=M_2V_2$ no automático — passe sempre pelos mols e cheque os coeficientes da reação.`,
+        },
+        {
+          type: "text",
+          text: r`Para a titulação dar um resultado confiável, você precisa confiar na concentração do titulante **e** enxergar o ponto de equivalência na hora certa:`,
+        },
+        {
           type: "list",
           items: [
             r`**Padrão primário e padronização:** reagentes como $\mathrm{NaOH}$ absorvem água e $\mathrm{CO_2}$ do ar, então não servem para preparar uma concentração exata só por pesagem. Antes de usá-los, **padronizamos** a solução titulando uma massa conhecida de um **padrão primário** — substância de alta pureza, estável, não higroscópica e de massa molar alta (como biftalato de potássio para bases e $\mathrm{Na_2CO_3}$ para ácidos).`,
-            r`**Escolha do indicador:** combine o indicador com o pH do ponto de equivalência. Ácido forte + base forte: pH $=7$. Ácido fraco + base forte: sobra a base conjugada, que hidrolisa deixando o meio **básico** ($\mathrm{pH}>7$ $\to$ **fenolftaleína**). Base fraca + ácido forte: sobra o ácido conjugado, deixando o meio **ácido** ($\mathrm{pH}<7$ $\to$ **alaranjado de metila**).`,
+            r`**Titulação de retorno:** quando o analito reage devagar ou é pouco solúvel, adicionamos um **excesso conhecido** de reagente padrão e depois titulamos o que **sobrou** sem reagir.`,
             r`**Meia-equivalência de ácido fraco:** quando você adicionou exatamente metade do volume de base forte necessário para neutralizar todo o ácido fraco, metade do ácido virou base conjugada ($[\mathrm{A^-}]=[\mathrm{HA}]$), logo $\mathrm{pH}=\mathrm{p}K_a$.`,
           ],
         },
         {
-          type: "text",
-          text: r`A mesma lógica de contar mols vale para outras volumetrias: **complexometria** com EDTA ($1:1$ com metais como $\mathrm{Ca^{2+}}$ e $\mathrm{Mg^{2+}}$, usada na dureza da água), **redox** (permanganometria: $\mathrm{MnO_4^-+5Fe^{2+}+8H^+\to Mn^{2+}+5Fe^{3+}+4H_2O}$, proporção $1:5$) e **precipitação** (método de Mohr, titulando cloreto com $\mathrm{Ag^+}$ e cromato como indicador, que forma $\mathrm{Ag_2CrO_4}$ vermelho-tijolo logo após todo o $\mathrm{AgCl}$ precipitar).`,
+          type: "compare",
+          title: "Qual indicador escolher na titulação ácido-base?",
+          left: {
+            label: "Ácido fraco + Base forte → Fenolftaleína",
+            tone: "good",
+            items: [
+              r`No ponto de equivalência sobra a base conjugada (ex.: acetato), que hidrolisa deixando o meio **básico** ($\mathrm{pH}>7$).`,
+              r`A fenolftaleína vira entre $\mathrm{pH}\approx 8{,}2$ e $10{,}0$ (incolor $\to$ rosa).`,
+            ],
+          },
+          right: {
+            label: "Base fraca + Ácido forte → Alaranjado de metila",
+            tone: "neutral",
+            items: [
+              r`No ponto de equivalência sobra o ácido conjugado (ex.: $\mathrm{NH_4^+}$), deixando o meio **ácido** ($\mathrm{pH}<7$).`,
+              r`O alaranjado de metila vira em faixa ácida ($\mathrm{pH}\approx 3{,}1\text{–}4{,}4$). Já para ácido forte + base forte ($\mathrm{pH}=7$), a variação perto da equivalência é tão vertical que ambos funcionam.`,
+            ],
+          },
+        },
+        {
+          type: "list",
+          items: [
+            r`**Complexometria (EDTA):** o ligante EDTA forma complexos $1:1$ estáveis com cátions metálicos como $\mathrm{Ca^{2+}}$ e $\mathrm{Mg^{2+}}$, sendo o método clássico para medir a dureza da água.`,
+            r`**Precipitação (Método de Mohr):** titula-se cloreto ($\mathrm{Cl^-}$) com $\mathrm{Ag^+}$ usando cromato ($\mathrm{CrO_4^{2-}}$) como indicador. Primeiro todo o $\mathrm{AgCl}$ branco precipita; o primeiro excesso de $\mathrm{Ag^+}$ forma precipitado vermelho-tijolo de $\mathrm{Ag_2CrO_4}$, sinalizando o ponto final.`,
+          ],
         },
         {
           type: "checkpoint",
@@ -364,13 +504,28 @@ export const analises: Lesson = {
           text: r`Enquanto a volumetria mede volumes de solução, a **gravimetria** se baseia em **massa**. O analito em solução é transformado em um **precipitado** insolúvel, puro e de composição conhecida, que é filtrado, lavado, seco (ou calcinado) até massa constante e pesado em balança analítica.`,
         },
         {
+          type: "recipe",
+          title: "As quatro etapas experimentais da gravimetria",
+          steps: [
+            r`**Precipitação:** adicionar agente precipitante em excesso para garantir que quase $100\%$ do analito saia de solução como um sólido fácil de filtrar.`,
+            r`**Filtração e lavagem:** separar o sólido do líquido e lavar as impurezas adsorvidas (muitas vezes com eletrólito volátil para evitar perda de sólido).`,
+            r`**Secagem ou calcinação até massa constante:** aquecer em estufa ou mufla até duas pesagens seguidas darem o mesmo valor (garantindo que não sobrou água).`,
+            r`**Pesagem e cálculo:** converter a massa do sólido puro na massa do analito original.`,
+          ],
+        },
+        {
           type: "formula",
           title: "Fator gravimétrico",
           text: r`Para ir direto da massa do precipitado pesado para a massa do analito desejado: $$m_{\text{analito}}=m_{\text{precipitado}}\times\underbrace{\frac{(\text{nº de átomos do analito})\cdot M_{\text{analito}}}{M_{\text{precipitado}}}}_{\text{fator gravimétrico }(FG)}.$$ Por exemplo, ao pesar ferro ($\mathrm{Fe}=56\text{ g/mol}$) na forma de $\mathrm{Fe_2O_3}$ ($160\text{ g/mol}$), cada mol de $\mathrm{Fe_2O_3}$ contém **$2$ mols** de $\mathrm{Fe}$, então $FG=\dfrac{2\cdot 56}{160}=0{,}70$.`,
         },
         {
+          type: "intuition",
+          title: "Por que o fator gravimétrico funciona?",
+          text: r`Ele não é uma fórmula decorada à toa — é apenas estequiometria compactada em uma fração! Você divide $m_{\text{precipitado}}$ por $M_{\text{precipitado}}$ para achar os mols do precipitado, multiplica pelo número de átomos do analito por fórmula para achar os mols do analito e multiplica por $M_{\text{analito}}$ para voltar a gramas.`,
+        },
+        {
           type: "example",
-          title: "Exemplo guiado 2 — Teor de cloro por gravimetria",
+          title: "Exemplo guiado 3 — Teor de cloro por gravimetria",
           open: true,
           statement: r`Uma amostra impura de $0{,}500\text{ g}$ contendo cloreto foi dissolvida e tratada com excesso de $\mathrm{AgNO_3}$. O precipitado de $\mathrm{AgCl}$ seco pesou $0{,}287\text{ g}$ ($M_{\mathrm{AgCl}}=143{,}5\text{ g/mol}$; $M_{\mathrm{Cl}}=35{,}5\text{ g/mol}$). Qual é a porcentagem em massa de cloro na amostra?`,
           understand: r`Cada fórmula de $\mathrm{AgCl}$ contém $1$ átomo de $\mathrm{Cl}$. Aplicamos o fator gravimétrico para achar a massa de cloro dentro do precipitado e dividimos pela massa total da amostra inicial.`,
@@ -384,6 +539,10 @@ export const analises: Lesson = {
             r`Esquecer o número de átomos do analito por fórmula do precipitado (como o fator $2$ em $\mathrm{Fe_2O_3}\to 2\mathrm{Fe}$).`,
             r`Dividir pela massa do precipitado em vez da massa da **amostra original** ao calcular o teor percentual.`,
           ],
+        },
+        {
+          type: "warning",
+          text: r`Na hora do teor percentual, o denominador é sempre a massa da **amostra original impura**, nunca a massa do precipitado!`,
         },
         {
           type: "checkpoint",
@@ -460,6 +619,11 @@ export const estatisticaAnalitica: Lesson = {
           text: r`Nenhuma medida de bancada é perfeita: balanças, pipetas e instrumentos sempre trazem alguma incerteza. A estatística analítica existe para quantificar essa incerteza, separar desvios que têm conserto de flutuações inevitáveis e dizer o quão confiável é o seu resultado.`,
         },
         {
+          type: "intuition",
+          title: "A analogia do alvo",
+          text: r`Pense em dardos lançados contra um alvo. **Precisão** é quão juntos os dardos caem uns dos outros; **exatidão** é quão perto do centro (valor verdadeiro) está a média deles. Você pode acertar todas as flechas num mesmo canto errado (alta precisão, baixa exatidão — sinal de erro sistemático!), assim como uma média pode dar perto do centro com tiros bem espalhados.`,
+        },
+        {
           type: "compare",
           title: "Exatidão vs. Precisão",
           left: {
@@ -484,9 +648,13 @@ export const estatisticaAnalitica: Lesson = {
         {
           type: "list",
           items: [
-            r`**Erro sistemático (determinado):** empurra todas as leituras **sempre para o mesmo lado** (ex.: pipeta descalibrada, indicador que vira tarde, contaminação no reagente). Fazer mais replicatas **não** elimina esse erro; ele se corrige com calibração, brancos e padrões certificados.`,
+            r`**Erro sistemático (determinado):** empurra todas as leituras **sempre para o mesmo lado** (ex.: pipeta descalibrada, indicador que vira tarde, contaminação no reagente). Ele pode ser detectado e corrigido com calibração, brancos e padrões certificados.`,
             r`**Erro aleatório (indeterminado):** pequenas flutuações imprevisíveis para cima e para baixo (leitura do menisco, corrente de ar na balança, ruído eletrônico). Diminui quando aumentamos o número de replicatas $n$.`,
           ],
+        },
+        {
+          type: "warning",
+          text: r`Fazer mais replicatas ($n$ maior) diminui o **erro aleatório** da média, mas **nunca elimina um erro sistemático**. Se a balança estiver descalibrada em $+0{,}5\text{ g}$, medir $100$ vezes continuará dando uma média errada em $+0{,}5\text{ g}$.`,
         },
         {
           type: "formula",
@@ -522,6 +690,11 @@ export const estatisticaAnalitica: Lesson = {
           text: r`Com poucas replicatas, a média $\bar x$ quase nunca bate exatamente no valor verdadeiro $\mu$. Os testes a seguir respondem a três perguntas práticas: qual é a faixa provável de $\mu$? A diferença para um padrão é erro sistemático? Um ponto muito afastado pode ser jogado fora?`,
         },
         {
+          type: "intuition",
+          title: "Por que usamos o t de Student em laboratório?",
+          text: r`Com apenas $3$ a $5$ medidas, não sabemos o desvio padrão verdadeiro da população — só temos uma estimativa $s$ tirada dessa amostra pequena. A distribuição **$t$ de Student** alarga a margem de segurança para compensar essa incerteza extra de $s$; quanto mais replicatas você faz, menor fica $t$ e maior fica $\sqrt{n}$, estreitando o intervalo.`,
+        },
+        {
           type: "formula",
           title: "Intervalo de confiança (IC) para a média",
           text: r`$$\mu=\bar x\pm\frac{t\,s}{\sqrt n},$$ usando o $t$ de Student para $n-1$ graus de liberdade (a $95\%$: $t=4{,}30$ para $n=3$; $3{,}18$ para $n=4$; $2{,}78$ para $n=5$). Aumentar o número de replicatas $n$ estreita o intervalo por dois motivos: $\sqrt n$ cresce no denominador e $t$ diminui.`,
@@ -535,6 +708,10 @@ export const estatisticaAnalitica: Lesson = {
           type: "formula",
           title: "Teste Q (Dixon) para valores suspeitos",
           text: r`Coloque os dados em ordem crescente e calcule: $$Q=\frac{|\text{valor suspeito}-\text{vizinho mais próximo}|}{\text{amplitude (maior}-\text{menor)}}.$$ Só descarte o ponto se $Q>Q_{\text{crítico}}$ (a $95\%$: $Q_{\text{crít}}=0{,}970$ para $n=3$; $0{,}829$ para $n=4$; $0{,}710$ para $n=5$).`,
+        },
+        {
+          type: "warning",
+          text: r`No **Teste Q**, sempre ordene os dados primeiro! O "vizinho mais próximo" é o ponto imediatamente ao lado do valor suspeito na lista ordenada. E só descarte se $Q > Q_{\text{crítico}}$ — se ficar abaixo ou empatar, mantenha o dado.`,
         },
         {
           type: "example",
@@ -581,6 +758,11 @@ export const estatisticaAnalitica: Lesson = {
           text: r`$$y=a+bx \implies x_{\text{amostra}}=\frac{y_{\text{amostra}}-a}{b}, \qquad \mathrm{LD}=\frac{3\,s_{\text{branco}}}{b},$$ onde $a$ é o intercepto (sinal residual do branco), $b$ é a inclinação (**sensibilidade** do método) e $s_{\text{branco}}$ é o desvio padrão de várias leituras do branco.`,
         },
         {
+          type: "intuition",
+          title: "O que a inclinação b e o LD dizem sobre o aparelho?",
+          text: r`Quanto maior a inclinação $b$, maior é o salto de sinal para uma pequena mudança de concentração — ou seja, o método é mais **sensível** e consegue detectar concentrações menores (por isso $b$ está no denominador de $\mathrm{LD}=3s_{\text{branco}}/b$). Já o fator $3s_{\text{branco}}$ garante que o sinal da amostra seja pelo menos $3$ vezes maior que o ruído de fundo do branco.`,
+        },
+        {
           type: "recipe",
           title: "Algarismos significativos e propagação de incertezas",
           steps: [
@@ -589,6 +771,20 @@ export const estatisticaAnalitica: Lesson = {
             r`**Logaritmo (pH):** o número de **casas decimais** do pH é igual ao número de **algarismos significativos** de $[\mathrm{H^+}]$ (ex.: $1{,}34\times 10^{-3}$ tem $3$ significativos $\to \mathrm{pH}=2{,}873$).`,
             r`**Propagação de desvios:** em somas e subtrações, $s_y=\sqrt{s_1^2+s_2^2}$; em produtos e divisões, somam-se os quadrados dos **desvios relativos**: $\frac{s_y}{y}=\sqrt{\left(\frac{s_1}{x_1}\right)^2+\left(\frac{s_2}{x_2}\right)^2}$.`,
           ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Curva de calibração, LD e propagação de desvios",
+          open: true,
+          statement: r`Uma curva de calibração forneceu $A=0{,}10\,c+0{,}02$, com $s_{\text{branco}}=0{,}002$. (a) Qual a concentração de uma amostra com absorbância $A=0{,}32$? (b) Qual é o limite de detecção ($\mathrm{LD}$)? (c) Se duas massas com desvios $0{,}03\text{ g}$ e $0{,}04\text{ g}$ são somadas, qual o desvio da soma?`,
+          understand: r`Em (a) invertemos a equação da reta para isolar $c$; em (b) aplicamos $\mathrm{LD}=3s_{\text{branco}}/b$; em (c) somamos os quadrados dos desvios absolutos porque a operação é uma soma.`,
+          steps: [
+            r`**Item (a) — concentração pela reta:** subtraindo o intercepto $a=0{,}02$ e dividindo pela inclinação $b=0{,}10$: $$c=\frac{0{,}32-0{,}02}{0{,}10}=\frac{0{,}30}{0{,}10}=3{,}0.$$`,
+            r`**Item (b) — limite de detecção:** $$\mathrm{LD}=\frac{3\cdot 0{,}002}{0{,}10}=\frac{0{,}006}{0{,}10}=0{,}06.$$`,
+            r`**Item (c) — propagação na soma:** $$s_{\text{soma}}=\sqrt{0{,}03^2+0{,}04^2}=\sqrt{0{,}0009+0{,}0016}=\sqrt{0{,}0025}=0{,}05\text{ g}.$$`,
+          ],
+          answer: r`(a) $c=3{,}0$; (b) $\mathrm{LD}=0{,}06$; (c) $s_{\text{soma}}=0{,}05\text{ g}$`,
+          takeaway: r`Na propagação de erros, nunca some os desvios diretamente ($0{,}03+0{,}04$): use sempre a soma quadrática ($\sqrt{s_1^2+s_2^2}$), pois erros aleatórios independentes podem se cancelar parcialmente.`,
         },
         {
           type: "warning",
@@ -689,6 +885,19 @@ export const introducaoOrganica: Lesson = {
           text: r`Uma dupla $\mathrm{C=O}$ ou um grupo $-\mathrm{OH}$ na ponta **não** tornam a cadeia insaturada nem heterogênea! Para ser insaturada, a dupla/tripla precisa estar **entre dois carbonos**; para ser heterogênea, o átomo diferente precisa estar **no meio** da cadeia, ligado a dois carbonos (como no éter $\mathrm{CH_3-O-CH_3}$).`,
         },
         {
+          type: "example",
+          title: "Exemplo guiado 1 — Classificando carbonos, hibridização e cadeia",
+          open: true,
+          statement: r`Analise a molécula $\mathrm{CH_3-CH(CH_3)-CH=CH_2}$ (3-metilbut-1-eno): (a) classifique a cadeia carbônica; (b) diga quantos carbonos primários, secundários e terciários existem; (c) indique a hibridização dos carbonos da dupla ligação e das metilas.`,
+          understand: r`Olhamos separadamente para o esqueleto entre carbonos (cadeia), para quantos carbonos vizinhos cada C possui (primário/secundário/terciário) e para o número de direções ao redor de cada C (hibridização).`,
+          steps: [
+            r`**Item (a) — cadeia:** não forma ciclo (**aberta**), tem mais de duas pontas por causa do $-\mathrm{CH_3}$ pendurado (**ramificada**), possui $\mathrm{C=C}$ entre carbonos (**insaturada**) e só tem carbonos na sequência (**homogênea**).`,
+            r`**Item (b) — tipo de cada carbono:** as duas pontas $-\mathrm{CH_3}$ (C4 e a ramificação) e o $=\mathrm{CH_2}$ (C1) ligam-se a apenas $1$ outro carbono $\to$ **$3$ primários**; o $=\mathrm{CH}-$ (C2) liga-se ao C1 e ao C3 $\to$ **$1$ secundário**; o $-\mathrm{CH}-$ (C3) liga-se a $3$ outros carbonos (C2, C4 e a ramificação) $\to$ **$1$ terciário**.`,
+            r`**Item (c) — hibridização:** os dois carbonos da dupla $\mathrm{C=C}$ (C1 e C2) têm $3$ direções cada $\to$ **$sp^2$**; os demais carbonos fazem só ligações simples ($4$ direções) $\to$ **$sp^3$**.`,
+          ],
+          answer: r`(a) Aberta, ramificada, insaturada, homogênea; (b) $3$ primários, $1$ secundário, $1$ terciário; (c) dupla $sp^2$, demais $sp^3$`,
+        },
+        {
           type: "checkpoint",
           question: r`No ácido acético ($\mathrm{CH_3-COOH}$), qual é a hibridização do carbono da carboxila ($-\mathrm{COOH}$) e como a cadeia carbônica é classificada?`,
           options: [
@@ -720,12 +929,32 @@ export const introducaoOrganica: Lesson = {
         {
           type: "list",
           items: [
-            r`**Hidrocarbonetos (só C e H):** alcanos (só simples, $-\text{ano}$), alcenos (dupla, $-\text{eno}$), alcinos (tripla, $-\text{ino}$), aromáticos (anel benzênico).`,
+            r`**Hidrocarbonetos (só C e H):** alcanos (só simples, $-\text{ano}$), alcenos (dupla, $-\text{eno}$), alcinos (tripla, $-\text{ino}$), aromáticos (anel benzênico, $\mathrm{C_6H_6}$).`,
             r`**Álcool vs. Fenol:** ambos têm $-\mathrm{OH}$, mas no **álcool** ($-\text{ol}$) o $-\mathrm{OH}$ está em carbono **saturado** ($\mathrm{CH_3CH_2OH}$), enquanto no **fenol** está ligado diretamente ao **anel aromático**.`,
             r`**Aldeído vs. Cetona:** ambos têm carbonila ($\mathrm{C=O}$). No **aldeído** ($-\text{al}$), o grupo $-\mathrm{CHO}$ fica na **ponta** da cadeia; na **cetona** ($-\text{ona}$), o $\mathrm{C=O}$ fica **entre dois carbonos**.`,
             r`**Ácido carboxílico, Éster e Éter:** **ácido carboxílico** tem $-\mathrm{COOH}$ ($\text{ácido}\dots-\text{oico}$); trocando o H do ácido por uma cadeia carbônica forma-se o **éster** ($-\mathrm{COO}-$, nome $-\text{ato de}\ -\text{ila}$); **éter** tem só $-\mathrm{O}-$ entre carbonos (sem $\mathrm{C=O}$).`,
             r`**Amina vs. Amida:** **amina** deriva da amônia ($-\mathrm{NH_2}$, $-\mathrm{NH}-$, $-\mathrm{N}-$); **amida** tem o nitrogênio ligado diretamente a uma carbonila ($-\mathrm{CONH_2}$).`,
           ],
+        },
+        {
+          type: "compare",
+          title: "Pares de funções que mais caem em pegadinha",
+          left: {
+            label: "Sem carbonila direta / ponta",
+            tone: "neutral",
+            items: [
+              r`**Álcool** ($\mathrm{R-OH}$ em C $sp^3$) vs. **Fenol** ($\mathrm{Ar-OH}$ no anel).`,
+              r`**Éter** ($\mathrm{R-O-R'}$, só oxigênio no meio) vs. **Éster** ($\mathrm{R-COO-R'}$, tem $\mathrm{C=O}$ junto ao $\mathrm{O}$).`,
+            ],
+          },
+          right: {
+            label: "Com carbonila (C=O) ou nitrogênio",
+            tone: "good",
+            items: [
+              r`**Aldeído** ($-\mathrm{CHO}$ na ponta) vs. **Cetona** ($\mathrm{R-CO-R'}$ no meio).`,
+              r`**Amina** (N em carbono comum) vs. **Amida** (N ligado diretamente ao $\mathrm{C=O}$).`,
+            ],
+          },
         },
         {
           type: "recipe",
@@ -738,7 +967,7 @@ export const introducaoOrganica: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 1 — Nomeando passo a passo pela IUPAC",
+          title: "Exemplo guiado 2 — Nomeando passo a passo pela IUPAC",
           open: true,
           statement: r`Dê o nome IUPAC de: (a) $\mathrm{CH_3-CH(CH_3)-CH_2-CH_3}$; (b) $\mathrm{CH_2=CH-CH_2OH}$.`,
           understand: r`Seguimos a receita em três etapas: escolher a cadeia principal, numerar respeitando a prioridade (função $>$ insaturação $>$ ramificação) e montar prefixo + infixo + sufixo.`,
@@ -764,16 +993,39 @@ export const introducaoOrganica: Lesson = {
           text: r`**Isômeros** são compostos distintos que têm exatamente a **mesma fórmula molecular** (mesmos átomos), mas estruturas diferentes — o que pode mudar totalmente seu ponto de ebulição, cheiro e atividade biológica.`,
         },
         {
+          type: "compare",
+          title: "Isomeria plana vs. Isomeria espacial",
+          left: {
+            label: "Plana (constitucional)",
+            tone: "neutral",
+            items: [
+              r`Os átomos estão ligados numa **ordem diferente** (muda a conectividade no plano).`,
+              r`Subtipos: **cadeia** (butano / metilpropano), **posição** (propan-1-ol / propan-2-ol), **função** (etanol / éter dimetílico, $\mathrm{C_2H_6O}$), **compensação** (posição do heteroátomo) e **tautomeria** (equilíbrio enol $\rightleftharpoons$ cetona/aldeído).`,
+            ],
+          },
+          right: {
+            label: "Espacial (estereoisomeria)",
+            tone: "good",
+            items: [
+              r`A sequência de ligações é idêntica, mas muda a **orientação 3D** no espaço.`,
+              r`Subtipos: **geométrica (*cis/trans*)** e **óptica** (enantiômeros que desviam a luz polarizada).`,
+            ],
+          },
+        },
+        {
           type: "list",
           items: [
-            r`**Plana (constitucional):** muda a conectividade na fórmula plana — de **cadeia** (butano e metilpropano), de **posição** (propan-1-ol e propan-2-ol), de **função** (etanol e éter dimetílico, ambos $\mathrm{C_2H_6O}$), de **compensação** (posição de heteroátomo) e **tautomeria** (equilíbrio dinâmico, como enol $\rightleftharpoons$ cetona/aldeído).`,
-            r`**Geométrica (cis/trans):** exige rigidez (dupla $\mathrm{C=C}$ ou anel) **e** que **cada** carbono da dupla tenha **dois ligantes diferentes entre si**. No isômero *cis*, ligantes iguais ficam do mesmo lado; no *trans*, em lados opostos.`,
+            r`**Geométrica (*cis/trans*):** exige rigidez que impeça a rotação (dupla $\mathrm{C=C}$ ou cadeia fechada) **e** que **cada** carbono envolvido tenha **dois ligantes diferentes entre si**. No *cis*, os ligantes iguais ficam do mesmo lado; no *trans*, em lados opostos.`,
             r`**Óptica:** exige assimetria (imagem no espelho não sobreponível), normalmente causada por **carbono quiral** — um carbono $sp^3$ ligado a **quatro grupos diferentes**. Com $n$ carbonos quirais distintos (sem plano de simetria/forma *meso*), há até $2^n$ estereoisômeros.`,
           ],
         },
         {
+          type: "warning",
+          text: r`Para checar se um carbono é **quiral**, olhe para os **quatro grupos inteiros** ligados a ele — não só para o primeiro átomo! No butan-2-ol, o C2 se liga a dois outros carbonos ($-\mathrm{CH_3}$ e $-\mathrm{CH_2CH_3}$), mas esses dois grupos são diferentes, então o C2 é quiral.`,
+        },
+        {
           type: "example",
-          title: "Exemplo guiado 2 — Testando isomeria cis/trans e quiralidade",
+          title: "Exemplo guiado 3 — Testando isomeria cis/trans e quiralidade",
           open: true,
           statement: r`(a) Por que o but-2-eno ($\mathrm{CH_3CH=CHCH_3}$) tem isomeria *cis/trans*, mas o but-1-eno ($\mathrm{CH_2=CHCH_2CH_3}$) não tem? (b) O butan-2-ol ($\mathrm{CH_3-CH(OH)-CH_2-CH_3}$) possui carbono quiral?`,
           understand: r`Para *cis/trans*, checamos os dois ligantes de **cada** carbono da dupla. Para quiralidade, procuramos um carbono ligado a quatro grupos diferentes entre si.`,
@@ -907,6 +1159,10 @@ export const reatividadeOrganica: Lesson = {
           takeaway: r`Ressonância em dois oxigênios ganha da ressonância no anel, e retiradores indutivos ($-\mathrm{Cl}$, $-\mathrm{F}$) sempre fortalecem o ácido.`,
         },
         {
+          type: "warning",
+          text: r`Não confunda o efeito sobre **acidez** com o efeito sobre **basicidade**: grupos retiradores de elétrons **aumentam a acidez** (estabilizam a carga negativa da base conjugada), mas **diminuem a basicidade** das aminas porque puxam os elétrons que o nitrogênio precisaria usar para capturar o $\mathrm{H^+}$.`,
+        },
+        {
           type: "checkpoint",
           question: r`Por que aminas ($\mathrm{CH_3CH_2NH_2}$) são básicas em água, enquanto amidas ($\mathrm{CH_3CONH_2}$) praticamente não têm caráter básico?`,
           options: [
@@ -937,13 +1193,38 @@ export const reatividadeOrganica: Lesson = {
           text: r`$$\text{terciário }(3^\circ) > \text{secundário }(2^\circ) > \text{primário }(1^\circ) > \text{metila}.$$ Grupos alquila vizinhos doam elétrons e ajudam a aliviar a carga positiva do carbocátion.`,
         },
         {
+          type: "intuition",
+          title: "Por que Markovnikov e Zaitsev seguem a mesma lógica?",
+          text: r`A natureza escolhe sempre o caminho mais estável. Na **adição** (Markovnikov), o $\mathrm{H^+}$ entra no carbono com mais hidrogênios justamente para deixar a carga positiva ($+$) no carbono **mais substituído**, onde o carbocátion é mais estável. Na **eliminação** (Zaitsev), sai o hidrogênio que forma a dupla $\mathrm{C=C}$ **mais substituída** (com mais grupos alquila ligados), que também é o alceno mais estável.`,
+        },
+        {
           type: "list",
           items: [
-            r`**Adição (alcenos e alcinos):** a ligação $\pi$ abre e entram dois grupos. Pela regra de **Markovnikov**, o $\mathrm{H^+}$ vai para o carbono da dupla que **já tem mais hidrogênios**, gerando o carbocátion mais estável no outro carbono. *Exceção:* com **peróxidos**, o $\mathrm{HBr}$ segue via radicalar e dá o produto **anti-Markovnikov**.`,
-            r`**Substituição:** troca de um átomo ou grupo. Alcanos sofrem halogenação radicalar. Aromáticos sofrem **substituição eletrofílica** (nitração via $\mathrm{NO_2^+}$, halogenação) para manter o anel intacto: grupos **doadores** ($-\mathrm{OH}$, $-\mathrm{NH_2}$, $-\mathrm{CH_3}$) dirigem para **orto/para**; grupos **retiradores** ($-\mathrm{NO_2}$, $-\mathrm{COOH}$) dirigem para **meta**.`,
+            r`**Adição (alcenos e alcinos):** a ligação $\pi$ abre e entram dois grupos. Pela regra de **Markovnikov**, o $\mathrm{H^+}$ vai para o carbono da dupla que **já tem mais hidrogênios**. *Exceção:* com **peróxidos**, o $\mathrm{HBr}$ segue via radicalar e dá o produto **anti-Markovnikov** (o $\mathrm{Br}$ entra no carbono menos substituído).`,
             r`**Eliminação:** sai uma molécula pequena (como $\mathrm{HBr}$ ou $\mathrm{H_2O}$) e forma-se uma dupla. Pela regra de **Zaitsev**, forma-se preferencialmente o alceno **mais substituído** (mais estável).`,
-            r`**Oxidação de álcoois:** primário $\to$ aldeído $\to$ ácido carboxílico; secundário $\to$ cetona; terciário **não oxida** (falta H no carbono da hidroxila).`,
+            r`**Substituição:** troca de um átomo ou grupo. Alcanos sofrem halogenação radicalar. Já o **benzeno** sofre **substituição eletrofílica** (nitração via $\mathrm{NO_2^+}$, halogenação) em vez de adição porque manter o anel aromático preserva sua enorme estabilidade por ressonância.`,
+            r`**Oxidação de álcoois:** álcool **primário** oxida a **aldeído** e depois a **ácido carboxílico**; álcool **secundário** oxida a **cetona**; álcool **terciário não oxida** em condições brandas (falta $\mathrm{H}$ no carbono ligado ao $-\mathrm{OH}$).`,
           ],
+        },
+        {
+          type: "compare",
+          title: "Substituição no benzeno: quem orienta para orto/para ou meta?",
+          left: {
+            label: "Dirigentes orto/para (doadores de elétrons)",
+            tone: "good",
+            items: [
+              r`Exemplos: $-\mathrm{OH}$, $-\mathrm{NH_2}$, $-\mathrm{OCH_3}$, $-\mathrm{CH_3}$ (e halogênios).`,
+              r`Injetam densidade eletrônica no anel (exceto halogênios, que apenas orientam o/p) e direcionam o próximo eletrófilo às posições **orto** ($1{,}2$) e **para** ($1{,}4$).`,
+            ],
+          },
+          right: {
+            label: "Dirigentes meta (retiradores de elétrons)",
+            tone: "neutral",
+            items: [
+              r`Exemplos: $-\mathrm{NO_2}$, $-\mathrm{COOH}$, $-\mathrm{SO_3H}$, $-\mathrm{CN}$, $-\mathrm{CHO}$.`,
+              r`Puxam elétrons do anel, desativam o benzeno e direcionam o próximo eletrófilo para a posição **meta** ($1{,}3$).`,
+            ],
+          },
         },
         {
           type: "compare",
@@ -980,6 +1261,18 @@ export const reatividadeOrganica: Lesson = {
           pitfalls: [
             r`Aplicar o efeito peróxido (anti-Markovnikov) para $\mathrm{HCl}$ ou hidratação em meio ácido: essa inversão radicalar é característica do $\mathrm{HBr}$.`,
           ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Oxidação de álcoois e orientação no benzeno",
+          open: true,
+          statement: r`Preveja o que se obtém ao: (a) oxidar etanol (álcool $1^\circ$), propan-2-ol (álcool $2^\circ$) e metilpropan-2-ol (álcool $3^\circ$); (b) nitrar o fenol ($\mathrm{C_6H_5OH}$) vs. nitrar o nitrobenzeno ($\mathrm{C_6H_5NO_2}$).`,
+          understand: r`Na oxidação de álcoois, olhamos quantos hidrogênios estão ligados ao carbono que segura o $-\mathrm{OH}$. Na substituição aromática, olhamos se o grupo já presente no anel é doador (orto/para) ou retirador (meta).`,
+          steps: [
+            r`**Item (a) — oxidação dos três álcoois:** o etanol ($1^\circ$) oxida primeiro a **etanal** (aldeído) e, com oxidante forte, a **ácido acético**; o propan-2-ol ($2^\circ$) oxida a **propanona** (cetona); o metilpropan-2-ol ($3^\circ$) não tem H no carbono do $-\mathrm{OH}$, logo **não oxida**.`,
+            r`**Item (b) — orientação no anel:** no fenol, o grupo $-\mathrm{OH}$ doa elétrons por ressonância $\to$ dirige o $\mathrm{NO_2^+}$ para as posições **orto** e **para**; no nitrobenzeno, o grupo $-\mathrm{NO_2}$ retira elétrons $\to$ dirige para a posição **meta**.`,
+          ],
+          answer: r`(a) Etanol $\to$ etanal/ácido acético; propan-2-ol $\to$ propanona; $3^\circ$ não oxida. (b) Fenol: orto/para; nitrobenzeno: meta`,
         },
         {
           type: "checkpoint",

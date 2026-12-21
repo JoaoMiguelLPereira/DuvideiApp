@@ -57,7 +57,7 @@ export const termodinamica: Lesson = {
           items: [
             r`**Volume constante ($\Delta V = 0$):** não há trabalho de expansão ($w=0$), logo $\Delta U = q_V$.`,
             r`**Pressão constante:** definimos a **entalpia** $H = U + PV$, e o calor trocado a pressão constante mede diretamente $\Delta H = q_P$. Para reações com gases ideais, $\Delta H = \Delta U + \Delta n_{\text{gás}}\,RT$.`,
-            r`**Gás ideal em expansão isotérmica reversível:** como $T$ é constante, $\Delta U = 0$ e $w = -nRT\ln\dfrac{V_2}{V_1}$ (logo $q = -w$).`,
+            r`**Gás ideal em expansão isotérmica reversível:** como a energia interna de um gás ideal depende apenas da temperatura, em processo isotérmico $\Delta U = 0$, e $w = -nRT\ln\dfrac{V_2}{V_1}$ (logo $q = -w$). Use $R = 8{,}314\text{ J/(mol}\cdot\text{K)}$ para obter energia em joules.`,
             r`**Conversão de unidades essencial:** $1\text{ L}\cdot\text{atm} = 101{,}3\text{ J}$.`,
           ],
         },
@@ -127,7 +127,7 @@ export const termodinamica: Lesson = {
         {
           type: "formula",
           title: "Máquina térmica e ciclo de Carnot",
-          text: r`Nenhuma máquina térmica converte $100\%$ de calor em trabalho. Entre uma fonte quente ($T_{\text{quente}}$) e uma fria ($T_{\text{fria}}$), a eficiência máxima teórica é: $$\eta = 1 - \frac{T_{\text{fria}}}{T_{\text{quente}}}$$`,
+          text: r`Nenhuma máquina térmica converte $100\%$ de calor em trabalho, pois parte da energia precisa ser rejeitada para a fonte fria para que a entropia do universo não diminua. Entre uma fonte quente ($T_{\text{quente}}$) e uma fria ($T_{\text{fria}}$), a eficiência máxima teórica é: $$\eta = 1 - \frac{T_{\text{fria}}}{T_{\text{quente}}}$$`,
         },
         {
           type: "warning",
@@ -135,7 +135,7 @@ export const termodinamica: Lesson = {
         },
         {
           type: "example",
-          title: "Exemplo guiado 2 — Entropia na mudança de fase e aquecimento",
+          title: "Exemplo guiado 2 — Entropia na mudança de fase e ciclo de Carnot",
           open: true,
           statement: r`Calcule a variação de entropia na vaporização de $1{,}0\text{ mol}$ de água a $100\,^\circ\mathrm{C}$ ($\Delta H_{\text{vap}} = 40{,}7\text{ kJ/mol}$) e a eficiência máxima de uma máquina operando entre $500\text{ K}$ e $300\text{ K}$.`,
           understand: r`Na mudança de fase a temperatura é constante, então dividimos $\Delta H$ por $T$ em kelvin. Na máquina térmica, aplicamos diretamente Carnot.`,
@@ -156,6 +156,11 @@ export const termodinamica: Lesson = {
         {
           type: "text",
           text: r`Para prever se uma reação ocorre usando a Segunda Lei diretamente, você precisaria calcular $\Delta S$ do sistema **e** da vizinhança. A **energia livre de Gibbs** ($G$) resolve esse incômodo combinando entalpia e entropia numa única grandeza do próprio sistema.`,
+        },
+        {
+          type: "intuition",
+          title: "De onde vem ΔG = ΔH − TΔS?",
+          text: r`A pressão e temperatura constantes, o calor trocado com a vizinhança é $-\Delta H$, então $\Delta S_{\text{viz}} = -\dfrac{\Delta H}{T}$. Substituindo na Segunda Lei ($\Delta S_{\text{univ}} = \Delta S - \dfrac{\Delta H}{T} > 0$) e multiplicando tudo por $-T$, o sinal da desigualdade inverte e nasce $\Delta G = \Delta H - T\Delta S < 0$.`,
         },
         {
           type: "formula",
@@ -191,7 +196,7 @@ export const termodinamica: Lesson = {
         {
           type: "formula",
           title: "Ligação entre ΔG° e a constante de equilíbrio K",
-          text: r`$$\Delta G^\circ = -RT\ln K \qquad\text{e}\qquad \ln K = -\frac{\Delta H^\circ}{RT} + \frac{\Delta S^\circ}{R}\text{ (van 't Hoff)}$$ Quando $\Delta G^\circ < 0$, temos $\ln K > 0$, ou seja, $K > 1$ (produtos favorecidos no equilíbrio). Além disso, pela equação de van 't Hoff, numa reação exotérmica ($\Delta H^\circ < 0$), aumentar $T$ diminui $K$.`,
+          text: r`$$\Delta G^\circ = -RT\ln K \quad\Longleftrightarrow\quad K = e^{-\Delta G^\circ/(RT)} \qquad\text{e}\qquad \ln K = -\frac{\Delta H^\circ}{RT} + \frac{\Delta S^\circ}{R}\text{ (van 't Hoff)}$$ Use $R = 8{,}314\text{ J/(mol}\cdot\text{K)}$ e $\Delta G^\circ$ em $\text{J/mol}$. Quando $\Delta G^\circ < 0$, temos $\ln K > 0$, ou seja, $K > 1$ (produtos favorecidos no equilíbrio). Pela equação de van 't Hoff, numa reação exotérmica ($\Delta H^\circ < 0$), aumentar $T$ diminui $K$.`,
         },
         {
           type: "checkpoint",
@@ -371,6 +376,11 @@ export const fenomenosSuperficie: Lesson = {
           text: r`Para adsorção em **monocamada** com sítios equivalentes e sem interação entre moléculas vizinhas, a fração da superfície coberta ($\theta$, entre $0$ e $1$) à pressão $P$ é: $$\theta = \frac{KP}{1+KP} \qquad\Longleftrightarrow\qquad \frac{1}{\theta} = 1 + \frac{1}{K}\cdot\frac{1}{P}$$ Aqui, $K$ é a constante de equilíbrio de adsorção (quanto maior $K$, mais fortemente o gás se prende). Na forma linear, plotar $\frac{1}{\theta}$ contra $\frac{1}{P}$ dá uma reta de inclinação $\frac{1}{K}$. *(Quando há multicamadas ou superfície heterogênea, costuma-se usar a isoterma empírica de Freundlich: $q = K_F P^{1/n}$.)*`,
         },
         {
+          type: "intuition",
+          title: "Por que a curva de Langmuir estabiliza num platô?",
+          text: r`Em pressões baixas ($KP \ll 1$), quase todos os sítios da superfície estão vazios, então $\theta \approx KP$ cresce proporcionalmente à pressão. Já em pressões muito altas ($KP \gg 1$), o termo $1$ do denominador fica desprezível e $\theta \approx \frac{KP}{KP} = 1$: a monocamada saturou e não há mais onde adsorver.`,
+        },
+        {
           type: "example",
           title: "Exemplo guiado 2 — Usando a isoterma de Langmuir",
           open: true,
@@ -393,6 +403,27 @@ export const fenomenosSuperficie: Lesson = {
         {
           type: "text",
           text: r`Entre uma **solução verdadeira** (partículas menores que $1\text{ nm}$, invisíveis até a luz) e uma suspensão grosseira (partículas $> 1000\text{ nm}$ que decantam rápido), ficam os **coloides**: dispersões com partículas entre $1\text{ nm}$ e $1000\text{ nm}$. Por terem tamanho comparável ao comprimento de onda da luz visível, os coloides espalham um feixe de luz tornando o caminho luminoso visível — é o **efeito Tyndall**, que as soluções verdadeiras não apresentam.`,
+        },
+        {
+          type: "compare",
+          title: "Solução verdadeira vs. Coloide vs. Suspensão",
+          left: {
+            label: "Solução verdadeira (< 1 nm)",
+            tone: "good",
+            items: [
+              r`Homogênea em qualquer escala (íons ou moléculas isoladas).`,
+              r`Não espalha luz (sem efeito Tyndall) e não decanta.`,
+              r`Ex.: sal ou açúcar dissolvido em água.`,
+            ],
+          },
+          right: {
+            label: "Coloide (1–1000 nm) vs. Suspensão (> 1000 nm)",
+            tone: "neutral",
+            items: [
+              r`Coloide exibe **efeito Tyndall**, não sedimenta espontaneamente e passa por papel de filtro comum.`,
+              r`Suspensão (ex.: areia na água) é turva, sedimenta pela gravidade e fica retida em filtro comum.`,
+            ],
+          },
         },
         {
           type: "list",
@@ -494,6 +525,10 @@ export const eletroquimica: Lesson = {
           ],
         },
         {
+          type: "warning",
+          text: r`Não inverta o papel do agente: o **agente redutor** é quem **sofre oxidação** (ele doa elétrons para reduzir o outro), e o **agente oxidante** é quem **sofre redução** (ele puxa elétrons para oxidar o outro).`,
+        },
+        {
           type: "recipe",
           title: "Como balancear qualquer equação redox em meio ácido",
           steps: [
@@ -563,7 +598,7 @@ export const eletroquimica: Lesson = {
         {
           type: "formula",
           title: "Equação de Nernst, ΔG° e equilíbrio",
-          text: r`Fora das condições padrão ($[\text{íons}] \ne 1\text{ mol/L}$), o potencial varia conforme o quociente reacional $Q$ (a $25\,^\circ\mathrm{C}$): $$E = E^\circ - \frac{0{,}0592}{n}\log Q \qquad \Delta G^\circ = -nFE^\circ \qquad \log K = \frac{nE^\circ}{0{,}0592}$$ em que $n$ é o número de mols de elétrons trocados na equação balanceada e $F = 96\,500\text{ C/mol}$ é a constante de Faraday.`,
+          text: r`Fora das condições padrão ($[\text{íons}] \ne 1\text{ mol/L}$), o potencial varia conforme o quociente reacional $Q$ (a $25\,^\circ\mathrm{C}$): $$E = E^\circ - \frac{0{,}0592}{n}\log Q \qquad \Delta G^\circ = -nFE^\circ \qquad \log K = \frac{nE^\circ}{0{,}0592}$$ em que $n$ é o número de mols de elétrons trocados na equação balanceada e $F = 96\,500\text{ C/mol}$ é a constante de Faraday. Note que, mesmo numa **pilha de concentração** (dois eletrodos iguais, onde $E^\circ = 0$), uma diferença de concentração ($Q \ne 1$) já gera $E > 0$: a solução mais diluída se oxida e a mais concentrada se reduz até igualarem.`,
         },
         {
           type: "example",
@@ -649,6 +684,10 @@ export const eletroquimica: Lesson = {
           ],
         },
         {
+          type: "warning",
+          text: r`Dois erros frequentes em eletrólise: esquecer de converter o tempo para **segundos** ($1\text{ min} = 60\text{ s}$, $1\text{ h} = 3600\text{ s}$) e achar que ânodo/cátodo trocam de reação — na pilha e na eletrólise, **ânodo é sempre oxidação** e **cátodo é sempre redução**; o que inverte é apenas o sinal ($+$ ou $-$) dos polos.`,
+        },
+        {
           type: "example",
           title: "Exemplo guiado 3 — Massa depositada pela Lei de Faraday",
           open: true,
@@ -723,7 +762,7 @@ export const cineticaAvancada: Lesson = {
         {
           type: "formula",
           title: "Leis integradas e meias-vidas (ordens 0, 1 e 2)",
-          text: r`$$\begin{array}{c|c|c|c}\text{Ordem} & \text{Lei integrada} & \text{Meia-vida }(t_{1/2}) & \text{Gráfico que dá reta}\\\hline 0 & [A] = [A]_0 - kt & \dfrac{[A]_0}{2k} & [A]\text{ contra }t\\[8pt] 1 & \ln[A] = \ln[A]_0 - kt & \dfrac{\ln 2}{k} & \ln[A]\text{ contra }t\\[8pt] 2 & \dfrac{1}{[A]} = \dfrac{1}{[A]_0} + kt & \dfrac{1}{k[A]_0} & \dfrac{1}{[A]}\text{ contra }t\end{array}$$`,
+          text: r`$$\begin{array}{c|c|c|c}\text{Ordem} & \text{Lei integrada} & \text{Meia-vida }(t_{1/2}) & \text{Gráfico que dá reta}\\\hline 0 & [A] = [A]_0 - kt & \dfrac{[A]_0}{2k} & [A]\text{ contra }t\\[8pt] 1 & \ln[A] = \ln[A]_0 - kt \;\;([A]=[A]_0 e^{-kt}) & \dfrac{\ln 2}{k} & \ln[A]\text{ contra }t\\[8pt] 2 & \dfrac{1}{[A]} = \dfrac{1}{[A]_0} + kt & \dfrac{1}{k[A]_0} & \dfrac{1}{[A]}\text{ contra }t\end{array}$$`,
         },
         {
           type: "intuition",
@@ -780,6 +819,10 @@ export const cineticaAvancada: Lesson = {
         {
           type: "text",
           text: r`A equação global balanceada mostra apenas quem entra e quem sai, mas não mostra o caminho real das colisões. Um **mecanismo** descreve a sequência de **etapas elementares** (colisões individuais). Só em uma etapa elementar você pode ler os expoentes da lei de velocidade diretamente nos coeficientes estequiométricos — e o número de partículas que colidem na etapa é chamado de **molecularidade** (unimolecular, bimolecular etc.).`,
+        },
+        {
+          type: "warning",
+          text: r`Armadilha clássica: **nunca** use os coeficientes da equação global balanceada como expoentes na lei de velocidade! Isso só é válido para uma **etapa elementar** isolada (ou quando dados experimentais confirmam).`,
         },
         {
           type: "compare",
@@ -942,6 +985,11 @@ export const funcoesInorganicas: Lesson = {
           ],
         },
         {
+          type: "intuition",
+          title: "Três lentes cada vez mais amplas",
+          text: r`Arrhenius só funciona em solução aquosa; Brønsted-Lowry amplia a ideia para qualquer transferência de $\mathrm{H^+}$ (mesmo sem $\mathrm{OH^-}$); e Lewis generaliza ainda mais para qualquer par de elétrons compartilhado. Assim, todo ácido de Arrhenius é de Brønsted-Lowry, e todo ácido de Brønsted-Lowry é de Lewis — mas a recíproca nem sempre vale.`,
+        },
+        {
           type: "compare",
           title: "Hidrácidos vs. Oxiácidos (nome e força)",
           left: {
@@ -985,7 +1033,7 @@ export const funcoesInorganicas: Lesson = {
         },
         {
           type: "checkpoint",
-          question: r`Na reação $\mathrm{BF_3 + :NH_3 \rightarrow F_3B\text{–}NH_3}$, o $\mathrm{BF_3}$ não tem nenhum $\mathrm{H^+}$ para doar. Como ele é classificado?`,
+          question: r`Na reação $\mathrm{BF_3 + :NH_3 \rightarrow F_3B-NH_3}$, o $\mathrm{BF_3}$ não tem nenhum $\mathrm{H^+}$ para doar. Como ele é classificado?`,
           options: [
             {
               label: r`Ácido de Lewis`,
@@ -1085,6 +1133,19 @@ export const funcoesInorganicas: Lesson = {
           text: r`Não caia na pegadinha do $\mathrm{CO}$ e do $\mathrm{NO}$! Apesar de serem de não metais, $\mathrm{CO}$, $\mathrm{NO}$ e $\mathrm{N_2O}$ **não** são óxidos ácidos — eles são óxidos **neutros**.`,
         },
         {
+          type: "example",
+          title: "Exemplo guiado 3 — Classificação e reação de óxidos",
+          open: true,
+          statement: r`Classifique os óxidos $\mathrm{SO_2}$, $\mathrm{Na_2O}$, $\mathrm{ZnO}$ e $\mathrm{NO}$, e escreva a reação de $\mathrm{Na_2O}$ com água e de $\mathrm{SO_2}$ com $\mathrm{NaOH}$.`,
+          understand: r`Olhamos quem está ligado ao oxigênio (metal alcalino/alcalino-terroso, não metal, metal anfótero ou exceção neutra) e aplicamos o comportamento típico de cada classe.`,
+          steps: [
+            r`**Classificação:** $\mathrm{SO_2}$ é de não metal $\implies$ **óxido ácido**; $\mathrm{Na_2O}$ é de metal alcalino $\implies$ **óxido básico**; $\mathrm{ZnO}$ é **anfótero**; $\mathrm{NO}$ é um dos três **óxidos neutros**.`,
+            r`**$\mathrm{Na_2O}$ com água:** óxido básico em água forma a base correspondente ($\mathrm{NaOH}$): $$\mathrm{Na_2O + H_2O \rightarrow 2NaOH}.$$`,
+            r`**$\mathrm{SO_2}$ com $\mathrm{NaOH}$:** óxido ácido + base forma sal e água (o ácido correspondente ao $\mathrm{SO_2}$ é $\mathrm{H_2SO_3}$, gerando o ânion sulfito $\mathrm{SO_3^{2-}}$): $$\mathrm{SO_2 + 2NaOH \rightarrow Na_2SO_3 + H_2O}.$$`,
+          ],
+          answer: r`$\mathrm{SO_2}$ (ácido), $\mathrm{Na_2O}$ (básico), $\mathrm{ZnO}$ (anfótero), $\mathrm{NO}$ (neutro); $\mathrm{Na_2O + H_2O \rightarrow 2NaOH}$ e $\mathrm{SO_2 + 2NaOH \rightarrow Na_2SO_3 + H_2O}$`,
+        },
+        {
           type: "checkpoint",
           question: r`Qual dos óxidos abaixo forma $\mathrm{H_2SO_4}$ ao reagir com a água da atmosfera, sendo um dos principais responsáveis pela chuva ácida?`,
           options: [
@@ -1161,10 +1222,10 @@ export const quimicaNuclear: Lesson = {
         {
           type: "list",
           items: [
-            r`**Partícula alfa ($\alpha$):** núcleo de hélio, ${"$"}{}^4_2\alpha$ (ou ${"$"}{}^4_2\mathrm{He}$). O núcleo perde $2$ prótons e $2$ nêutrons: o número de massa cai $4$ ($A-4$) e o número atômico cai $2$ ($Z-2$). É pesada e pouco penetrante (para em uma folha de papel).`,
-            r`**Partícula beta ($\beta^-$):** um elétron rápido, ${"$"}{}^0_{-1}\beta$, criado quando um nêutron se transforma em próton. A massa quase não muda ($A$ igual) e ganha-se um próton ($Z+1$). Para em uma placa fina de alumínio.`,
-            r`**Pósitron ($\beta^+$):** antipartícula do elétron, ${"$"}{}^0_{+1}\beta$, gerada quando um próton vira nêutron ($A$ igual, $Z-1$).`,
-            r`**Radiação gama ($\gamma$):** onda eletromagnética pura (${"$"}{}^0_0\gamma$), sem massa nem carga. Não muda $A$ nem $Z$, mas é altamente penetrante (exige blocos espessos de chumbo ou concreto).`,
+            r`**Partícula alfa ($\alpha$):** núcleo de hélio, $^{4}_{2}\alpha$ (ou $^{4}_{2}\mathrm{He}$). O núcleo perde $2$ prótons e $2$ nêutrons: o número de massa cai $4$ ($A-4$) e o número atômico cai $2$ ($Z-2$). É pesada e pouco penetrante (para em uma folha de papel).`,
+            r`**Partícula beta ($\beta^-$):** um elétron rápido, $^{0}_{-1}\beta$, criado quando um nêutron se transforma em próton. A massa quase não muda ($A$ igual) e ganha-se um próton ($Z+1$). Para em uma placa fina de alumínio.`,
+            r`**Pósitron ($\beta^+$):** antipartícula do elétron, $^{0}_{+1}\beta$, gerada quando um próton vira nêutron ($A$ igual, $Z-1$).`,
+            r`**Radiação gama ($\gamma$):** onda eletromagnética pura ($^{0}_{0}\gamma$), sem massa nem carga. Não muda $A$ nem $Z$, mas é altamente penetrante (exige blocos espessos de chumbo ou concreto).`,
           ],
         },
         {
@@ -1190,32 +1251,32 @@ export const quimicaNuclear: Lesson = {
         {
           type: "formula",
           title: "Lei do balanceamento nuclear",
-          text: r`Em toda equação nuclear, conservam-se a soma dos números de massa ($A$, em cima) e a soma das cargas ($Z$, embaixo): $${"$"}{}^{238}_{92}\mathrm{U} \longrightarrow {}^{234}_{90}\mathrm{Th} + {}^4_2\alpha$$ Confira: $238 = 234 + 4$ e $92 = 90 + 2$.`,
+          text: r`Em toda equação nuclear, conservam-se a soma dos números de massa ($A$, em cima) e a soma das cargas ($Z$, embaixo): $$ {}^{238}_{92}\mathrm{U} \longrightarrow {}^{234}_{90}\mathrm{Th} + {}^{4}_{2}\alpha $$ Confira: $238 = 234 + 4$ e $92 = 90 + 2$.`,
         },
         {
           type: "example",
           title: "Exemplo guiado 1 — Série radioativa do urânio ao chumbo",
           open: true,
-          statement: r`Em uma série radioativa natural, o ${"$"}{}^{238}_{92}\mathrm{U}$ decai até o núcleo estável ${"$"}{}^{206}_{82}\mathrm{Pb}$ emitindo apenas partículas $\alpha$ e $\beta^-$. Quantas partículas $\alpha$ e quantas $\beta^-$ são emitidas no processo?`,
+          statement: r`Em uma série radioativa natural, o $^{238}_{92}\mathrm{U}$ decai até o núcleo estável $^{206}_{82}\mathrm{Pb}$ emitindo apenas partículas $\alpha$ e $\beta^-$. Quantas partículas $\alpha$ e quantas $\beta^-$ são emitidas no processo?`,
           understand: r`Como só a partícula $\alpha$ altera o número de massa $A$ (cada $\beta^-$ tem $A=0$), descobrimos primeiro quantas $\alpha$ saíram pela queda em $A$, e só depois ajustamos o número atômico $Z$ usando $\beta^-$.`,
           steps: [
             r`**Calcule o número de emissões $\alpha$ pela variação de $A$:** $$\Delta A = 238 - 206 = 32.$$ Como cada $\alpha$ leva $4$ unidades de massa: $$n_\alpha = \frac{32}{4} = 8\text{ partículas }\alpha.$$`,
             r`**Veja como ficaria $Z$ só com essas $8\,\alpha$:** cada $\alpha$ tira $2$ prótons, então $Z$ cairia de $92$ para $92 - 8\cdot 2 = 76$.`,
-            r`**Ajuste $Z$ com emissões $\beta^-$:** queremos chegar a $Z = 82$, e cada $\beta^-$ sobe $Z$ em $+1$. Logo: $$n_\beta = 82 - 76 = 6\text{ partículas }\beta^-.$$ Conferindo a equação global: ${"$"}{}^{238}_{92}\mathrm{U} \rightarrow {}^{206}_{82}\mathrm{Pb} + 8\,{}^4_2\alpha + 6\,{}^0_{-1}\beta$ ($92 = 82 + 16 - 6$).`,
+            r`**Ajuste $Z$ com emissões $\beta^-$:** queremos chegar a $Z = 82$, e cada $\beta^-$ sobe $Z$ em $+1$. Logo: $$n_\beta = 82 - 76 = 6\text{ partículas }\beta^-.$$ Conferindo a equação global: $^{238}_{92}\mathrm{U} \rightarrow {}^{206}_{82}\mathrm{Pb} + 8\,{}^{4}_{2}\alpha + 6\,{}^{0}_{-1}\beta$ ($92 = 82 + 16 - 6$).`,
           ],
           answer: r`$8$ partículas $\alpha$ e $6$ partículas $\beta^-$`,
           takeaway: r`Sempre comece pelo número de massa $A$ (de cima): só a emissão $\alpha$ muda $A$!`,
         },
         {
           type: "checkpoint",
-          question: r`Quando um núcleo de carbono-14 (${"$"}{}^{14}_{6}\mathrm{C}$) emite uma partícula $\beta^-$ (${"$"}{}^0_{-1}\beta$), qual novo núcleo se forma?`,
+          question: r`Quando um núcleo de carbono-14 ($^{14}_{6}\mathrm{C}$) emite uma partícula $\beta^-$ ($^{0}_{-1}\beta$), qual novo núcleo se forma?`,
           options: [
             {
-              label: r`${"$"}{}^{14}_{5}\mathrm{B}$ (boro-14)`,
+              label: r`$^{14}_{5}\mathrm{B}$ (boro-14)`,
               feedback: r`Atenção ao sinal na conservação de $Z$: $6 = Z_{\text{novo}} + (-1)$, então $Z_{\text{novo}} = 6 + 1 = 7$ (aumenta, não diminui).`,
             },
             {
-              label: r`${"$"}{}^{14}_{7}\mathrm{N}$ (nitrogênio-14)`,
+              label: r`$^{14}_{7}\mathrm{N}$ (nitrogênio-14)`,
               correct: true,
               feedback: r`Correto! Na emissão $\beta^-$, um nêutron vira próton: $A$ continua $14$ e $Z$ sobe de $6$ para $7$ ($7 + (-1) = 6$).`,
             },
@@ -1243,7 +1304,7 @@ export const quimicaNuclear: Lesson = {
         },
         {
           type: "text",
-          text: r`Uma aplicação famosa é a **datação por carbono-14** ($t_{1/2} = 5730\text{ anos}$): enquanto está vivo, um organismo troca carbono com a atmosfera e mantém uma proporção constante de ${"$"}{}^{14}\mathrm{C}$. Quando morre, a reposição para e o ${"$"}{}^{14}\mathrm{C}$ vai decaindo; medindo que fração restou, descobrimos há quantos anos o organismo morreu.`,
+          text: r`Uma aplicação famosa é a **datação por carbono-14** ($t_{1/2} = 5730\text{ anos}$): enquanto está vivo, um organismo troca carbono com a atmosfera e mantém uma proporção constante de $^{14}\mathrm{C}$. Quando morre, a reposição para e o $^{14}\mathrm{C}$ vai decaindo; medindo que fração restou, descobrimos há quantos anos o organismo morreu.`,
         },
         {
           type: "warning",
@@ -1253,7 +1314,7 @@ export const quimicaNuclear: Lesson = {
           type: "example",
           title: "Exemplo guiado 2 — Datação com carbono-14 e atividade",
           open: true,
-          statement: r`Um fóssil de madeira apresenta apenas $\frac{1}{8}$ da atividade original de ${"$"}{}^{14}\mathrm{C}$ ($t_{1/2} = 5730\text{ anos}$). Qual é a idade aproximada desse fóssil?`,
+          statement: r`Um fóssil de madeira apresenta apenas $\frac{1}{8}$ da atividade original de $^{14}\mathrm{C}$ ($t_{1/2} = 5730\text{ anos}$). Qual é a idade aproximada desse fóssil?`,
           understand: r`Como a atividade é proporcional à quantidade de núcleos ativos, queremos saber quantas meias-vidas $n$ reduzem a amostra a $\frac{1}{8}$.`,
           steps: [
             r`**Iguale a fração restante a $\left(\frac{1}{2}\right)^n$:** $$\left(\frac{1}{2}\right)^n = \frac{1}{8} = \left(\frac{1}{2}\right)^3 \implies n = 3\text{ meias-vidas}.$$`,
@@ -1293,7 +1354,7 @@ export const quimicaNuclear: Lesson = {
             label: "Fissão (quebra de núcleo pesado)",
             tone: "neutral",
             items: [
-              r`Um núcleo pesado absorve um nêutron e se parte em dois menores, liberando mais nêutrons: $${"$"}{}^{235}_{92}\mathrm{U} + {}^1_0n \rightarrow {}^{141}_{56}\mathrm{Ba} + {}^{92}_{36}\mathrm{Kr} + 3\,{}^1_0n.$$`,
+              r`Um núcleo pesado absorve um nêutron e se parte em dois menores, liberando mais nêutrons: $$ {}^{235}_{92}\mathrm{U} + {}^{1}_{0}n \rightarrow {}^{141}_{56}\mathrm{Ba} + {}^{92}_{36}\mathrm{Kr} + 3\,{}^{1}_{0}n. $$`,
               r`Os $3$ nêutrons liberados podem quebrar outros núcleos (**reação em cadeia**).`,
               r`Usada em usinas nucleares atuais e bombas de fissão.`,
             ],
@@ -1302,7 +1363,7 @@ export const quimicaNuclear: Lesson = {
             label: "Fusão (união de núcleos leves)",
             tone: "good",
             items: [
-              r`Dois núcleos muito leves se fundem formando um núcleo mais estável: $${"$"}{}^2_1\mathrm{H} + {}^3_1\mathrm{H} \rightarrow {}^4_2\mathrm{He} + {}^1_0n.$$`,
+              r`Dois núcleos muito leves se fundem formando um núcleo mais estável: $$ {}^{2}_{1}\mathrm{H} + {}^{3}_{1}\mathrm{H} \rightarrow {}^{4}_{2}\mathrm{He} + {}^{1}_{0}n. $$`,
               r`Exige temperaturas altíssimas (milhões de kelvin) para vencer a repulsão elétrica entre prótons.`,
               r`É a fonte de energia do Sol e das estrelas.`,
             ],
@@ -1311,7 +1372,7 @@ export const quimicaNuclear: Lesson = {
         {
           type: "intuition",
           title: "De onde vem a energia? O defeito de massa",
-          text: r`Se você pesar um núcleo de hélio (${"$"}{}^4_2\mathrm{He}$) montado e comparar com a soma dos pesos de $2$ prótons e $2$ nêutrons separados, vai notar que o núcleo montado é **mais leve**! Essa diferença desaparecida chama-se **defeito de massa** ($\Delta m$): é exatamente a massa que foi convertida em **energia de ligação** para manter o núcleo unido.`,
+          text: r`Se você pesar um núcleo de hélio ($^{4}_{2}\mathrm{He}$) montado e comparar com a soma dos pesos de $2$ prótons e $2$ nêutrons separados, vai notar que o núcleo montado é **mais leve**! Essa diferença desaparecida chama-se **defeito de massa** ($\Delta m$): é exatamente a massa que foi convertida em **energia de ligação** para manter o núcleo unido.`,
         },
         {
           type: "formula",
@@ -1322,11 +1383,11 @@ export const quimicaNuclear: Lesson = {
           type: "example",
           title: "Exemplo guiado 3 — Energia a partir do defeito de massa",
           open: true,
-          statement: r`(a) Quanta energia equivale a $1{,}0\text{ g}$ de massa? (b) Sabendo que o defeito de massa do ${"$"}{}^4\mathrm{He}$ é $0{,}0304\text{ u}$, calcule sua energia de ligação em $\text{MeV}$.`,
+          statement: r`(a) Quanta energia equivale a $1{,}0\text{ g}$ de massa? (b) Sabendo que o defeito de massa do $^{4}\mathrm{He}$ é $0{,}0304\text{ u}$, calcule sua energia de ligação em $\text{MeV}$.`,
           understand: r`No item (a) precisamos passar $1{,}0\text{ g}$ para quilogramas antes de multiplicar por $c^2$. No item (b), multiplicamos o defeito de massa em unidades atômicas ($\text{u}$) pelo fator de conversão $931{,}5\text{ MeV/u}$.`,
           steps: [
             r`**(a) Converta $1{,}0\text{ g}$ para $\text{kg}$ e aplique $E = mc^2$:** $$m = 1{,}0\times 10^{-3}\text{ kg}, \qquad E = (1{,}0\times 10^{-3})(3{,}0\times 10^8)^2 = 10^{-3}\cdot 9\times 10^{16} = 9{,}0\times 10^{13}\text{ J}.$$`,
-            r`**(b) Energia de ligação do ${"$"}{}^4\mathrm{He}$:** $$E_{\text{lig}} = 0{,}0304\text{ u} \cdot 931{,}5\text{ MeV/u} \approx 28{,}3\text{ MeV}.$$`,
+            r`**(b) Energia de ligação do $^{4}\mathrm{He}$:** $$E_{\text{lig}} = 0{,}0304\text{ u} \cdot 931{,}5\text{ MeV/u} \approx 28{,}3\text{ MeV}.$$`,
           ],
           answer: r`(a) $9{,}0\times 10^{13}\text{ J}$; (b) $\approx 28{,}3\text{ MeV}$`,
           pitfalls: [
