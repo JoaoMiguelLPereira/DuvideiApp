@@ -6,7 +6,7 @@ import { NoCopy } from "@/components/no-copy";
 import { PremiumLock } from "@/components/premium-lock";
 import { Reveal, Solution } from "@/components/solution";
 import { Card, CardContent } from "@/components/ui/card";
-import { correctOption, type ExamQuestion } from "@/content/provas";
+import { correctOption, type ExamQuestion } from "@/content/provas/utils";
 
 const LETTERS = "ABCDEFGHIJKLMN";
 

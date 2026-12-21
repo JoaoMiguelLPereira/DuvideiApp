@@ -25,15 +25,25 @@ export const introducaoAsCurvas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma **curva parametrizada** é uma função $r(t)=(x(t),y(t))$ no plano, ou $r(t)=(x(t),y(t),z(t))$ no espaço: para cada instante $t$, um ponto. Pense numa partícula se movendo: a curva é o rastro, e $t$ diz **quando** ela passa em cada ponto. Diferente de um gráfico $y=f(x)$, uma curva pode voltar, dar voltas e passar duas vezes pelo mesmo lugar.`,
+          text: r`No Cálculo I, quase tudo era gráfico de função $y=f(x)$. O problema é que uma função $y=f(x)$ nunca pode "voltar" ou dar uma volta completa — uma circunferência, por exemplo, falha no teste da reta vertical. Para descrever curvas quaisquer no plano ou no espaço, usamos uma **curva parametrizada**: uma função vetorial $r(t)$ que associa a cada valor do parâmetro $t$ (em geral o tempo) um ponto no espaço.`,
+        },
+        {
+          type: "intuition",
+          title: "O rastro no chão vs. o filme do movimento",
+          text: r`Imagine uma formiga caminhando sobre uma folha ou voando numa sala. A **curva** (o desenho geométrico) é o rastro de tinta que ela deixa para trás. Já a **parametrização** $r(t)$ é o filme completo: ela diz não só *por onde* a formiga passou, mas **em que instante $t$** ela esteve em cada ponto, em que sentido seguiu e com que velocidade.`,
+        },
+        {
+          type: "formula",
+          title: "Definição e curvas mais comuns",
+          text: r`No plano escrevemos $r(t)=\big(x(t),\,y(t)\big)$ e no espaço $r(t)=\big(x(t),\,y(t),\,z(t)\big)$, com $t$ em algum intervalo $I$. Vale guardar de cabeça quatro modelos que aparecem o tempo todo:`,
         },
         {
           type: "list",
           items: [
-            r`**Reta:** $r(t)=P+t\,\vec v$, pelo ponto $P$ na direção $\vec v$.`,
-            r`**Circunferência:** $r(t)=(R\cos t,R\sin t)$, $t\in[0,2\pi]$, no sentido anti-horário.`,
-            r`**Elipse:** $r(t)=(a\cos t,b\sin t)$.`,
-            r`**Hélice:** $r(t)=(\cos t,\sin t,t)$: gira em volta do eixo $z$ subindo.`,
+            r`**Reta:** $r(t)=P+t\,\vec v$, passando pelo ponto $P$ na direção do vetor $\vec v$.`,
+            r`**Circunferência de raio $R$:** $r(t)=(R\cos t,\,R\sen t)$, com $t\in[0,2\pi]$, percorrida no sentido anti-horário.`,
+            r`**Elipse:** $r(t)=(a\cos t,\,b\sen t)$, com semieixos $a$ (em $x$) e $b$ (em $y$).`,
+            r`**Hélice circular:** $r(t)=(R\cos t,\,R\sen t,\,ct)$, que gira em torno do eixo $z$ enquanto sobe (ou desce).`,
           ],
         },
         {
@@ -48,6 +58,43 @@ export const introducaoAsCurvas: Lesson = {
             points: [{ x: 3, y: 0, label: "t = 0" }, { x: 0, y: 2, label: "t = π/2" }],
           },
         },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Lendo pontos e testando se um ponto está na curva",
+          open: true,
+          statement: r`Considere a curva $r(t)=(t^2,\,2t-1,\,t+3)$. Qual é a posição em $t=2$? E a curva passa pelo ponto $(9,\,5,\,6)$?`,
+          understand: r`Para achar um ponto da curva, basta substituir $t$ em todas as coordenadas. Para saber se um ponto $(x_0,y_0,z_0)$ pertence à curva, precisamos encontrar **um único valor de $t$** que satisfaça as três coordenadas ao mesmo tempo.`,
+          steps: [
+            r`**Substituindo $t=2$:** $$r(2)=(2^2,\,2\cdot 2-1,\,2+3)=(4,\,3,\,5).$$`,
+            r`**Testando $(9,5,6)$:** igualamos cada coordenada de $r(t)$ às coordenadas do ponto: $$t^2=9,\qquad 2t-1=5,\qquad t+3=6.$$`,
+            r`**Resolva a equação mais simples primeiro:** de $2t-1=5$ tiramos $2t=6 \implies t=3$.`,
+            r`**Confira nas outras duas coordenadas:** para $t=3$, temos $t^2=3^2=9$ (bate!) e $t+3=3+3=6$ (bate!). Logo, existe um mesmo $t$ para as três.`,
+          ],
+          answer: r`Em $t=2$, a posição é $(4,3,5)$. A curva passa por $(9,5,6)$ no instante $t=3$.`,
+          pitfalls: [
+            r`Parar na primeira coordenada: $t^2=9$ também dá $t=-3$, mas em $t=-3$ teríamos $r(-3)=(9,-7,0)\ne(9,5,6)$. Sempre confira **todas** as coordenadas com o mesmo $t$.`,
+          ],
+          takeaway: r`Um ponto só pertence à curva se o **mesmo** parâmetro $t$ gerar todas as coordenadas simultaneamente.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Na elipse $r(t)=(3\cos t,\,2\sen t)$, onde a partícula está em $t=\pi$ e em que sentido ela está indo nesse instante?`,
+          options: [
+            {
+              label: r`Está em $(-3,0)$, descendo para o terceiro quadrante`,
+              correct: true,
+              feedback: r`Exato! $\cos\pi=-1$ e $\sen\pi=0$, logo $r(\pi)=(-3,0)$. Logo depois de $t=\pi$, $\sen t$ fica negativo, então $y$ cai — ela segue no sentido anti-horário para o terceiro quadrante.`,
+            },
+            {
+              label: r`Está em $(3,0)$, subindo para o primeiro quadrante`,
+              feedback: r`$(3,0)$ é a posição em $t=0$ (ou $t=2\pi$), pois $\cos 0=1$. Em $t=\pi$, temos $\cos\pi=-1$.`,
+            },
+            {
+              label: r`Está em $(0,-2)$, indo para a direita`,
+              feedback: r`$(0,-2)$ ocorre em $t=\frac{3\pi}{2}$, onde $\cos t=0$ e $\sen t=-1$.`,
+            },
+          ],
+        },
       ],
     },
     {
@@ -56,19 +103,87 @@ export const introducaoAsCurvas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Para reconhecer a curva, **elimine $t$**: isole $t$ numa coordenada e substitua na outra, ou use uma identidade como $\cos^2t+\sin^2t=1$.`,
+          text: r`Muitas vezes você recebe $r(t)$ e quer descobrir qual figura conhecida ela desenha (reta, parábola, circunferência, cilindro...). Para isso, **eliminamos o parâmetro $t$**, buscando uma relação direta entre $x$, $y$ e $z$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Fechada:** começa e termina no mesmo ponto, $r(a)=r(b)$.`,
-            r`**Simples:** não passa duas vezes pelo mesmo ponto (fora as pontas, numa fechada).`,
-            r`**Regular:** $r'(t)\ne\vec0$ em todo $t$. Onde $r'=\vec0$ pode aparecer um bico.`,
+          type: "recipe",
+          title: "Como eliminar o parâmetro sem cair em armadilhas",
+          steps: [
+            r`**Caso algébrico:** se uma coordenada for simples (como $x=t+1$), isole $t$ nela ($t=x-1$) e substitua nas outras.`,
+            r`**Caso trigonométrico:** se aparecerem $\cos t$ e $\sen t$, isole $\cos t$ e $\sen t$ e use a identidade fundamental $\cos^2 t+\sen^2 t=1$.`,
+            r`**Verifique as restrições:** olhe para os valores que $x(t)$ e $y(t)$ realmente podem assumir (por exemplo, $x=t^2$ força $x\ge 0$, e $x=\cos t$ força $-1\le x\le 1$).`,
           ],
         },
         {
           type: "warning",
-          text: r`A mesma curva tem muitas parametrizações: $(\cos t,\sin t)$ e $(\cos2t,\sin2t)$ desenham a mesma circunferência, a segunda com o dobro da velocidade.`,
+          text: r`Eliminar $t$ dá apenas a equação cartesiana que **contém** a curva, não necessariamente a figura inteira! Por exemplo, $r_1(t)=(t,t^2)$ desenha toda a parábola $y=x^2$, enquanto $r_2(t)=(t^2,t^4)$ também satisfaz $y=x^2$, mas como $x=t^2\ge 0$, desenha **só a metade direita** da parábola.`,
+        },
+        {
+          type: "text",
+          text: r`Além de reconhecer o desenho, o Cálculo III usa três adjetivos importantes para classificar uma curva parametrizada $r(t)$ num intervalo $[a,b]$:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Fechada:** começa e termina exatamente no mesmo lugar, ou seja, $r(a)=r(b)$.`,
+            r`**Simples:** não se autocruza no meio do caminho ($r(t_1)\ne r(t_2)$ sempre que $t_1\ne t_2$, exceto eventualmente nas pontas $a$ e $b$ se for fechada).`,
+            r`**Regular (ou lisa):** a derivada nunca zera, isto é, $r'(t)\ne \vec{0}$ para todo $t$. Geometricamente, a partícula nunca para: se $r'(t)=\vec{0}$, ela pode frear até zerar e sair em outra direção formando um **bico** (cúspide).`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Mesma curva vs. Parametrizações diferentes",
+          left: {
+            label: "O que muda na parametrização",
+            tone: "neutral",
+            items: [
+              r`**Velocidade:** $(\cos t,\sen t)$ dá $1$ volta em $[0,2\pi]$; $(\cos 2t,\sen 2t)$ dá $2$ voltas no mesmo intervalo (dobro da rapidez).`,
+              r`**Orientação (sentido):** $(\cos t,\sen t)$ gira no sentido anti-horário; $(\cos t,-\sen t)$ gira no sentido horário.`,
+              r`**Ponto inicial:** $(\sen t,\cos t)$ começa no topo $(0,1)$ em $t=0$, em vez de $(1,0)$.`,
+            ],
+          },
+          right: {
+            label: "O que NÃO muda no traço",
+            tone: "good",
+            items: [
+              r`Todas satisfazem $x^2+y^2=1$ e percorrem toda a circunferência unitária.`,
+              r`O conjunto de pontos desenhados no plano é exatamente o mesmo.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Eliminando o parâmetro e checando regularidade",
+          open: true,
+          statement: r`(a) Reconheça a curva $r_1(t)=(1+2\cos t,\,-1+3\sen t)$, $t\in[0,2\pi]$. (b) Verifique se a curva $r_2(t)=(t^3,\,t^2)$ é regular.`,
+          understand: r`No item (a), temos seno e cosseno, então devemos isolá-los para usar $\cos^2 t+\sen^2 t=1$. No item (b), ser regular significa ter $r_2'(t)\ne (0,0)$ em todo $t$.`,
+          steps: [
+            r`**Item (a) — Isole $\cos t$ e $\sen t$:** como $x=1+2\cos t$ e $y=-1+3\sen t$, temos $$\cos t=\frac{x-1}{2},\qquad \sen t=\frac{y+1}{3}.$$`,
+            r`**Eleve ao quadrado e some:** usando $\cos^2 t+\sen^2 t=1$, vem $$\left(\frac{x-1}{2}\right)^2+\left(\frac{y+1}{3}\right)^2=1 \implies \frac{(x-1)^2}{4}+\frac{(y+1)^2}{9}=1.$$ Como $t$ percorre $[0,2\pi]$, a curva dá uma volta completa nessa elipse centrada em $(1,-1)$ com semieixos $2$ e $3$.`,
+            r`**Item (b) — Derive componente a componente:** $$r_2'(t)=(3t^2,\,2t).$$`,
+            r`**Veja onde a derivada zera:** precisamos que **ambas** as componentes sejam zero ao mesmo tempo: $3t^2=0$ e $2t=0$, o que ocorre em $t=0$. Logo $r_2'(0)=(0,0)$.`,
+          ],
+          answer: r`(a) Elipse $\dfrac{(x-1)^2}{4}+\dfrac{(y+1)^2}{9}=1$; (b) Não é regular, pois $r_2'(0)=(0,0)$ (há um bico na origem).`,
+          takeaway: r`Para $r'(t)=\vec{0}$, **todas** as componentes da derivada têm que zerar no mesmo valor de $t$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A curva $r(t)=(t^2,\,t^4)$ tem equação cartesiana $y=x^2$. Qual afirmação sobre o traço de $r(t)$ (para $t\in\mathbb{R}$) está correta?`,
+          options: [
+            {
+              label: r`Desenha a parábola $y=x^2$ inteira, pois $t$ varia em todo $\mathbb{R}$`,
+              feedback: r`Cuidado: $t$ varia em todo $\mathbb{R}$, mas $x=t^2$ nunca fica negativo! Então nenhum ponto com $x<0$ é atingido.`,
+            },
+            {
+              label: r`Desenha apenas o ramo $x\ge 0$ da parábola $y=x^2$`,
+              correct: true,
+              feedback: r`Perfeito! Como $x=t^2\ge 0$, só aparece a metade direita da parábola (e a partícula desce por ela quando $t<0$ e volta subindo quando $t>0$).`,
+            },
+            {
+              label: r`É uma curva simples, porque não se cruza`,
+              feedback: r`Como $r(-1)=(1,1)=r(1)$, ela passa pelos mesmos pontos duas vezes (para $t$ negativo e positivo), logo não é simples.`,
+            },
+          ],
         },
       ],
     },
@@ -188,17 +303,76 @@ export const aplicacoesDeParametrizacao: Lesson = {
       title: "Inclinação e tangente",
       blocks: [
         {
+          type: "text",
+          text: r`Mesmo quando uma curva no plano dá voltas e não pode ser escrita como $y=f(x)$, ainda faz todo sentido perguntar qual é a **reta tangente** e a **concavidade** num certo ponto. O segredo é que você não precisa eliminar o parâmetro $t$ para derivar $y$ em relação a $x$.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que basta dividir as derivadas?",
+          text: r`Pela regra da cadeia, se $y$ varia com $x$ e $x$ varia com $t$, então $\dfrac{dy}{dt}=\dfrac{dy}{dx}\cdot\dfrac{dx}{dt}$. Dividindo por $\dfrac{dx}{dt}$, sai direto $\dfrac{dy}{dx}=\dfrac{y'(t)}{x'(t)}$. Pense na velocidade $(x'(t),y'(t))$: a inclinação da tangente é simplesmente o quanto a curva sobe ($y'$) dividido pelo quanto ela avança para a direita ($x'$).`,
+        },
+        {
           type: "formula",
-          title: "Derivada de uma curva paramétrica",
-          text: r`$$\frac{dy}{dx}=\frac{y'(t)}{x'(t)}\quad(x'(t)\ne0)\qquad \frac{d^2y}{dx^2}=\frac{\frac{d}{dt}\left(\frac{dy}{dx}\right)}{x'(t)}$$ Tangente **horizontal** onde $y'=0$ (e $x'\ne0$); **vertical** onde $x'=0$ (e $y'\ne0$).`,
+          title: "Primeira e segunda derivadas paramétricas",
+          text: r`$$\frac{dy}{dx}=\frac{y'(t)}{x'(t)}\quad (x'(t)\ne 0) \qquad\qquad \frac{d^2y}{dx^2}=\frac{\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)}{x'(t)}$$ Quando $y'(t)=0$ e $x'(t)\ne 0$, a tangente é **horizontal**. Quando $x'(t)=0$ e $y'(t)\ne 0$, a tangente é **vertical**.`,
+        },
+        {
+          type: "compare",
+          title: "Segunda derivada: o jeito certo vs. o erro clássico",
+          left: {
+            label: "Certo (divide por x'(t) de novo)",
+            tone: "good",
+            items: [
+              r`Primeiro ache $m(t)=\dfrac{dy}{dx}$ em função de $t$.`,
+              r`Derive $m(t)$ em relação a $t$: $m'(t)$.`,
+              r`Divida o resultado por $x'(t)$: $\dfrac{d^2y}{dx^2}=\dfrac{m'(t)}{x'(t)}$.`,
+            ],
+          },
+          right: {
+            label: "Errado (armadilha de prova)",
+            tone: "bad",
+            items: [
+              r`Escrever $\dfrac{y''(t)}{x''(t)}$ — **NUNCA** funciona!`,
+              r`Esquecer de dividir por $x'(t)$ e parar em $\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)$.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Ache a reta tangente a $x=t^2-1$, $y=t^3$ em $t=1$.`,
+          title: "Exemplo guiado 1 — Reta tangente e concavidade",
+          open: true,
+          statement: r`Para a curva $x(t)=t^2-1$, $y(t)=t^3$, encontre a equação da reta tangente e o valor de $\dfrac{d^2y}{dx^2}$ no ponto correspondente a $t=1$.`,
+          understand: r`Para escrever a reta tangente precisamos do ponto $(x(1),y(1))$ e da inclinação $\dfrac{dy}{dx}$ em $t=1$. Para a concavidade, calculamos $\dfrac{dy}{dx}$ como função de $t$, derivamos em $t$ e dividimos por $x'(t)$.`,
           steps: [
-            r`Ponto: $(0,1)$. Inclinação: $\dfrac{3t^2}{2t}=\dfrac32$ em $t=1$.`,
+            r`**Ache o ponto em $t=1$:** $$x(1)=1^2-1=0,\qquad y(1)=1^3=1 \implies P=(0,1).$$`,
+            r`**Calcule $x'(t)$ e $y'(t)$:** $$x'(t)=2t,\qquad y'(t)=3t^2.$$`,
+            r`**Monte $\dfrac{dy}{dx}$ em função de $t$:** $$\frac{dy}{dx}=\frac{y'(t)}{x'(t)}=\frac{3t^2}{2t}=\frac{3}{2}t\quad (t\ne 0).$$ Em $t=1$, a inclinação vale $m=\dfrac{3}{2}\cdot 1=\dfrac{3}{2}$.`,
+            r`**Escreva a reta tangente** usando $y-y_0=m(x-x_0)$: $$y-1=\frac{3}{2}(x-0) \implies y=1+\frac{3}{2}x.$$`,
+            r`**Calcule a segunda derivada:** derivando $\dfrac{dy}{dx}=\dfrac{3}{2}t$ em $t$ obtemos $\dfrac{3}{2}$. Dividindo por $x'(t)=2t$: $$\frac{d^2y}{dx^2}=\frac{3/2}{2t}=\frac{3}{4t}.$$ Em $t=1$, $\dfrac{d^2y}{dx^2}=\dfrac{3}{4}>0$, logo a curva tem concavidade para cima ali.`,
           ],
-          answer: r`$y=1+\dfrac32x$`,
+          answer: r`Reta tangente $y=1+\dfrac{3}{2}x$; em $t=1$, $\dfrac{d^2y}{dx^2}=\dfrac{3}{4}$ (concavidade para cima).`,
+          pitfalls: [
+            r`Substituir $t=1$ antes de derivar para a segunda derivada: se você troca $\frac{dy}{dx}$ pelo número $\frac{3}{2}$ cedo demais, a derivada dá zero! Primeiro derive em $t$, só depois substitua $t=1$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Se uma curva tem $x'(t)=t-2$ e $y'(t)=t^2-1$, em quais instantes a reta tangente é **vertical**?`,
+          options: [
+            {
+              label: r`Em $t=1$ e $t=-1$`,
+              feedback: r`Nesses pontos temos $y'(t)=0$ e $x'(t)\ne 0$, o que dá tangente **horizontal** (inclinação $0$), não vertical.`,
+            },
+            {
+              label: r`Em $t=2$`,
+              correct: true,
+              feedback: r`Isso! A tangente vertical ocorre onde $x'(t)=0$ (ou seja, $t=2$) e $y'(2)=3\ne 0$.`,
+            },
+            {
+              label: r`Não existe tangente vertical porque $\frac{dy}{dx}$ não pode dividir por zero`,
+              feedback: r`Justamente quando $x'(t)=0$ e $y'(t)\ne 0$ a inclinação vai ao infinito — é exatamente a definição de reta tangente vertical.`,
+            },
+          ],
         },
       ],
     },
@@ -207,23 +381,84 @@ export const aplicacoesDeParametrizacao: Lesson = {
       title: "Comprimento e área",
       blocks: [
         {
-          type: "formula",
-          title: "Comprimento de arco",
-          text: r`$$L=\int_a^b|r'(t)|\,dt=\int_a^b\sqrt{x'(t)^2+y'(t)^2\,(+\,z'(t)^2)}\,dt$$ É a velocidade escalar integrada no tempo: a distância percorrida.`,
+          type: "intuition",
+          title: "Por que aparece a raiz quadrada no comprimento?",
+          text: r`Quebre a trajetória em intervalos minúsculos $dt$. Em cada pedacinho, o deslocamento é quase uma setinha reta com componentes $dx\approx x'(t)\,dt$ e $dy\approx y'(t)\,dt$ (e $dz\approx z'(t)\,dt$ no espaço). Pelo Teorema de Pitágoras, o comprimento desse pedacinho é $ds=\sqrt{x'(t)^2+y'(t)^2}\,dt = |r'(t)|\,dt$. Somar todos os pedacinhos de $a$ até $b$ é integrar a rapidez $|r'(t)|$ no tempo.`,
         },
         {
           type: "formula",
-          title: "Área sob uma curva paramétrica",
-          text: r`$$A=\int y\,dx=\int_a^b y(t)\,x'(t)\,dt$$ (com $y\ge0$ e $x$ crescendo de $t=a$ a $t=b$). Para uma curva fechada simples no sentido anti-horário, $A=\int_a^b x(t)\,y'(t)\,dt$.`,
+          title: "Comprimento de arco",
+          text: r`$$L=\int_a^b |r'(t)|\,dt=\int_a^b\sqrt{x'(t)^2+y'(t)^2\,(+\,z'(t)^2)}\,dt$$ (supondo que a curva é percorrida **uma única vez** quando $t$ vai de $a$ a $b$).`,
+        },
+        {
+          type: "recipe",
+          title: "Passo a passo para resolver integrais de comprimento",
+          steps: [
+            r`Calcule $x'(t)$, $y'(t)$ (e $z'(t)$ se estiver em $\mathbb{R}^3$).`,
+            r`Monte $|r'(t)|^2=x'(t)^2+y'(t)^2+z'(t)^2$ e **simplifique antes de tirar a raiz** — quase sempre aparece um quadrado perfeito tipo $(A+B)^2$ ou $\cos^2 t+\sen^2 t=1$.`,
+            r`Ao cortar a raiz com o quadrado ($\sqrt{u^2}=|u|$), verifique o **sinal** de $u$ no intervalo $[a,b]$ para tirar o módulo corretamente.`,
+            r`Integre de $a$ até $b$.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Duas armadilhas clássicas no comprimento: (1) esquecer o módulo em $\sqrt{\sen^2 t}=|\sen t|$ quando $t$ passa de $\pi$ — se integrar $\sen t$ direto de $0$ a $2\pi$, dá zero! (2) Integrar num intervalo em que a curva dá $2$ voltas: o resultado será o dobro do comprimento real.`,
         },
         {
           type: "example",
-          statement: r`Ache a área sob um arco da cicloide $x=t-\sen t$, $y=1-\cos t$, $t\in[0,2\pi]$.`,
+          title: "Exemplo guiado 2 — Comprimento usando quadrado perfeito",
+          open: true,
+          statement: r`Calcule o comprimento da curva $r(t)=(e^t,\,\sqrt{2}\,t,\,e^{-t})$ para $t\in[0,1]$.`,
+          understand: r`A raiz de $x'^2+y'^2+z'^2$ parece assustadora no começo, mas quando um termo tem $e^t$, outro $e^{-t}$ e o do meio é constante, a soma costuma formar um quadrado perfeito.`,
           steps: [
-            r`$A=\displaystyle\int_0^{2\pi}(1-\cos t)(1-\cos t)\,dt=\int_0^{2\pi}(1-2\cos t+\cos^2t)\,dt$.`,
-            r`$=2\pi-0+\pi=3\pi$.`,
+            r`**Derive cada componente:** $$r'(t)=(e^t,\,\sqrt{2},\,-e^{-t}).$$`,
+            r`**Calcule $|r'(t)|^2$ e reorganize:** $$|r'(t)|^2=(e^t)^2+(\sqrt{2})^2+(-e^{-t})^2=e^{2t}+2+e^{-2t}.$$ Note que $2=2\cdot e^t\cdot e^{-t}$, então isso é exatamente $(e^t+e^{-t})^2$!`,
+            r`**Tire a raiz:** como $e^t+e^{-t}>0$ para todo $t$, não precisamos trocar sinal algum: $$|r'(t)|=\sqrt{(e^t+e^{-t})^2}=e^t+e^{-t}.$$`,
+            r`**Integre de $0$ a $1$:** $$L=\int_0^1 (e^t+e^{-t})\,dt=\Big[e^t-e^{-t}\Big]_0^1=(e-e^{-1})-(e^0-e^0)=e-\frac{1}{e}.$$`,
           ],
-          answer: r`$3\pi$ (três vezes a área do círculo que rola)`,
+          answer: r`$L=e-\dfrac{1}{e}$`,
+          takeaway: r`Viu $e^{2t}+2+e^{-2t}$ ou $a^2-2ab+b^2$ dentro da raiz? Fatore como quadrado perfeito antes de pensar em substituição.`,
+        },
+        {
+          type: "text",
+          text: r`Para calcular **área**, partimos da fórmula do Cálculo I $A=\int y\,dx$ e trocamos $y$ por $y(t)$ e a diferencial $dx$ por $x'(t)\,dt$.`,
+        },
+        {
+          type: "formula",
+          title: "Área com parametrização",
+          text: r`$$A=\int y\,dx=\int_a^b y(t)\,x'(t)\,dt$$ (válida quando $y(t)\ge 0$ e $x(t)$ cresce de $t=a$ até $t=b$). Para uma **curva fechada simples** percorrida no sentido **anti-horário**, vale também $A=\displaystyle\int_a^b x(t)\,y'(t)\,dt$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Área sob um arco da cicloide",
+          open: true,
+          statement: r`Ache a área sob um arco da cicloide $x(t)=t-\sen t$, $y(t)=1-\cos t$, com $t\in[0,2\pi]$.`,
+          understand: r`Em $[0,2\pi]$, $y(t)=1-\cos t\ge 0$ e $x'(t)=1-\cos t\ge 0$ (logo $x$ só cresce, de $0$ até $2\pi$). Portanto podemos aplicar diretamente $A=\int_0^{2\pi} y(t)x'(t)\,dt$.`,
+          steps: [
+            r`**Calcule $x'(t)$:** $x'(t)=1-\cos t$.`,
+            r`**Monte a integral da área e expanda o produto:** $$A=\int_0^{2\pi}(1-\cos t)(1-\cos t)\,dt=\int_0^{2\pi}(1-2\cos t+\cos^2 t)\,dt.$$`,
+            r`**Linearize $\cos^2 t$** usando a identidade $\cos^2 t=\dfrac{1+\cos 2t}{2}$: $$1-2\cos t+\frac{1+\cos 2t}{2}=\frac{3}{2}-2\cos t+\frac{1}{2}\cos 2t.$$`,
+            r`**Integre termo a termo de $0$ a $2\pi$:** $$\left[\frac{3}{2}t-2\sen t+\frac{1}{4}\sen 2t\right]_0^{2\pi}=\left(\frac{3}{2}\cdot 2\pi-0+0\right)-(0)=3\pi.$$`,
+          ],
+          answer: r`$A=3\pi$ (exatamente três vezes a área do círculo de raio $1$ que gera a cicloide)`,
+          pitfalls: [
+            r`Tentar integrar $\cos^2 t$ como $\frac{\cos^3 t}{3}$ (errado, falta $\sen t$ para substituição!). Sempre use $\cos^2 t=\frac{1+\cos 2t}{2}$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Para calcular o comprimento da astroide $r(t)=(\cos^3 t,\,\sen^3 t)$ para $t\in[0,2\pi]$, chegamos a $|r'(t)|=3|\cos t\sen t|$. Por que **não** podemos simplesmente apagar o módulo e integrar $3\cos t\sen t$ de $0$ a $2\pi$?`,
+          options: [
+            {
+              label: r`Porque $\cos t\sen t$ muda de sinal nos quadrantes e a integral de $0$ a $2\pi$ daria zero`,
+              correct: true,
+              feedback: r`Exato! Sem o módulo, as partes negativas cancelam as positivas e o resultado dá $0$. O jeito certo é usar simetria: integrar $3\cos t\sen t$ no primeiro quadrante $[0,\pi/2]$ (onde é positivo) e multiplicar por $4$.`,
+            },
+            {
+              label: r`Porque a astroide não é fechada e não começa em $t=0$`,
+              feedback: r`Ela é fechada sim ($r(0)=r(2\pi)=(1,0)$). O problema é puramente o sinal de $\cos t\sen t$ fora do primeiro quadrante.`,
+            },
+          ],
         },
       ],
     },
@@ -346,14 +581,81 @@ export const derivadaDeVetores: Lesson = {
       title: "Derivada componente a componente",
       blocks: [
         {
-          type: "formula",
-          title: "Derivada de r(t)",
-          text: r`$$r'(t)=\big(x'(t),\,y'(t),\,z'(t)\big)$$ $r'(t)$ é tangente à curva e aponta no sentido do movimento. Se $r$ é a posição: **velocidade** $v=r'$, **rapidez** $|v|$, **aceleração** $a=r''$. O **vetor tangente unitário** é $T=\dfrac{r'}{|r'|}$.`,
+          type: "text",
+          text: r`Se $r(t)$ dá a posição de uma partícula no instante $t$, como calculamos sua velocidade e sua aceleração? A boa notícia é que derivar uma função vetorial não exige nenhuma técnica nova: você simplesmente **deriva cada coordenada separadamente**, como no Cálculo I.`,
+        },
+        {
+          type: "intuition",
+          title: "O que r'(t) significa geometricamente",
+          text: r`O quociente $\dfrac{r(t+h)-r(t)}{h}$ é um vetor que liga dois pontos próximos da curva (uma secante). Quando $h\to 0$, essa secante encosta na curva e vira o vetor tangente $r'(t)$, apontando exatamente **no sentido do movimento** (para onde $t$ cresce).`,
         },
         {
           type: "formula",
-          title: "Regras do produto",
-          text: r`$$(f\,u)'=f'u+f\,u'\qquad (u\cdot v)'=u'\cdot v+u\cdot v'\qquad (u\times v)'=u'\times v+u\times v'$$ No produto vetorial a **ordem** importa.`,
+          title: "Derivada, cinemática e vetor tangente unitário",
+          text: r`$$r'(t)=\big(x'(t),\,y'(t),\,z'(t)\big)$$ Se $r(t)$ é a posição: **velocidade** é o vetor $v(t)=r'(t)$, **rapidez** é o módulo $|v(t)|$ (um número $\ge 0$), e **aceleração** é $a(t)=v'(t)=r''(t)$. Quando $r'(t)\ne \vec{0}$, definimos o **vetor tangente unitário** como $$T(t)=\frac{r'(t)}{|r'(t)|}.$$`,
+        },
+        {
+          type: "compare",
+          title: "Não confunda na prova",
+          left: {
+            label: "Velocidade v(t) e rapidez |v(t)|",
+            tone: "good",
+            items: [
+              r`**Velocidade $v=r'$** é um **vetor**: tem direção, sentido e módulo.`,
+              r`**Rapidez $|v|=|r'|$** é um **número**: mede quão rápido a partícula anda (o velocímetro do carro).`,
+            ],
+          },
+          right: {
+            label: "Módulo da derivada vs. derivada do módulo",
+            tone: "bad",
+            items: [
+              r`$|r'(t)|$ é a rapidez (derive primeiro, depois tire o módulo).`,
+              r`$|r(t)|'$ é outra coisa! No movimento circular, $|r(t)|=R$ é constante, então $|r(t)|'=0$, mas $|r'(t)|=R\omega\ne 0$!`,
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Regras do produto para vetores",
+          text: r`$$(f\,u)'=f'u+f\,u' \qquad (u\cdot v)'=u'\cdot v+u\cdot v' \qquad (u\times v)'=u'\times v+u\times v'$$ Aqui $f(t)$ é uma função escalar (número) e $u(t),v(t)$ são funções vetoriais.`,
+        },
+        {
+          type: "warning",
+          text: r`No produto vetorial, **a ordem importa** porque $a\times b=-(b\times a)$. Em $(u\times v)'=u'\times v+u\times v'$, mantenha sempre $u$ à esquerda e $v$ à direita.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Velocidade, rapidez, T e aceleração",
+          open: true,
+          statement: r`Uma partícula segue a hélice $r(t)=(2\cos t,\,2\sen t,\,3t)$. Calcule $v(t)$, a rapidez $|v(t)|$, o vetor tangente unitário $T\left(\frac{\pi}{2}\right)$ e a aceleração $a\left(\frac{\pi}{2}\right)$.`,
+          understand: r`Derivamos componente a componente para achar $v(t)$, tiramos a norma para a rapidez e dividimos $v$ por $|v|$ para obter $T$. Depois derivamos $v(t)$ mais uma vez para achar $a(t)$.`,
+          steps: [
+            r`**Calcule a velocidade** derivando cada entrada: $$v(t)=r'(t)=(-2\sen t,\,2\cos t,\,3).$$`,
+            r`**Calcule a rapidez** usando $\sen^2 t+\cos^2 t=1$: $$|v(t)|=\sqrt{(-2\sen t)^2+(2\cos t)^2+3^2}=\sqrt{4(\sen^2 t+\cos^2 t)+9}=\sqrt{4+9}=\sqrt{13}.$$ Note que a rapidez é constante!`,
+            r`**Avalie em $t=\frac{\pi}{2}$ e normalize para achar $T$:** como $\sen\frac{\pi}{2}=1$ e $\cos\frac{\pi}{2}=0$, temos $v\left(\frac{\pi}{2}\right)=(-2,\,0,\,3)$. Dividindo pela norma $\sqrt{13}$: $$T\left(\frac{\pi}{2}\right)=\frac{(-2,\,0,\,3)}{\sqrt{13}}=\left(-\frac{2}{\sqrt{13}},\,0,\,\frac{3}{\sqrt{13}}\right).$$`,
+            r`**Derive $v(t)$ para achar a aceleração:** $$a(t)=v'(t)=(-2\cos t,\,-2\sen t,\,0) \implies a\left(\frac{\pi}{2}\right)=(0,\,-2,\,0).$$`,
+          ],
+          answer: r`$v(t)=(-2\sen t,2\cos t,3)$, rapidez $\sqrt{13}$, $T\left(\frac{\pi}{2}\right)=\left(-\frac{2}{\sqrt{13}},0,\frac{3}{\sqrt{13}}\right)$ e $a\left(\frac{\pi}{2}\right)=(0,-2,0)$.`,
+          takeaway: r`Repare que $a\left(\frac{\pi}{2}\right)=(0,-2,0)$ aponta direto para o eixo $z$ (o centro da hélice), perpendicular à velocidade horizontal.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $u(t)$ e $v(t)$ são funções vetoriais deriváveis no espaço, qual expressão está **correta** para $(u\times v)'$?`,
+          options: [
+            {
+              label: r`$u'\times v + u\times v'$`,
+              correct: true,
+              feedback: r`Isso! A regra do produto vale normalmente, preservando $u$ na esquerda e $v$ na direita em ambos os termos.`,
+            },
+            {
+              label: r`$u'\times v'$`,
+              feedback: r`Armadilha clássica: assim como no Cálculo I $(fg)'\ne f'g'$, aqui também precisa somar os dois termos da regra do produto.`,
+            },
+            {
+              label: r`$u'\times v + v'\times u$`,
+              feedback: r`Cuidado com a ordem! Como $v'\times u = -(u\times v')$, trocar a ordem do segundo termo inverte o sinal dele.`,
+            },
+          ],
         },
       ],
     },
@@ -363,18 +665,60 @@ export const derivadaDeVetores: Lesson = {
       blocks: [
         {
           type: "formula",
-          title: "Comprimento constante",
-          text: r`Se $|r(t)|$ é constante, então $r\cdot r'=0$: o vetor e sua derivada são perpendiculares. (Derive $r\cdot r=c$.) É o que acontece no movimento circular.`,
+          title: "Propriedade do módulo constante",
+          text: r`Se $|r(t)|$ é constante (isto é, a curva mora sobre uma circunferência ou esfera centrada na origem), então $$r(t)\cdot r'(t)=0$$ para todo $t$: o vetor posição é **sempre perpendicular** ao vetor velocidade.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que isso é verdade (em duas linhas)",
+          text: r`Se $|r(t)|=c$, então o quadrado da norma também é constante: $r(t)\cdot r(t)=c^2$. Derivando os dois lados pela regra do produto escalar, vem $r'\cdot r+r\cdot r'=2\,r\cdot r'=0$, logo $r\cdot r'=0$. Fisicamente: se a partícula não pode se afastar nem se aproximar da origem, sua velocidade não pode ter componente radial — ela só pode andar "de lado", tangente à esfera.`,
+        },
+        {
+          type: "recipe",
+          title: "Como resolver problemas de lançamento de projéteis",
+          steps: [
+            r`Decomponha a velocidade inicial $v_0$ com ângulo $\theta$: $v(0)=(v_0\cos\theta,\,v_0\sen\theta)$.`,
+            r`Monte $r(t)=\big(v_0\cos\theta\cdot t,\; y_0+v_0\sen\theta\cdot t-\frac{1}{2}gt^2\big)$ e $v(t)=r'(t)$.`,
+            r`**Para altura máxima:** iguale a componente vertical da velocidade a zero ($v_y(t)=0$).`,
+            r`**Para tempo de voo e alcance:** iguale a altura a zero ($y(t)=0$, pegue $t>0$) e substitua esse $t$ em $x(t)$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Um projétil sai da origem a $20$ m/s com ângulo de $30^\circ$. Com $g=10$ m/s², quanto tempo fica no ar e quão longe cai?`,
+          title: "Exemplo guiado 2 — Lançamento de projétil",
+          open: true,
+          statement: r`Um projétil sai da origem a $20\text{ m/s}$ com ângulo de $30^\circ$ acima do solo. Usando $g=10\text{ m/s}^2$, quanto tempo ele fica no ar, qual é o alcance e qual é a altura máxima?`,
+          understand: r`A componente horizontal não sofre aceleração (fica com velocidade constante), enquanto a vertical sofre aceleração $-g=-10$.`,
           steps: [
-            r`$r(t)=\left(20\cos30^\circ\,t,\ 20\sen30^\circ\,t-5t^2\right)=\left(10\sqrt3\,t,\ 10t-5t^2\right)$.`,
-            r`Cai quando $10t-5t^2=0$: $t=2$ s.`,
-            r`Alcance: $10\sqrt3\cdot2=20\sqrt3\approx34{,}6$ m.`,
+            r`**Ache as componentes da velocidade inicial:** usando $\cos 30^\circ=\frac{\sqrt{3}}{2}$ e $\sen 30^\circ=\frac{1}{2}$, temos $$v_{0x}=20\cdot\frac{\sqrt{3}}{2}=10\sqrt{3},\qquad v_{0y}=20\cdot\frac{1}{2}=10.$$`,
+            r`**Monte a posição $r(t)$:** com $\frac{1}{2}g=\frac{10}{2}=5$, $$r(t)=\big(10\sqrt{3}\,t,\;10t-5t^2\big).$$`,
+            r`**Tempo no ar ($y=0$):** resolvemos $10t-5t^2=0 \implies 5t(2-t)=0$, que dá $t=0$ (lançamento) e $t=2\text{ s}$ (queda).`,
+            r`**Alcance horizontal:** substituindo $t=2$ em $x(t)$, $$x(2)=10\sqrt{3}\cdot 2=20\sqrt{3}\approx 34{,}6\text{ m}.$$`,
+            r`**Altura máxima ($v_y=0$):** derivando $y(t)$, temos $v_y(t)=10-10t=0 \implies t=1\text{ s}$. Substituindo em $y(t)$: $$y(1)=10(1)-5(1)^2=5\text{ m}.$$`,
           ],
-          answer: r`$2$ s no ar e $20\sqrt3\approx34{,}6$ m de alcance`,
+          answer: r`$2\text{ s}$ no ar, alcance de $20\sqrt{3}\approx 34{,}6\text{ m}$ e altura máxima de $5\text{ m}$.`,
+          pitfalls: [
+            r`Confundir altura máxima com queda: na altura máxima é **$v_y=0$**; na queda no solo é **$y=0$**.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`A propriedade do módulo constante vale para **qualquer** vetor derivável. Se uma partícula se move com **rapidez constante** ($|v(t)|=5\text{ m/s}$ o tempo todo), o que podemos garantir?`,
+          options: [
+            {
+              label: r`Que a aceleração $a(t)$ é nula`,
+              feedback: r`Falso! Num carro fazendo uma curva a $60\text{ km/h}$ constantes, o módulo da velocidade não muda, mas a direção muda — logo existe aceleração centrípeta.`,
+            },
+            {
+              label: r`Que a aceleração $a(t)$ é sempre perpendicular à velocidade $v(t)$`,
+              correct: true,
+              feedback: r`Perfeito! Como $|v(t)|$ é constante, $v(t)\cdot v'(t)=0$, ou seja, $v(t)\cdot a(t)=0$. Toda a aceleração serve apenas para fazer a curva, sem mudar o velocímetro.`,
+            },
+            {
+              label: r`Que a posição $r(t)$ é sempre perpendicular à aceleração $a(t)$`,
+              feedback: r`A derivada de $v\cdot v=25$ envolve $v$ e $v'=a$, não $r$. Então quem é perpendicular a $a$ é $v$, não necessariamente $r$.`,
+            },
+          ],
         },
       ],
     },
@@ -496,18 +840,75 @@ export const integralDeVetores: Lesson = {
       title: "Integral componente a componente",
       blocks: [
         {
+          type: "text",
+          text: r`Na aula passada, partimos da posição $r(t)$ e derivamos para achar a velocidade e a aceleração. Na prática, muitas vezes o caminho é o inverso: você conhece as forças que agem sobre um corpo — logo conhece $a(t)$ — e quer descobrir **onde ele estará** num instante futuro. Isso se faz integrando $r(t)$ componente a componente.`,
+        },
+        {
           type: "formula",
-          title: "Integral de r(t)",
-          text: r`$$\int r(t)\,dt=\left(\int x\,dt,\ \int y\,dt,\ \int z\,dt\right)+\vec C\qquad \int_a^b r'(t)\,dt=r(b)-r(a)$$ A constante agora é um **vetor**: uma constante por componente.`,
+          title: "Integral indefinida e definida de r(t)",
+          text: r`$$\int r(t)\,dt=\left(\int x(t)\,dt,\ \int y(t)\,dt,\ \int z(t)\,dt\right)+\vec C \qquad\qquad \int_a^b r'(t)\,dt=r(b)-r(a)$$ Repare que a constante de integração agora é um **vetor constante** $\vec C=(C_1,C_2,C_3)$: uma constante para cada coordenada.`,
+        },
+        {
+          type: "recipe",
+          title: "Como voltar da aceleração a(t) até a posição r(t)",
+          steps: [
+            r`Integre $a(t)$ componente a componente para obter $v(t)=\int a(t)\,dt+\vec C_1$.`,
+            r`**Ache $\vec C_1$ na mesma hora** usando a condição inicial da velocidade (por exemplo, $v(0)$).`,
+            r`Integre a velocidade completa $v(t)$ para obter $r(t)=\int v(t)\,dt+\vec C_2$.`,
+            r`**Ache $\vec C_2$** usando a condição inicial da posição (por exemplo, $r(0)$).`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Duas armadilhas clássicas: (1) deixar para achar $\vec C_1$ só no final — se você esquecer $\vec C_1$ antes de integrar de novo, perde o termo $\vec C_1 t$ em $r(t)$; (2) achar que $\vec C_1$ é sempre igual a $v(0)$! Quando a primitiva tem $\cos t$ ou $e^t$, em $t=0$ eles valem $1$ (não $0$), então $\vec C_1$ precisa compensar esse $1$.`,
         },
         {
           type: "example",
-          statement: r`Uma partícula tem $a(t)=(0,0,-10)$, $v(0)=(1,2,3)$ e $r(0)=(0,0,0)$. Ache $r(t)$.`,
+          title: "Exemplo guiado 1 — Achando r(t) a partir da aceleração",
+          open: true,
+          statement: r`Uma partícula tem aceleração $a(t)=(0,\,0,\,-10)$, velocidade inicial $v(0)=(1,\,2,\,3)$ e posição inicial $r(0)=(0,\,0,\,0)$. Ache a função posição $r(t)$.`,
+          understand: r`Vamos integrar duas vezes em sequência, determinando a constante vetorial logo após cada integração.`,
           steps: [
-            r`$v(t)=(0,0,-10t)+\vec C_1$, e $v(0)=(1,2,3)$ dá $v=(1,2,3-10t)$.`,
-            r`$r(t)=(t,2t,3t-5t^2)+\vec C_2$, e $r(0)=\vec0$ dá $\vec C_2=\vec0$.`,
+            r`**Integre $a(t)$ para achar $v(t)$:** $$v(t)=\int (0,\,0,\,-10)\,dt+\vec C_1=(0,\,0,\,-10t)+\vec C_1.$$`,
+            r`**Use $v(0)=(1,2,3)$ para achar $\vec C_1$:** substituindo $t=0$, $(0,0,0)+\vec C_1=(1,2,3)$, logo $\vec C_1=(1,2,3)$ e $$v(t)=(1,\,2,\,3-10t).$$`,
+            r`**Integre $v(t)$ para achar $r(t)$:** $$r(t)=\int (1,\,2,\,3-10t)\,dt+\vec C_2=(t,\,2t,\,3t-5t^2)+\vec C_2.$$`,
+            r`**Use $r(0)=(0,0,0)$ para achar $\vec C_2$:** em $t=0$, $(0,0,0)+\vec C_2=(0,0,0)$, logo $\vec C_2=(0,0,0)$.`,
           ],
           answer: r`$r(t)=(t,\ 2t,\ 3t-5t^2)$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Cuidado quando a primitiva não zera em t=0",
+          open: true,
+          statement: r`Ache $v(t)$ sabendo que $a(t)=(e^t,\,-\sen t,\,2)$ e $v(0)=(3,\,0,\,5)$.`,
+          understand: r`Aqui $e^0=1$ e $\cos 0=1$, então substituir $t=0$ na primitiva não dá zero! Precisamos fazer a conta com calma para não errar $\vec C$.`,
+          steps: [
+            r`**Integre cada coordenada:** $$\int e^t\,dt=e^t,\qquad \int (-\sen t)\,dt=\cos t,\qquad \int 2\,dt=2t.$$ Portanto, $v(t)=(e^t,\,\cos t,\,2t)+\vec C$.`,
+            r`**Substitua $t=0$:** $$v(0)=(e^0,\,\cos 0,\,0)+\vec C=(1,\,1,\,0)+\vec C.$$`,
+            r`**Iguale ao dado do enunciado $v(0)=(3,0,5)$:** $$(1,\,1,\,0)+\vec C=(3,\,0,\,5) \implies \vec C=(3-1,\;0-1,\;5-0)=(2,\,-1,\,5).$$`,
+            r`**Escreva a resposta final somando $\vec C$:** $$v(t)=(e^t+2,\;\cos t-1,\;2t+5).$$`,
+          ],
+          answer: r`$v(t)=(e^t+2,\ \cos t-1,\ 2t+5)$`,
+          takeaway: r`Nunca copie $v(0)$ direto para $\vec C$: sempre substitua $t=t_0$ na primitiva e subtraia.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Sabendo que $r'(t)=(e^t,\,2t)$ e $r(0)=(3,\,1)$, qual é o vetor constante $\vec C$ na expressão $r(t)=(e^t,\,t^2)+\vec C$?`,
+          options: [
+            {
+              label: r`$\vec C=(3,\,1)$`,
+              feedback: r`Atenção: em $t=0$, $(e^0, 0^2)=(1,0)$, não $(0,0)$! Se você usar $\vec C=(3,1)$, vai obter $r(0)=(4,1)$.`,
+            },
+            {
+              label: r`$\vec C=(2,\,1)$`,
+              correct: true,
+              feedback: r`Exato! $(e^0,0^2)+\vec C=(1,0)+\vec C=(3,1)$, logo $\vec C=(3-1,1-0)=(2,1)$.`,
+            },
+            {
+              label: r`$\vec C=(2,\,0)$`,
+              feedback: r`Você acertou a primeira coordenada ($3-1=2$), mas na segunda temos $0^2+C_2=1$, então $C_2=1$.`,
+            },
+          ],
         },
       ],
     },
@@ -516,13 +917,69 @@ export const integralDeVetores: Lesson = {
       title: "Deslocamento e distância",
       blocks: [
         {
-          type: "formula",
-          title: "Duas coisas diferentes",
-          text: r`$$\text{deslocamento}=\int_a^b v\,dt=r(b)-r(a)\qquad \text{distância percorrida}=\int_a^b|v|\,dt$$ Numa volta completa numa circunferência, o deslocamento é $\vec0$ e a distância é o perímetro.`,
+          type: "intuition",
+          title: "Volta na pista de atletismo",
+          text: r`Imagine dar uma volta completa numa pista circular de $400\text{ m}$ e parar exatamente na linha de partida. Qual foi o seu **deslocamento** líquido entre a saída e a chegada? Zero ($\vec{0}$), porque você voltou ao mesmo lugar. Mas o seu relógio marcou $400\text{ m}$ de **distância percorrida**. Em Cálculo III, essas duas quantidades têm integrais diferentes.`,
         },
         {
-          type: "warning",
-          text: r`Ache cada constante **na hora**: primeiro $\vec C_1$ com $v(0)$, depois $\vec C_2$ com $r(0)$.`,
+          type: "formula",
+          title: "Deslocamento vs. Distância percorrida",
+          text: r`$$\text{deslocamento}=\int_a^b v(t)\,dt=r(b)-r(a) \qquad\qquad \text{distância percorrida}=\int_a^b |v(t)|\,dt$$`,
+        },
+        {
+          type: "compare",
+          title: "Qual integral usar?",
+          left: {
+            label: "Deslocamento (vetor)",
+            tone: "neutral",
+            items: [
+              r`Integra o **vetor** $v(t)$ sem módulo.`,
+              r`Resultado é um **vetor** $r(b)-r(a)$ (depende só do início e do fim).`,
+              r`Pode ser $\vec{0}$ mesmo que a partícula tenha andado muito.`,
+            ],
+          },
+          right: {
+            label: "Distância percorrida (número)",
+            tone: "good",
+            items: [
+              r`Integra a **rapidez** $|v(t)|$ (com raiz quadrada).`,
+              r`Resultado é um **número $\ge 0$** (igual ao comprimento de arco).`,
+              r`Trechos de ida e volta **se somam**, nunca se cancelam.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Comparando deslocamento e distância",
+          open: true,
+          statement: r`Uma partícula se move com velocidade $v(t)=(2\cos t,\,2\sen t)$ para $t\in[0,\pi]$. Calcule o deslocamento e a distância percorrida nesse intervalo.`,
+          understand: r`Para o deslocamento, integramos o vetor $v(t)$ diretamente. Para a distância, calculamos primeiro a rapidez $|v(t)|$ e depois integramos esse escalar.`,
+          steps: [
+            r`**Deslocamento:** integramos componente a componente de $0$ a $\pi$: $$\int_0^\pi (2\cos t,\,2\sen t)\,dt=\Big(2\sen t,\,-2\cos t\Big)\Big|_0^\pi=(2\sen\pi-2\sen 0,\,-2\cos\pi-(-2\cos 0))=(0,\,2+2)=(0,\,4).$$ (O vetor de posição mudou $4$ unidades para cima; o módulo desse deslocamento é $4$.)`,
+            r`**Rapidez:** calculamos a norma de $v(t)$: $$|v(t)|=\sqrt{(2\cos t)^2+(2\sen t)^2}=\sqrt{4(\cos^2 t+\sen^2 t)}=2.$$`,
+            r`**Distância percorrida:** integramos a rapidez de $0$ a $\pi$: $$\int_0^\pi |v(t)|\,dt=\int_0^\pi 2\,dt=2\pi\approx 6{,}28.$$`,
+          ],
+          answer: r`Deslocamento $(0,4)$; distância percorrida $2\pi$ (uma semicircunferência de raio $2$).`,
+          takeaway: r`A distância percorrida ($2\pi\approx 6{,}28$) é sempre maior ou igual ao módulo do deslocamento ($4$) — só empatam quando o movimento é em linha reta sem voltar.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma partícula tem velocidade $v(t)$ contínua e, entre $t=0$ e $t=4$, dá duas voltas completas numa elipse, voltando ao ponto de partida. O que vale $\vec{0}$?`,
+          options: [
+            {
+              label: r`Apenas o deslocamento $\displaystyle\int_0^4 v(t)\,dt$`,
+              correct: true,
+              feedback: r`Isso! Como $r(4)=r(0)$, o deslocamento $r(4)-r(0)=\vec{0}$. Já a distância $\int_0^4 |v(t)|\,dt$ é positiva e vale duas vezes o perímetro da elipse.`,
+            },
+            {
+              label: r`Apenas a distância percorrida $\displaystyle\int_0^4 |v(t)|\,dt$`,
+              feedback: r`Como $|v(t)|\ge 0$, a integral da rapidez acumula todo o caminho andado e nunca cancela ida com volta.`,
+            },
+            {
+              label: r`Tanto o deslocamento quanto a distância percorrida`,
+              feedback: r`Se ela se moveu, a distância percorrida é estritamente positiva. Só o vetor deslocamento zera ao voltar para o ponto inicial.`,
+            },
+          ],
         },
       ],
     },
@@ -643,17 +1100,74 @@ export const retasEPlanosDasCurvas: Lesson = {
       title: "O triedro de Frenet",
       blocks: [
         {
+          type: "text",
+          text: r`Quando uma curva se torce pelo espaço $\mathbb{R}^3$, os eixos fixos $x,y,z$ da sala não descrevem bem o que a partícula "sente" naquele instante. Por isso construímos um sistema de três eixos unitários e perpendiculares que viaja junto com a partícula em cada ponto $P$: o **triedro de Frenet** $\{T, N, B\}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Imagine um avião fazendo uma manobra",
+          text: r`Se você está pilotando um avião ao longo da curva: **$T$ (tangente)** aponta para a frente, pelo nariz do avião; **$N$ (normal principal)** aponta para o lado de dentro da curva, na direção em que o avião está virando; e **$B$ (binormal)** aponta para cima, perpendicular às asas (perpendicular a $T$ e a $N$).`,
+        },
+        {
           type: "formula",
-          title: "Três vetores unitários perpendiculares",
-          text: r`$$T=\frac{r'}{|r'|}\qquad B=\frac{r'\times r''}{|r'\times r''|}\qquad N=B\times T$$ $T$ aponta para onde a curva vai; $N$, para onde ela está virando; $B$ é perpendicular aos dois.`,
+          title: "Os três vetores do triedro de Frenet",
+          text: r`$$T=\frac{r'}{|r'|} \qquad\qquad B=\frac{r'\times r''}{|r'\times r''|} \qquad\qquad N=B\times T$$ Eles formam uma base ortonormal direita em cada ponto onde $r'\times r''\ne \vec{0}$.`,
+        },
+        {
+          type: "warning",
+          text: r`Por que calculamos $B$ antes de $N$ e usamos $N=B\times T$? Primeiro, porque a fórmula direta $N=T'/|T'|$ costuma obrigar você a derivar raízes quadradas chatas em $T=r'/|r'|$, enquanto $r'\times r''$ usa só derivadas simples. Segundo, **cuidado com a ordem** em $N=B\times T$: se fizer $T\times B$, o vetor aponta para o lado oposto!`,
+        },
+        {
+          type: "text",
+          text: r`A partir de $P=r(t_0)$ e dos vetores $T$, $N$ e $B$, definimos a reta tangente e os três planos clássicos associados à curva:`,
         },
         {
           type: "list",
           items: [
-            r`**Reta tangente:** por $P$ na direção $T$.`,
-            r`**Plano normal:** passa por $P$ e é perpendicular a $T$ (tem $T$, ou $r'$, como vetor normal).`,
-            r`**Plano osculador:** contém $T$ e $N$; seu vetor normal é $B$ (ou $r'\times r''$). É o plano em que a curva "está" naquele ponto.`,
-            r`**Plano retificante:** contém $T$ e $B$; vetor normal $N$.`,
+            r`**Reta tangente:** passa por $P$ na direção de $T$ (ou simplesmente de $r'(t_0)$): $(x,y,z)=P+s\,r'(t_0)$.`,
+            r`**Plano normal:** passa por $P$ e é perpendicular ao movimento. Seu vetor normal é **$T$** (ou $r'(t_0)$).`,
+            r`**Plano osculador:** contém $T$ e $N$ ("oscular" significa beijar — é o plano que melhor abraça a curva em $P$). Seu vetor normal é **$B$** (ou $r'\times r''$).`,
+            r`**Plano retificante:** contém $T$ e $B$. Seu vetor normal é **$N$**.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Qual vetor normal usar em cada plano?",
+          left: {
+            label: "Resumo dos vetores normais",
+            tone: "good",
+            items: [
+              r`**Plano normal** $\longrightarrow$ vetor normal é **$T$** (ou $r'$).`,
+              r`**Plano osculador** $\longrightarrow$ vetor normal é **$B$** (ou $r'\times r''$).`,
+              r`**Plano retificante** $\longrightarrow$ vetor normal é **$N$**.`,
+            ],
+          },
+          right: {
+            label: "Dica para economizar conta",
+            tone: "neutral",
+            items: [
+              r`Para escrever a equação do plano $a(x-x_0)+b(y-y_0)+c(z-z_0)=0$, você **não precisa** normalizar o vetor normal!`,
+              r`Se o enunciado só pedir o plano normal ou o osculador, use $r'$ ou $r'\times r''$ direto, sem dividir pela norma.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Se o enunciado pedir **apenas** a equação do **plano osculador** de uma curva em $t=t_0$, qual vetor você pode usar diretamente como vetor normal do plano?`,
+          options: [
+            {
+              label: r`$r'(t_0)$`,
+              feedback: r`$r'(t_0)$ tem a direção de $T$, então ele é o vetor normal do **plano normal**, não do osculador.`,
+            },
+            {
+              label: r`$r'(t_0)\times r''(t_0)$`,
+              correct: true,
+              feedback: r`Perfeito! $r'\times r''$ já tem a direção de $B$ (normal ao plano osculador), e para montar a equação do plano você nem precisa dividir pelo módulo.`,
+            },
+            {
+              label: r`$r''(t_0)$`,
+              feedback: r`Cuidado: $r''(t_0)$ em geral nem é perpendicular a $T$, e fica contido no plano osculador (em vez de ser normal a ele).`,
+            },
           ],
         },
       ],
@@ -664,19 +1178,74 @@ export const retasEPlanosDasCurvas: Lesson = {
       blocks: [
         {
           type: "example",
-          statement: r`Para a hélice $r(t)=(\cos t,\sen t,t)$ em $t=0$, ache $T$, $N$, $B$, o plano normal e o osculador.`,
+          title: "Exemplo guiado 1 — Triedro de Frenet e planos na hélice",
+          open: true,
+          statement: r`Para a hélice $r(t)=(\cos t,\,\sen t,\,t)$ no ponto correspondente a $t=0$, determine $T$, $N$, $B$, o plano normal e o plano osculador.`,
+          understand: r`Calculamos $r(0)$, $r'(0)$ e $r''(0)$ primeiro. Como $t=0$ é um ponto fixo, avaliamos tudo em $t=0$ antes de tirar produtos vetoriais e normas — isso deixa as contas bem mais rápidas!`,
           steps: [
-            r`$P=(1,0,0)$, $r'=(0,1,1)$, $r''=(-1,0,0)$. $T=\frac{(0,1,1)}{\sqrt2}$.`,
-            r`$r'\times r''=(1\cdot0-1\cdot0,\ 1\cdot(-1)-0\cdot0,\ 0\cdot0-1\cdot(-1))=(0,-1,1)$: $B=\frac{(0,-1,1)}{\sqrt2}$.`,
-            r`$N=B\times T=(-1,0,0)$: aponta para o eixo da hélice.`,
-            r`Plano normal ($r'$ como normal): $y+z=0$. Plano osculador ($B$ como normal): $-y+z=0$.`,
+            r`**Ponto e derivadas:** $r'(t)=(-\sen t,\,\cos t,\,1)$ e $r''(t)=(-\cos t,\,-\sen t,\,0)$. Em $t=0$: $$P=r(0)=(1,\,0,\,0),\qquad r'(0)=(0,\,1,\,1),\qquad r''(0)=(-1,\,0,\,0).$$`,
+            r`**Vetor tangente unitário $T$:** como $|r'(0)|=\sqrt{0^2+1^2+1^2}=\sqrt{2}$, $$T=\frac{(0,\,1,\,1)}{\sqrt{2}}.$$`,
+            r`**Vetor binormal $B$:** primeiro fazemos $r'(0)\times r''(0)=(0,1,1)\times(-1,0,0)$: $$(1\cdot 0-1\cdot 0,\;\;1\cdot(-1)-0\cdot 0,\;\;0\cdot 0-1\cdot(-1))=(0,\,-1,\,1).$$ A norma é $|r'(0)\times r''(0)|=\sqrt{0^2+(-1)^2+1^2}=\sqrt{2}$, logo $$B=\frac{(0,\,-1,\,1)}{\sqrt{2}}.$$`,
+            r`**Vetor normal principal $N=B\times T$:** $$N=\frac{1}{2}(0,-1,1)\times(0,1,1)=\frac{1}{2}\big((-1)\cdot 1-1\cdot 1,\;1\cdot 0-0\cdot 1,\;0\cdot 1-(-1)\cdot 0\big)=\frac{1}{2}(-2,\,0,\,0)=(-1,\,0,\,0).$$ Repare que $(-1,0,0)$ aponta direto de $(1,0,0)$ para o eixo $z$ (o centro da hélice)!`,
+            r`**Plano normal:** passa por $P=(1,0,0)$ com vetor normal $r'(0)=(0,1,1)$: $$0(x-1)+1(y-0)+1(z-0)=0 \implies y+z=0.$$`,
+            r`**Plano osculador:** passa por $P=(1,0,0)$ com vetor normal $r'(0)\times r''(0)=(0,-1,1)$: $$0(x-1)-1(y-0)+1(z-0)=0 \implies -y+z=0 \iff z=y.$$`,
           ],
-          answer: r`Plano normal $y+z=0$ e plano osculador $z=y$`,
+          answer: r`$T=\frac{(0,1,1)}{\sqrt{2}}$, $B=\frac{(0,-1,1)}{\sqrt{2}}$, $N=(-1,0,0)$; plano normal $y+z=0$ e plano osculador $z=y$.`,
+          pitfalls: [
+            r`Avaliar $r'(0)$ e $r''(0)$ é seguro para achar $T,N,B$ num ponto específico $t=0$, **mas nunca** tente derivar depois de substituir $t=0$! Primeiro derive $r'$ e $r''$ em função de $t$, só depois substitua $t=0$.`,
+          ],
+        },
+        {
+          type: "text",
+          text: r`Por fim, queremos medir numericamente o quanto uma curva entorta num ponto: uma reta não entorta nada, uma curva fechada apertada entorta muito.`,
         },
         {
           type: "formula",
-          title: "Curvatura",
-          text: r`$$\kappa=\frac{|r'\times r''|}{|r'|^3}$$ Mede quão rápido a direção muda. A circunferência de raio $R$ tem $\kappa=\frac1R$; o **raio de curvatura** é $\frac1\kappa$.`,
+          title: "Curvatura e raio de curvatura",
+          text: r`$$\kappa(t)=\frac{|r'(t)\times r''(t)|}{|r'(t)|^3} \qquad\qquad \rho(t)=\frac{1}{\kappa(t)}$$ $\kappa$ é a **curvatura** (mede quão rápido o vetor tangente $T$ muda de direção por unidade de comprimento). $\rho$ é o **raio de curvatura**: o raio do círculo que melhor se ajusta à curva naquele ponto.`,
+        },
+        {
+          type: "intuition",
+          title: "Entendendo o valor da curvatura",
+          text: r`Uma **reta** tem $\kappa=0$ (não vira nada). Uma **circunferência de raio $R$** tem curvatura constante $\kappa=\frac{1}{R}$: um círculo pequeno de raio $0{,}5\text{ m}$ tem curva fechada ($\kappa=2$), enquanto uma rotatória gigante de raio $100\text{ m}$ quase parece reta ($\kappa=0{,}01$).`,
+        },
+        {
+          type: "warning",
+          text: r`Atenção ao expoente do denominador em $\kappa=\dfrac{|r'\times r''|}{|r'|^3}$: é $|r'|$ elevado ao **cubo** (e não ao quadrado nem à primeira potência)! Se a curva estiver no plano $xy$, trate $r(t)=(x(t),y(t),0)$ colocando $z=0$ para poder fazer o produto vetorial.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando a curvatura num ponto",
+          open: true,
+          statement: r`Calcule a curvatura e o raio de curvatura de $r(t)=(t,\,t^2,\,2t)$ no ponto correspondente a $t=0$.`,
+          understand: r`Derivamos $r'$ e $r''$, substituímos $t=0$, calculamos $|r'(0)|$ e $|r'(0)\times r''(0)|$ e aplicamos a fórmula de $\kappa$, lembrando de elevar $|r'(0)|$ ao cubo.`,
+          steps: [
+            r`**Calcule as derivadas:** $r'(t)=(1,\,2t,\,2)$ e $r''(t)=(0,\,2,\,0)$.`,
+            r`**Avalie em $t=0$:** $r'(0)=(1,\,0,\,2)$ e $r''(0)=(0,\,2,\,0)$.`,
+            r`**Norma de $r'(0)$:** $$|r'(0)|=\sqrt{1^2+0^2+2^2}=\sqrt{5}.$$`,
+            r`**Produto vetorial e sua norma:** $$r'(0)\times r''(0)=(1,0,2)\times(0,2,0)=(0\cdot 0-2\cdot 2,\;2\cdot 0-1\cdot 0,\;1\cdot 2-0\cdot 0)=(-4,\,0,\,2),$$ logo $$|r'(0)\times r''(0)|=\sqrt{(-4)^2+0^2+2^2}=\sqrt{20}=2\sqrt{5}.$$`,
+            r`**Aplique a fórmula da curvatura:** $$\kappa(0)=\frac{2\sqrt{5}}{(\sqrt{5})^3}=\frac{2\sqrt{5}}{5\sqrt{5}}=\frac{2}{5}.$$ O raio de curvatura é $\rho(0)=\dfrac{1}{\kappa(0)}=\dfrac{5}{2}$.`,
+          ],
+          answer: r`$\kappa(0)=\dfrac{2}{5}$ e raio de curvatura $\rho(0)=\dfrac{5}{2}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A curvatura de uma curva no ponto $P$ vale $\kappa=4$. O que isso significa geometricamente?`,
+          options: [
+            {
+              label: r`Que naquele ponto a curva vira tão fechado quanto uma circunferência de raio $4$`,
+              feedback: r`Quase o contrário! Uma circunferência de raio $R$ tem $\kappa=\frac{1}{R}$, então raio $4$ daria $\kappa=\frac{1}{4}$.`,
+            },
+            {
+              label: r`Que naquele ponto o círculo osculador tem raio $\rho=\frac{1}{4}$`,
+              correct: true,
+              feedback: r`Exato! Como $\rho=\frac{1}{\kappa}$, quanto maior a curvatura, menor é o raio do círculo que encaixa na curva ($\rho=\frac{1}{4}$).`,
+            },
+            {
+              label: r`Que a velocidade da partícula no ponto $P$ é $4$`,
+              feedback: r`Não: a velocidade depende da parametrização (de quão rápido você percorre a curva), enquanto a curvatura $\kappa$ depende só do formato geométrico da curva.`,
+            },
+          ],
         },
       ],
     },

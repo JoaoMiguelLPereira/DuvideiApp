@@ -15,81 +15,364 @@ export const sistemasDinamicos: Lesson = {
   ],
   sections: [
     {
-      id: "laplace",
-      title: "Laplace e função de transferência",
+      id: "visao-geral-sistemas",
+      title: "O que significa analisar um sistema dinâmico?",
       blocks: [
         {
+          type: "text",
+          text: r`Quando você pisa no acelerador de um carro, liga a resistência de um forno ou aplica uma tensão em um motor elétrico, a resposta não acontece de forma instantânea nem mágica: existe uma **dinâmica** entre a **entrada** $u(t)$ e a **saída** $y(t)$. Analisar um sistema dinâmico linear significa responder a três perguntas práticas: **como modelar** esse comportamento por equações, **como ele reage no tempo** (rápido, lento, oscilando?) e **se ele é estável e preciso** quando ligado em malha fechada.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que sistemas lineares e invariantes no tempo (LTI)?",
+          text: r`Quase todo sistema real tem algum grau de não linearidade, mas perto de um ponto de operação (como um avião em voo de cruzeiro ou um forno perto de $180^\circ\text{C}$) ele se comporta como um sistema **linear e invariante no tempo (LTI)**. Isso nos dá um superpoder: a resposta total é soma de efeitos simples (superposição) e a Transformada de Laplace transforma equações diferenciais em álgebra de polinômios.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Modelagem no domínio $s$:** sair de EDOs físicas e chegar à **função de transferência** $G(s)$ e aos diagramas de blocos.`,
+            r`**Desempenho transitório:** ler nos polos de 1ª e 2ª ordem quanto o sistema oscila, passa do ponto e demora para acomodar.`,
+            r`**Estabilidade e regime permanente:** garantir por Routh-Hurwitz que nada explode e calcular o erro final pelo tipo do sistema.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "laplace",
+      title: "Laplace, função de transferência e diagramas de blocos",
+      blocks: [
+        {
+          type: "text",
+          text: r`No tempo $t$, um sistema físico é descrito por uma equação diferencial ordinária (EDO) ligando a entrada $u(t)$ à saída $y(t)$. Resolver essa EDO toda vez que trocamos a entrada dá muito trabalho. A **Transformada de Laplace** resolve isso convertendo derivadas em multiplicações por $s$, de modo que a relação entrada–saída vira uma simples fração algébrica.`,
+        },
+        {
           type: "formula",
-          title: "Transformadas mais usadas",
-          text: r`$$\mathcal L\{1\}=\frac1s,\quad \mathcal L\{t\}=\frac1{s^2},\quad \mathcal L\{e^{-at}\}=\frac1{s+a},\quad \mathcal L\{\sin\omega t\}=\frac{\omega}{s^2+\omega^2}$$ $$\mathcal L\{\dot f\}=sF(s)-f(0),\qquad \mathcal L\{\ddot f\}=s^2F-sf(0)-\dot f(0)$$`,
+          title: "Transformadas mais usadas em controle",
+          text: r`$$\mathcal L\{1\}=\frac1s,\qquad \mathcal L\{t\}=\frac1{s^2},\qquad \mathcal L\{e^{-at}\}=\frac1{s+a},\qquad \mathcal L\{\sen(\omega t)\}=\frac{\omega}{s^2+\omega^2}$$ $$\mathcal L\{\dot f\}=sF(s)-f(0),\qquad \mathcal L\{\ddot f\}=s^2F(s)-sf(0)-\dot f(0)$$`,
         },
         {
           type: "text",
-          text: r`A **função de transferência** é a razão saída/entrada com condições iniciais nulas: $G(s)=\frac{Y(s)}{U(s)}$. As raízes do numerador são os **zeros**; as do denominador, os **polos**.`,
+          text: r`Quando assumimos que o sistema parte do **repouso** (todas as condições iniciais são nulas: $y(0)=0,\;\dot y(0)=0,\;\dots$), os termos extras das derivadas somem e podemos isolar a razão entre saída e entrada. Essa razão é a **função de transferência** $G(s)$:`,
         },
         {
           type: "formula",
-          title: "Teoremas do valor final e inicial",
-          text: r`$$y(\infty)=\lim_{s\to0}sY(s),\qquad y(0^+)=\lim_{s\to\infty}sY(s)$$ O do valor final só vale se o sistema for estável.`,
+          title: "Função de transferência, polos e zeros",
+          text: r`$$G(s)=\left.\frac{Y(s)}{U(s)}\right|_{\text{C.I.}=0}=\frac{N(s)}{D(s)}$$ As raízes do numerador $N(s)=0$ são os **zeros** do sistema; as raízes do denominador $D(s)=0$ são os **polos** do sistema.`,
+        },
+        {
+          type: "intuition",
+          title: "Quem manda no comportamento são os polos",
+          text: r`Quando você decompõe $Y(s)=G(s)U(s)$ em frações parciais, cada polo $p_i$ de $G(s)$ gera um termo do tipo $e^{p_i t}$ na resposta no tempo. Ou seja: os **polos** definem a velocidade de decaimento, se há oscilação e se o sistema é estável; já os **zeros** ajustam o peso de cada termo (podendo aumentar o sobressinal, mas sem mudar as exponenciais básicas).`,
+        },
+        {
+          type: "warning",
+          text: r`A função de transferência $G(s)=\dfrac{Y(s)}{U(s)}$ sempre assume **condições iniciais nulas**. Se o sistema já começa com energia armazenada ($y(0)\ne 0$), você não pode apenas fazer $Y(s)=G(s)U(s)$: precisa transformar a EDO mantendo os termos de $f(0)$ e $\dot f(0)$ antes de isolar $Y(s)$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Da equação física à função de transferência",
+          open: true,
+          statement: r`Um sistema massa-mola-amortecedor obedece à equação $2\ddot x(t)+6\dot x(t)+8x(t)=F(t)$, onde $F(t)$ é a força aplicada (entrada) e $x(t)$ é o deslocamento (saída). Determine a função de transferência $G(s)=\dfrac{X(s)}{F_s(s)}$ (com $F_s(s)=\mathcal L\{F(t)\}$) e identifique os polos.`,
+          understand: r`Para achar $G(s)$, aplicamos a Transformada de Laplace dos dois lados assumindo condições iniciais nulas ($x(0)=0$ e $\dot x(0)=0$), colocamos $X(s)$ em evidência e dividimos por $F_s(s)$.`,
+          steps: [
+            r`**Transforme a EDO termo a termo** com condições iniciais nulas ($\mathcal L\{\ddot x\}=s^2X(s)$ e $\mathcal L\{\dot x\}=sX(s)$): $$2s^2X(s)+6sX(s)+8X(s)=F_s(s).$$`,
+            r`**Coloque $X(s)$ em evidência** no lado esquerdo: $$(2s^2+6s+8)X(s)=F_s(s).$$`,
+            r`**Isole a razão saída/entrada:** $$G(s)=\frac{X(s)}{F_s(s)}=\frac{1}{2s^2+6s+8}=\frac{0{,}5}{s^2+3s+4}.$$`,
+            r`**Ache os polos** igualando o denominador a zero ($s^2+3s+4=0$): $$s=\frac{-3\pm\sqrt{9-16}}{2}=-1{,}5\pm j\frac{\sqrt{7}}{2}.$$`,
+          ],
+          answer: r`$G(s)=\dfrac{1}{2s^2+6s+8}$, sem zeros finitos e com polos em $s=-1{,}5\pm j\dfrac{\sqrt{7}}{2}$`,
+          takeaway: r`Com condições iniciais nulas, derivar $n$ vezes no tempo vira multiplicar por $s^n$ em Laplace — o polinômio da EDO vai direto para o denominador de $G(s)$.`,
+        },
+        {
+          type: "text",
+          text: r`Em sistemas reais, vários subsistemas se conectam em **diagramas de blocos**. Em vez de voltar às equações diferenciais para cada fio, reduzimos o diagrama usando três regras básicas:`,
         },
         {
           type: "formula",
-          title: "Realimentação",
-          text: r`$$\frac{Y}{R}=\frac{G}{1+GH}$$ Blocos em série se multiplicam; em paralelo, se somam.`,
+          title: "Álgebra de diagramas de blocos",
+          text: r`$$\text{Série: }G_{\text{eq}}=G_1 G_2 \qquad\text{Paralelo: }G_{\text{eq}}=G_1\pm G_2 \qquad\text{Realimentação negativa: }\frac{Y(s)}{R(s)}=\frac{G(s)}{1+G(s)H(s)}$$ Aqui $G(s)$ é o ramo direto (da soma até a saída $Y$) e $H(s)$ é o sensor no ramo de retorno. Se a realimentação for **positiva**, o sinal do denominador muda para $1-G(s)H(s)$.`,
+        },
+        {
+          type: "formula",
+          title: "Teoremas do Valor Inicial e do Valor Final",
+          text: r`$$y(0^+)=\lim_{s\to\infty}sY(s),\qquad y(\infty)=\lim_{s\to0}sY(s)$$ Esses teoremas permitem ler onde a resposta começa e onde ela estaciona sem precisar calcular a transformada inversa $\mathcal L^{-1}\{Y(s)\}$.`,
+        },
+        {
+          type: "warning",
+          text: r`Armadilha clássica de prova: o **Teorema do Valor Final só vale se todos os polos de $sY(s)$ tiverem parte real estritamente negativa** (ou seja, nenhuma raiz no semiplano direito nem sobre o eixo imaginário, exceto o polo em $s=0$ do degrau que é cancelado pelo fator $s$). Se o sistema for instável ou oscilar sem parar, $\lim_{s\to0}sY(s)$ dá um número falso!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Malha fechada e Teorema do Valor Final",
+          open: true,
+          statement: r`Um processo $G(s)=\dfrac{10}{s+2}$ está em malha fechada com realimentação negativa através de um sensor $H(s)=0{,}5$. Se aplicarmos uma referência em degrau unitário $r(t)=1$ ($R(s)=1/s$), qual será o valor final $y(\infty)$ da saída?`,
+          understand: r`Primeiro reduzimos o laço de realimentação para achar $T(s)=Y(s)/R(s)$, conferimos se o polo de malha fechada é estável e só então aplicamos o Teorema do Valor Final.`,
+          steps: [
+            r`**Reduza a malha fechada:** $$T(s)=\frac{Y(s)}{R(s)}=\frac{G(s)}{1+G(s)H(s)}=\frac{\dfrac{10}{s+2}}{1+\dfrac{10}{s+2}\cdot 0{,}5}=\frac{10}{s+2+5}=\frac{10}{s+7}.$$`,
+            r`**Verifique a estabilidade:** o único polo da malha fechada é $s=-7<0$ (semiplano esquerdo), portanto o Teorema do Valor Final é válido!`,
+            r`**Aplique o Teorema do Valor Final** para $Y(s)=T(s)R(s)=\dfrac{10}{s+7}\cdot\dfrac{1}{s}$: $$y(\infty)=\lim_{s\to 0}sY(s)=\lim_{s\to 0}s\cdot\frac{10}{s+7}\cdot\frac{1}{s}=\lim_{s\to 0}\frac{10}{s+7}=\frac{10}{7}\approx 1{,}43.$$`,
+          ],
+          answer: r`$y(\infty)=\dfrac{10}{7}\approx 1{,}43$`,
+          pitfalls: [
+            r`Esquecer o fator $s$ na fórmula $\lim_{s\to 0} sY(s)$ ou esquecer de multiplicar $T(s)$ por $R(s)=1/s$.`,
+          ],
+          takeaway: r`Para entrada degrau unitário em sistema estável, $y(\infty)=T(0)$, que é exatamente o ganho estático da malha fechada.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um sistema tem saída $Y(s)=\dfrac{5}{s(s-1)}$. Um colega aplicou $\lim_{s\to 0} sY(s)=\dfrac{5}{-1}=-5$ e concluiu que $y(\infty)=-5$. Essa conclusão está correta?`,
+          options: [
+            {
+              label: r`Sim, porque o limite deu um número finito`,
+              feedback: r`Armadilha clássica! $sY(s)=\dfrac{5}{s-1}$ tem um polo em $s=+1$ (semiplano direito). No tempo, $y(t)=5(e^t-1)\to+\infty$ — o limite em $s=0$ engana!`,
+            },
+            {
+              label: r`Não, porque $sY(s)$ possui um polo instável em $s=+1$`,
+              correct: true,
+              feedback: r`Exato! O Teorema do Valor Final exige que todos os polos de $sY(s)$ estejam no semiplano esquerdo. Como há polo em $s=+1$, a saída explode para $+\infty$ e o teorema não pode ser aplicado.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "resposta",
-      title: "Resposta de primeira e segunda ordem",
+      title: "Resposta transitória: primeira e segunda ordem",
       blocks: [
         {
-          type: "formula",
-          title: "Primeira ordem",
-          text: r`$$G(s)=\frac{K}{\tau s+1},\qquad y(t)=K\left(1-e^{-t/\tau}\right)\ \text{(degrau unitário)}$$ Em $t=\tau$ chega a $63{,}2\%$; acomoda (2%) em $4\tau$.`,
+          type: "text",
+          text: r`Para comparar sistemas diferentes de forma justa, engenheiros costumam testar todos eles com o mesmo sinal padrão: o **degrau unitário** ($u(t)=1$ para $t\ge 0$, equivalente a ligar uma chave de $0$ para $1$). Como quase todo sistema físico é bem aproximado por um modelo de **1ª ordem** ou **2ª ordem** (pelos seus polos dominantes), saber ler esses dois modelos resolve a maioria dos problemas de desempenho.`,
         },
         {
           type: "formula",
-          title: "Segunda ordem",
-          text: r`$$G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_ns+\omega_n^2},\qquad s=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}$$`,
+          title: "Sistema de primeira ordem (sem zeros)",
+          text: r`$$G(s)=\frac{K}{\tau s+1} \qquad\Longrightarrow\qquad y(t)=K\left(1-e^{-t/\tau}\right)\quad (\text{para degrau unitário})$$ Aqui **$K$** é o **ganho estático** (o valor final onde $y$ estabiliza) e **$\tau$** (em segundos) é a **constante de tempo** (mede a lentidão do sistema; o polo fica em $s=-1/\tau$).`,
+        },
+        {
+          type: "intuition",
+          title: "Os números mágicos da constante de tempo",
+          text: r`Em sistemas de 1ª ordem **não existe sobressinal nem oscilação**: a curva sobe suave em direção a $K$. Em $t=\tau$, a saída já percorreu $1-e^{-1}\approx 63{,}2\%$ do caminho; em $t=3\tau$, chegou a $95\%$; e em $t=4\tau$, atingiu $98{,}2\%$ (entrando na faixa de $\pm 2\%$ do valor final, por isso dizemos que o **tempo de acomodação é $t_s\approx 4\tau$**). Quanto menor $\tau$, mais à esquerda está o polo $-1/\tau$ e mais rápida é a resposta.`,
+        },
+        {
+          type: "text",
+          text: r`Já um sistema de **segunda ordem** (como um circuito RLC, um braço robótico ou uma suspensão com massa, mola e amortecedor) tem dois polos e consegue **oscilar** e **ultrapassar o alvo** antes de estabilizar. Escrevemos o denominador em uma forma padrão universal que revela imediatamente a rapidez e o amortecimento:`,
         },
         {
           type: "formula",
-          title: "Especificações (subamortecido, 0 < ζ < 1)",
-          text: r`$$M_p=e^{-\zeta\pi/\sqrt{1-\zeta^2}},\quad t_p=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}},\quad t_s\approx\frac{4}{\zeta\omega_n}$$`,
+          title: "Forma padrão de segunda ordem",
+          text: r`$$G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2},\qquad s_{1,2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}\quad (0\le\zeta<1)$$ $\omega_n$ (rad/s) é a **frequência natural não amortecida** e $\zeta$ (adimensional) é o **fator de amortecimento**. Quando $0<\zeta<1$, a parte imaginária dos polos é a **frequência amortecida** $\omega_d=\omega_n\sqrt{1-\zeta^2}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`$\zeta=0$: oscila sem parar. $0<\zeta<1$: subamortecido. $\zeta=1$: criticamente amortecido. $\zeta>1$: superamortecido.`,
-            r`Polos mais à esquerda: resposta mais rápida. Mais longe do eixo real: oscila mais.`,
+          type: "compare",
+          title: "Os 4 regimes de amortecimento (dependendo de ζ)",
+          left: {
+            label: "Oscilatórios (0 ≤ ζ < 1)",
+            tone: "neutral",
+            items: [
+              r`**$\zeta=0$ (não amortecido):** polos imaginários puros ($\pm j\omega_n$); oscila para sempre com amplitude constante.`,
+              r`**$0<\zeta<1$ (subamortecido):** polos complexos conjugados no semiplano esquerdo; ultrapassa o alvo (sobressinal) e oscila até acomodar.`,
+            ],
+          },
+          right: {
+            label: "Sem oscilação (ζ ≥ 1)",
+            tone: "good",
+            items: [
+              r`**$\zeta=1$ (criticamente amortecido):** dois polos reais iguais em $s=-\omega_n$; resposta mais rápida possível sem passar do alvo.`,
+              r`**$\zeta>1$ (superamortecido):** dois polos reais distintos; não oscila, mas o polo mais próximo da origem deixa a resposta mais lenta.`,
+            ],
+          },
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Comparação da resposta ao degrau unitário de sistemas de segunda ordem com diferentes fatores de amortecimento zeta.",
+            caption:
+              "Resposta ao degrau (alvo = 1) com ω_n = 2 rad/s: com ζ = 0,25 oscila muito e tem grande sobressinal; com ζ = 0,6 equilibra rapidez e amortecimento; com ζ = 1 (crítico) e ζ = 2 (superamortecido) não há sobressinal.",
+            x: [0, 8],
+            y: [0, 1.65],
+            guides: [{ y: 1 }],
+            curves: [
+              {
+                f: (t) =>
+                  1 -
+                  Math.exp(-0.5 * t) *
+                    (Math.cos(1.936 * t) + (0.5 / 1.936) * Math.sin(1.936 * t)),
+                label: "ζ = 0,25 (muito oscilatório)",
+                color: 2,
+              },
+              {
+                f: (t) =>
+                  1 -
+                  Math.exp(-1.2 * t) *
+                    (Math.cos(1.6 * t) + (1.2 / 1.6) * Math.sin(1.6 * t)),
+                label: "ζ = 0,6 (equilibrado)",
+                color: 1,
+              },
+              {
+                f: (t) => 1 - Math.exp(-2 * t) * (1 + 2 * t),
+                label: "ζ = 1 (crítico, sem sobressinal)",
+                color: 3,
+              },
+              {
+                f: (t) => 1 - 1.077 * Math.exp(-0.536 * t) + 0.077 * Math.exp(-7.464 * t),
+                label: "ζ = 2 (superamortecido, lento)",
+                color: 3,
+                dashed: true,
+              },
+            ],
+          },
+        },
+        {
+          type: "formula",
+          title: "Especificações no tempo (caso subamortecido, 0 < ζ < 1)",
+          text: r`$$M_p=e^{-\zeta\pi/\sqrt{1-\zeta^2}},\qquad t_p=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}}=\frac{\pi}{\omega_d},\qquad t_s\approx\frac{4}{\zeta\omega_n}\ \text{(critério de 2\%)}$$ **Leitura geométrica no plano $s$:** a distância da parte real até o eixo imaginário ($\sigma=\zeta\omega_n$) controla $t_s$ (quanto mais à esquerda, menor $t_s$); a parte imaginária ($\omega_d$) controla $t_p$ (quanto mais longe do eixo real, mais rápido oscila); e o ângulo com o semieixo real negativo ($\cos\theta=\zeta$) controla $M_p$.`,
+        },
+        {
+          type: "recipe",
+          title: "Como analisar um sistema de 2ª ordem em 3 passos",
+          steps: [
+            r`**Coloque o denominador na forma mônica** ($s^2 + as + b$, com coeficiente $1$ no $s^2$).`,
+            r`**Extraia $\omega_n$ e $\zeta$:** compare com $s^2+2\zeta\omega_n s+\omega_n^2$, logo $\omega_n=\sqrt{b}$ e $\zeta=\dfrac{a}{2\omega_n}$. (Cuidado: se o numerador for uma constante $c\ne\omega_n^2$, o ganho estático é $K=\dfrac{c}{\omega_n^2}$, o que muda a escala final, mas **não** muda $\zeta$, $M_p$ relativo, $t_p$ nem $t_s$!)`,
+            r`**Calcule as métricas:** com $\omega_n$ e $\zeta$ em mãos, substitua direto nas fórmulas de $M_p$, $t_p$ e $t_s$.`,
           ],
         },
         {
           type: "example",
-          statement: r`$G(s)=\frac{25}{s^2+6s+25}$. Calcule $\omega_n$, $\zeta$, sobressinal e tempo de acomodação.`,
-          steps: [r`$\omega_n^2=25$: $\omega_n=5$.`, r`$2\zeta\omega_n=6$: $\zeta=0{,}6$.`, r`$M_p=e^{-0{,}6\pi/0{,}8}=e^{-2{,}356}=0{,}095$; $t_s=\frac4{3}$.`],
-          answer: r`$\omega_n=5$ rad/s, $\zeta=0{,}6$, $M_p\approx9{,}5\%$, $t_s\approx1{,}33$ s`,
+          title: "Exemplo guiado 3 — Calculando especificações de segunda ordem",
+          open: true,
+          statement: r`Para o sistema $G(s)=\dfrac{25}{s^2+6s+25}$, calcule $\omega_n$, $\zeta$, o sobressinal percentual $M_p$, o tempo de pico $t_p$ e o tempo de acomodação $t_s$ (2%).`,
+          understand: r`O denominador já está com coeficiente $1$ em $s^2$, e o numerador é igual a $25=\omega_n^2$ (ganho estático $K=1$). Basta casar os coeficientes com $s^2+2\zeta\omega_n s+\omega_n^2$ e aplicar as fórmulas do regime subamortecido.`,
+          steps: [
+            r`**Encontre $\omega_n$:** comparando o termo independente com $\omega_n^2$, temos $\omega_n^2=25 \implies \omega_n=5\text{ rad/s}$.`,
+            r`**Encontre $\zeta$:** comparando o termo em $s$ com $2\zeta\omega_n$, temos $$2\zeta\omega_n=6 \implies 2\cdot\zeta\cdot 5=6 \implies \zeta=\frac{6}{10}=0{,}6.$$ Como $0<0{,}6<1$, o sistema é subamortecido.`,
+            r`**Calcule $\omega_d$ e o tempo de pico $t_p$:** $$\omega_d=\omega_n\sqrt{1-\zeta^2}=5\sqrt{1-0{,}36}=5\cdot 0{,}8=4\text{ rad/s} \implies t_p=\frac{\pi}{\omega_d}=\frac{\pi}{4}\approx 0{,}79\text{ s}.$$`,
+            r`**Calcule o sobressinal $M_p$ e o tempo de acomodação $t_s$:** $$M_p=e^{-\frac{0{,}6\pi}{0{,}8}}=e^{-0{,}75\pi}=e^{-2{,}356}\approx 0{,}095\ (9{,}5\%), \qquad t_s\approx\frac{4}{\zeta\omega_n}=\frac{4}{0{,}6\cdot 5}=\frac{4}{3}\approx 1{,}33\text{ s}.$$`,
+          ],
+          answer: r`$\omega_n=5\text{ rad/s}$, $\zeta=0{,}6$, $M_p\approx 9{,}5\%$, $t_p\approx 0{,}79\text{ s}$ e $t_s\approx 1{,}33\text{ s}$`,
+          pitfalls: [
+            r`Esquecer o fator $2$ na comparação $2\zeta\omega_n=6$ e escrever $\zeta=6/5=1{,}2$.`,
+            r`Se o numerador fosse $50$ em vez de $25$, o sistema estacionaria em $K=50/25=2$, mas $M_p\approx 9{,}5\%$ significaria passar $9{,}5\%$ acima de $2$ (pico em $2{,}19$).`,
+          ],
+          takeaway: r`Na forma $s^2+as+b$: a parte real dos polos é $-a/2=-\zeta\omega_n$, então $t_s\approx 4/(a/2)=8/a$ sai quase de cabeça!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois sistemas de 2ª ordem têm polos em $A:\;s=-2\pm j4$ e $B:\;s=-6\pm j4$. Qual dos dois se acomoda mais rápido ($t_s$ menor) e tem menor sobressinal?`,
+          options: [
+            {
+              label: r`Sistema $A$, porque está mais perto do eixo imaginário`,
+              feedback: r`Pelo contrário: polos mais próximos do eixo imaginário decaem mais devagar ($e^{-2t}$ contra $e^{-6t}$), então $A$ demora 3 vezes mais para acomodar e oscila relativamente mais.`,
+            },
+            {
+              label: r`Sistema $B$, porque sua parte real é mais negativa ($-6$ vs. $-2$)`,
+              correct: true,
+              feedback: r`Isso! Como $t_s\approx 4/|\operatorname{Re}(s)|$, $B$ acomoda em $\approx 4/6=0{,}67\text{ s}$ contra $4/2=2\text{ s}$ de $A$. Além disso, com a mesma parte imaginária ($\omega_d=4$), o polo $-6\pm j4$ faz um ângulo menor com o eixo real negativo, tendo $\zeta$ maior e menor sobressinal.`,
+            },
+            {
+              label: r`Os dois têm o mesmo $t_s$, pois têm a mesma parte imaginária $j4$`,
+              feedback: r`A parte imaginária $\omega_d=4$ iguala apenas o **tempo de pico** ($t_p=\pi/4$), mas quem manda no decaimento da envoltória ($t_s$) é a parte real!`,
+            },
+          ],
         },
       ],
     },
     {
       id: "estabilidade",
-      title: "Estabilidade e erro em regime",
+      title: "Estabilidade de Routh-Hurwitz e erro em regime permanente",
       blocks: [
         {
           type: "text",
-          text: r`Um sistema linear é **estável** se todos os polos têm parte real negativa (semiplano esquerdo). O **critério de Routh-Hurwitz** diz quantos polos estão no semiplano direito sem calcular as raízes: é o número de trocas de sinal na primeira coluna da tabela.`,
+          text: r`Antes de ajustar rapidez ou sobressinal, todo sistema precisa cumprir uma exigência básica: ser **estável** (para qualquer entrada limitada, a saída permanece limitada — estabilidade BIBO). Em termos dos polos da função de transferência, a regra é absoluta: **todos os polos devem ter parte real estritamente negativa**, ou seja, ficar no **semiplano esquerdo** ($\operatorname{Re}(s)<0$).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que o sinal da parte real decide a vida do sistema?",
+          text: r`Cada polo $s=\sigma+j\omega$ gera na resposta um termo proporcional a $e^{\sigma t}\cos(\omega t+\phi)$. Se $\sigma<0$, $e^{\sigma t}\to 0$ e a perturbação morre; se $\sigma>0$, $e^{\sigma t}\to+\infty$ e o sistema explode (basta **um** polo no semiplano direito para estragar tudo!); se $\sigma=0$ (polo simples sobre o eixo $j\omega$), o sistema fica oscilando para sempre (estabilidade marginal).`,
+        },
+        {
+          type: "text",
+          text: r`Quando temos um polinômio característico de grau $3, 4, 5$ ou com um ganho desconhecido $K$, achar as raízes na mão é inviável. O **critério de Routh-Hurwitz** resolve esse problema construindo uma tabela apenas com os coeficientes do polinômio — sem calcular nenhuma raiz, ele diz **quantos polos estão no semiplano direito**.`,
+        },
+        {
+          type: "recipe",
+          title: "Como montar e ler a tabela de Routh-Hurwitz",
+          steps: [
+            r`**Teste rápido de sinal:** confira se todos os coeficientes de $a_n s^n + a_{n-1}s^{n-1}+\dots+a_0=0$ existem e têm o mesmo sinal (supondo $a_n>0$, todos devem ser $>0$). Se algum for zero ou negativo, já **não** é estável.`,
+            r`**Monte as duas primeiras linhas:** na linha $s^n$ coloque os coeficientes alternados ($a_n, a_{n-2}, a_{n-4},\dots$); na linha $s^{n-1}$ coloque os restantes ($a_{n-1}, a_{n-3}, a_{n-5},\dots$).`,
+            r`**Preencha as linhas seguintes por produto cruzado:** cada elemento é calculado com os dois elementos da primeira coluna acima e a coluna à direita dele, sempre dividindo pelo pivô (primeiro elemento da linha logo acima): $b_1=\dfrac{a_{n-1}a_{n-2}-a_n a_{n-3}}{a_{n-1}}$.`,
+            r`**Conte as trocas de sinal na 1ª coluna:** o número de polos no semiplano direito (instáveis) é exatamente igual ao **número de mudanças de sinal** na primeira coluna. Para ser estável, todos os termos da primeira coluna devem ter o mesmo sinal (positivos).`,
+          ],
         },
         {
           type: "formula",
-          title: "Tabela de Routh",
-          text: r`Para $a_3s^3+a_2s^2+a_1s+a_0$: linhas $s^3: a_3\ a_1$; $s^2: a_2\ a_0$; $s^1: \frac{a_2a_1-a_3a_0}{a_2}$; $s^0: a_0$. Estável se todos forem positivos: $a_2a_1>a_3a_0$.`,
+          title: "Tabela de Routh para grau 3 (caso mais cobrado em prova)",
+          text: r`Para $a_3s^3+a_2s^2+a_1s+a_0=0$ (com $a_3>0$): $$\begin{array}{c|cc} s^3 & a_3 & a_1 \\ s^2 & a_2 & a_0 \\ s^1 & \dfrac{a_2a_1-a_3a_0}{a_2} & 0 \\ s^0 & a_0 & 0 \end{array}$$ **Condição de estabilidade:** $a_2>0$, $a_0>0$ e **$a_2a_1>a_3a_0$**.`,
+        },
+        {
+          type: "warning",
+          text: r`E se aparecer um **zero na primeira coluna**? Se apenas o primeiro elemento da linha for zero (e o resto da linha não), troque esse zero por um $\varepsilon>0$ bem pequeno e siga a conta analisando o sinal quando $\varepsilon\to 0^+$. Se a **linha inteira for zero**, existem polos simétricos (como $\pm j\omega$ sobre o eixo imaginário): forme a **equação auxiliar** usando os coeficientes da linha imediatamente acima, derive em $s$ para substituir a linha zerada e resolva a equação auxiliar para achar exatamente esses polos!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 4 — Encontrando a faixa de ganho K com Routh",
+          open: true,
+          statement: r`Um sistema em malha fechada tem polinômio característico $s^3+4s^2+5s+K=0$ (com $K>0$). Para quais valores de $K$ o sistema é estável, e em que frequência ele oscila no limite de estabilidade?`,
+          understand: r`Aplicamos a tabela de Routh-Hurwitz de grau 3 com $a_3=1,\;a_2=4,\;a_1=5,\;a_0=K$. Quando a linha $s^1$ zera, o sistema entra exatamente no eixo imaginário (limite de estabilidade) e a linha $s^2$ nos dá a frequência de oscilação.`,
+          steps: [
+            r`**Monte a tabela de Routh:** linha $s^3:\; 1\;\;5$; linha $s^2:\; 4\;\;K$.`,
+            r`**Calcule a linha $s^1$ e a linha $s^0$:** o elemento da linha $s^1$ é $\dfrac{4\cdot 5 - 1\cdot K}{4}=\dfrac{20-K}{4}$, e a linha $s^0$ vale $K$.`,
+            r`**Exija que todos os elementos da 1ª coluna sejam positivos:** $1>0$, $4>0$, $\dfrac{20-K}{4}>0 \implies K<20$, e $K>0$. Logo, o sistema é estável para **$0<K<20$**.`,
+            r`**Ache a frequência de oscilação no limite ($K=20$):** com $K=20$, a linha $s^1$ zera completamente; montamos a equação auxiliar com a linha $s^2$: $$4s^2+20=0 \implies s^2=-5 \implies s=\pm j\sqrt{5}\text{ rad/s}.$$`,
+          ],
+          answer: r`Estável para $0<K<20$; em $K=20$, oscila com frequência $\omega=\sqrt{5}\approx 2{,}24\text{ rad/s}$`,
+          takeaway: r`No limite da estabilidade de Routh, a linha que precede a linha zerada forma um polinômio par ($4s^2+20=0$) cujas raízes dão o ponto exato de cruzamento no eixo imaginário.`,
+        },
+        {
+          type: "text",
+          text: r`Depois de garantir que o sistema é estável, queremos saber se ele acerta o alvo sem deixar sobra no fim da resposta. Para malha fechada com **realimentação unitária** ($H(s)=1$), o erro é $E(s)=R(s)-Y(s)=\dfrac{R(s)}{1+G(s)}$. Pelo Teorema do Valor Final, o **erro em regime permanente** $e_{ss}=\lim_{s\to 0}\dfrac{sR(s)}{1+G(s)}$ depende apenas de quantos **integradores** (polos na origem, $1/s$) existem na malha aberta $G(s)$ — esse número é chamado de **tipo do sistema**.`,
         },
         {
           type: "formula",
-          title: "Erro em regime (realimentação unitária)",
-          text: r`$$e_{degrau}=\frac1{1+K_p},\quad e_{rampa}=\frac1{K_v},\quad K_p=\lim_{s\to0}G,\quad K_v=\lim_{s\to0}sG$$ O **tipo** é o número de integradores ($1/s$) em $G$: tipo 0 tem erro finito ao degrau; tipo 1 zera o erro ao degrau e tem erro finito à rampa.`,
+          title: "Constantes de erro estático e erro em regime (H = 1)",
+          text: r`$$K_p=\lim_{s\to 0}G(s),\qquad K_v=\lim_{s\to 0}sG(s),\qquad K_a=\lim_{s\to 0}s^2G(s)$$ $$\begin{array}{c|c|c|c} \text{Tipo (polos em }s=0\text{)} & \text{Degrau } (1/s) & \text{Rampa } (1/s^2) & \text{Parábola } (1/s^3) \\\hline \text{Tipo 0} & \dfrac{1}{1+K_p} & \infty & \infty \\[6pt] \text{Tipo 1} & 0 & \dfrac{1}{K_v} & \infty \\[6pt] \text{Tipo 2} & 0 & 0 & \dfrac{1}{K_a} \end{array}$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que cada integrador zera um tipo de erro?",
+          text: r`Cada polo em $s=0$ significa que o controlador tem uma "memória acumuladora": com um integrador (tipo 1), basta qualquer erro sobrando para a saída continuar subindo até cravar no degrau ($e=0$). Para perseguir uma rampa (que cresce o tempo todo), você precisa de velocidade constante, então tipo 1 acompanha com um atraso finito ($1/K_v$), e só tipo 2 consegue acelerar o bastante para zerar o erro à rampa.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 5 — Erro em regime permanente pelo tipo do sistema",
+          open: true,
+          statement: r`Um sistema com realimentação unitária possui malha aberta $G(s)=\dfrac{12}{s(s+3)}$. Qual é o tipo do sistema, e quais são os erros em regime permanente para entradas degrau unitário e rampa unitária ($r(t)=t$)?`,
+          understand: r`Contamos quantos fatores $s$ aparecem multiplicando o denominador em $s=0$ para achar o tipo, conferimos se a malha fechada é estável e calculamos $K_p$ e $K_v$.`,
+          steps: [
+            r`**Identifique o tipo e confira a estabilidade:** $G(s)$ tem um fator $s$ isolado no denominador, logo é **tipo 1**. A malha fechada tem denominador $s(s+3)+12=s^2+3s+12=0$, cujos polos têm parte real $-1{,}5<0$ (estável!).`,
+            r`**Erro ao degrau unitário:** como é tipo 1, $K_p=\lim_{s\to 0}\dfrac{12}{s(s+3)}=\infty$, logo $$e_{\text{degrau}}=\frac{1}{1+K_p}=0.$$`,
+            r`**Erro à rampa unitária:** calculamos $K_v$ cancelando o $s$ do denominador: $$K_v=\lim_{s\to 0}sG(s)=\lim_{s\to 0}s\cdot\frac{12}{s(s+3)}=\lim_{s\to 0}\frac{12}{s+3}=\frac{12}{3}=4.$$ Portanto, $$e_{\text{rampa}}=\frac{1}{K_v}=\frac{1}{4}=0{,}25.$$`,
+          ],
+          answer: r`Sistema tipo 1; erro ao degrau é $0$ e erro à rampa é $0{,}25$`,
+          takeaway: r`Olhou para o denominador de $G(s)$ e viu um $s^N$ em evidência? Você já sabe na hora: é tipo $N$, zera o erro para entradas de grau menor que $N$ e tem erro finito para o grau $N$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para a malha unitária estável com $G(s)=\dfrac{20(s+2)}{s(s+4)(s+5)}$, qual é o erro em regime permanente para uma entrada **degrau unitário**?`,
+          options: [
+            {
+              label: r`$\dfrac{1}{1+2}=0{,}33$`,
+              feedback: r`Você calculou sem perceber o fator $s$ isolado no denominador! Esse fator em $s=0$ torna o sistema **tipo 1**, então $K_p=\lim_{s\to 0}G(s)=\infty$.`,
+            },
+            {
+              label: r`$0$ (erro nulo)`,
+              correct: true,
+              feedback: r`Perfeito! Existe um polo na origem ($1/s$), logo o sistema é tipo 1: $K_p=\infty$ e o erro em regime permanente ao degrau é $0$.`,
+            },
+            {
+              label: r`$0{,}5$`,
+              feedback: r`Cuidado: $0{,}5$ seria $1/K_v$ (pois $K_v=\frac{20\cdot 2}{4\cdot 5}=2$), que é o erro para a **rampa**, e não para o degrau!`,
+            },
+          ],
         },
       ],
     },
@@ -423,6 +706,23 @@ export const controladorClassico: Lesson = {
           text: r`Cuidado com **atrasos puros de transporte** $e^{-sT}$ (como tubulações longas ou latência de rede): o módulo vale sempre $|e^{-j\omega T}|=1$ ($0\text{ dB}$), então ele não mexe no ganho, mas **subtrai $\omega T$ radianos da fase**, devorando a margem de fase e podendo instabilizar a malha!`,
         },
         {
+          type: "example",
+          title: "Exemplo guiado 4 — Calculando margens de ganho e de fase na mão",
+          open: true,
+          statement: r`Para a malha aberta $G(s)=\dfrac{6}{s(s+1)(s+2)}$, calcule a frequência de cruzamento de fase $\omega_{180}$ e a **margem de ganho (MG)**.`,
+          understand: r`Para achar $\omega_{180}$, escrevemos $G(j\omega)$ e descobrimos em que frequência $\omega$ a parte imaginária do denominador zera (ou onde a soma das fases dos polos bate em $-180^\circ$). Depois calculamos o módulo $|G(j\omega_{180})|$ e passamos para decibéis.`,
+          steps: [
+            r`**Substitua $s=j\omega$ e analise a fase:** o fator $j\omega$ na origem já contribui com $-90^\circ$. Para a fase total ser $-180^\circ$, os outros dois polos precisam somar mais $-90^\circ$: $$-90^\circ - \arctg(\omega) - \arctg\left(\frac{\omega}{2}\right) = -180^\circ \implies \arctg(\omega) + \arctg\left(\frac{\omega}{2}\right)=90^\circ.$$`,
+            r`**Ache $\omega_{180}$ abrindo o denominador:** um jeito ainda mais rápido é multiplicar $(j\omega+1)(j\omega+2) = (2-\omega^2)+j3\omega$ e multiplicar por $j\omega$: $$G(j\omega)=\frac{6}{-3\omega^2 + j\omega(2-\omega^2)}.$$ Para a fase ser $-180^\circ$, o denominador precisa ser **real negativo**, ou seja, a parte imaginária zera: $$\omega(2-\omega^2)=0 \implies \omega_{180}=\sqrt{2}\text{ rad/s}\quad (\text{já que }\omega>0).$$`,
+            r`**Calcule $|G(j\omega_{180})|$ e a margem de ganho:** em $\omega_{180}=\sqrt{2}$, o denominador real vale $-3(\sqrt{2})^2=-6$, logo $$|G(j\sqrt{2})|=\frac{6}{|-6|}=1 \implies MG = -20\log_{10}(1)=0\text{ dB}.$$`,
+          ],
+          answer: r`$\omega_{180}=\sqrt{2}\text{ rad/s}$ e $MG=0\text{ dB}$ (exatamente no limite de estabilidade!)`,
+          pitfalls: [
+            r`Achar que $MG>1$ significa estável em dB: na escala linear o ganho precisa ser $<1$, o que em decibéis significa $MG>0\text{ dB}$. Aqui, como $|G(j\sqrt{2})|=1$, qualquer aumento de ganho acima de $6$ instabiliza a malha.`,
+          ],
+          takeaway: r`Para achar $\omega_{180}$ sem calculadora de arctg, multiplique o denominador com $s=j\omega$ e iguale a parte imaginária a zero!`,
+        },
+        {
           type: "checkpoint",
           question: r`No cruzamento de ganho ($\omega_c$, onde $|G(j\omega_c)|=0\text{ dB}$), você lê no diagrama de Bode que a fase é $\angle G(j\omega_c)=-130^\circ$. Qual é a margem de fase e o amortecimento aproximado?`,
           options: [
@@ -477,6 +777,29 @@ export const controladorClassico: Lesson = {
               r`**Parente no PID:** age como um **PI aproximado** (reduz o erro por um fator $z/p$).`,
             ],
           },
+        },
+        {
+          type: "recipe",
+          title: "Como escolher o compensador certo na prova",
+          steps: [
+            r`**Sistema estável e com erro bom, mas lento ou com muito sobressinal?** Use **avanço de fase ($z<p$)** para injetar fase positiva em $\omega_c$, aumentar a margem de fase e acelerar o transitório.`,
+            r`**Transitório e margem de fase já estão ótimos, mas o erro em regime está grande?** Use **atraso de fase ($z>p$, bem perto de $0$)** para subir o ganho em baixa frequência sem bagunçar $\omega_c$.`,
+            r`**Precisa melhorar os dois ao mesmo tempo?** Combine ambos em série (**avanço-atraso**).`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 5 — Calculando a fase máxima de um compensador em avanço",
+          open: true,
+          statement: r`Dado o compensador $C(s)=4\dfrac{s+2}{s+8}$, identifique se é de avanço ou atraso, calcule a frequência $\omega_m$ em que ele fornece a maior contribuição de fase e determine esse ângulo máximo $\phi_m$.`,
+          understand: r`Comparamos a posição do zero ($-z$) e do polo ($-p$) em módulo: se o zero está mais perto da origem ($z<p$), ele age primeiro somando fase positiva (avanço). A frequência do pico de fase é a média geométrica entre $z$ e $p$.`,
+          steps: [
+            r`**Compare $z$ e $p$:** o zero está em $s=-2$ ($z=2$) e o polo em $s=-8$ ($p=8$). Como $z<p$, trata-se de um compensador em **avanço de fase**.`,
+            r`**Calcule a frequência de fase máxima $\omega_m$:** $$\omega_m = \sqrt{zp} = \sqrt{2\cdot 8} = \sqrt{16} = 4\text{ rad/s}.$$`,
+            r`**Calcule o ângulo máximo $\phi_m$:** $$\sen\phi_m = \frac{p-z}{p+z} = \frac{8-2}{8+2} = \frac{6}{10} = 0{,}6 \implies \phi_m = \arcsen(0{,}6) \approx 36{,}9^\circ.$$`,
+          ],
+          answer: r`Compensador em avanço, com $\phi_m\approx 36{,}9^\circ$ ocorrendo em $\omega_m=4\text{ rad/s}$`,
+          takeaway: r`Na prática, um único estágio em avanço não costuma passar de $50^\circ$ a $60^\circ$ de fase extra porque razões $p/z$ muito grandes amplificam ruído em alta frequência.`,
         },
         {
           type: "text",
@@ -684,55 +1007,286 @@ export const metodosControle: Lesson = {
   ],
   sections: [
     {
-      id: "estados",
-      title: "Espaço de estados",
+      id: "por-que-estados",
+      title: "Por que ir além da função de transferência?",
       blocks: [
         {
+          type: "text",
+          text: r`A função de transferência $G(s)$ funcionou muito bem até aqui, mas ela tem três limitações sérias no mundo real: foi feita para sistemas com **uma entrada e uma saída (SISO)**, exige **condições iniciais nulas** e funciona como uma "caixa-preta" que só mostra a saída externa, escondendo o que acontece lá dentro.`,
+        },
+        {
+          type: "intuition",
+          title: "Da caixa-preta para o painel de instrumentos",
+          text: r`Imagine controlar um foguete ou um carro autônomo: você não tem só uma entrada e uma saída — tem empuxo, leme, posição, velocidade, ângulo de inclinação e aceleração. O **espaço de estados** abre a tampa da caixa-preta e acompanha todas as variáveis internas que guardam a energia e a memória do sistema em um único vetor $x(t)$.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Sistemas multivariáveis (MIMO):** várias entradas $u$ e várias saídas $y$ tratadas com a mesma álgebra matricial limpa.`,
+            r`**Visão interna completa:** revela modos ocultos (instáveis!) que poderiam sumir num cancelamento polo–zero da função de transferência.`,
+            r`**Projeto direto no tempo:** permite posicionar todos os polos por **alocação de polos**, estimar variáveis sem sensor via **observadores** e otimizar energia com **LQR**.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "estados",
+      title: "Espaço de estados, controlabilidade e observabilidade",
+      blocks: [
+        {
+          type: "text",
+          text: r`Em vez de escrever uma EDO de ordem $n$ envolvendo derivadas altas da saída, reescrevemos qualquer sistema linear como um sistema de **$n$ equações diferenciais de 1ª ordem** organizadas em matrizes. O vetor $x(t)\in\mathbb R^n$ é o **vetor de estados** (o menor conjunto de variáveis cujo valor atual + entrada futura determinam todo o futuro do sistema).`,
+        },
+        {
           type: "formula",
-          title: "Modelo de estados",
-          text: r`$$\dot x=Ax+Bu,\qquad y=Cx+Du$$ $$G(s)=C(sI-A)^{-1}B+D$$ Os polos são os autovalores de $A$.`,
+          title: "Modelo em espaço de estados e conversão para G(s)",
+          text: r`$$\dot x = Ax + Bu,\qquad y = Cx + Du$$ $$G(s)=C(sI-A)^{-1}B+D$$ Aqui $A$ ($n\times n$) é a matriz de dinâmica, $B$ ($n\times m$) liga as entradas aos estados, $C$ ($p\times n$) mede os estados na saída e $D$ ($p\times m$) é a transmissão direta (em sistemas físicos comuns, $D=0$). Os **polos** do sistema são os autovalores de $A$, ou seja, as raízes de $\det(sI-A)=0$.`,
+        },
+        {
+          type: "recipe",
+          title: "Como transformar uma EDO em espaço de estados (forma canônica)",
+          steps: [
+            r`**Defina os estados:** para uma EDO de ordem $n$ sem derivadas da entrada (ex.: $\ddot y + a_1\dot y + a_0 y = bu$), escolha a saída e suas derivadas: $x_1 = y,\; x_2 = \dot y,\; \dots,\; x_n = y^{(n-1)}$.`,
+            r`**Derive cada estado:** as primeiras equações saem direto da definição ($\dot x_1 = x_2$, $\dot x_2 = x_3$, ...), e a última sai isolando $y^{(n)}$ na EDO original.`,
+            r`**Monte as matrizes $A, B, C, D$:** para $\ddot y+a_1\dot y+a_0 y=bu$, obtemos $A=\begin{bmatrix}0&1\\-a_0&-a_1\end{bmatrix}$, $B=\begin{bmatrix}0\\b\end{bmatrix}$, $C=\begin{bmatrix}1&0\end{bmatrix}$ e $D=0$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Da EDO ao espaço de estados e de volta para G(s)",
+          open: true,
+          statement: r`Escreva o sistema $\ddot y + 5\dot y + 6y = 2u$ em espaço de estados e use $G(s)=C(sI-A)^{-1}B$ para confirmar a função de transferência e os polos.`,
+          understand: r`Como a EDO tem ordem $2$, precisamos de $2$ variáveis de estado: $x_1=y$ e $x_2=\dot y$. Depois de montar $A, B, C$, invertemos a matriz $2\times 2$ $(sI-A)$ para recuperar $G(s)$.`,
+          steps: [
+            r`**Escreva as equações de estado:** com $x_1=y$ e $x_2=\dot y$, temos $\dot x_1=x_2$ e, isolando $\ddot y$ na EDO, $$\dot x_2 = -6y - 5\dot y + 2u = -6x_1 - 5x_2 + 2u.$$`,
+            r`**Monte as matrizes:** $$A=\begin{bmatrix}0 & 1 \\ -6 & -5\end{bmatrix},\qquad B=\begin{bmatrix}0 \\ 2\end{bmatrix},\qquad C=\begin{bmatrix}1 & 0\end{bmatrix},\qquad D=0.$$`,
+            r`**Calcule $(sI-A)$ e seu determinante (os polos):** $$sI-A=\begin{bmatrix}s & -1 \\ 6 & s+5\end{bmatrix} \implies \det(sI-A)=s(s+5)-(-1)(6)=s^2+5s+6=(s+2)(s+3).$$ Os polos (autovalores de $A$) estão em $s=-2$ e $s=-3$.`,
+            r`**Inverta $(sI-A)$ e multiplique por $C$ e $B$:** $$(sI-A)^{-1}=\frac{1}{s^2+5s+6}\begin{bmatrix}s+5 & 1 \\ -6 & s\end{bmatrix} \implies G(s)=\frac{1}{s^2+5s+6}\begin{bmatrix}1 & 0\end{bmatrix}\begin{bmatrix}s+5 & 1 \\ -6 & s\end{bmatrix}\begin{bmatrix}0 \\ 2\end{bmatrix}=\frac{2}{s^2+5s+6}.$$`,
+          ],
+          answer: r`$A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}$, $B=\begin{bmatrix}0\\2\end{bmatrix}$, $C=\begin{bmatrix}1&0\end{bmatrix}$, polos em $-2$ e $-3$, e $G(s)=\dfrac{2}{s^2+5s+6}$`,
+          takeaway: r`Na forma companheira (ou canônica), os coeficientes da EDO aparecem com sinal trocado na última linha de $A$.`,
         },
         {
           type: "text",
-          text: r`Para $\ddot y+a_1\dot y+a_0y=u$, escolha $x_1=y$, $x_2=\dot y$: $A=\begin{bmatrix}0&1\\-a_0&-a_1\end{bmatrix}$, $B=\begin{bmatrix}0\\1\end{bmatrix}$, $C=\begin{bmatrix}1&0\end{bmatrix}$.`,
+          text: r`Antes de tentar controlar um sistema pelo espaço de estados, precisamos checar duas perguntas fundamentais: o atuador $u$ realmente consegue mexer em **todos** os estados? E os sensores em $y$ realmente permitem enxergar **todos** os estados? Essas duas propriedades são a **controlabilidade** e a **observabilidade**.`,
         },
         {
           type: "formula",
-          title: "Controlabilidade e observabilidade",
-          text: r`$$\mathcal C=\begin{bmatrix}B&AB&\cdots&A^{n-1}B\end{bmatrix},\qquad \mathcal O=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}$$ Controlável se $\mathcal C$ tem posto $n$; observável se $\mathcal O$ tem posto $n$.`,
+          title: "Testes de controlabilidade e observabilidade (Kalman)",
+          text: r`$$\mathcal C=\begin{bmatrix}B & AB & \cdots & A^{n-1}B\end{bmatrix},\qquad \mathcal O=\begin{bmatrix}C \\ CA \\ \vdots \\ CA^{n-1}\end{bmatrix}$$ O par $(A,B)$ é **controlável** se $\mathcal C$ tem posto completo ($n$); o par $(A,C)$ é **observável** se $\mathcal O$ tem posto completo ($n$). Para sistemas SISO ($m=p=1$), $\mathcal C$ e $\mathcal O$ são quadradas $n\times n$: basta conferir se $\det(\mathcal C)\ne 0$ e $\det(\mathcal O)\ne 0$.`,
+        },
+        {
+          type: "intuition",
+          title: "O que significa falhar em um dos testes?",
+          text: r`Se o sistema **não é controlável**, existe alguma direção no espaço de estados onde a entrada $u$ não tem influência nenhuma (por exemplo, um atuador ligado só em uma das duas salas térmicas isoladas) — se esse modo for instável, nenhum controlador no mundo consegue estabilizá-lo! Se **não é observável**, existe um movimento interno que acontece "no escuro", invisível para o sensor $y$ (como medir apenas a velocidade de um carro e querer saber em que quilômetro da estrada ele está sem marco inicial).`,
+        },
+        {
+          type: "warning",
+          text: r`Cuidado com cancelamentos polo–zero na função de transferência! Se um modo é não controlável ou não observável, ele **desaparece** de $G(s)=C(sI-A)^{-1}B$. O sistema pode parecer estável olhando só para $G(s)$ e, mesmo assim, ter um estado interno explodindo em silêncio.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Testando controlabilidade e observabilidade",
+          open: true,
+          statement: r`Verifique se o sistema do Exemplo 1, com $A=\begin{bmatrix}0&1\\-6&-5\end{bmatrix}$, $B=\begin{bmatrix}0\\2\end{bmatrix}$ e $C=\begin{bmatrix}1&0\end{bmatrix}$, é completamente controlável e observável.`,
+          understand: r`Como $n=2$ e o sistema tem $1$ entrada e $1$ saída, tanto $\mathcal C=[B\;\;AB]$ quanto $\mathcal O=\begin{bmatrix}C\\CA\end{bmatrix}$ são matrizes $2\times 2$. Basta montá-las e verificar se o determinante é diferente de zero.`,
+          steps: [
+            r`**Calcule $AB$ e monte $\mathcal C$:** $$AB=\begin{bmatrix}0 & 1 \\ -6 & -5\end{bmatrix}\begin{bmatrix}0 \\ 2\end{bmatrix}=\begin{bmatrix}2 \\ -10\end{bmatrix} \implies \mathcal C=\begin{bmatrix}0 & 2 \\ 2 & -10\end{bmatrix}.$$`,
+            r`**Teste o posto de $\mathcal C$:** $\det(\mathcal C)=0\cdot(-10)-2\cdot 2=-4\ne 0$. Logo $\mathcal C$ tem posto $2$: o sistema é **controlável**.`,
+            r`**Calcule $CA$ e monte $\mathcal O$:** $$CA=\begin{bmatrix}1 & 0\end{bmatrix}\begin{bmatrix}0 & 1 \\ -6 & -5\end{bmatrix}=\begin{bmatrix}0 & 1\end{bmatrix} \implies \mathcal O=\begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix}.$$`,
+            r`**Teste o posto de $\mathcal O$:** $\det(\mathcal O)=1\ne 0$. Logo $\mathcal O$ tem posto $2$: o sistema é **observável**.`,
+          ],
+          answer: r`Sim: $\det(\mathcal C)=-4\ne 0$ (controlável) e $\det(\mathcal O)=1\ne 0$ (observável)`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Considere dois sistemas desacoplados: $A=\begin{bmatrix}-1&0\\0&2\end{bmatrix}$ com $B=\begin{bmatrix}1\\0\end{bmatrix}$. Esse sistema é controlável?`,
+          options: [
+            {
+              label: r`Sim, porque a primeira entrada tem ganho $1$`,
+              feedback: r`Olhe para $\mathcal C=[B\;\;AB]$: $AB=\begin{bmatrix}-1\\0\end{bmatrix}$, então a segunda linha de $\mathcal C$ é toda zero ($\det\mathcal C=0$). O estado $x_2$ tem polo $+2$ (instável!) e não recebe nenhuma ação de $u$.`,
+            },
+            {
+              label: r`Não, porque a segunda linha de $\mathcal C$ é nula e $u$ não afeta o modo $s=+2$`,
+              correct: true,
+              feedback: r`Exato! Como $B=\begin{bmatrix}1\\0\end{bmatrix}$ e $AB=\begin{bmatrix}-1\\0\end{bmatrix}$, $\mathcal C=\begin{bmatrix}1&-1\\0&0\end{bmatrix}$ tem posto $1<2$. O segundo estado evolui por conta própria ($\dot x_2=2x_2$) sem controle.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "alocacao",
-      title: "Alocação de polos e observadores",
+      title: "Alocação de polos, observadores e LQR",
       blocks: [
         {
           type: "text",
-          text: r`Com **realimentação de estados** $u=-Kx+r$, a malha fechada fica $\dot x=(A-BK)x$. Se o sistema é controlável, dá para pôr os polos onde quiser: iguale $\det(sI-A+BK)$ ao polinômio desejado.`,
+          text: r`No controle clássico (PID ou avanço/atraso), você realimenta apenas a **saída** $y(t)$ e fica restrito ao lugar das raízes. No espaço de estados, se você realimentar o **vetor de estados inteiro** através de uma matriz de ganhos $K$, ganha liberdade total para colocar todos os polos de malha fechada exatamente onde desejar!`,
+        },
+        {
+          type: "formula",
+          title: "Realimentação de estados e alocação de polos",
+          text: r`$$u = -Kx + r \qquad\Longrightarrow\qquad \dot x = (A - BK)x + Br$$ Se o par $(A,B)$ for **controlável**, sempre existe um ganho $K=[k_1\;\;k_2\;\;\cdots\;\;k_n]$ que faz $\det(sI - A + BK)$ coincidir com qualquer polinômio característico desejado $p_{\text{des}}(s)$.`,
+        },
+        {
+          type: "recipe",
+          title: "Como projetar K por alocação de polos (passo a passo)",
+          steps: [
+            r`**Escreva o polinômio desejado:** multiplique os fatores das posições de polos escolhidas: $p_{\text{des}}(s)=(s-p_1)(s-p_2)\cdots(s-p_n)$.`,
+            r`**Monte a matriz $(A-BK)$:** com $K=[k_1\;\;k_2\;\;\dots]$, subtraia $BK$ de $A$.`,
+            r`**Calcule $\det(sI - A + BK)$** deixando os $k_i$ simbólicos.`,
+            r`**Iguale coeficiente por coeficiente** com $p_{\text{des}}(s)$ para achar $k_1, k_2, \dots$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Projetando realimentação de estados",
+          open: true,
+          statement: r`Para o sistema $A=\begin{bmatrix}0&1\\0&-2\end{bmatrix}$ e $B=\begin{bmatrix}0\\1\end{bmatrix}$, projete o ganho $K=\begin{bmatrix}k_1 & k_2\end{bmatrix}$ com $u=-Kx$ que aloca os polos de malha fechada em $s=-3$ e $s=-4$.`,
+          understand: r`Em malha aberta, os polos estão em $0$ e $-2$. Queremos mover ambos para $-3$ e $-4$ calculando o polinômio característico de $(A-BK)$ e igualando ao polinômio desejado $(s+3)(s+4)$.`,
+          steps: [
+            r`**Monte o polinômio desejado:** $$p_{\text{des}}(s)=(s+3)(s+4)=s^2+7s+12.$$`,
+            r`**Calcule $A-BK$:** $$A-BK=\begin{bmatrix}0 & 1 \\ 0 & -2\end{bmatrix}-\begin{bmatrix}0 \\ 1\end{bmatrix}\begin{bmatrix}k_1 & k_2\end{bmatrix}=\begin{bmatrix}0 & 1 \\ -k_1 & -2-k_2\end{bmatrix}.$$`,
+            r`**Calcule $\det(sI - (A-BK))$:** $$\det\begin{bmatrix}s & -1 \\ k_1 & s+2+k_2\end{bmatrix} = s(s+2+k_2)+k_1 = s^2+(2+k_2)s+k_1.$$`,
+            r`**Iguale os coeficientes:** comparando $s^2+(2+k_2)s+k_1$ com $s^2+7s+12$: $$2+k_2=7 \implies k_2=5, \qquad k_1=12.$$`,
+          ],
+          answer: r`$K=\begin{bmatrix}12 & 5\end{bmatrix}$`,
+          pitfalls: [
+            r`Errar o sinal de $B K$ dentro de $sI-(A-BK)=sI-A+BK$: lembre que a lei tem sinal negativo ($u=-Kx$), então na matriz somamos $+BK$ dentro de $sI-A+BK$.`,
+            r`Achar que $u=-Kx+r$ garante erro zero ao degrau de referência $r$: como não há integrador no ganho estático, normalmente multiplicamos $r$ por um ganho de pré-compensação $N$ ($u=-Kx+Nr$) ou adicionamos um estado integral $\dot x_I=r-y$.`,
+          ],
         },
         {
           type: "text",
-          text: r`Quando nem todos os estados são medidos, um **observador** estima $\hat x$: $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$. O erro de estimação segue $\dot e=(A-LC)e$; escolhe-se $L$ para que ele suma rápido (polos $2$ a $5$ vezes mais rápidos que os da malha). Pelo **princípio da separação**, controlador e observador se projetam separadamente.`,
+          text: r`Na prática, quase nunca temos sensores para medir todos os estados (por exemplo, medimos a posição com um encoder, mas não temos sensor de velocidade ou de corrente interna). Quando $(A,C)$ é **observável**, construímos um **observador de estado** (observador de Luenberger) que estima $\hat x(t)$ em tempo real no software:`,
+        },
+        {
+          type: "formula",
+          title: "Observador de estado e Princípio da Separação",
+          text: r`$$\dot{\hat x} = A\hat x + Bu + L(y - C\hat x) \qquad\Longrightarrow\qquad \dot e = (A - LC)e,\quad\text{com }e = x - \hat x$$ Aqui $L$ é a matriz de ganho do observador. Pelo **Princípio da Separação**, os polos do sistema completo (controlador + observador) são simplesmente a união dos autovalores de $(A-BK)$ com os autovalores de $(A-LC)$ — portanto, podemos projetar $K$ e $L$ de forma totalmente **independente**!`,
+        },
+        {
+          type: "intuition",
+          title: "Como o observador funciona e quão rápido deve ser?",
+          text: r`O observador roda uma "cópia simulada" da planta ($A\hat x+Bu$) e compara a saída prevista ($C\hat x$) com a medição real do sensor ($y$). Se houver diferença, o termo $L(y-C\hat x)$ corrige a estimativa até o erro $e=x-\hat x$ ir a zero. Por regra prática, escolhemos os polos do observador **$2$ a $5$ vezes mais rápidos** (mais à esquerda) que os polos do controlador, para que $\hat x$ convirja antes de atrapalhar o controle — mas sem exagerar na velocidade para não amplificar ruído do sensor.`,
         },
         {
           type: "text",
-          text: r`O **LQR** escolhe $K$ minimizando $J=\int(x^TQx+u^TRu)\,dt$: equilibra desempenho ($Q$) e esforço de controle ($R$).`,
+          text: r`Em sistemas de ordem alta, escolher à mão onde colocar $6$ ou $8$ polos fica difícil — e colocar polos rápidos demais pode exigir um motor ou atuador impossível. O **LQR (Regulador Linear Quadrático)** resolve isso encontrando automaticamente o ganho $K$ ótimo que equilibra desempenho e gasto de energia:`,
+        },
+        {
+          type: "formula",
+          title: "Regulador Linear Quadrático (LQR)",
+          text: r`$$J = \int_0^\infty \left(x^T Q x + u^T R u\right)dt$$ O controlador $u=-Kx$ minimiza o custo $J$: a matriz $Q\ge 0$ penaliza desvios nos estados (quer erro pequeno e resposta rápida), e a matriz $R>0$ penaliza o esforço de controle $u$ (quer atuador econômico e suave).`,
+        },
+        {
+          type: "compare",
+          title: "Ajustando o peso no LQR: aumentar Q vs. aumentar R",
+          left: {
+            label: "Aumentar Q (controle agressivo)",
+            tone: "neutral",
+            items: [
+              r`Pesa mais caro deixar os estados $x$ fora de zero.`,
+              r`Gera ganhos **$K$ maiores** e polos mais rápidos.`,
+              r`Custa mais energia/esforço do atuador (risco de saturação).`,
+            ],
+          },
+          right: {
+            label: "Aumentar R (controle econômico)",
+            tone: "good",
+            items: [
+              r`Pesa mais caro gastar sinal de controle $u$.`,
+              r`Gera ganhos **$K$ menores** e atuação mais suave.`,
+              r`Deixa a resposta mais lenta para poupar o atuador.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Você projetou um controlador por realimentação de estados com polos em $-2\pm j2$, usando um observador porque a velocidade não é medida. Onde faz mais sentido alocar os polos do observador?`,
+          options: [
+            {
+              label: r`Em $-0{,}5$ e $-0{,}5$ (mais lentos que o controlador)`,
+              feedback: r`Se o observador for mais lento que o controlador, a lei $u=-K\hat x$ vai ficar agindo sobre estimativas erradas durante todo o transitório, degradando a resposta.`,
+            },
+            {
+              label: r`Em $-8$ e $-8$ (cerca de $4$ vezes mais rápidos que a parte real $-2$)`,
+              correct: true,
+              feedback: r`Perfeito! Alocar o erro de estimação $2$ a $5$ vezes mais rápido garante que $\hat x\to x$ bem depressa, sem exigir ganhos absurdos que amplificam ruído.`,
+            },
+            {
+              label: r`Em $-1000$ e $-1000$ (o mais rápido possível)`,
+              feedback: r`Polos exageradamente rápidos geram ganhos $L$ gigantes, transformando qualquer ruído de medição do sensor em picos violentos na estimativa $\hat x$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "pratica",
-      title: "Controle digital e estruturas",
+      title: "Controle digital e estruturas práticas da indústria",
       blocks: [
+        {
+          type: "text",
+          text: r`Na prática moderna, o controlador não é um circuito analógico: é um código rodando num microcontrolador, DSP ou CLP industrial. Esse computador **amostra** o sensor a cada **$T$ segundos** (período de amostragem), calcula o comando e segura esse valor até a próxima amostra. Todo esse mundo discreto é analisado com a **Transformada $z$**.`,
+        },
+        {
+          type: "formula",
+          title: "Do plano s para o plano z e estabilidade discreta",
+          text: r`$$z = e^{sT} \qquad\Longrightarrow\qquad \text{Sistema discreto estável} \iff |z_i| < 1\ \text{para todos os polos}$$ Se um polo contínuo está em $s=\sigma+j\omega$, seu módulo em $z$ é $|z|=e^{\sigma T}$. Quando $\sigma<0$ (semiplano esquerdo), temos $e^{\sigma T}<1$: ou seja, todo o **semiplano esquerdo do plano $s$** é mapeado para o **interior do círculo unitário** no plano $z$!`,
+        },
+        {
+          type: "intuition",
+          title: "Como escolher o período de amostragem T?",
+          text: r`Se você amostrar devagar demais ($T$ muito grande), o sistema muda bastante entre uma leitura e outra — esse atraso equivalente de meio período ($T/2$) come margem de fase e pode até instabilizar a malha! A regra prática de engenharia é escolher a frequência de amostragem **$10$ a $30$ vezes maior** que a largura de banda (ou frequência natural) do sistema em malha fechada.`,
+        },
+        {
+          type: "formula",
+          title: "Discretização do controlador PID para código",
+          text: r`$$u_k = K_p e_k + K_i T \sum_{j=0}^{k} e_j + \frac{K_d}{T}(e_k - e_{k-1})$$ A integral contínua vira um acumulador ($I_k = I_{k-1} + K_i T e_k$), e a derivada vira a diferença dividida entre a amostra atual $e_k$ e a anterior $e_{k-1}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 4 — Simulando 2 passos de um PID digital",
+          open: true,
+          statement: r`Um PID discreto com $K_p=3$, $K_i=2\text{ s}^{-1}$, $K_d=0{,}2\text{ s}$ roda com período de amostragem $T=0{,}1\text{ s}$. Sabendo que $e_{-1}=0$ e que os dois primeiros erros medidos são $e_0=1{,}0$ e $e_1=0{,}7$, calcule os sinais de controle $u_0$ e $u_1$.`,
+          understand: r`Em cada passo $k$, somamos três parcelas: a proporcional ($K_p e_k$), o acumulador integral ($K_i T\sum e_j$) e a taxa de variação ($K_d(e_k-e_{k-1})/T$).`,
+          steps: [
+            r`**Passo $k=0$ ($e_0=1{,}0$):** a soma dos erros até aqui é $e_0=1{,}0$ e a diferença é $e_0-e_{-1}=1{,}0-0=1{,}0$: $$u_0 = 3(1{,}0) + 2(0{,}1)(1{,}0) + \frac{0{,}2}{0{,}1}(1{,}0-0) = 3{,}0 + 0{,}2 + 2{,}0 = 5{,}2.$$`,
+            r`**Passo $k=1$ ($e_1=0{,}7$):** o erro acumulado sobe para $e_0+e_1=1{,}0+0{,}7=1{,}7$, mas o erro está caindo ($e_1-e_0=-0{,}3$): $$u_1 = 3(0{,}7) + 2(0{,}1)(1{,}7) + \frac{0{,}2}{0{,}1}(-0{,}3) = 2{,}1 + 0{,}34 - 0{,}6 = 1{,}84.$$`,
+          ],
+          answer: r`$u_0=5{,}2\;$ e $\;u_1=1{,}84$`,
+          takeaway: r`Repare no termo derivativo: quando o erro caiu de $1{,}0$ para $0{,}7$, a parcela derivativa ficou negativa ($-0{,}6$), já freiando o atuador antes de passar do alvo!`,
+        },
+        {
+          type: "text",
+          text: r`Por fim, quando um único controlador em laço simples não dá conta de perturbações rápidas ou de limites físicos do atuador, a indústria usa três arquiteturas clássicas que combinam perfeitamente com PID ou espaço de estados:`,
+        },
         {
           type: "list",
           items: [
-            r`**Controle digital:** o computador amostra a cada $T$ segundos. Usa-se a transformada $z$; um polo $s$ vira $z=e^{sT}$, e a estabilidade passa a ser $|z|<1$. A taxa de amostragem deve ser bem maior que a banda do sistema (regra prática: $10$ a $30$ vezes).`,
-            r`**Discretização do PID:** a integral vira soma e a derivada vira diferença: $u_k=K_pe_k+K_iT\sum e_j+\frac{K_d}{T}(e_k-e_{k-1})$.`,
-            r`**Cascata:** uma malha interna rápida (ex.: vazão) dentro de uma externa lenta (ex.: nível). Rejeita perturbações cedo.`,
-            r`**Feedforward:** mede a perturbação e compensa antes que ela afete a saída. Combina bem com realimentação.`,
-            r`**Anti-windup:** quando o atuador satura, para de integrar o erro para não acumular.`,
+            r`**Controle em Cascata:** coloca uma **malha interna rápida** (ex.: controle de vazão na válvula ou corrente no motor) dentro de uma **malha externa lenta** (ex.: nível do tanque ou posição). Se a pressão da linha oscilar, a malha interna corrige na hora antes que o nível do tanque sequer perceba.`,
+            r`**Feedforward (antecipação):** em vez de esperar o erro aparecer para reagir, mede diretamente a perturbação (ou mudança de carga) e injeta uma ação compensatória imediata. Funciona melhor **combinado com realimentação**, que corrige as imprecisões do modelo.`,
+            r`**Anti-windup:** quando o atuador bate no limite físico (ex.: válvula $100\%$ aberta ou motor em tensão máxima), o erro continua não nulo e o integrador acumularia um valor gigantesco à toa (*windup*). O anti-windup congela ou descarrega a soma integral sempre que há saturação.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Num aquecedor industrial de água, a vazão de entrada varia de forma medida por um sensor, esfriando o tanque antes que o termômetro principal perceba grande queda. Qual estratégia age **antes** que o erro de temperatura cresça?`,
+          options: [
+            {
+              label: r`Aumentar bastante o ganho integral $K_i$ do termômetro`,
+              feedback: r`A realimentação só age *depois* que o termômetro já mediu o erro de temperatura, e $K_i$ muito alto ainda aumenta a oscilação.`,
+            },
+            {
+              label: r`Feedforward (antecipação) medindo a vazão de entrada + realimentação`,
+              correct: true,
+              feedback: r`Isso! Como a perturbação (vazão de entrada) é medida diretamente, o feedforward aumenta a potência do aquecedor imediatamente antes que o tanque esfrie, enquanto a realimentação faz o ajuste fino.`,
+            },
+            {
+              label: r`Anti-windup`,
+              feedback: r`Anti-windup resolve o acúmulo da integral quando o atuador satura no limite, mas não antecipa perturbações medidas.`,
+            },
           ],
         },
       ],

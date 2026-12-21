@@ -14,7 +14,7 @@ import {
 } from "@/content/aulas";
 import { deckOf } from "@/content/flashcards";
 import { listsOf } from "@/content/listas";
-import { examsOf } from "@/content/provas";
+import { loadExamsOf } from "@/content/provas/loader";
 import { simuladosOf, type Simulado } from "@/content/simulados";
 import {
   coursePath,
@@ -79,12 +79,12 @@ export default async function CursoPage({ params }: { params: Params }) {
 
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
-  const exams = examsOf(course.slug);
   const lists = listsOf(course.slug);
   const cards = deckOf(course);
   const simulados = simuladosOf(course);
   const finalSimulado = simulados.find((item) => item.slug === "final");
-  const [completed, withVideo, dueCounts] = await Promise.all([
+  const [exams, completed, withVideo, dueCounts] = await Promise.all([
+    loadExamsOf(course.slug),
     getCompletedLessons(user.id, course.slug),
     lessonsWithVideo(course.slug),
     cards.length > 0

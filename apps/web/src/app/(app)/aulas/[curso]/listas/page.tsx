@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CourseTabs } from "@/components/course-tabs";
 import { findArea, findInstitution } from "@/content/aulas";
 import { listsOf } from "@/content/listas";
-import { examsOf } from "@/content/provas";
+import { loadExamsOf } from "@/content/provas/loader";
 import { coursePath, resolveCourseByToken } from "@/lib/content-paths";
 import { getCurrentUser } from "@/lib/session";
 
@@ -52,6 +52,7 @@ export default async function ListasPage({ params }: { params: Params }) {
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
   const basePath = coursePath(user.id, course.slug);
+  const exams = await loadExamsOf(course.slug);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -81,7 +82,7 @@ export default async function ListasPage({ params }: { params: Params }) {
       <CourseTabs
         basePath={basePath}
         active="listas"
-        examCount={examsOf(course.slug).length}
+        examCount={exams.length}
         listCount={lists.length}
       />
 

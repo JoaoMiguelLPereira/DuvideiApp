@@ -19,41 +19,148 @@ export const maximoEMinimoGlobais: Lesson = {
   ],
   sections: [
     {
-      id: "existencia",
-      title: "Quando existem",
+      id: "ideia-central",
+      title: "O que significa extremo global em várias variáveis?",
       blocks: [
+        {
+          type: "text",
+          text: r`No Cálculo I, para achar o maior e o menor valor de $f(x)$ num intervalo fechado $[a,b]$, você olhava para os pontos críticos dentro de $(a,b)$ e depois testava as duas pontas $a$ e $b$. Em várias variáveis, o domínio $D$ não é mais um segmento com duas pontas — é uma **região no plano**, como um disco, um retângulo ou um triângulo, cercada por uma curva inteira de fronteira.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense numa paisagem cercada",
+          text: r`Imagine $z=f(x,y)$ como a altitude de um terreno dentro de um parque cercado $D$. O ponto mais alto (máximo global) e o ponto mais baixo (mínimo global) só podem estar em dois lugares: ou num **pico/vale interno**, onde o chão fica plano ($\nabla f=(0,0)$), ou **encostados na cerca** (a fronteira de $D$), onde o terreno ainda estava subindo ou descendo quando a cerca o interrompeu.`,
+        },
+      ],
+    },
+    {
+      id: "existencia",
+      title: "Quando garantimos que existem? (Teorema de Weierstrass)",
+      blocks: [
+        {
+          type: "text",
+          text: r`Antes de sair procurando candidatos, precisamos saber se o máximo e o mínimo globais realmente existem. O **Teorema de Weierstrass** resolve isso com duas checagens geométricas simples sobre a região $D$:`,
+        },
         {
           type: "formula",
           title: "Teorema de Weierstrass",
-          text: r`Se $f$ é **contínua** numa região $D$ **fechada** (contém a fronteira) e **limitada** (cabe num disco), então $f$ atinge um máximo e um mínimo globais em $D$.`,
+          text: r`Se $f(x,y)$ é **contínua** numa região $D$ **fechada** (inclui toda a sua fronteira) e **limitada** (cabe inteira dentro de algum disco de raio finito), então $f$ certamente atinge um **máximo global** e um **mínimo global** em $D$.`,
         },
         {
-          type: "warning",
-          text: r`Sem essas hipóteses pode não haver: $f=x+y$ em todo o plano não tem máximo (o plano não é limitado), e $f=x$ no disco **aberto** $x^2+y^2<1$ nunca chega a $1$.`,
+          type: "compare",
+          title: "Quando há garantia vs. Quando pode falhar",
+          left: {
+            label: "Garantido (fechada e limitada)",
+            tone: "good",
+            items: [
+              r`Disco fechado $x^2+y^2\le 4$: inclui o interior e a circunferência da borda.`,
+              r`Retângulo $[0,3]\times[0,3]$ ou triângulo com suas arestas e vértices incluídos.`,
+              r`Qualquer função contínua (polinômios, exponenciais, senos e cossenos) nessas regiões.`,
+            ],
+          },
+          right: {
+            label: "Pode não existir extremo global",
+            tone: "bad",
+            items: [
+              r`Disco **aberto** $x^2+y^2<1$: com $f(x,y)=x$, você chega perto de $1$ em $(0{,}999;\,0)$, mas $(1,0)$ está fora de $D$ — não há máximo.`,
+              r`Todo o plano $\mathbb R^2$ (não limitado): $f(x,y)=x+y$ cresce sem parar quando $(x,y)=(t,t)$ vai para $+\infty$.`,
+              r`Função descontínua que explode num ponto de $D$, como $f(x,y)=\dfrac{1}{x^2+y^2}$ perto da origem.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`A função $f(x,y)=x+2y$ definida na região aberta $D=\{(x,y)\in\mathbb R^2 : x^2+y^2<9\}$ atinge um máximo global em $D$?`,
+          options: [
+            {
+              label: r`Sim, porque o disco de raio $3$ é limitado`,
+              feedback: r`Quase: $D$ é limitado, mas é **aberto** (usa $<$ em vez de $\le$). Como $f(x,y)=x+2y$ cresce na direção $(1,2)$, o maior valor tentaria acontecer na borda $x^2+y^2=9$, que não pertence a $D$.`,
+            },
+            {
+              label: r`Não, porque falta a fronteira (a região não é fechada)`,
+              correct: true,
+              feedback: r`Exato! Você pode chegar arbitrariamente perto do ponto da borda onde $x+2y$ seria máximo, mas nunca alcança esse ponto dentro de $D$. Sem ser fechada e limitada, Weierstrass não garante extremo.`,
+            },
+            {
+              label: r`Não, porque $f_x$ e $f_y$ nunca são zero`,
+              feedback: r`Derivadas não nulas indicam apenas que não há ponto crítico no interior. Se o disco fosse fechado ($x^2+y^2\le 9$), o máximo existiria normalmente na fronteira.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "roteiro",
-      title: "O roteiro",
+      title: "O roteiro completo: interior, fronteira e comparação",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**1. Dentro:** ache os pontos críticos ($f_x=f_y=0$) que estão no interior de $D$ e calcule $f$ neles. Não precisa classificar.`,
-            r`**2. Na fronteira:** cada pedaço vira um problema de uma variável (um lado de um retângulo é $x$ fixo; uma circunferência vira $x=R\cos t$, $y=R\sin t$). Ache os candidatos desse problema, incluindo as pontas de cada pedaço.`,
-            r`**3. Compare:** o maior valor de todos os candidatos é o máximo global; o menor, o mínimo.`,
+          type: "text",
+          text: r`Uma ótima notícia de prova: para achar extremos **globais**, você **não precisa** usar o teste da segunda derivada ($f_{xx}f_{yy}-f_{xy}^2$) para classificar os pontos críticos! Como você vai calcular o valor de $f(x,y)$ em todos os candidatos e comparar os números no fim, o próprio resultado mostra quem é o maior e quem é o menor.`,
+        },
+        {
+          type: "recipe",
+          title: "Passo a passo para regiões fechadas e limitadas",
+          steps: [
+            r`**1. Analise o interior de $D$:** resolva $f_x(x,y)=0$ e $f_y(x,y)=0$ (e cheque pontos onde as derivadas não existem, se houver). **Descarte** quem cair fora de $D$ e calcule $f(x,y)$ nos que ficarem dentro.`,
+            r`**2. Analise a fronteira de $D$:** quebre a borda em pedaços simples (cada lado de um polígono, ou a curva de um disco/elipse). Em cada pedaço, substitua a equação da curva em $f$ (ou parametrize) para transformar o problema em **uma função de 1 variável** num intervalo fechado $[a,b]$. Ache os pontos críticos dessa função de 1 variável e **inclua sempre as pontas** (os vértices ou extremos do intervalo).`,
+            r`**3. Compare todos os candidatos:** junte os valores de $f$ obtidos no interior e em cada pedaço da fronteira. O maior valor da lista é o **máximo global** e o menor é o **mínimo global**.`,
           ],
         },
         {
+          type: "warning",
+          text: r`Dois erros clássicos de prova: **(1)** esquecer de verificar se o ponto crítico achado realmente pertence a $D$ (se cair fora, ele não entra na comparação!); **(2)** na fronteira de um quadrado ou triângulo, derivar cada lado e esquecer de testar os **vértices** (as pontas do intervalo).`,
+        },
+        {
           type: "example",
-          statement: r`Ache os extremos globais de $f=x^2+y^2-2x$ no disco $x^2+y^2\le4$.`,
+          title: "Exemplo guiado 1 — Disco fechado com ponto crítico no interior",
+          open: true,
+          statement: r`Ache os valores máximo e mínimo globais de $f(x,y)=x^2+y^2-2x$ no disco fechado $D=\{(x,y):x^2+y^2\le 4\}$.`,
+          understand: r`A função é um polinômio (contínua) e o disco $x^2+y^2\le 4$ é fechado e limitado, então o Teorema de Weierstrass garante que os dois extremos existem. Vamos buscar candidatos no interior ($x^2+y^2<4$) e na circunferência da borda ($x^2+y^2=4$).`,
           steps: [
-            r`Dentro: $f_x=2x-2=0$, $f_y=2y=0$: $(1,0)$, com $f=-1$.`,
-            r`Fronteira: $x^2+y^2=4$, então $f=4-2x$ com $x\in[-2,2]$. Vai de $0$ (em $x=2$) a $8$ (em $x=-2$).`,
-            r`Candidatos: $-1$, $0$ e $8$.`,
+            r`**Interior de $D$:** iguale as duas derivadas parciais a zero: $$f_x=2x-2=0 \implies x=1, \qquad f_y=2y=0 \implies y=0.$$ Checando se $(1,0)$ está dentro do disco: $1^2+0^2=1 < 4$, sim! O valor da função aí é $f(1,0)=1^2+0^2-2(1)=-1$.`,
+            r`**Fronteira ($x^2+y^2=4$):** antes de parametrizar com seno e cosseno, repare que $x^2+y^2$ já aparece pronto na expressão de $f$! Substituindo $x^2+y^2=4$, a função na borda vira uma expressão de **uma variável só**: $$g(x)=4-2x, \qquad \text{com } x\in[-2,2]$$ (pois no círculo de raio $2$, $x$ varia de $-2$ até $2$).`,
+            r`**Críticos e pontas na fronteira:** derivando, $g'(x)=-2\ne 0$, então não há ponto crítico no interior de $(-2,2)$. Testamos as duas pontas do intervalo: em $x=2$ ($y=0$), temos $f(2,0)=4-2(2)=0$; em $x=-2$ ($y=0$), temos $f(-2,0)=4-2(-2)=8$.`,
+            r`**Comparação final:** os valores candidatos são $f(1,0)=-1$, $f(2,0)=0$ e $f(-2,0)=8$.`,
           ],
-          answer: r`Máximo $8$ em $(-2,0)$; mínimo $-1$ em $(1,0)$`,
+          answer: r`Máximo global $8$ em $(-2,0)$; mínimo global $-1$ em $(1,0)$`,
+          takeaway: r`Na circunferência $x^2+y^2=R^2$, sempre olhe primeiro se dá para trocar $x^2+y^2$ ou $y^2=R^2-x^2$ direto na fórmula — costuma ser bem mais rápido que usar $\cos t$ e $\sen t$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Triângulo fechado (lados e vértices)",
+          open: true,
+          statement: r`Ache os extremos globais de $f(x,y)=x^2-2xy+2y$ no triângulo fechado $T$ de vértices $(0,0)$, $(2,0)$ e $(0,2)$.`,
+          understand: r`O triângulo $T$ é dado por $x\ge 0$, $y\ge 0$ e $x+y\le 2$. Como é fechado e limitado, existem máximo e mínimo globais. Vamos procurar candidatos no interior e em cada um dos três lados, sem esquecer os três vértices.`,
+          steps: [
+            r`**Interior de $T$:** resolvemos $f_x=2x-2y=0 \implies y=x$, e $f_y=-2x+2=0 \implies x=1$. O único ponto crítico é $(1,1)$. Mas note que $1+1=2$, logo $(1,1)$ cai **em cima da hipotenusa** (na fronteira), e não estritamente no interior.`,
+            r`**Lado 1 (base $y=0$, com $0\le x\le 2$):** $g_1(x)=f(x,0)=x^2$. Como $g_1'(x)=2x=0$ dá $x=0$ (que já é vértice), olhamos as pontas: $f(0,0)=0$ e $f(2,0)=4$.`,
+            r`**Lado 2 (altura $x=0$, com $0\le y\le 2$):** $g_2(y)=f(0,y)=2y$. É linear ($g_2'(y)=2\ne 0$), então só olhamos as pontas: $f(0,0)=0$ e $f(0,2)=4$.`,
+            r`**Lado 3 (hipotenusa $y=2-x$, com $0\le x\le 2$):** substituindo $y=2-x$ em $f$: $$g_3(x)=x^2-2x(2-x)+2(2-x)=3x^2-6x+4.$$ Derivando: $g_3'(x)=6x-6=0 \implies x=1$ (e $y=2-1=1$, reencontrando $(1,1)$). Calculando no crítico e nas pontas: $f(1,1)=g_3(1)=3-6+4=1$, $g_3(0)=4$ e $g_3(2)=4$.`,
+            r`**Comparação final:** os valores obtidos são $f(0,0)=0$, $f(2,0)=4$, $f(0,2)=4$ e $f(1,1)=1$.`,
+          ],
+          answer: r`Máximo global $4$ em $(2,0)$ e $(0,2)$; mínimo global $0$ em $(0,0)$`,
+          pitfalls: [
+            r`Achar que $(1,1)$ é o mínimo só porque foi ponto crítico — ele vale $1$, enquanto o vértice $(0,0)$ atinge um valor menor ($0$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao analisar o lado $y=3$ de um quadrado ($0\le x\le 2$), você encontrou a função de uma variável $g(x)=f(x,3)=x^2-4x+5$. Quais pontos desse lado devem ir para a comparação final?`,
+          options: [
+            {
+              label: r`Apenas $(2,3)$, onde $g'(x)=2x-4=0$`,
+              feedback: r`Você encontrou o ponto crítico $x=2$ (que já é uma das pontas), mas deixou de fora a outra extremidade do segmento: $x=0$, ou seja, $(0,3)$.`,
+            },
+            {
+              label: r`Os pontos $(0,3)$ e $(2,3)$`,
+              correct: true,
+              feedback: r`Isso mesmo! O crítico de $g(x)$ é $x=2$, que coincide com a ponta direita do intervalo $[0,2]$. Juntando com a ponta esquerda $x=0$, os candidatos desse lado são $(0,3)$ e $(2,3)$.`,
+            },
+            {
+              label: r`Nenhum, pois extremos globais só acontecem no interior`,
+              feedback: r`Pelo contrário: na maioria dos problemas de prova, pelo menos um dos extremos globais cai justamente na fronteira (muitas vezes num vértice!).`,
+            },
+          ],
         },
       ],
     },
@@ -188,48 +295,158 @@ export const aproximacaoDeVariasVariaveis: Lesson = {
   ],
   sections: [
     {
-      id: "linear",
-      title: "Linearização",
+      id: "por-que-aproximar",
+      title: "A ideia: trocar uma superfície curva por algo simples",
       blocks: [
         {
+          type: "text",
+          text: r`Calcular raízes, logaritmos ou produtos com números decimais como $\sqrt{(3{,}02)^2+(3{,}97)^2}$ à mão é trabalhoso — e, em modelos físicos ou experimentais, muitas vezes você só conhece o valor da grandeza e suas taxas de variação num ponto de referência $(a,b)$. A ideia da **aproximação local** é substituir uma superfície curva $z=f(x,y)$ perto de $(a,b)$ por um polinômio simples de calcular.`,
+        },
+        {
+          type: "intuition",
+          title: "Do Cálculo I para o Cálculo II",
+          text: r`Em uma variável, dar zoom numa curva suave faz ela parecer uma **reta tangente** (grau 1) ou, para capturar melhor a curva, uma **parábola** (Taylor de grau 2). Em duas variáveis, dar zoom numa superfície diferenciável faz ela parecer um **plano tangente** — a linearização $L(x,y)$ — e, quando queremos incluir a curvatura da superfície, subimos para o **polinômio de Taylor de ordem 2**, $P_2(x,y)$.`,
+        },
+      ],
+    },
+    {
+      id: "linear",
+      title: "Linearização pelo plano tangente (ordem 1)",
+      blocks: [
+        {
+          type: "text",
+          text: r`A linearização usa apenas o valor da função e as duas derivadas parciais calculadas num ponto "redondo" $(a,b)$ bem próximo do ponto que queremos estimar:`,
+        },
+        {
           type: "formula",
-          title: "Plano tangente como aproximação",
-          text: r`$$L(x,y)=f(a,b)+f_x(a,b)\,(x-a)+f_y(a,b)\,(y-b)$$ Para $f$ diferenciável, $f(x,y)\approx L(x,y)$ perto de $(a,b)$.`,
+          title: "Linearização em (a, b)",
+          text: r`$$L(x,y)=f(a,b)+f_x(a,b)\,(x-a)+f_y(a,b)\,(y-b)$$ Quando $f$ é diferenciável em $(a,b)$, vale $f(x,y)\approx L(x,y)$ para $(x,y)$ próximo de $(a,b)$.`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**$f(a,b)$:** é o valor de partida no ponto fácil $(a,b)$.`,
+            r`**$f_x(a,b)(x-a)$:** é a correção pelo passo $\Delta x = x-a$ na direção $x$ (taxa $\times$ deslocamento).`,
+            r`**$f_y(a,b)(y-b)$:** é a correção pelo passo $\Delta y = y-b$ na direção $y$.`,
+            r`**Forma de diferencial:** chamando $\Delta x=x-a$ e $\Delta y=y-b$, a variação aproximada é $\Delta f \approx df = f_x(a,b)\,\Delta x + f_y(a,b)\,\Delta y$.`,
+          ],
+        },
+        {
+          type: "recipe",
+          title: "Como estimar um valor numérico usando linearização",
+          steps: [
+            r`Identifique a função $f(x,y)$ e escolha um ponto $(a,b)$ bem próximo onde $f$, $f_x$ e $f_y$ sejam fáceis de calcular.`,
+            r`Calcule as expressões de $f_x$ e $f_y$, e **só depois** substitua $(a,b)$ para achar os números $f_x(a,b)$ e $f_y(a,b)$.`,
+            r`Monte $L(x,y)$ e troque $(x,y)$ pelo ponto pedido — os fatores $(x-a)$ e $(y-b)$ serão desvios pequenos (atenção aos sinais negativo e positivo!).`,
+          ],
         },
         {
           type: "example",
-          statement: r`Estime $\sqrt{(3{,}02)^2+(3{,}97)^2}$.`,
+          title: "Exemplo guiado 1 — Estimando uma raiz com o plano tangente",
+          open: true,
+          statement: r`Estime $\sqrt{(3{,}02)^2+(3{,}97)^2}$ usando linearização.`,
+          understand: r`Os valores $3{,}02$ e $3{,}97$ estão colados em $3$ e $4$ — e $(3,4)$ forma o famoso triângulo pitagórico $\sqrt{3^2+4^2}=5$! Vamos usar $f(x,y)=\sqrt{x^2+y^2}$ centrada em $(a,b)=(3,4)$.`,
           steps: [
-            r`$f=\sqrt{x^2+y^2}$ perto de $(3,4)$: $f=5$, $f_x=\frac x f=\frac35$, $f_y=\frac45$.`,
-            r`$L=5+0{,}6\cdot0{,}02+0{,}8\cdot(-0{,}03)=5+0{,}012-0{,}024=4{,}988$.`,
-            r`O valor exato é $4{,}98812\ldots$`,
+            r`**Calcule o ponto base e as derivadas parciais:** temos $f(3,4)=\sqrt{3^2+4^2}=5$. Derivando $f(x,y)=(x^2+y^2)^{1/2}$ pela regra da cadeia: $$f_x(x,y)=\frac{2x}{2\sqrt{x^2+y^2}}=\frac{x}{\sqrt{x^2+y^2}}, \qquad f_y(x,y)=\frac{y}{\sqrt{x^2+y^2}}.$$`,
+            r`**Avalie as derivadas em $(3,4)$:** $$f_x(3,4)=\frac{3}{5}=0{,}6, \qquad f_y(3,4)=\frac{4}{5}=0{,}8.$$`,
+            r`**Monte a linearização $L(x,y)$:** $$L(x,y)=5+0{,}6(x-3)+0{,}8(y-4).$$`,
+            r`**Substitua $(x,y)=(3{,}02;\,3{,}97)$:** note que $x-3=+0{,}02$ e $y-4=-0{,}03$. Fazendo a conta: $$L(3{,}02;\,3{,}97)=5+0{,}6\cdot(0{,}02)+0{,}8\cdot(-0{,}03)=5+0{,}012-0{,}024=4{,}988.$$`,
           ],
-          answer: r`$\approx4{,}988$`,
+          answer: r`$\sqrt{(3{,}02)^2+(3{,}97)^2}\approx 4{,}988$ (o valor exato é $4{,}98812\ldots$)`,
+          pitfalls: [
+            r`Trocar o sinal de $(y-4)$: como $3{,}97 < 4$, o deslocamento em $y$ é $-0{,}03$, e não $+0{,}03$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Para estimar $e^{0{,}04}\cos(0{,}1)$ linearizando $f(x,y)=e^x\cos y$ em $(0,0)$, quanto valem $f_x(0,0)$ e $f_y(0,0)$?`,
+          options: [
+            {
+              label: r`$f_x(0,0)=1$ e $f_y(0,0)=1$`,
+              feedback: r`Atenção à derivada de $\cos y$: $f_y(x,y)=-e^x\sen y$. Em $(0,0)$, como $\sen 0=0$, temos $f_y(0,0)=0$.`,
+            },
+            {
+              label: r`$f_x(0,0)=1$ e $f_y(0,0)=0$`,
+              correct: true,
+              feedback: r`Perfeito! $f_x(0,0)=e^0\cos 0=1$ e $f_y(0,0)=-e^0\sen 0=0$. Por isso $L(x,y)=1+x$: em ordem 1, o $\cos y$ nem contribui perto de $y=0$.`,
+            },
+            {
+              label: r`$f_x(0,0)=0$ e $f_y(0,0)=0$`,
+              feedback: r`Cuidado: $f_x=e^x\cos y$ vale $e^0\cdot\cos 0=1\cdot 1=1$ na origem, não zero.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "taylor",
-      title: "Taylor de ordem 2",
+      title: "Polinômio de Taylor de ordem 2 (incluindo curvatura)",
       blocks: [
+        {
+          type: "text",
+          text: r`No checkpoint acima vimos que a linearização de $e^x\cos y$ em $(0,0)$ é $L(x,y)=1+x$, que ignora completamente mudanças em $y$. Quando queremos uma precisão maior — ou quando $f_x$ e $f_y$ zeram num ponto crítico — precisamos incluir os termos de **2º grau**, que enxergam a curvatura da superfície.`,
+        },
         {
           type: "formula",
           title: "Polinômio de Taylor de ordem 2 em (a, b)",
-          text: r`$$P_2=L(x,y)+\frac12\Big[f_{xx}\,(x-a)^2+2f_{xy}\,(x-a)(y-b)+f_{yy}\,(y-b)^2\Big]$$ com as derivadas calculadas em $(a,b)$. É a mesma ideia de uma variável: acrescenta a curvatura.`,
+          text: r`$$P_2(x,y)=L(x,y)+\frac{1}{2}\Big[f_{xx}(a,b)\,(x-a)^2+2f_{xy}(a,b)\,(x-a)(y-b)+f_{yy}(a,b)\,(y-b)^2\Big]$$ Todas as derivadas segundas são calculadas no ponto base $(a,b)$.`,
         },
         {
-          type: "example",
-          statement: r`Ache o Taylor de ordem 2 de $f=e^x\cos y$ em $(0,0)$.`,
-          steps: [
-            r`$f=1$, $f_x=e^x\cos y=1$, $f_y=-e^x\sen y=0$.`,
-            r`$f_{xx}=1$, $f_{xy}=-e^x\sen y=0$, $f_{yy}=-e^x\cos y=-1$.`,
-            r`$P_2=1+x+\frac12(x^2-y^2)$.`,
-          ],
-          answer: r`$1+x+\dfrac{x^2-y^2}2$`,
+          type: "intuition",
+          title: "Por que existe um 2 no termo misto?",
+          text: r`Lembra de $(u+v)^2=u^2+2uv+v^2$? Ao somar todas as segundas variações, aparecem as duas ordens mistas: $f_{xy}(x-a)(y-b)$ e $f_{yx}(y-b)(x-a)$. Como para funções suaves $f_{xy}=f_{yx}$, esses dois termos são idênticos e viram $2f_{xy}(x-a)(y-b)$ dentro do colchete.`,
         },
         {
           type: "warning",
-          text: r`O termo misto leva o fator $2$ dentro do colchete, que se cancela com o $\frac12$: fica $f_{xy}(x-a)(y-b)$, sem $\frac12$.`,
+          text: r`O fator $2$ do termo misto dentro do colchete **cancela** com o $\frac{1}{2}$ de fora! Assim, quando você distribui o $\frac{1}{2}$, os termos puros ficam com $\frac{1}{2}f_{xx}(x-a)^2$ e $\frac{1}{2}f_{yy}(y-b)^2$, mas o termo misto fica como $f_{xy}(x-a)(y-b)$, **sem $\frac{1}{2}$**.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Taylor de ordem 2 de e^x cos y na origem",
+          open: true,
+          statement: r`Ache o polinômio de Taylor de ordem 2 de $f(x,y)=e^x\cos y$ em $(0,0)$.`,
+          understand: r`Centrar em $(0,0)$ significa $a=0$ e $b=0$, logo $(x-a)=x$ e $(y-b)=y$. Precisamos calcular $f$, as duas derivadas primeiras e as três derivadas segundas ($f_{xx}$, $f_{xy}$, $f_{yy}$) avaliadas em $(0,0)$.`,
+          steps: [
+            r`**Valor e derivadas de 1ª ordem em $(0,0)$:** $f(0,0)=e^0\cos 0=1$. Derivando: $$f_x=e^x\cos y \implies f_x(0,0)=1, \qquad f_y=-e^x\sen y \implies f_y(0,0)=0.$$`,
+            r`**Derivadas de 2ª ordem:** derivando $f_x$ e $f_y$ novamente: $$f_{xx}=e^x\cos y, \qquad f_{xy}=-e^x\sen y, \qquad f_{yy}=-e^x\cos y.$$`,
+            r`**Avalie em $(0,0)$:** $$f_{xx}(0,0)=1, \qquad f_{xy}(0,0)=0, \qquad f_{yy}(0,0)=-1.$$`,
+            r`**Monte $P_2(x,y)$:** $$P_2(x,y)=1 + 1\cdot x + 0\cdot y + \frac{1}{2}\Big[1\cdot x^2 + 2(0)\,xy + (-1)\cdot y^2\Big]=1+x+\frac{x^2-y^2}{2}.$$`,
+          ],
+          answer: r`$P_2(x,y)=1+x+\dfrac{x^2-y^2}{2}$`,
+          takeaway: r`Bate certinho com o Cálculo I: fazendo $y=0$, sobra $1+x+\frac{x^2}{2}$ (Taylor de $e^x$); fazendo $x=0$, sobra $1-\frac{y^2}{2}$ (Taylor de $\cos y$).`,
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Taylor fora da origem",
+          open: false,
+          statement: r`Ache o polinômio de Taylor de ordem 2 de $f(x,y)=\ln(x+2y)$ em $(1,0)$.`,
+          understand: r`Agora $(a,b)=(1,0)$, então o polinômio será escrito em potências de $(x-1)$ e $y$.`,
+          steps: [
+            r`**Valor e derivadas primeiras:** $f(1,0)=\ln 1=0$. Como $f_x=\dfrac{1}{x+2y}$ e $f_y=\dfrac{2}{x+2y}$, em $(1,0)$ temos $f_x(1,0)=1$ e $f_y(1,0)=2$.`,
+            r`**Derivadas segundas:** $$f_{xx}=-\frac{1}{(x+2y)^2}, \qquad f_{xy}=-\frac{2}{(x+2y)^2}, \qquad f_{yy}=-\frac{4}{(x+2y)^2}.$$ Avaliando em $(1,0)$ (onde $x+2y=1$): $f_{xx}(1,0)=-1$, $f_{xy}(1,0)=-2$ e $f_{yy}(1,0)=-4$.`,
+            r`**Substitua na fórmula:** $$P_2(x,y)=(x-1)+2y+\frac{1}{2}\Big[-(x-1)^2+2(-2)(x-1)y-4y^2\Big].$$`,
+          ],
+          answer: r`$(x-1)+2y-\dfrac{(x-1)^2}{2}-2(x-1)y-2y^2$`,
+          takeaway: r`Mantenha em termos de $(x-1)$ e $y$ — não precisa expandir $(x-1)^2$, pois essa forma mostra exatamente a proximidade do ponto $(1,0)$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Num ponto $(0,0)$ onde $f=f_x=f_y=0$, um aluno encontrou $f_{xx}(0,0)=4$, $f_{xy}(0,0)=3$ e $f_{yy}(0,0)=2$. Qual é o $P_2(x,y)$ correto?`,
+          options: [
+            {
+              label: r`$4x^2+3xy+2y^2$`,
+              feedback: r`Faltou multiplicar o colchete por $\frac{1}{2}$! Os termos puros $x^2$ e $y^2$ precisam ser divididos por $2$.`,
+            },
+            {
+              label: r`$2x^2+\frac{3}{2}xy+y^2$`,
+              feedback: r`Quase: você acertou $2x^2$ e $y^2$, mas dividiu $f_{xy}$ por $2$ sem lembrar do fator $2$ que já multiplica o termo misto dentro do colchete.`,
+            },
+            {
+              label: r`$2x^2+3xy+y^2$`,
+              correct: true,
+              feedback: r`Exato! $\frac{1}{2}\big(4x^2+2\cdot 3xy+2y^2\big)=2x^2+3xy+y^2$.`,
+            },
+          ],
         },
       ],
     },
@@ -363,46 +580,171 @@ export const aplicacaoDeIntegraisTriplas: Lesson = {
   ],
   sections: [
     {
+      id: "ideia-integral-tripla",
+      title: "Por que somar pedacinhos no espaço 3D?",
+      blocks: [
+        {
+          type: "text",
+          text: r`Quando um sólido $E$ tem formato irregular ou uma densidade $\rho(x,y,z)$ que muda de ponto para ponto (por exemplo, uma peça mais pesada na base do que no topo), você não consegue calcular a massa multiplicando "densidade $\times$ volume" de uma vez só. A **integral tripla** resolve isso fatiando $E$ em cubinhos minúsculos de volume $dV$, calculando a contribuição de cada cubinho e somando tudo.`,
+        },
+        {
+          type: "intuition",
+          title: "Uma lógica única para todas as fórmulas",
+          text: r`Em vez de decorar seis integrais isoladas, enxergue o que cada cubinho $dV$ carrega: somando **$1\cdot dV$**, você obtém o **volume** $V$; somando **$\rho\,dV$** (densidade $\times$ volume = massinha $dm$), obtém a **massa** $M$; e tirando a média ponderada das posições $(x,y,z)$ com peso $dm=\rho\,dV$, você encontra o ponto de equilíbrio — o **centro de massa**.`,
+        },
+      ],
+    },
+    {
       id: "formulas",
-      title: "O que se calcula",
+      title: "Fórmulas, significados e o atalho da simetria",
       blocks: [
         {
           type: "formula",
-          title: "Volume, massa e valor médio",
-          text: r`$$V=\iiint_E dV\qquad M=\iiint_E \rho(x,y,z)\,dV\qquad \bar f=\frac1V\iiint_E f\,dV$$`,
+          title: "Volume, massa total e valor médio",
+          text: r`$$V=\iiint_E 1\,dV \qquad M=\iiint_E \rho(x,y,z)\,dV \qquad \bar f=\frac{1}{V}\iiint_E f(x,y,z)\,dV$$`,
+        },
+        {
+          type: "text",
+          text: r`Aqui, $\rho(x,y,z)$ é a **densidade volumétrica** (massa por unidade de volume). Se $\rho$ for constante, ela sai da integral e $M=\rho\cdot V$. Já o **valor médio** $\bar f$ de uma grandeza (como temperatura) divide a integral de $f$ pelo volume $V$ do sólido.`,
         },
         {
           type: "formula",
           title: "Centro de massa e momento de inércia",
-          text: r`$$\bar x=\frac1M\iiint_E x\,\rho\,dV\quad \bar y=\frac1M\iiint_E y\,\rho\,dV\quad \bar z=\frac1M\iiint_E z\,\rho\,dV$$ $$I_z=\iiint_E (x^2+y^2)\,\rho\,dV$$ $I_z$ mede a resistência a girar em torno do eixo $z$: $x^2+y^2$ é o quadrado da distância ao eixo.`,
+          text: r`$$\bar x=\frac{1}{M}\iiint_E x\,\rho\,dV\quad \bar y=\frac{1}{M}\iiint_E y\,\rho\,dV\quad \bar z=\frac{1}{M}\iiint_E z\,\rho\,dV$$ $$I_x=\iiint_E (y^2+z^2)\,\rho\,dV \qquad I_y=\iiint_E (x^2+z^2)\,\rho\,dV \qquad I_z=\iiint_E (x^2+y^2)\,\rho\,dV$$`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Centroide:** quando a densidade $\rho$ é constante, ela se cancela entre o numerador e $M=\rho V$; o centro de massa depende só da forma geométrica e recebe o nome de **centroide**.`,
+            r`**Momento de inércia ($I_x, I_y, I_z$):** mede o quanto o sólido resiste a girar em torno daquele eixo. Dentro da integral vai sempre $(\text{distância ao eixo})^2$: para o eixo $z$, a distância do ponto $(x,y,z)$ até o eixo $z$ é $\sqrt{x^2+y^2}$, então o quadrado é $x^2+y^2$ (note que $z$ não entra!).`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "Não confunda: Centro de massa vs. Momento de inércia",
+          left: {
+            label: "Centro de massa (x̄, ȳ, z̄)",
+            tone: "neutral",
+            items: [
+              r`Divide pela massa total $M$.`,
+              r`O integrando tem grau 1 na coordenada ($x\rho$, $y\rho$, $z\rho$).`,
+              r`Se $E$ e $\rho$ são simétricos em torno do plano $x=0$, então $\bar x=0$ sem fazer conta!`,
+            ],
+          },
+          right: {
+            label: "Momento de inércia (ex.: I_z)",
+            tone: "neutral",
+            items: [
+              r`**Não** divide por $M$ (cresce com a massa e com o raio ao quadrado).`,
+              r`O integrando tem grau 2 ($x^2+y^2$, sempre $\ge 0$).`,
+              r`**Nunca** zera por simetria, porque valores positivos nunca se cancelam.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`Use **simetria** antes de integrar: num sólido simétrico em relação a um plano, com densidade também simétrica, o centro de massa está nesse plano. Economiza duas integrais.`,
+          text: r`Para a **simetria** zerar uma coordenada do centro de massa (por exemplo, $\bar x=0$), **duas** condições precisam valer juntas: o sólido $E$ deve ser simétrico em relação ao plano $x=0$ **e** a densidade também ($\rho(-x,y,z)=\rho(x,y,z)$). Se $\rho=1+x$, o sólido é mais pesado no lado $x>0$, logo $\bar x>0$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um cilindro sólido homogêneo ($\rho$ constante) ocupa $x^2+y^2\le 4$, $0\le z\le 6$. Sem calcular nenhuma integral, o que é verdade sobre $\bar x$, $\bar y$ e $I_z$?`,
+          options: [
+            {
+              label: r`$\bar x=\bar y=0$ e $I_z=0$, por simetria em relação ao eixo $z$`,
+              feedback: r`A simetria realmente zera $\bar x$ e $\bar y$, mas $I_z$ **nunca** é zero: você integra $(x^2+y^2)\rho\ge 0$, então não há termos negativos para cancelar os positivos.`,
+            },
+            {
+              label: r`$\bar x=\bar y=0$ e $I_z>0$`,
+              correct: true,
+              feedback: r`Exato! O cilindro e a densidade constante são simétricos em relação aos planos $x=0$ e $y=0$ (dando $\bar x=\bar y=0$), enquanto $I_z$ soma distâncias ao quadrado multiplicadas por massa, sendo sempre positivo.`,
+            },
+            {
+              label: r`$\bar x=\bar y=\bar z=0$`,
+              feedback: r`Atenção aos limites em $z$: $0\le z\le 6$ não é simétrico em torno de $z=0$! Como o cilindro é homogêneo, o centroide está na metade da altura: $\bar z=3$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "exemplos",
-      title: "Exemplos",
+      title: "Exemplos guiados: cartesianas, cilíndricas e esféricas",
       blocks: [
         {
-          type: "example",
-          statement: r`Ache o volume do tetraedro $x,y,z\ge0$, $x+y+z\le1$.`,
+          type: "recipe",
+          title: "Qual sistema de coordenadas escolher?",
           steps: [
-            r`$\displaystyle V=\int_0^1\!\int_0^{1-x}\!\int_0^{1-x-y}dz\,dy\,dx=\int_0^1\!\int_0^{1-x}(1-x-y)\,dy\,dx$.`,
-            r`A integral em $y$ dá $\frac{(1-x)^2}2$, e $\displaystyle\int_0^1\frac{(1-x)^2}2dx=\frac16$.`,
+            r`**Cartesianas ($dV=dz\,dy\,dx$):** caixas, planos inclinados e tetraedros (como $x+y+z\le 1$).`,
+            r`**Cilíndricas ($dV=r\,dz\,dr\,d\theta$):** cilindros, cones, paraboloides ($z=x^2+y^2=r^2$) e cálculos de $I_z$ (onde $x^2+y^2=r^2$).`,
+            r`**Esféricas ($dV=\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$):** bolas, semiesferas e regiões com $x^2+y^2+z^2=\varrho^2$.`,
           ],
-          answer: r`$\dfrac16$`,
         },
         {
           type: "example",
-          statement: r`Ache a massa da semiesfera sólida $x^2+y^2+z^2\le a^2$, $z\ge0$, com densidade $\rho=z$.`,
+          title: "Exemplo guiado 1 — Volume de um tetraedro em cartesianas",
+          open: true,
+          statement: r`Ache o volume do tetraedro $E$ definido por $x\ge 0$, $y\ge 0$, $z\ge 0$ e $x+y+z\le 1$.`,
+          understand: r`O sólido é limitado apenas por planos, então coordenadas cartesianas são a escolha direta. Vamos fixar a ordem $dz\,dy\,dx$ e integrar $1\,dV$.`,
           steps: [
-            r`Em esféricas, $z=\varrho\cos\varphi$ e $dV=\varrho^2\sin\varphi\,d\varrho\,d\varphi\,d\theta$.`,
-            r`$\displaystyle M=\int_0^{2\pi}\!\int_0^{\pi/2}\!\int_0^a\varrho^3\cos\varphi\sin\varphi\,d\varrho\,d\varphi\,d\theta=2\pi\cdot\frac12\cdot\frac{a^4}4$.`,
+            r`**Limites de $z$ (teto e chão):** para um $(x,y)$ na base, $z$ vai do plano $z=0$ até o plano inclinado $z=1-x-y$.`,
+            r`**Sombra no plano $xy$ (limites de $y$ e $x$):** fazendo $z=0$ em $x+y+z\le 1$, sobra o triângulo $x\ge 0$, $y\ge 0$ e $x+y\le 1$. Assim, $x$ varia de $0$ a $1$ e, para cada $x$, $y$ varia de $0$ a $1-x$.`,
+            r`**Integre primeiro em $z$:** $$V=\int_0^1\int_0^{1-x}\int_0^{1-x-y}1\,dz\,dy\,dx=\int_0^1\int_0^{1-x}(1-x-y)\,dy\,dx.$$`,
+            r`**Integre em $y$:** tratando $1-x$ como constante em $y$, uma primitiva de $(1-x-y)$ é $-\dfrac{(1-x-y)^2}{2}$. Aplicando de $y=0$ até $y=1-x$: $$0-\left(-\frac{(1-x)^2}{2}\right)=\frac{(1-x)^2}{2}.$$`,
+            r`**Integre em $x$:** $$\int_0^1\frac{(1-x)^2}{2}\,dx=\left[-\frac{(1-x)^3}{6}\right]_0^1=0-\left(-\frac{1}{6}\right)=\frac{1}{6}.$$`,
           ],
-          answer: r`$M=\dfrac{\pi a^4}4$`,
+          answer: r`$V=\dfrac{1}{6}$`,
+          takeaway: r`Conferência rápida de geometria: uma pirâmide de base triangular de área $\frac{1\cdot 1}{2}$ e altura $1$ tem volume $\frac{1}{3}\cdot\frac{1}{2}\cdot 1=\frac{1}{6}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Massa de uma semiesfera em esféricas",
+          open: true,
+          statement: r`Ache a massa da semiesfera sólida $x^2+y^2+z^2\le a^2$, $z\ge 0$, com densidade $\rho(x,y,z)=z$.`,
+          understand: r`Como o sólido é a metade superior de uma bola centrada na origem, coordenadas esféricas deixam todos os limites constantes. Precisamos lembrar de converter $\rho=z$ para esféricas e incluir o jacobiano $\varrho^2\sen\varphi$.`,
+          steps: [
+            r`**Limites em esféricas:** o raio vai de $\varrho=0$ a $\varrho=a$; como queremos apenas $z\ge 0$, o ângulo $\varphi$ vai do eixo $+z$ ($\varphi=0$) até o plano $xy$ ($\varphi=\pi/2$); e $\theta$ dá a volta completa de $0$ a $2\pi$.`,
+            r`**Converta o integrando e $dV$:** em esféricas, $z=\varrho\cos\varphi$ e $dV=\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$. Logo: $$\rho\,dV=(\varrho\cos\varphi)(\varrho^2\sen\varphi)\,d\varrho\,d\varphi\,d\theta=\varrho^3\cos\varphi\sen\varphi\,d\varrho\,d\varphi\,d\theta.$$`,
+            r`**Separe o produto em três integrais simples** (porque os limites são todos constantes): $$M=\left(\int_0^{2\pi}d\theta\right)\left(\int_0^{\pi/2}\sen\varphi\cos\varphi\,d\varphi\right)\left(\int_0^a\varrho^3\,d\varrho\right).$$`,
+            r`**Calcule cada integral:** $\int_0^{2\pi}d\theta=2\pi$; usando $u=\sen\varphi$, $\int_0^{\pi/2}\sen\varphi\cos\varphi\,d\varphi=\left[\frac{\sen^2\varphi}{2}\right]_0^{\pi/2}=\frac{1}{2}$; e $\int_0^a\varrho^3\,d\varrho=\frac{a^4}{4}$.`,
+            r`**Multiplique os resultados:** $$M=2\pi\cdot\frac{1}{2}\cdot\frac{a^4}{4}=\frac{\pi a^4}{4}.$$`,
+          ],
+          answer: r`$M=\dfrac{\pi a^4}{4}$`,
+          pitfalls: [
+            r`Esquecer o $\varrho^2\sen\varphi$ do jacobiano ou deixar $z$ sem converter para $\varrho\cos\varphi$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Momento de inércia em cilíndricas",
+          open: false,
+          statement: r`Calcule o momento de inércia $I_z$ de um cilindro sólido de raio $R$, altura $h$ ($x^2+y^2\le R^2$, $0\le z\le h$) e densidade constante $\rho=k$.`,
+          understand: r`Queremos $I_z=\iiint_E (x^2+y^2)\,k\,dV$. Em cilíndricas, $x^2+y^2=r^2$ e $dV=r\,dz\,dr\,d\theta$, com limites constantes.`,
+          steps: [
+            r`**Monte a integral e separe as variáveis:** $$I_z=\int_0^{2\pi}\int_0^R\int_0^h r^2\cdot k\cdot r\,dz\,dr\,d\theta = k\left(\int_0^{2\pi}d\theta\right)\left(\int_0^h dz\right)\left(\int_0^R r^3\,dr\right).$$`,
+            r`**Calcule cada fator:** $$I_z=k\cdot 2\pi\cdot h\cdot\frac{R^4}{4}=\frac{k\pi hR^4}{2}.$$`,
+            r`**Em função da massa $M$:** como a massa do cilindro é $M=k\cdot\pi R^2h$, podemos reescrever $I_z=\frac{1}{2}MR^2$.`,
+          ],
+          answer: r`$I_z=\dfrac{k\pi hR^4}{2}=\dfrac{MR^2}{2}$`,
+          takeaway: r`Repare no expoente de $r$: o $r^2$ de $(x^2+y^2)$ junta com o $r$ do jacobiano e vira $r^3$!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para calcular a massa da bola $x^2+y^2+z^2\le 9$ com densidade $\rho=x^2+y^2+z^2$, qual integral em coordenadas esféricas está correta?`,
+          options: [
+            {
+              label: r`$\displaystyle\int_0^{2\pi}\!\int_0^{\pi}\!\int_0^3 \varrho^2\cdot\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$`,
+              correct: true,
+              feedback: r`Perfeito! Como $x^2+y^2+z^2=\varrho^2$ e $dV=\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$, o integrando vira $\varrho^4\sen\varphi$, com $\varrho\in[0,3]$ e $\varphi\in[0,\pi]$ (bola inteira).`,
+            },
+            {
+              label: r`$\displaystyle\int_0^{2\pi}\!\int_0^{\pi/2}\!\int_0^3 \varrho^2\cdot\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$`,
+              feedback: r`Cuidado com os limites de $\varphi$: de $0$ a $\pi/2$ você integra só a metade superior ($z\ge 0$). A bola completa vai de $\varphi=0$ até $\varphi=\pi$.`,
+            },
+            {
+              label: r`$\displaystyle\int_0^{2\pi}\!\int_0^{\pi}\!\int_0^9 \varrho^2\cdot\varrho^2\sen\varphi\,d\varrho\,d\varphi\,d\theta$`,
+              feedback: r`Olhe o raio da esfera: $x^2+y^2+z^2\le 9$ significa $\varrho^2\le 9$, então o raio máximo é $\varrho=3$, não $9$.`,
+            },
+          ],
         },
       ],
     },

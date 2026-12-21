@@ -19,17 +19,129 @@ export const modelagensDeEdo: Lesson = {
   ],
   sections: [
     {
+      id: "como-modelar",
+      title: "Como traduzir um problema em EDO",
+      blocks: [
+        {
+          type: "text",
+          text: r`Na Física, na Biologia, na Química e na Economia, quase nunca recebemos de graça a fórmula pronta de uma grandeza $y(t)$. O que observamos na prática é **como ela está mudando** naquele instante — se cresce rápido, se esfria devagar ou se entra e sai de um recipiente. Modelar é exatamente traduzir essas frases em uma equação diferencial.`,
+        },
+        {
+          type: "intuition",
+          title: "Dicionário de bolso: de português para símbolos",
+          text: r`Sempre que ler **"taxa de variação de $y$ no tempo"**, escreva $\dfrac{dy}{dt}$ (ou $y'$). **"Proporcional a $A$"** vira uma constante $k$ multiplicando $A$ ($kA$, ou $-kA$ quando estiver diminuindo). **"Equilíbrio"** significa o valor em que a grandeza para de mudar, ou seja, $\dfrac{dy}{dt}=0$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 4 passos para montar e resolver",
+          steps: [
+            r`**Defina as variáveis e unidades:** deixe claro o que é $t$ (segundos, minutos, anos) e o que é a função ($P$, $T$, $Q$).`,
+            r`**Escreva a EDO:** traduza a regra de variação do enunciado para $\dfrac{dy}{dt}=\dots$ e anote a condição inicial $y(0)=y_0$.`,
+            r`**Resolva a EDO:** separe as variáveis ou use fator integrante, e use os dados numéricos do enunciado para achar $C$ e $k$.`,
+            r`**Interprete o resultado:** confira se o sinal faz sentido e veja para onde a solução vai quando $t\to\infty$.`,
+          ],
+        },
+      ],
+    },
+    {
       id: "traduzir",
       title: "De palavras para equações",
       blocks: [
         {
           type: "text",
-          text: r`Modelar é escrever **como a quantidade muda**: "a taxa de variação de $y$" é $\frac{dy}{dt}$, "proporcional a" vira uma constante $k$, e "o que entra menos o que sai" vira uma diferença.`,
+          text: r`Quase todos os problemas clássicos de modelagem de 1ª ordem se encaixam em um de três comportamentos: crescimento/decaimento livre, aproximação da temperatura ambiente ou crescimento limitado por recursos.`,
         },
         {
           type: "formula",
-          title: "Os modelos clássicos",
-          text: r`$$\underbrace{\frac{dP}{dt}=kP}_{\text{crescimento/decaimento}}\qquad\underbrace{\frac{dT}{dt}=-k\,(T-T_a)}_{\text{resfriamento de Newton}}\qquad\underbrace{\frac{dP}{dt}=kP\left(1-\frac PK\right)}_{\text{logístico}}$$ Soluções: $P=P_0e^{kt}$; $T=T_a+(T_0-T_a)e^{-kt}$; $P=\dfrac{K}{1+\left(\frac K{P_0}-1\right)e^{-kt}}$.`,
+          title: "Os três modelos clássicos e suas soluções",
+          text: r`$$\underbrace{\frac{dP}{dt}=kP}_{\text{crescimento/decaimento}}\qquad\underbrace{\frac{dT}{dt}=-k\,(T-T_a)}_{\text{resfriamento de Newton}}\qquad\underbrace{\frac{dP}{dt}=kP\left(1-\frac PK\right)}_{\text{logístico}}$$
+Soluções gerais a partir de $t=0$:
+- **Exponencial:** $P(t)=P_0e^{kt}$ ($P_0=P(0)$ e $k$ é a taxa relativa).
+- **Newton:** $T(t)=T_a+(T_0-T_a)e^{-kt}$ ($T_a$ é o ambiente, $T_0=T(0)$ e $k>0$).
+- **Logístico:** $P(t)=\dfrac{K}{1+\left(\frac K{P_0}-1\right)e^{-kt}}$ ($K$ é a capacidade máxima do ambiente).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que cada equação tem essa cara?",
+          text: r`No modelo **exponencial**, quanto maior $P$, maior a variação — não existe freio. No de **Newton**, quem manda na velocidade de esfriamento é a diferença $T-T_a$: café pelando numa sala fria esfria rápido; quando chega perto de $T_a$, a diferença diminui e ele quase para de mudar. Já no **logístico**, quando $P$ é pequeno, $1-\frac{P}{K}\approx 1$ (parece exponencial); quando $P$ se aproxima de $K$, esse fator vai a zero e trava o crescimento.`,
+        },
+        {
+          type: "compare",
+          title: "Crescimento exponencial vs. Modelo logístico",
+          left: {
+            label: "Exponencial (P' = kP)",
+            tone: "neutral",
+            items: [
+              r`Assume recursos infinitos.`,
+              r`A taxa relativa $P'/P=k$ é sempre constante.`,
+              r`Se $k>0$, $P(t)\to\infty$ (irreal a longo prazo).`,
+            ],
+          },
+          right: {
+            label: "Logístico (P' = kP(1 − P/K))",
+            tone: "good",
+            items: [
+              r`Considera o limite $K$ do ambiente (teto).`,
+              r`Se $0<P_0<K$, cresce em forma de "S" e estabiliza em $K$.`,
+              r`O crescimento mais rápido acontece na metade do teto ($P=K/2$).`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Resfriamento de Newton sem arredondar k cedo",
+          open: true,
+          statement: r`Um objeto a $80^\circ$C é colocado numa sala a $20^\circ$C. Depois de $5$ minutos, sua temperatura cai para $50^\circ$C. Qual será a temperatura após $15$ minutos?`,
+          understand: r`A taxa de resfriamento é proporcional à diferença entre a temperatura do objeto $T(t)$ e a da sala ($T_a=20$). Como $15$ minutos é múltiplo de $5$ minutos, podemos resolver usando potências de $e^{-5k}$ sem precisar aproximar $\ln$.`,
+          steps: [
+            r`**Monte a EDO e separe as variáveis:** $$\frac{dT}{dt}=-k(T-20)\implies\frac{dT}{T-20}=-k\,dt.$$ Integrando os dois lados, temos $\ln|T-20|=-kt+C_1$, o que dá $T(t)=20+Ce^{-kt}$.`,
+            r`**Use a condição inicial $T(0)=80$:** $$80=20+C\,e^0\implies C=60.$$ Logo, $T(t)=20+60e^{-kt}$.`,
+            r`**Use $T(5)=50$ para descobrir $e^{-5k}$:** $$50=20+60e^{-5k}\implies 30=60e^{-5k}\implies e^{-5k}=\frac{1}{2}.$$`,
+            r`**Calcule $T(15)$ usando propriedade de potência:** $$T(15)=20+60e^{-15k}=20+60\big(e^{-5k}\big)^3=20+60\left(\frac{1}{2}\right)^3=20+\frac{60}{8}=27{,}5^\circ\text{C}.$$`,
+          ],
+          answer: r`$27{,}5^\circ$C`,
+          pitfalls: [
+            r`Escrever $\frac{dT}{dt}=-kT$ em vez de $-k(T-T_a)$: isso faria o objeto esfriar até $0^\circ$C, ignorando a sala a $20^\circ$C.`,
+          ],
+          takeaway: r`Antes de isolar $k$ com logaritmo, veja se o tempo pedido é múltiplo do tempo dado — trocar $e^{-15k}$ por $(e^{-5k})^3$ deixa a conta exata.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Modelo logístico passo a passo",
+          open: true,
+          statement: r`Uma população segue a EDO $\dfrac{dP}{dt}=0{,}2\,P\left(1-\dfrac{P}{500}\right)$ com $P(0)=50$. Encontre $P(t)$ e o instante em que a população atinge $250$ indivíduos.`,
+          understand: r`É uma logística pronta: basta identificar a taxa $k$, a capacidade $K$ e $P_0$, montar a fórmula da solução e depois resolver $P(t)=250$.`,
+          steps: [
+            r`**Identifique os parâmetros:** comparando com $P'=kP\left(1-\frac{P}{K}\right)$, temos $k=0{,}2$, $K=500$ e $P_0=50$.`,
+            r`**Calcule o coeficiente da exponencial:** $$\frac{K}{P_0}-1=\frac{500}{50}-1=9.$$ Substituindo na solução logística: $$P(t)=\frac{500}{1+9e^{-0{,}2t}}.$$`,
+            r`**Iguale $P(t)$ a $250$ para achar o tempo:** $$\frac{500}{1+9e^{-0{,}2t}}=250\implies 1+9e^{-0{,}2t}=2\implies 9e^{-0{,}2t}=1\implies e^{-0{,}2t}=\frac{1}{9}.$$`,
+            r`**Aplique $\ln$ nos dois lados:** $$-0{,}2t=\ln\left(\frac{1}{9}\right)=-\ln 9\implies t=\frac{\ln 9}{0{,}2}=5\ln 9.$$`,
+          ],
+          answer: r`$P(t)=\dfrac{500}{1+9e^{-0{,}2t}}$; atinge $250$ em $t=5\ln 9\approx 10{,}99$`,
+          takeaway: r`Na logística, o instante em que $P$ atinge metade da capacidade ($K/2$) é exatamente quando o termo $(K/P_0-1)e^{-kt}$ vale $1$.`,
+        },
+        {
+          type: "warning",
+          text: r`A lei de Newton $\dfrac{dT}{dt}=-k(T-T_a)$ com $k>0$ vale **também para aquecimento**! Se um copo gelado ($T=5^\circ$C) entra numa sala quente ($T_a=25^\circ$C), então $T-T_a=-20<0$, e o sinal de menos torna $-k(T-T_a)>0$ — a temperatura sobe naturalmente rumo a $25^\circ$C.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma barra de metal a $10^\circ$C é colocada dentro de um forno mantido a $100^\circ$C. Sendo $k>0$, qual EDO descreve corretamente sua temperatura $T(t)$?`,
+          options: [
+            {
+              label: r`$\dfrac{dT}{dt}=k(T-100)$`,
+              feedback: r`Cuidado com o sinal: para $T=10<100$, isso daria $\frac{dT}{dt}<0$, fazendo a barra esfriar dentro do forno! A forma padrão leva sinal negativo: $-k(T-T_a)$.`,
+            },
+            {
+              label: r`$\dfrac{dT}{dt}=-k(T-100)$`,
+              correct: true,
+              feedback: r`Exato! Como $T<100$, temos $T-100<0$, e o sinal de menos garante $\frac{dT}{dt}>0$: a barra esquenta até estabilizar em $100^\circ$C.`,
+            },
+            {
+              label: r`$\dfrac{dT}{dt}=-kT$`,
+              feedback: r`Essa equação faria a temperatura cair para $0^\circ$C, ignorando o forno a $100^\circ$C. A taxa depende da diferença $T-100$.`,
+            },
+          ],
         },
       ],
     },
@@ -38,18 +150,73 @@ export const modelagensDeEdo: Lesson = {
       title: "Problemas de mistura",
       blocks: [
         {
+          type: "text",
+          text: r`Em problemas de tanque, um líquido entra trazendo alguma substância dissolvida (sal, poluente, corante), mistura-se na hora e sai pelo ralo. A variável que acompanhamos é a **quantidade total de soluto** $Q(t)$ dentro do tanque (em kg ou g), usando sempre o balanço de massa.`,
+        },
+        {
           type: "formula",
           title: "Taxa de entrada menos taxa de saída",
-          text: r`$$\frac{dQ}{dt}=\underbrace{c_{\text{in}}\,r_{\text{in}}}_{\text{entra}}-\underbrace{\frac{Q}{V(t)}\,r_{\text{out}}}_{\text{sai}}$$ $Q$ é a quantidade de soluto, $V(t)$ o volume no tanque e $\frac QV$ a concentração que sai.`,
+          text: r`$$\frac{dQ}{dt}=\underbrace{c_{\text{in}}\,r_{\text{in}}}_{\text{taxa que entra}}-\underbrace{\frac{Q(t)}{V(t)}\,r_{\text{out}}}_{\text{taxa que sai}}$$
+- $Q(t)$: quantidade de soluto no tanque no instante $t$.
+- $c_{\text{in}}$ e $r_{\text{in}}$: concentração e vazão do fluxo que **entra** (se entra água pura, $c_{\text{in}}=0$).
+- $V(t)=V_0+(r_{\text{in}}-r_{\text{out}})t$: volume de líquido no tanque no instante $t$.
+- $\dfrac{Q(t)}{V(t)}$ e $r_{\text{out}}$: concentração instantânea dentro do tanque e vazão de **saída**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a entrada tem concentração fixa e a saída usa Q/V?",
+          text: r`O líquido que entra vem de fora (uma torneira com concentração constante $c_{\text{in}}$ dada no enunciado). Já o líquido que sai vem de **dentro do tanque**: como a mistura é uniforme, cada litro que escoa carrega a concentração média atual do tanque, que é justamente $\dfrac{Q(t)}{V(t)}$.`,
+        },
+        {
+          type: "recipe",
+          title: "Passo a passo para resolver qualquer mistura",
+          steps: [
+            r`**Escreva o volume $V(t)$:** se $r_{\text{in}}=r_{\text{out}}$, o volume fica constante ($V(t)=V_0$). Se forem diferentes, use $V(t)=V_0+(r_{\text{in}}-r_{\text{out}})t$.`,
+            r`**Monte a EDO:** calcule entrada ($c_{\text{in}}r_{\text{in}}$) menos saída ($\frac{Q}{V(t)}r_{\text{out}}$).`,
+            r`**Escolha o método:** se $V$ for constante, a EDO é separável ou linear simples; se $V(t)$ variar com $t$, passe o termo com $Q$ para a esquerda e aplique o **fator integrante** $\mu(t)$.`,
+            r`**Aplique $Q(0)$** para achar a constante $C$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Um tanque tem $100$ L de água com $10$ kg de sal. Entra salmoura com $0{,}2$ kg/L a $5$ L/min e sai mistura a $5$ L/min. Ache $Q(t)$.`,
+          title: "Exemplo guiado 3 — Mistura com volume constante",
+          open: true,
+          statement: r`Um tanque tem $100$ L de água com $10$ kg de sal. Entra salmoura com $0{,}2$ kg/L a $5$ L/min e sai mistura a $5$ L/min. Ache $Q(t)$ e diga para quanto a quantidade de sal tende.`,
+          understand: r`Como entra $5$ L/min e sai $5$ L/min, o volume não muda ($V(t)=100$ L). Basta multiplicar concentração por vazão na entrada e na saída para montar a EDO linear.`,
           steps: [
-            r`$Q'=0{,}2\cdot5-\dfrac{Q}{100}\cdot5=1-\dfrac Q{20}$.`,
-            r`Equilíbrio $Q=20$; a solução é $Q=20+Ce^{-t/20}$, e $Q(0)=10$ dá $C=-10$.`,
+            r`**Calcule as taxas de entrada e saída:** entra $0{,}2\cdot 5=1\text{ kg/min}$; sai $\dfrac{Q}{100}\cdot 5=\dfrac{Q}{20}\text{ kg/min}$.`,
+            r`**Monte a EDO e organize na forma linear:** $$\frac{dQ}{dt}=1-\frac{Q}{20}\implies\frac{dQ}{dt}+\frac{1}{20}Q=1.$$`,
+            r`**Aplique o fator integrante $\mu(t)=e^{\int \frac{1}{20}dt}=e^{t/20}$:** $$\big(e^{t/20}Q\big)'=e^{t/20}\implies e^{t/20}Q=20e^{t/20}+C\implies Q(t)=20+Ce^{-t/20}.$$`,
+            r`**Use a condição inicial $Q(0)=10$:** $$10=20+C\implies C=-10\implies Q(t)=20-10e^{-t/20}.$$`,
+            r`**Interprete quando $t\to\infty$:** $e^{-t/20}\to 0$, então $Q(t)\to 20$ kg (que corresponde a $0{,}2\text{ kg/L}\times 100\text{ L}$: com o tempo, o tanque inteiro assume a concentração da salmoura de entrada).`,
           ],
           answer: r`$Q(t)=20-10e^{-t/20}$, tendendo a $20$ kg`,
+          pitfalls: [
+            r`Confundir **quantidade** $Q(t)$ (em kg) com **concentração** $Q(t)/V(t)$ (em kg/L): na taxa de entrada, multiplique $0{,}2$ pela vazão $5$, não deixe $0{,}2$ sozinho.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`**Cuidado quando as vazões são diferentes!** Se entram $3$ L/min e saem $2$ L/min, o tanque ganha $1$ L a cada minuto, então $V(t)=V_0+t$. Usar $V_0$ fixo nesse caso é um erro clássico de prova — e a EDO passa a exigir fator integrante com coeficiente variável.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um tanque começa com $50$ L de água salgada. Entra água pura a $3$ L/min e sai mistura a $2$ L/min. Qual é o termo da taxa de saída na EDO para $Q(t)$?`,
+          options: [
+            {
+              label: r`$\dfrac{Q}{50}\cdot 2$`,
+              feedback: r`Quase: a vazão de saída é $2$, mas como entra $3$ L/min e sai $2$ L/min, o volume cresce $1$ L por minuto e não fica fixo em $50$ L.`,
+            },
+            {
+              label: r`$\dfrac{Q}{50+t}\cdot 2$`,
+              correct: true,
+              feedback: r`Perfeito! O volume no instante $t$ é $V(t)=50+(3-2)t=50+t$, logo a concentração de saída é $\frac{Q}{50+t}$, multiplicada por $r_{\text{out}}=2$ L/min.`,
+            },
+            {
+              label: r`$\dfrac{Q}{50-t}\cdot 3$`,
+              feedback: r`Dois detalhes trocados: como entra mais líquido do que sai, o volume aumenta ($50+t$), e a vazão de saída é $2$ L/min (não $3$).`,
+            },
+          ],
         },
       ],
     },
@@ -166,26 +333,118 @@ export const outrasEdosDePrimeiraOrdem: Lesson = {
   ],
   sections: [
     {
+      id: "escolhendo-o-metodo",
+      title: "Como bater o olho e escolher o método certo",
+      blocks: [
+        {
+          type: "text",
+          text: r`Na prova, o enunciado raramente avisa *"esta aqui é de Bernoulli"* ou *"use equação exata"*. Ele só pede para resolver a EDO. Quando a equação não é separável nem linear logo de cara, uma inspeção rápida de 10 segundos na estrutura algébrica mostra qual técnica destrava a conta.`,
+        },
+        {
+          type: "recipe",
+          title: "Checklist rápido para classificar uma EDO de 1ª ordem",
+          steps: [
+            r`**Dá para isolar $x$ de um lado e $y$ do outro?** Se $y'=g(x)h(y)$, é **separável**.`,
+            r`**Só aparecem $y$ e $y'$ no 1º grau?** Se tiver a forma $y'+p(x)y=q(x)$, é **linear** (use fator integrante).`,
+            r`**Tem uma potência $y^n$ estragando a linearidade?** Se for $y'+p(x)y=q(x)y^n$, é de **Bernoulli** ($v=y^{1-n}$ transforma em linear).`,
+            r`**Tudo aparece como razão $\dfrac{y}{x}$ (ou todos os termos têm o mesmo grau)?** É **homogênea** ($y=vx$ transforma em separável).`,
+            r`**Está escrita como $M(x,y)\,dx+N(x,y)\,dy=0$?** Teste $M_y=N_x$ para ver se é **exata** (ou se um fator integrante a torna exata).`,
+          ],
+        },
+      ],
+    },
+    {
       id: "exatas",
       title: "Equações exatas",
       blocks: [
         {
+          type: "text",
+          text: r`A ideia da equação exata vem lá de Cálculo 2: se uma solução puder ser escrita como curva de nível $F(x,y)=C$, sua diferencial total vale $dF=F_x\,dx+F_y\,dy=0$. Então, quando olhamos para $M\,dx+N\,dy=0$ e suspeitamos que $M$ e $N$ são as derivadas parciais de uma mesma função $F$, basta testar o teorema de Clairaut ($F_{xy}=F_{yx}$).`,
+        },
+        {
           type: "formula",
-          title: "M dx + N dy = 0",
-          text: r`É **exata** quando $M_y=N_x$. Então existe $F$ com $F_x=M$ e $F_y=N$, e a solução é $$F(x,y)=C.$$ Para achar $F$: integre $M$ em $x$, derive o resultado em $y$ e compare com $N$.`,
+          title: "Critério de exatidão e solução implícita",
+          text: r`Para $M(x,y)\,dx+N(x,y)\,dy=0$:
+$$\frac{\partial M}{\partial y}=\frac{\partial N}{\partial x}\quad\Longleftrightarrow\quad\text{existe }F(x,y)\text{ com }F_x=M\text{ e }F_y=N.$$
+Quando isso acontece, a solução geral da EDO é dada implicitamente por $$F(x,y)=C.$$`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 4 passos para achar F(x,y)",
+          steps: [
+            r`**Teste a exatidão:** calcule $M_y$ (derivando $M$ em $y$, com $x$ fixo) e $N_x$ (derivando $N$ em $x$, com $y$ fixo). Só siga se $M_y=N_x$.`,
+            r`**Integre $M$ em $x$:** escreva $F(x,y)=\int M(x,y)\,dx+g(y)$. Não coloque só "$+C$" — como a integral foi em $x$, a constante pode ser qualquer função $g(y)$!`,
+            r`**Derive $F$ em $y$ e iguale a $N$:** de $F_y=N$, isole $g'(y)$. **Sinal de controle:** todo termo com $x$ precisa cancelar aqui; se sobrar $x$, volte e confira as derivadas.`,
+            r`**Integre $g'(y)$ em $y$** para achar $g(y)$ e finalize escrevendo **$F(x,y)=C$**.`,
+          ],
         },
         {
           type: "example",
+          title: "Exemplo guiado 1 — Resolvendo uma equação exata",
+          open: true,
           statement: r`Resolva $(2x+y)\,dx+(x+2y)\,dy=0$.`,
+          understand: r`A equação já está no formato $M\,dx+N\,dy=0$, com $M(x,y)=2x+y$ e $N(x,y)=x+2y$. Vamos conferir se $M_y=N_x$ e reconstruir $F(x,y)$.`,
           steps: [
-            r`$M_y=1=N_x$: exata.`,
-            r`$F=\int(2x+y)\,dx=x^2+xy+g(y)$; $F_y=x+g'(y)=x+2y$, então $g=y^2$.`,
+            r`**Teste de exatidão:** $$M_y=\frac{\partial}{\partial y}(2x+y)=1,\qquad N_x=\frac{\partial}{\partial x}(x+2y)=1.$$ Como $M_y=N_x$, a EDO é exata.`,
+            r`**Integre $M$ em relação a $x$** (tratando $y$ como constante): $$F(x,y)=\int(2x+y)\,dx=x^2+xy+g(y).$$`,
+            r`**Derive em $y$ e compare com $N(x,y)=x+2y$:** $$F_y=x+g'(y)=x+2y\implies g'(y)=2y.$$ (Repare que o $x$ cancelou perfeitamente!)`,
+            r`**Integre $g'(y)$ em $y$ e monte a solução geral:** $$g(y)=\int 2y\,dy=y^2\implies F(x,y)=x^2+xy+y^2.$$ Igualando a uma constante $C$, obtemos a família de curvas de nível.`,
           ],
           answer: r`$x^2+xy+y^2=C$`,
+          pitfalls: [
+            r`Esquecer de escrever $=C$ no final (dar só $x^2+xy+y^2$ é dar a função potencial, não a solução da EDO).`,
+            r`Colocar $+C$ em vez de $+g(y)$ ao integrar $M$ em $x$ — se fizer isso, você perde o termo $y^2$.`,
+          ],
         },
         {
           type: "text",
-          text: r`Se não for exata, às vezes um **fator integrante** $\mu(x)$ conserta: funciona quando $\dfrac{M_y-N_x}{N}$ depende só de $x$, e então $\mu=e^{\int\frac{M_y-N_x}{N}dx}$.`,
+          text: r`E se $M_y\ne N_x$? Nem tudo está perdido: muitas vezes a equação fica exata depois de multiplicá-la inteira por um **fator integrante** $\mu$.`,
+        },
+        {
+          type: "formula",
+          title: "Fator integrante para equações não exatas",
+          text: r`- Se $\dfrac{M_y-N_x}{N}$ depender **só de $x$**, então $\mu(x)=e^{\int\frac{M_y-N_x}{N}\,dx}$.
+- Se $\dfrac{N_x-M_y}{M}$ depender **só de $y$**, então $\mu(y)=e^{\int\frac{N_x-M_y}{M}\,dy}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Como não trocar a ordem no numerador",
+          text: r`Se o quociente precisa depender só de **$x$**, quem divide é **$N$** (a parte de $dy$) e em cima vai $M_y-N_x$. Se precisar depender só de **$y$**, tudo se inverte: quem divide é **$M$** e em cima vai $N_x-M_y$. Achado $\mu$, **multiplique a EDO inteira por $\mu$** antes de integrar!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Consertando uma não exata com fator integrante",
+          open: true,
+          statement: r`Resolva $(3xy+y^2)\,dx+(x^2+xy)\,dy=0$ para $x>0$.`,
+          understand: r`Primeiro testamos se é exata. Como não é, calculamos $(M_y-N_x)/N$ para ver se depende só de $x$ e produz um fator integrante $\mu(x)$.`,
+          steps: [
+            r`**Teste de exatidão:** $M=3xy+y^2\implies M_y=3x+2y$; $\;N=x^2+xy\implies N_x=2x+y$. Como $M_y\ne N_x$, não é exata.`,
+            r`**Procure um fator integrante em $x$:** $$\frac{M_y-N_x}{N}=\frac{(3x+2y)-(2x+y)}{x^2+xy}=\frac{x+y}{x(x+y)}=\frac{1}{x}.$$ Só depende de $x$, então funciona!`,
+            r`**Calcule $\mu(x)$:** $$\mu(x)=e^{\int\frac{1}{x}\,dx}=e^{\ln x}=x.$$`,
+            r`**Multiplique a EDO por $x$ e confira a nova exatidão:** $$(3x^2y+xy^2)\,dx+(x^3+x^2y)\,dy=0.$$ Agora $\tilde M_y=3x^2+2xy$ e $\tilde N_x=3x^2+2xy$: virou exata!`,
+            r`**Integre como exata:** $$F(x,y)=\int(3x^2y+xy^2)\,dx=x^3y+\frac{1}{2}x^2y^2+g(y).$$ Derivando em $y$: $F_y=x^3+x^2y+g'(y)=x^3+x^2y\implies g'(y)=0$, logo $g(y)=0$.`,
+          ],
+          answer: r`$x^3y+\dfrac{1}{2}x^2y^2=C$`,
+          takeaway: r`Não tente integrar $M$ ou $N$ originais depois de achar $\mu$: primeiro multiplique os dois termos por $\mu$ e só então integre a nova equação.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao testar a equação $(2xy+1)\,dx+(x^2+3y^2)\,dy=0$, o que concluímos?`,
+          options: [
+            {
+              label: r`Não é exata, porque $2xy+1\ne x^2+3y^2$`,
+              feedback: r`Armadilha! O critério de exatidão não compara $M$ com $N$, e sim as derivadas cruzadas $M_y$ e $N_x$.`,
+            },
+            {
+              label: r`É exata, pois $M_y=2x=N_x$`,
+              correct: true,
+              feedback: r`Isso! Derivando $M=2xy+1$ em $y$ obtemos $2x$, e derivando $N=x^2+3y^2$ em $x$ também obtemos $2x$.`,
+            },
+            {
+              label: r`Precisa de fator integrante $\mu(x)$ antes de resolver`,
+              feedback: r`Só usamos fator integrante quando $M_y\ne N_x$. Aqui $M_y=2x$ e $N_x=2x$ já são iguais, então ela já é exata.`,
+            },
+          ],
         },
       ],
     },
@@ -194,18 +453,106 @@ export const outrasEdosDePrimeiraOrdem: Lesson = {
       title: "Homogêneas e Bernoulli",
       blocks: [
         {
-          type: "formula",
-          title: "Homogênea: y' = f(y/x)",
-          text: r`Troque $y=vx$, $y'=v+xv'$. A equação vira separável em $v$ e $x$: $$x\,v'=f(v)-v.$$`,
-        },
-        {
-          type: "formula",
-          title: "Bernoulli: y' + p(x) y = q(x) yⁿ",
-          text: r`Com $v=y^{1-n}$, a equação vira **linear** em $v$: $$v'+(1-n)\,p\,v=(1-n)\,q.$$`,
+          type: "text",
+          text: r`Quando a EDO vem com $y'$ isolado e não é separável nem linear, duas substituições clássicas resolvem quase todas as questões de prova: a substituição **$y=vx$** (para EDOs homogêneas) e a substituição **$v=y^{1-n}$** (para equações de Bernoulli).`,
         },
         {
           type: "warning",
-          text: r`"Homogênea" aqui (tudo depende de $\frac yx$) é outra coisa que a "homogênea" das lineares (lado direito zero). O nome é o mesmo; a ideia não.`,
+          text: r`**"Homogênea" tem dois sentidos diferentes em EDO!** Aqui em 1ª ordem, significa que tudo depende apenas da razão $\dfrac{y}{x}$. Mais à frente no curso (EDOs lineares de 2ª ordem), "homogênea" significa apenas que o lado direito é zero. O nome é igual, mas são ideias totalmente diferentes.`,
+        },
+        {
+          type: "formula",
+          title: "EDO Homogênea: y' = f(y/x)",
+          text: r`Faça a troca $y=vx$ (com $v=v(x)$). Pela regra do produto, $y'=v+x\,v'$, e a EDO vira **separável** em $v$ e $x$:
+$$v+x\,v'=f(v)\quad\Longrightarrow\quad x\,v'=f(v)-v\quad\Longrightarrow\quad\frac{dv}{f(v)-v}=\frac{dx}{x}.$$`,
+        },
+        {
+          type: "intuition",
+          title: "Como reconhecer uma homogênea em 5 segundos",
+          text: r`Se você dividir o numerador e o denominador da fração de $y'$ pela maior potência de $x$ e **todos** os $x$ e $y$ se juntarem em blocos $\dfrac{y}{x}$, ela é homogênea. No final da conta, lembre sempre de desfazer a troca colocando $v=\dfrac{y}{x}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 3 — Resolvendo uma EDO homogênea",
+          open: true,
+          statement: r`Resolva $x^2y'=xy+y^2$ para $x>0$.`,
+          understand: r`Todos os termos ($x^2$, $xy$, $y^2$) têm grau $2$. Dividindo por $x^2$, tudo fica em função de $y/x$, confirmando que é homogênea.`,
+          steps: [
+            r`**Reescreva em função de $\dfrac{y}{x}$:** dividindo os dois lados por $x^2$: $$y'=\frac{y}{x}+\left(\frac{y}{x}\right)^2.$$`,
+            r`**Aplique $y=vx$ e $y'=v+xv'$:** $$v+xv'=v+v^2\implies xv'=v^2.$$`,
+            r`**Separe as variáveis e integre** (para $v\ne 0$): $$\frac{dv}{v^2}=\frac{dx}{x}\implies\int v^{-2}\,dv=\int\frac{dx}{x}\implies -\frac{1}{v}=\ln|x|+C.$$`,
+            r`**Isole $v$ e volte para $v=\dfrac{y}{x}$:** $$v=-\frac{1}{\ln|x|+C}\implies\frac{y}{x}=-\frac{1}{\ln|x|+C}\implies y=-\frac{x}{\ln|x|+C}.$$ (Além da solução trivial $y=0$.)`,
+          ],
+          answer: r`$y=-\dfrac{x}{\ln|x|+C}$ (e $y=0$)`,
+          pitfalls: [
+            r`Esquecer de substituir **$y'$ por $v+xv'$** — trocar apenas $y=vx$ e escrever $v'$ no lugar de $y'$ arruína a equação.`,
+          ],
+        },
+        {
+          type: "formula",
+          title: "Bernoulli: y' + p(x) y = q(x) y^n",
+          text: r`Para $n\ne 0, 1$, faça $v=y^{1-n}$. Dividindo a equação por $y^n$ e usando $v'=(1-n)y^{-n}y'$, ela vira **linear** em $v$:
+$$v'+(1-n)\,p(x)\,v=(1-n)\,q(x).$$`,
+        },
+        {
+          type: "intuition",
+          title: "O truque para nunca errar a fórmula de Bernoulli",
+          text: r`Em vez de decorar $v'+(1-n)pv=(1-n)q$, basta lembrar **quem é $v=y^{1-n}$**, dividir a EDO inteira por $y^n$ para deixar $y^{-n}y'$ e $y^{1-n}$ à vista, e derivar $v$ pela regra da cadeia. Os sinais aparecem certinhos na sua frente.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 4 — Transformando Bernoulli em linear",
+          open: true,
+          statement: r`Resolva $y'+\dfrac{2}{x}y=x^2y^2$ para $x>0$.`,
+          understand: r`Sem o $y^2$ do lado direito, seria uma EDO linear! Como aparece $y^2$, é Bernoulli com $n=2$. Vamos usar $v=y^{1-2}=y^{-1}$ para transformá-la em linear.`,
+          steps: [
+            r`**Divida toda a EDO por $y^2$** (para $y\ne 0$): $$y^{-2}y'+\frac{2}{x}y^{-1}=x^2.$$`,
+            r`**Faça a troca $v=y^{-1}$:** derivando em $x$, temos $v'=-y^{-2}y'$, logo $y^{-2}y'=-v'$. Substituindo na equação: $$-v'+\frac{2}{x}v=x^2\implies v'-\frac{2}{x}v=-x^2.$$`,
+            r`**Resolva a linear em $v$ com fator integrante:** $$\mu(x)=e^{\int-\frac{2}{x}\,dx}=e^{-2\ln x}=x^{-2}=\frac{1}{x^2}.$$ Multiplicando a equação linear por $\dfrac{1}{x^2}$: $$\left(\frac{v}{x^2}\right)'=-1\implies\frac{v}{x^2}=-x+C\implies v=Cx^2-x^3.$$`,
+            r`**Volte para $y$ usando $v=\dfrac{1}{y}$:** $$y=\frac{1}{Cx^2-x^3}.$$`,
+          ],
+          answer: r`$y=\dfrac{1}{Cx^2-x^3}$ (e $y=0$)`,
+        },
+        {
+          type: "compare",
+          title: "Não confunda os dois métodos",
+          left: {
+            label: "EDO Homogênea",
+            tone: "neutral",
+            items: [
+              r`Formato: $y'=f(y/x)$.`,
+              r`Troca: $y=vx$ (com $y'=v+xv'$).`,
+              r`Transforma a EDO em **separável**.`,
+            ],
+          },
+          right: {
+            label: "EDO de Bernoulli",
+            tone: "good",
+            items: [
+              r`Formato: $y'+p(x)y=q(x)y^n$.`,
+              r`Troca: $v=y^{1-n}$ (dividindo por $y^n$).`,
+              r`Transforma a EDO em **linear**.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Para resolver $y'-3y=e^{2x}y^4$ pelo método de Bernoulli, qual substituição devemos escolher?`,
+          options: [
+            {
+              label: r`$v=y^{-3}$`,
+              correct: true,
+              feedback: r`Exato! Aqui $n=4$, então $v=y^{1-n}=y^{1-4}=y^{-3}$, o que converte a equação numa EDO linear em $v$.`,
+            },
+            {
+              label: r`$v=y^4$`,
+              feedback: r`Cuidado: $v=y^n$ não elimina a potência não linear. O expoente certo é $1-n=1-4=-3$, porque $v'=-3y^{-4}y'$ casa perfeitamente quando dividimos a EDO por $y^4$.`,
+            },
+            {
+              label: r`$v=\dfrac{y}{x}$`,
+              feedback: r`A troca $v=y/x$ (ou $y=vx$) é para EDOs homogêneas! Esta equação tem $y'$ e $y^4$ com $e^{2x}$, que é o formato de Bernoulli.`,
+            },
+          ],
         },
       ],
     },
@@ -331,18 +678,118 @@ export const aplicacaoDeEdosDePrimeiraOrdem: Lesson = {
   ],
   sections: [
     {
+      id: "visao-geral-aplicacoes",
+      title: "A mesma matemática em mundos diferentes",
+      blocks: [
+        {
+          type: "text",
+          text: r`Circuitos elétricos, juros de empréstimo e concentração de remédio no sangue parecem problemas de disciplinas completamente distintas. Mas, quando traduzimos cada um deles para a linguagem de taxas de variação, quase todos caem na **mesma EDO linear de 1ª ordem**: $\dfrac{dy}{dt}+a\,y=b$.`,
+        },
+        {
+          type: "intuition",
+          title: "Como ler a solução antes mesmo de fazer a conta",
+          text: r`Em qualquer sistema do tipo $y'+ay=b$ com $a>0$ e $b$ constantes, existem apenas dois ingredientes: um **valor de equilíbrio** $y_{\text{eq}}=\dfrac{b}{a}$ (onde $y'=0$) e uma **velocidade de ajuste** dada por $e^{-at}$. Partindo do zero ($y(0)=0$), a resposta sempre segue a curva de subida suave $y(t)=\dfrac{b}{a}\left(1-e^{-at}\right)$.`,
+        },
+      ],
+    },
+    {
       id: "circuitos",
       title: "Circuitos e finanças",
       blocks: [
         {
+          type: "text",
+          text: r`Em circuitos simples de uma malha, a **Lei de Kirchhoff das Tensões** diz que a soma das quedas de tensão nos componentes é igual à tensão $E$ da fonte. Num resistor vale $R\,i$; num indutor vale $L\,\dfrac{di}{dt}$; e num capacitor vale $\dfrac{q}{C}$, lembrando que a corrente é a taxa de variação da carga ($i=\dfrac{dq}{dt}$).`,
+        },
+        {
           type: "formula",
           title: "Circuitos RL e RC com fonte constante E",
-          text: r`$$L\,i'+R\,i=E\ \Rightarrow\ i=\frac ER\left(1-e^{-Rt/L}\right)\qquad R\,q'+\frac qC=E\ \Rightarrow\ q=CE\left(1-e^{-t/RC}\right)$$ (partindo de $i(0)=0$ e $q(0)=0$). $\frac LR$ e $RC$ são as **constantes de tempo**.`,
+          text: r`$$\underbrace{L\,i'+R\,i=E}_{\text{circuito RL}}\ \Longrightarrow\ i(t)=\frac ER\left(1-e^{-\frac RL t}\right)$$
+$$\underbrace{R\,q'+\frac qC=E}_{\text{circuito RC}}\ \Longrightarrow\ q(t)=CE\left(1-e^{-\frac{1}{RC}t}\right)$$
+(partindo do circuito descarregado: $i(0)=0$ e $q(0)=0$). Os tempos característicos $\tau=\dfrac LR$ (no RL) e $\tau=RC$ (no RC) são as **constantes de tempo** que medem a rapidez com que o circuito atinge o regime estacionário.`,
+        },
+        {
+          type: "warning",
+          text: r`**E se a fonte for desligada após algum tempo?** Nesse momento $E$ passa a ser **$0$**! A EDO vira homogênea ($Li'+Ri=0$ ou $Rq'+\frac{q}{C}=0$) e a condição inicial passa a ser o valor que $i$ ou $q$ tinha no instante do desligamento, gerando decaimento exponencial puro ($i(t)=i_0e^{-\frac{R}{L}t}$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Resolvendo um circuito RL passo a passo",
+          open: true,
+          statement: r`Um circuito RL em série tem fonte $E=20$ V, resistor $R=5\ \Omega$, indutor $L=10$ H e corrente inicial $i(0)=0$. Encontre $i(t)$ resolvendo a EDO e determine a corrente de regime permanente.`,
+          understand: r`Aplicamos a lei das malhas $Li'+Ri=E$, colocamos na forma padrão $i'+ai=b$ e usamos fator integrante com $i(0)=0$.`,
+          steps: [
+            r`**Monte a EDO e normalize o termo $i'$:** $$10\,i'+5\,i=20\implies i'+0{,}5\,i=2.$$`,
+            r`**Calcule o fator integrante $\mu(t)=e^{\int 0{,}5\,dt}=e^{0{,}5t}$ e multiplique:** $$\big(e^{0{,}5t}\,i\big)'=2e^{0{,}5t}.$$`,
+            r`**Integre ambos os lados e isole $i(t)$:** $$e^{0{,}5t}\,i=\frac{2}{0{,}5}e^{0{,}5t}+C=4e^{0{,}5t}+C\implies i(t)=4+Ce^{-0{,}5t}.$$`,
+            r`**Use $i(0)=0$ para achar $C$:** $$0=4+C\implies C=-4\implies i(t)=4\left(1-e^{-0{,}5t}\right).$$`,
+            r`**Analise o regime permanente ($t\to\infty$):** como $e^{-0{,}5t}\to 0$, temos $i(t)\to 4$ A (que é exatamente $\frac{E}{R}=\frac{20}{5}$).`,
+          ],
+          answer: r`$i(t)=4\left(1-e^{-0{,}5t}\right)$ A; corrente de regime $4$ A`,
+          takeaway: r`No regime permanente com fonte contínua, a derivada zera ($i'=0$) e o indutor se comporta como um fio comum, deixando $i_\infty=E/R$.`,
+        },
+        {
+          type: "text",
+          text: r`A mesma estrutura linear aparece em **finanças contínuas**: quando uma conta ou dívida rende juros contínuos à taxa $r$ e sofre saques ou pagamentos contínuos a uma taxa constante $p$, o saldo $B(t)$ varia segundo a diferença entre o que os juros somam ($+rB$) e o que sai ($-p$).`,
         },
         {
           type: "formula",
           title: "Saldo com juros contínuos e pagamentos",
-          text: r`$$B'=rB-p\ \Rightarrow\ B(t)=\frac pr+\left(B_0-\frac pr\right)e^{rt}$$`,
+          text: r`$$B'=rB-p\ \Longrightarrow\ B(t)=\frac pr+\left(B_0-\frac pr\right)e^{rt}$$
+Aqui $B_0=B(0)$ é o saldo inicial, $r$ é a taxa contínua por período e $p$ é o valor pago por período. Se for uma **aplicação com depósitos** contínuos, o sinal de $p$ vira positivo ($B'=rB+p$).`,
+        },
+        {
+          type: "compare",
+          title: "Empréstimo (pagando) vs. Aplicação (depositando)",
+          left: {
+            label: "Quitar empréstimo (B' = rB − p)",
+            tone: "neutral",
+            items: [
+              r`Os juros aumentam a dívida ($+rB$) e o pagamento diminui ($-p$).`,
+              r`Para quitar no prazo $T$, imponha $B(T)=0$ e isole $p$.`,
+              r`Exige $p>rB_0$, senão a dívida nunca diminui.`,
+            ],
+          },
+          right: {
+            label: "Fazer aplicação (B' = rB + p)",
+            tone: "good",
+            items: [
+              r`Tanto os juros ($+rB$) quanto os depósitos ($+p$) somam ao saldo.`,
+              r`Começando do zero ($B_0=0$), dá $B(t)=\dfrac{p}{r}(e^{rt}-1)$.`,
+            ],
+          },
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando a prestação para quitar um empréstimo",
+          open: true,
+          statement: r`Um empréstimo de $5\,000$ reais sofre juros contínuos de $2\%$ ao mês e é pago continuamente à taxa $p$ reais/mês. Qual valor de $p$ quita a dívida em $10$ meses? (Use $e^{0{,}2}\approx 1{,}2214$.)`,
+          understand: r`Temos $B_0=5\,000$ e $r=0{,}02$ na equação $B'=rB-p$. Queremos escolher $p$ para que o saldo chegue a zero em $t=10$.`,
+          steps: [
+            r`**Monte $B(t)$ com os dados do problema:** como $\dfrac{p}{r}=\dfrac{p}{0{,}02}=50p$, a solução é $$B(t)=50p+(5\,000-50p)e^{0{,}02t}.$$`,
+            r`**Imponha a condição de quitação $B(10)=0$:** $$50p+(5\,000-50p)e^{0{,}2}=0\implies 50p-50p\,e^{0{,}2}=-5\,000\,e^{0{,}2}.$$`,
+            r`**Isole $p$ trocando os sinais:** $$50p\left(e^{0{,}2}-1\right)=5\,000\,e^{0{,}2}\implies p=\frac{100\,e^{0{,}2}}{e^{0{,}2}-1}.$$`,
+            r`**Substitua $e^{0{,}2}\approx 1{,}2214$:** $$p\approx\frac{122{,}14}{0{,}2214}\approx 551{,}7\text{ reais por mês}.$$`,
+          ],
+          answer: r`$\approx 551{,}7$ reais por mês`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um circuito RL tem $E=24$ V, $R=6\ \Omega$, $L=3$ H e $i(0)=0$. Para qual valor a corrente tende no regime permanente ($t\to\infty$)?`,
+          options: [
+            {
+              label: r`$4$ A`,
+              correct: true,
+              feedback: r`Perfeito! Na solução $i(t)=\frac{E}{R}\left(1-e^{-Rt/L}\right)$, quando $t\to\infty$ a exponencial vai a zero e sobra $i_\infty=\frac{E}{R}=\frac{24}{6}=4$ A.`,
+            },
+            {
+              label: r`$8$ A`,
+              feedback: r`Cuidado: $8$ seria $\frac{E}{L}$, mas quem limita a corrente de regime permanente é a resistência $R$, não a indutância $L$.`,
+            },
+            {
+              label: r`$0$ A`,
+              feedback: r`$0$ A só aconteceria se a fonte fosse desligada ($E=0$). Com a fonte de $24$ V ligada, a corrente sobe de $0$ até $\frac{E}{R}=4$ A.`,
+            },
+          ],
         },
       ],
     },
@@ -352,16 +799,60 @@ export const aplicacaoDeEdosDePrimeiraOrdem: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Duas famílias são **ortogonais** quando cada curva de uma corta as da outra em ângulo reto, como linhas de campo e equipotenciais. Roteiro: derive a família, elimine a constante para ter $y'=f(x,y)$, e resolva $y'=-\dfrac1{f(x,y)}$.`,
+          text: r`Duas famílias de curvas são **ortogonais** quando toda curva de uma corta as curvas da outra em ângulo reto ($90^\circ$). Na Física, esse é exatamente o par formado por **linhas de campo elétrico** e **curvas equipotenciais**, ou por linhas de corrente de um fluido e curvas de potencial.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que trocamos y' por −1/y' ?",
+          text: r`A derivada $y'$ em um ponto $(x,y)$ é o coeficiente angular $m_1$ da reta tangente à curva naquele ponto. Duas retas são perpendiculares quando $m_1\cdot m_2=-1$, isto é, $m_2=-\dfrac{1}{m_1}$. Por isso, se a família original satisfaz $y'=f(x,y)$, a família ortogonal precisa satisfazer $y'=-\dfrac{1}{f(x,y)}$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 4 passos para achar trajetórias ortogonais",
+          steps: [
+            r`**Derive a família dada** implicitamente em relação a $x$.`,
+            r`**Elimine o parâmetro $c$:** se $c$ ainda aparecer na equação derivada, isole $c$ na equação original da família e substitua, obtendo $y'=f(x,y)$.`,
+            r`**Inverta com sinal trocado:** escreva a nova EDO $y'=-\dfrac{1}{f(x,y)}$.`,
+            r`**Resolva a nova EDO:** a solução (com uma nova constante $k$) é a família ortogonal.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`**Nunca pule o passo de eliminar a constante $c$!** Se você inverter a inclinação ainda carregando $c$, vai encontrar as curvas ortogonais a apenas *uma* curva isolada da família, e não à família inteira.`,
         },
         {
           type: "example",
+          title: "Exemplo guiado 3 — Trajetórias ortogonais das parábolas y = cx²",
+          open: true,
           statement: r`Ache as trajetórias ortogonais das parábolas $y=cx^2$.`,
+          understand: r`Como a constante $c$ multiplica $x^2$, ela não desaparece sozinha quando derivamos — precisaremos usar a equação original para eliminar $c$ antes de inverter a inclinação.`,
           steps: [
-            r`$y'=2cx$ e $c=\frac y{x^2}$: $y'=\dfrac{2y}x$.`,
-            r`Ortogonais: $y'=-\dfrac x{2y}$, ou $2y\,dy=-x\,dx$: $y^2=-\frac{x^2}2+k$.`,
+            r`**Derive a equação da família em $x$:** $$y=cx^2\implies y'=2cx.$$`,
+            r`**Elimine a constante $c$:** da equação original, $c=\dfrac{y}{x^2}$ (para $x\ne 0$). Substituindo em $y'$: $$y'=2\left(\frac{y}{x^2}\right)x=\frac{2y}{x}.$$`,
+            r`**Troque pela inclinação perpendicular (recíproca negativa):** $$y'=-\frac{x}{2y}.$$`,
+            r`**Separe as variáveis e integre:** $$2y\,dy=-x\,dx\implies\int 2y\,dy=-\int x\,dx\implies y^2=-\frac{x^2}{2}+C_1.$$ Multiplicando tudo por $2$ e chamando $k=2C_1$, obtemos $x^2+2y^2=k$.`,
           ],
           answer: r`As elipses $x^2+2y^2=k$`,
+          takeaway: r`Se o parâmetro $c$ estiver somando (ex.: $y=x^2+c$), ele some direto ao derivar; se estiver multiplicando ou dentro de outro termo, isole $c$ na equação original e substitua.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Depois de derivar e eliminar a constante de uma família de curvas, você obteve $y'=\dfrac{3x^2}{y}$. Qual EDO dá as trajetórias ortogonais?`,
+          options: [
+            {
+              label: r`$y'=\dfrac{y}{3x^2}$`,
+              feedback: r`Quase! Você inverteu a fração, mas esqueceu de trocar o sinal. Retas perpendiculares exigem $m_2=-\dfrac{1}{m_1}$.`,
+            },
+            {
+              label: r`$y'=-\dfrac{y}{3x^2}$`,
+              correct: true,
+              feedback: r`Exato! A recíproca negativa de $\frac{3x^2}{y}$ é $-\frac{y}{3x^2}$, garantindo que o produto das inclinações em qualquer interseção valha $-1$.`,
+            },
+            {
+              label: r`$y'=-\dfrac{3x^2}{y}$`,
+              feedback: r`Aqui você apenas trocou o sinal sem inverter numerador e denominador; o produto das inclinações não daria $-1$.`,
+            },
+          ],
         },
       ],
     },

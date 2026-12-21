@@ -65,6 +65,11 @@ export function FeedCard({
         <div className="flex flex-wrap gap-2">
           <Badge variant="brand">{FEED_POST_KIND_LABEL[item.kind]}</Badge>
           <AffinityBadge affinity={item.author.affinity} />
+          {item.hidden ? (
+            <Badge variant="warning" title="Só você e a moderação veem por enquanto">
+              Em revisão
+            </Badge>
+          ) : null}
         </div>
 
         {item.session ? (

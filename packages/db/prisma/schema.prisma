@@ -546,6 +546,10 @@ model FeedPost {
   kind      FeedPostKind @default(STUDY)
   text      String?
   createdAt DateTime     @default(now())
+  /// escondida de todos menos do autor até a moderação revisar
+  /// (moderação automática da foto ou várias denúncias)
+  hiddenAt     DateTime?
+  hiddenReason String?
 
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   session       StudySession?  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -816,14 +820,15 @@ model Report {
   id         String       @id @default(cuid())
   targetType ReportTarget
   targetId   String
-  reporterId String
+  /// null quando quem abriu foi a moderação automática
+  reporterId String?
   reason     String
   details    String?
   status     ReportStatus @default(OPEN)
   createdAt  DateTime     @default(now())
   resolvedAt DateTime?
 
-  reporter User @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter User? @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
 
   documentId String?
   document   Document? @relation("DocumentReports", fields: [documentId], references: [id], onDelete: Cascade)

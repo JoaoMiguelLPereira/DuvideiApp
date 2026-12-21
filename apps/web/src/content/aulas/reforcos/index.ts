@@ -62,12 +62,17 @@ const REFORCOS = merge(
   BASICOS,
 );
 
+const UPGRADED_BLOCKS = new Set(["intuition", "recipe", "compare", "checkpoint"]);
+
 export function reforcar(lesson: Lesson): Lesson {
   const extra = REFORCOS[lesson.slug];
   if (!extra) return lesson;
+  const upgraded = lesson.sections.some((section) =>
+    section.blocks.some((block) => UPGRADED_BLOCKS.has(block.type)),
+  );
   const ids = new Set(lesson.sections.map((section) => section.id));
   const fresh = (sections: Reforco["before"]) =>
-    (sections ?? []).filter((section) => !ids.has(section.id));
+    upgraded ? [] : (sections ?? []).filter((section) => !ids.has(section.id));
   const seen = new Set(lesson.exercises.flat().map((item) => item.statement));
   return {
     ...lesson,

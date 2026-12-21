@@ -14,30 +14,102 @@ export const produtoInterno: Lesson = {
   ],
   sections: [
     {
-      id: "definicao",
-      title: "Definição",
+      id: "por-que-produto-interno",
+      title: "Para que serve generalizar o produto escalar?",
       blocks: [
         {
           type: "text",
-          text: r`O produto escalar de $\mathbb R^n$ permite medir comprimentos e ângulos. Um **produto interno** é qualquer regra $\langle u,v\rangle$ que dá um número e se comporta como o produto escalar.`,
+          text: r`No $\mathbb R^2$ e no $\mathbb R^3$, o produto escalar $u\cdot v$ é a ferramenta que mede comprimentos, calcula ângulos e decide quando dois vetores são perpendiculares. Mas Álgebra Linear não trata apenas de setinhas no espaço: também trabalhamos com **polinômios**, **funções** e **matrizes**. O **produto interno** generaliza o produto escalar para que toda essa geometria funcione em qualquer espaço vetorial.`,
+        },
+        {
+          type: "intuition",
+          title: "A mesma régua e o mesmo transferidor em mundos diferentes",
+          text: r`Pense no produto escalar comum como uma régua padrão. Quando trocamos para um produto interno com pesos (dando mais importância a uma coordenada do que a outra) ou para uma integral entre funções, estamos apenas escolhendo outra "régua" e outro "transferidor" — mas as ideias de comprimento, ângulo reto, projeção e distância continuam valendo exatamente do mesmo jeito.`,
+        },
+      ],
+    },
+    {
+      id: "definicao",
+      title: "Definição e exemplos principais",
+      blocks: [
+        {
+          type: "text",
+          text: r`Um **produto interno** em um espaço vetorial real $V$ é uma regra $\langle u,v\rangle$ que recebe dois vetores $u,v\in V$ e devolve um **número real**, obedecendo a quatro axiomas que garantem que comprimentos e ângulos se comportem direito:`,
         },
         {
           type: "formula",
-          title: "Axiomas",
-          text: r`**Simetria:** $\langle u,v\rangle=\langle v,u\rangle$. **Linearidade:** $\langle u+w,v\rangle=\langle u,v\rangle+\langle w,v\rangle$ e $\langle ku,v\rangle=k\langle u,v\rangle$. **Positividade:** $\langle v,v\rangle>0$ para todo $v\ne0$.`,
+          title: "Axiomas do produto interno",
+          text: r`1. **Simetria:** $\langle u,v\rangle=\langle v,u\rangle$ (a ordem não altera o resultado).
+2. **Aditividade:** $\langle u+w,v\rangle=\langle u,v\rangle+\langle w,v\rangle$.
+3. **Homogeneidade:** $\langle ku,v\rangle=k\langle u,v\rangle$ para todo $k\in\mathbb R$.
+4. **Positividade:** $\langle v,v\rangle\ge 0$ sempre, e $\langle v,v\rangle=0$ **somente** quando $v=0$.`,
+        },
+        {
+          type: "text",
+          text: r`Por causa da simetria, a linearidade (aditividade + homogeneidade) também vale automaticamente no segundo vetor: $\langle u,v+kw\rangle=\langle u,v\rangle+k\langle u,w\rangle$. Os quatro exemplos abaixo aparecem o tempo todo:`,
         },
         {
           type: "list",
           items: [
-            r`**Canônico** em $\mathbb R^n$: $\langle u,v\rangle=u_1v_1+\dots+u_nv_n$.`,
-            r`**Com pesos:** $\langle u,v\rangle=2u_1v_1+3u_2v_2$ (pesos positivos).`,
-            r`**Funções ou polinômios:** $\langle p,q\rangle=\displaystyle\int_a^bp(x)q(x)\,dx$.`,
-            r`**Matrizes:** $\langle A,B\rangle=\operatorname{tr}(A^TB)$, que é a soma dos produtos das entradas na mesma posição.`,
+            r`**Canônico em $\mathbb R^n$:** $\langle u,v\rangle=u_1v_1+u_2v_2+\dots+u_nv_n$ (o produto escalar clássico).`,
+            r`**Com pesos positivos em $\mathbb R^n$:** $\langle u,v\rangle=w_1u_1v_1+\dots+w_nu_nv_n$ com todo $w_i>0$ (por exemplo, $2u_1v_1+3u_2v_2$).`,
+            r`**Funções contínuas ou polinômios em $[a,b]$:** $\langle p,q\rangle=\displaystyle\int_a^b p(x)q(x)\,dx$.`,
+            r`**Matrizes $M_{m\times n}$:** $\langle A,B\rangle=\operatorname{tr}(A^TB)=\displaystyle\sum_{i,j}a_{ij}b_{ij}$, isto é, a soma dos produtos das entradas na mesma posição.`,
           ],
         },
         {
+          type: "recipe",
+          title: "Como testar se uma fórmula é produto interno",
+          steps: [
+            r`**Teste a positividade primeiro:** calcule $\langle v,v\rangle$ para um vetor genérico $v$. Veja se dá sempre $\ge 0$ e se só zera quando $v=0$. É aqui que a maioria das fórmulas falsas cai.`,
+            r`**Teste a simetria:** troque $u$ por $v$ e confira se a expressão fica igual (em formas matriciais $u^TMv$, isso equivale a $M^T=M$).`,
+            r`**Teste a linearidade:** confira $\langle u+w,v\rangle$ e $\langle ku,v\rangle$. Se houver termo constante somado ou potências diferentes de $1$ em $u_i$, falha.`,
+          ],
+        },
+        {
+          type: "compare",
+          title: "É produto interno vs. NÃO é produto interno",
+          left: {
+            label: "Vale (cumpre os 4 axiomas)",
+            tone: "good",
+            items: [
+              r`$\langle u,v\rangle=2u_1v_1+5u_2v_2$ (pesos positivos).`,
+              r`$\langle u,v\rangle=u_1v_1+u_1v_2+u_2v_1+2u_2v_2$, pois $\langle v,v\rangle=(v_1+v_2)^2+v_2^2>0$ para $v\ne 0$.`,
+              r`$\langle p,q\rangle=\displaystyle\int_0^1 p(x)q(x)\,dx$ em $P_n$.`,
+            ],
+          },
+          right: {
+            label: "Não vale (falha em algum axioma)",
+            tone: "bad",
+            items: [
+              r`$\langle u,v\rangle=u_1v_1-u_2v_2$: para $v=(0,1)$, dá $-1<0$ (falha positividade).`,
+              r`$\langle u,v\rangle=u_1v_1$ em $\mathbb R^2$: para $v=(0,1)\ne 0$, dá $0$ (falha positividade estrita).`,
+              r`$\langle u,v\rangle=u_1v_1+u_2v_2+1$: $\langle 0,v\rangle=1\ne 0$ (falha linearidade).`,
+            ],
+          },
+        },
+        {
           type: "warning",
-          text: r`A positividade é a que mais falha. $\langle u,v\rangle=u_1v_1-u_2v_2$ não é produto interno: $\langle(0,1),(0,1)\rangle=-1<0$.`,
+          text: r`Não basta $\langle v,v\rangle\ge 0$: ela precisa ser **estritamente positiva** para $v\ne 0$. Se algum peso for $0$ (como $\langle u,v\rangle=3u_1v_1$ em $\mathbb R^2$), o vetor não nulo $(0,1)$ fica com $\langle v,v\rangle=0$, então não é produto interno.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A regra $\langle u,v\rangle = 3u_1v_1$ definida em $\mathbb R^2$ é um produto interno?`,
+          options: [
+            {
+              label: r`Sim, porque $3>0$ e ela é simétrica e linear`,
+              feedback: r`Quase! Ela realmente é simétrica, linear e dá $\ge 0$, mas falta o peso de $u_2v_2$: o vetor não nulo $v=(0,1)$ tem $\langle v,v\rangle=0$, quebrando a positividade estrita.`,
+            },
+            {
+              label: r`Não, porque falha a simetria`,
+              feedback: r`A simetria vale normalmente: $3u_1v_1=3v_1u_1$. O problema está na positividade para vetores do eixo $y$.`,
+            },
+            {
+              label: r`Não, porque $\langle(0,1),(0,1)\rangle=0$ mesmo com $(0,1)\ne(0,0)$`,
+              correct: true,
+              feedback: r`Exato! Um vetor não nulo não pode ter comprimento zero, então $\langle v,v\rangle=0$ só pode acontecer quando $v=0$.`,
+            },
+          ],
         },
       ],
     },
@@ -46,23 +118,36 @@ export const produtoInterno: Lesson = {
       title: "Norma, ângulo e ortogonalidade",
       blocks: [
         {
-          type: "formula",
-          title: "Definições",
-          text: r`$$\|v\|=\sqrt{\langle v,v\rangle},\qquad\cos\theta=\frac{\langle u,v\rangle}{\|u\|\,\|v\|},\qquad u\perp v\iff\langle u,v\rangle=0.$$`,
+          type: "text",
+          text: r`Escolhido um produto interno, medimos o **comprimento** (norma) de um vetor, o **ângulo** entre dois vetores não nulos e a **perpendicularidade** (ortogonalidade) com as mesmas fórmulas do produto escalar:`,
         },
         {
-          type: "example",
-          statement: r`Com $\langle p,q\rangle=\int_0^1pq\,dx$, calcule o ângulo entre $1$ e $x$.`,
-          steps: [
-            r`$\langle1,x\rangle=\int_0^1x\,dx=\frac12$.`,
-            r`$\|1\|=1$ e $\|x\|=\sqrt{\int_0^1x^2dx}=\frac{1}{\sqrt3}$.`,
-            r`$\cos\theta=\frac{1/2}{1/\sqrt3}=\frac{\sqrt3}{2}$.`,
-          ],
-          answer: r`$30^\circ$`,
+          type: "formula",
+          title: "Norma, ângulo e ortogonalidade",
+          text: r`$$\|v\|=\sqrt{\langle v,v\rangle},\qquad \cos\theta=\frac{\langle u,v\rangle}{\|u\|\,\|v\|}\quad(u,v\ne 0),\qquad u\perp v\iff\langle u,v\rangle=0.$$`,
         },
         {
           type: "text",
-          text: r`Ortogonalidade depende do produto interno. Com $\int_{-1}^1$, $x$ e $x^2$ são ortogonais ($\int_{-1}^1x^3dx=0$); com $\int_0^1$, não são.`,
+          text: r`**Normalizar** um vetor não nulo $v$ significa dividi-lo por sua norma: $\hat v=\dfrac{v}{\|v\|}$ tem a mesma direção e sentido de $v$, mas com norma $1$. Já $u\perp v$ significa que $\cos\theta=0$, isto é, ângulo de $90^\circ$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Ângulo entre polinômios com integral",
+          open: true,
+          statement: r`Com o produto interno $\langle p,q\rangle=\displaystyle\int_0^1 p(x)q(x)\,dx$, calcule o ângulo $\theta$ entre os polinômios $1$ e $x$.`,
+          understand: r`Para aplicar $\cos\theta=\dfrac{\langle 1,x\rangle}{\|1\|\,\|x\|}$, precisamos calcular três integrais no intervalo $[0,1]$: o produto interno $\langle 1,x\rangle$ e as duas normas $\|1\|$ e $\|x\|$.`,
+          steps: [
+            r`**Calcule o produto interno:** $$\langle 1,x\rangle=\int_0^1 1\cdot x\,dx=\left[\frac{x^2}{2}\right]_0^1=\frac{1}{2}.$$`,
+            r`**Calcule as normas:** $$\|1\|=\sqrt{\int_0^1 1^2\,dx}=\sqrt{1}=1,\qquad \|x\|=\sqrt{\int_0^1 x^2\,dx}=\sqrt{\left[\frac{x^3}{3}\right]_0^1}=\sqrt{\frac{1}{3}}=\frac{1}{\sqrt{3}}.$$`,
+            r`**Substitua na fórmula do cosseno:** $$\cos\theta=\frac{1/2}{1\cdot(1/\sqrt{3})}=\frac{\sqrt{3}}{2}.$$`,
+            r`**Identifique o ângulo** (no intervalo $[0,\pi]$): $\cos\theta=\dfrac{\sqrt{3}}{2}\implies \theta=30^\circ$.`,
+          ],
+          answer: r`$30^\circ$ (ou $\dfrac{\pi}{6}$ rad)`,
+          takeaway: r`Em espaços de funções, as integrais fazem exatamente o papel dos somatórios do produto escalar — a fórmula do ângulo não muda nada.`,
+        },
+        {
+          type: "warning",
+          text: r`**Ortogonalidade depende do produto interno escolhido!** Por exemplo, com $\displaystyle\int_{-1}^1 p(x)q(x)\,dx$, os polinômios $x$ e $x^2$ são ortogonais porque $\displaystyle\int_{-1}^1 x^3\,dx=0$ (função ímpar em intervalo simétrico). Já com $\displaystyle\int_0^1 p(x)q(x)\,dx$, a integral dá $\frac14\ne 0$, então eles deixam de ser ortogonais.`,
         },
       ],
     },
@@ -71,14 +156,59 @@ export const produtoInterno: Lesson = {
       title: "Cauchy–Schwarz e Pitágoras",
       blocks: [
         {
-          type: "formula",
-          title: "Cauchy–Schwarz",
-          text: r`$$|\langle u,v\rangle|\le\|u\|\,\|v\|,$$ com igualdade só quando $u$ e $v$ são paralelos. É ela que garante que o "$\cos\theta$" acima fica entre $-1$ e $1$.`,
+          type: "text",
+          text: r`Duas propriedades clássicas da geometria euclidiana sobrevivem em **qualquer** espaço com produto interno, mesmo quando os vetores são matrizes ou polinômios:`,
         },
         {
           type: "formula",
-          title: "Pitágoras",
-          text: r`$$u\perp v\iff\|u+v\|^2=\|u\|^2+\|v\|^2.$$ (Expanda $\langle u+v,u+v\rangle$: sobra o termo $2\langle u,v\rangle$.)`,
+          title: "Desigualdade de Cauchy–Schwarz",
+          text: r`$$|\langle u,v\rangle|\le\|u\|\,\|v\|,$$ valendo a igualdade se, e somente se, $u$ e $v$ são linearmente dependentes (paralelos).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que Cauchy–Schwarz faz a definição de ângulo funcionar?",
+          text: r`Se $|\langle u,v\rangle|$ pudesse ser maior que $\|u\|\,\|v\|$, a razão $\dfrac{\langle u,v\rangle}{\|u\|\,\|v\|}$ poderia dar $2$ — e não existe ângulo cujo cosseno valha $2$! É Cauchy–Schwarz quem garante que essa razão fica sempre entre $-1$ e $1$, tornando o conceito de ângulo válido em qualquer espaço. Dela também sai a desigualdade triangular $\|u+v\|\le\|u\|+\|v\|$.`,
+        },
+        {
+          type: "formula",
+          title: "Teorema de Pitágoras generalizado",
+          text: r`$$u\perp v\iff \|u+v\|^2=\|u\|^2+\|v\|^2.$$`,
+        },
+        {
+          type: "text",
+          text: r`Para ver o motivo, basta expandir o quadrado da norma pela linearidade: $$\|u+v\|^2=\langle u+v,u+v\rangle=\|u\|^2+2\langle u,v\rangle+\|v\|^2.$$ O termo do meio $2\langle u,v\rangle$ desaparece se, e somente se, $u\perp v$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Ortogonalidade e Pitágoras em matrizes",
+          open: true,
+          statement: r`Em $M_{2\times 2}$ com $\langle A,B\rangle=\operatorname{tr}(A^TB)$, verifique se $A=${m([1, 1], [0, -1])} e $B=${m([1, -1], [2, 0])} são ortogonais e confira o Teorema de Pitágoras.`,
+          understand: r`Calculamos $\langle A,B\rangle$ multiplicando as entradas na mesma posição e somando. Se der zero, $A\perp B$, e então $\|A+B\|^2$ deve bater exatamente com $\|A\|^2+\|B\|^2$.`,
+          steps: [
+            r`**Calcule $\langle A,B\rangle$:** $$\langle A,B\rangle=1\cdot 1 + 1\cdot(-1) + 0\cdot 2 + (-1)\cdot 0 = 1-1+0+0=0.$$ Como deu zero, $A\perp B$.`,
+            r`**Calcule $\|A\|^2$ e $\|B\|^2$:** $$\|A\|^2=1^2+1^2+0^2+(-1)^2=3,\qquad \|B\|^2=1^2+(-1)^2+2^2+0^2=6.$$`,
+            r`**Calcule $A+B$ e sua norma ao quadrado:** $A+B=${m([2, 0], [2, -1])}, logo $$\|A+B\|^2=2^2+0^2+2^2+(-1)^2=4+0+4+1=9.$$ Como $3+6=9$, vale $\|A+B\|^2=\|A\|^2+\|B\|^2$ ✓.`,
+          ],
+          answer: r`$A$ e $B$ são ortogonais, e $\|A+B\|^2=9=3+6$ confere.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $u$ e $v$ são ortogonais em um espaço com produto interno, com $\|u\|=3$ e $\|v\|=4$, quanto vale $\|u-v\|$?`,
+          options: [
+            {
+              label: r`$1$`,
+              feedback: r`Cuidado! Normas não se subtraem diretamente assim ($4-3=1$ seria o menor valor possível se $u$ e $v$ fossem paralelos). Como são ortogonais, vale Pitágoras!`,
+            },
+            {
+              label: r`$5$`,
+              correct: true,
+              feedback: r`Isso! Se $u\perp v$, então $u\perp(-v)$ também, logo $\|u-v\|^2=\|u\|^2+\|-v\|^2=3^2+4^2=25$, e tirando a raiz temos $\|u-v\|=5$.`,
+            },
+            {
+              label: r`$7$`,
+              feedback: r`$3+4=7$ só aconteceria se $u$ e $-v$ apontassem na mesma direção e sentido. Como formam $90^\circ$, usamos Pitágoras.`,
+            },
+          ],
         },
       ],
     },
@@ -129,53 +259,111 @@ export const basesOrtogonais: Lesson = {
   sections: [
     {
       id: "definicao",
-      title: "Por que bases ortogonais",
+      title: "Por que bases ortogonais facilitam tudo",
       blocks: [
         {
           type: "text",
-          text: r`Uma base é **ortogonal** se seus vetores são dois a dois ortogonais, e **ortonormal** se, além disso, todos têm norma $1$. Todo conjunto ortogonal de vetores não nulos é automaticamente LI.`,
+          text: r`Para encontrar as coordenadas de um vetor $v$ em uma base comum $\{v_1,\dots,v_n\}$, você precisa montar e escalonar um sistema linear. Quando os vetores da base são **ortogonais** entre si, esse sistema desaparece: cada coordenada sai de forma independente com uma única conta de produto interno.`,
+        },
+        {
+          type: "formula",
+          title: "Conjunto ortogonal vs. conjunto ortonormal",
+          text: r`Um conjunto $\{v_1,\dots,v_k\}$ é **ortogonal** quando $\langle v_i,v_j\rangle=0$ para todo $i\ne j$. Ele é **ortonormal** quando é ortogonal **e** todos os vetores têm norma $1$ ($\|v_i\|=1$).`,
+        },
+        {
+          type: "intuition",
+          title: "Por que todo conjunto ortogonal (sem o vetor zero) é automaticamente LI?",
+          text: r`Imagine a combinação $a_1v_1+\dots+a_kv_k=0$. Se você fizer o produto interno dos dois lados com um dos vetores, digamos $v_j$, todos os termos com $i\ne j$ zeram por ortogonalidade e sobra apenas $a_j\langle v_j,v_j\rangle=0$. Como $v_j\ne 0$, temos $\|v_j\|^2>0$, o que obriga $a_j=0$!`,
         },
         {
           type: "formula",
           title: "Coordenadas numa base ortogonal",
-          text: r`Se $\{v_1,\dots,v_n\}$ é base ortogonal, $$v=\sum_i\frac{\langle v,v_i\rangle}{\langle v_i,v_i\rangle}v_i.$$ Numa ortonormal, o coeficiente é só $\langle v,v_i\rangle$. **Não precisa resolver sistema.**`,
+          text: r`Se $\{v_1,\dots,v_n\}$ é base ortogonal de $V$, então qualquer $v\in V$ se escreve como $$v=\sum_{i=1}^n\frac{\langle v,v_i\rangle}{\langle v_i,v_i\rangle}v_i.$$ Se a base for **ortonormal**, o denominador $\langle v_i,v_i\rangle=\|v_i\|^2=1$ some, e o coeficiente é só $\langle v,v_i\rangle$.`,
         },
         {
           type: "example",
-          statement: r`Coordenadas de $(1,2,3)$ na base ortogonal $\{(1,1,0),(1,-1,0),(0,0,1)\}$.`,
+          title: "Exemplo guiado 1 — Calculando coordenadas sem sistema linear",
+          open: true,
+          statement: r`Encontre as coordenadas de $v=(1,2,3)$ na base ortogonal $B=\{(1,1,0),\ (1,-1,0),\ (0,0,1)\}$.`,
+          understand: r`Primeiro confirmamos que os três vetores são dois a dois ortogonais. Depois aplicamos a fórmula $c_i=\dfrac{\langle v,v_i\rangle}{\langle v_i,v_i\rangle}$ para cada um deles separadamente.`,
           steps: [
-            r`$\frac{3}{2}$, $\frac{-1}{2}$ e $\frac31$.`,
+            r`**Confira a ortogonalidade:** $(1,1,0)\cdot(1,-1,0)=1-1+0=0$, e ambos têm $0$ na terceira entrada, logo também são ortogonais a $(0,0,1)$ ✓.`,
+            r`**Primeira coordenada:** $$c_1=\frac{(1,2,3)\cdot(1,1,0)}{(1,1,0)\cdot(1,1,0)}=\frac{1+2+0}{1+1+0}=\frac{3}{2}.$$`,
+            r`**Segunda coordenada:** $$c_2=\frac{(1,2,3)\cdot(1,-1,0)}{(1,-1,0)\cdot(1,-1,0)}=\frac{1-2+0}{1+1+0}=-\frac{1}{2}.$$`,
+            r`**Terceira coordenada:** $$c_3=\frac{(1,2,3)\cdot(0,0,1)}{(0,0,1)\cdot(0,0,1)}=\frac{3}{1}=3.$$`,
+            r`**Conferência:** $\frac32(1,1,0)-\frac12(1,-1,0)+3(0,0,1)=(1,2,3)$ ✓.`,
           ],
-          answer: r`$\left(\frac32,-\frac12,3\right)$`,
+          answer: r`$\left(\dfrac{3}{2},\ -\dfrac{1}{2},\ 3\right)$`,
+          takeaway: r`A fórmula $c_i=\dfrac{\langle v,v_i\rangle}{\langle v_i,v_i\rangle}$ só funciona porque a base é ortogonal. Se a base não for ortogonal, é preciso resolver o sistema linear.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Seja $\{v_1,v_2\}$ uma base **ortogonal** com $\|v_1\|=2$ e $\|v_2\|=3$. Se $v=4v_1+v_2$, quanto vale $\langle v,v_1\rangle$?`,
+          options: [
+            {
+              label: r`$4$`,
+              feedback: r`Cuidado! $\langle v,v_1\rangle$ só seria igual à coordenada $4$ se $v_1$ tivesse norma $1$ (base ortonormal). Aqui $\|v_1\|=2$.`,
+            },
+            {
+              label: r`$8$`,
+              feedback: r`Quase: na fórmula aparece $\|v_1\|^2=\langle v_1,v_1\rangle$, não $\|v_1\|$. Como $\|v_1\|=2$, temos $\|v_1\|^2=4$.`,
+            },
+            {
+              label: r`$16$`,
+              correct: true,
+              feedback: r`Exato! Usando linearidade e $\langle v_2,v_1\rangle=0$, temos $\langle 4v_1+v_2,v_1\rangle=4\langle v_1,v_1\rangle=4\|v_1\|^2=4\cdot 4=16$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "gram-schmidt",
-      title: "Gram–Schmidt",
+      title: "O processo de Gram–Schmidt",
       blocks: [
         {
           type: "text",
-          text: r`Gram–Schmidt transforma qualquer base numa base ortogonal **do mesmo espaço**. A ideia: de cada vetor novo, tire a "sombra" (projeção) nos que já foram ortogonalizados.`,
+          text: r`E se a base que você recebeu não for ortogonal? O **processo de Gram–Schmidt** transforma qualquer base $\{v_1,\dots,v_k\}$ em uma base ortogonal $\{u_1,\dots,u_k\}$ que gera **exatamente o mesmo subespaço**.`,
+        },
+        {
+          type: "intuition",
+          title: "A ideia geométrica: tirar a sombra dos vetores anteriores",
+          text: r`Fixe o primeiro vetor: $u_1=v_1$. Quando chega $v_2$, ele normalmente aponta meio inclinado em relação a $u_1$ — ou seja, tem uma "sombra" (projeção) na direção de $u_1$ e uma parte perpendicular. Se você **subtrair essa sombra** de $v_2$, o que sobra é puramente ortogonal a $u_1$! Para $v_3$, você tira a sombra sobre $u_1$ e também a sombra sobre $u_2$, e assim por diante.`,
         },
         {
           type: "formula",
-          title: "Processo",
-          text: r`$$u_1=v_1,\qquad u_2=v_2-\frac{\langle v_2,u_1\rangle}{\langle u_1,u_1\rangle}u_1,\qquad u_3=v_3-\frac{\langle v_3,u_1\rangle}{\langle u_1,u_1\rangle}u_1-\frac{\langle v_3,u_2\rangle}{\langle u_2,u_2\rangle}u_2,\ \dots$$ No fim, divida cada $u_i$ pela norma para ter uma base ortonormal.`,
+          title: "Fórmulas de Gram–Schmidt",
+          text: r`$$\begin{aligned}u_1&=v_1,\\ u_2&=v_2-\frac{\langle v_2,u_1\rangle}{\langle u_1,u_1\rangle}u_1,\\ u_3&=v_3-\frac{\langle v_3,u_1\rangle}{\langle u_1,u_1\rangle}u_1-\frac{\langle v_3,u_2\rangle}{\langle u_2,u_2\rangle}u_2,\ \dots\end{aligned}$$ No final, se quiser uma base **ortonormal**, basta normalizar cada vetor obtido: $q_i=\dfrac{u_i}{\|u_i\|}$.`,
+        },
+        {
+          type: "recipe",
+          title: "Macete para não sofrer com frações no Gram–Schmidt",
+          steps: [
+            r`Construa $u_1=v_1$ e vá gerando $u_2,u_3,\dots$ um por vez, sempre projetando sobre os **$u$'s já ortogonalizados** (nunca sobre os $v$'s).`,
+            r`**Limpe as frações no meio do caminho:** se $u_k$ sair com frações (como $\left(\frac12,-\frac12,1\right)$), você pode multiplicá-lo por um número positivo (como $2$) antes de seguir para $u_{k+1}$. Isso mantém a direção perpendicular intacta e simplifica muito as contas.`,
+            r`Deixe para dividir pelas normas (raízes quadradas) **apenas na última linha**, se o enunciado pedir base ortonormal.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Ortogonalize $\{(1,1,0),(1,0,1)\}$.`,
+          title: "Exemplo guiado 2 — Ortogonalizando em R³ sem carregar frações",
+          open: true,
+          statement: r`Aplique Gram–Schmidt a $\{(1,1,0),\ (1,0,1)\}$ para encontrar uma base ortogonal e uma base ortonormal do subespaço gerado por eles.`,
+          understand: r`Chamamos $v_1=(1,1,0)$ e $v_2=(1,0,1)$. Começamos com $u_1=v_1$, retiramos de $v_2$ sua projeção em $u_1$ e, se aparecerem frações, reescalamos $u_2$ antes de normalizar no fim.`,
           steps: [
-            r`$u_1=(1,1,0)$.`,
-            r`$\langle v_2,u_1\rangle=1$, $\langle u_1,u_1\rangle=2$: $u_2=(1,0,1)-\frac12(1,1,0)=\left(\frac12,-\frac12,1\right)$.`,
-            r`Pode multiplicar por $2$ para tirar frações: $(1,-1,2)$. Confira: $(1,1,0)\cdot(1,-1,2)=0$ ✓.`,
+            r`**Primeiro vetor:** $u_1=v_1=(1,1,0)$, com $\langle u_1,u_1\rangle=1^2+1^2+0^2=2$.`,
+            r`**Segundo vetor:** primeiro calculamos $\langle v_2,u_1\rangle=(1,0,1)\cdot(1,1,0)=1$. Agora subtraímos a projeção: $$u_2=v_2-\frac{1}{2}u_1=(1,0,1)-\left(\frac12,\frac12,0\right)=\left(\frac12,-\frac12,1\right).$$`,
+            r`**Tire as frações (opcional):** multiplicando $u_2$ por $2$, obtemos $\tilde u_2=(1,-1,2)$. Confira: $(1,1,0)\cdot(1,-1,2)=1-1+0=0$ ✓.`,
+            r`**Normalize no fim para ter a base ortonormal:** $\|u_1\|=\sqrt{2}$ e $\|\tilde u_2\|=\sqrt{1^2+(-1)^2+2^2}=\sqrt{6}$, logo $$q_1=\frac{1}{\sqrt2}(1,1,0),\qquad q_2=\frac{1}{\sqrt6}(1,-1,2).$$`,
           ],
-          answer: r`$\{(1,1,0),\ (1,-1,2)\}$`,
+          answer: r`Base ortogonal: $\{(1,1,0),\ (1,-1,2)\}$. Base ortonormal: $\left\{\dfrac{(1,1,0)}{\sqrt2},\ \dfrac{(1,-1,2)}{\sqrt6}\right\}$.`,
+          pitfalls: [
+            r`Projetar $v_3$ sobre os vetores originais $v_1,v_2$ em vez de $u_1,u_2$ — os $v$'s não são ortogonais entre si, então o resultado não fica perpendicular.`,
+          ],
         },
         {
           type: "warning",
-          text: r`Na fórmula de $u_3$, projete sobre os $u$'s (já ortogonais), não sobre os $v$'s originais.`,
+          text: r`Na fórmula de $u_3$, projete sempre sobre os vetores **$u_1$ e $u_2$** (que já são ortogonais), nunca sobre os vetores originais $v_1$ e $v_2$.`,
         },
       ],
     },
@@ -184,16 +372,44 @@ export const basesOrtogonais: Lesson = {
       title: "Matrizes ortogonais",
       blocks: [
         {
+          type: "text",
+          text: r`Quando colocamos os vetores de uma base **ortonormal** do $\mathbb R^n$ como colunas de uma matriz quadrada $Q$, a multiplicação $Q^TQ$ calcula exatamente todos os produtos internos entre pares de colunas: $0$ fora da diagonal e $1$ na diagonal.`,
+        },
+        {
           type: "formula",
-          title: "Definição",
-          text: r`$Q$ é **ortogonal** se suas colunas formam uma base ortonormal, o que é o mesmo que $Q^TQ=I$, ou $Q^{-1}=Q^T$.`,
+          title: "Definição de matriz ortogonal",
+          text: r`Uma matriz quadrada $Q$ é **ortogonal** quando suas colunas formam uma base ortonormal, o que equivale a $$Q^TQ=I\qquad\Longleftrightarrow\qquad Q^{-1}=Q^T.$$`,
         },
         {
           type: "list",
           items: [
-            r`Preservam produto interno e norma: $\|Qx\|=\|x\|$. Rotações e reflexões são ortogonais.`,
-            r`$\det Q=\pm1$.`,
-            r`Produto e inversa de ortogonais são ortogonais.`,
+            r`**Inversa instantânea:** para inverter uma matriz ortogonal, basta transpor ($Q^{-1}=Q^T$).`,
+            r`**Preservam produto interno e norma:** $\langle Qx,Qy\rangle=(Qx)^T(Qy)=x^TQ^TQy=x^Tx=\langle x,y\rangle$, então $\|Qx\|=\|x\|$. Geometricamente, $Q$ representa uma **rotação** ou uma **reflexão**.`,
+            r`**Determinante:** como $\det(Q^TQ)=\det I=1$, temos $(\det Q)^2=1$, logo $\det Q=\pm 1$.`,
+            r`**Fechamento:** produto e inversa de matrizes ortogonais também são ortogonais.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Cuidado com a terminologia: apesar do nome, uma **matriz ortogonal** exige colunas **ortonormais** (ortogonais entre si **e de norma $1$**). Por exemplo, $${m([2, 0], [0, 2])}$ tem colunas ortogonais, mas **não** é matriz ortogonal porque $Q^TQ=4I\ne I$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Qual das matrizes abaixo é uma matriz ortogonal?`,
+          options: [
+            {
+              label: r`$${m([1, 1], [1, -1])}$`,
+              feedback: r`As colunas são ortogonais, mas cada uma tem norma $\sqrt{1^2+1^2}=\sqrt{2}\ne 1$, então $Q^TQ=2I\ne I$. Faltou dividir por $\sqrt{2}$.`,
+            },
+            {
+              label: r`$\dfrac{1}{\sqrt{2}}${m([1, 1], [1, -1])}$`,
+              correct: true,
+              feedback: r`Perfeito! As colunas são ortogonais e têm norma $1$, logo $Q^TQ=I$ e $Q^{-1}=Q^T$.`,
+            },
+            {
+              label: r`$${m([2, 0], [0, 1])}$`,
+              feedback: r`A primeira coluna tem norma $2\ne 1$, então essa matriz estica o eixo $x$ em vez de preservar comprimentos.`,
+            },
           ],
         },
       ],
@@ -245,56 +461,138 @@ export const complementoOrtogonal: Lesson = {
   sections: [
     {
       id: "definicao",
-      title: "Definição e cálculo",
+      title: "Definição e cálculo de W⊥",
       blocks: [
+        {
+          type: "text",
+          text: r`Dado um subespaço $W$ (como uma reta ou um plano pela origem), muitas vezes queremos descrever o conjunto de **todos os vetores perpendiculares a ele**. Esse conjunto forma um novo subespaço chamado **complemento ortogonal** de $W$, escrito $W^\perp$.`,
+        },
         {
           type: "formula",
           title: "Complemento ortogonal",
-          text: r`$$W^\perp=\{v:\ \langle v,w\rangle=0\text{ para todo }w\in W\}.$$ Basta ser ortogonal aos **geradores** de $W$.`,
+          text: r`$$W^\perp=\{v\in V:\ \langle v,w\rangle=0\text{ para todo }w\in W\}.$$ Pela linearidade do produto interno, você **não** precisa testar todos os vetores de $W$: basta que $v$ seja ortogonal aos **geradores** (ou a uma base) de $W$.`,
         },
         {
-          type: "text",
-          text: r`Na prática: se $W=\operatorname{span}\{w_1,\dots,w_k\}$, monte a matriz cujas **linhas** são os $w_i$. Então $W^\perp$ é o **núcleo** dessa matriz. No sentido contrário, se $W$ é dado por equações $a\cdot x=0$, os vetores de coeficientes $a$ geram $W^\perp$.`,
+          type: "recipe",
+          title: "Os dois jeitos de encontrar W⊥ em Rⁿ",
+          steps: [
+            r`**Quando $W=\operatorname{span}\{w_1,\dots,w_k\}$ (dado por geradores):** pegue $v=(x_1,\dots,x_n)$ e resolva o sistema $\langle v,w_1\rangle=0,\ \dots,\ \langle v,w_k\rangle=0$. Na prática, se você puser os $w_i$ como **linhas** de uma matriz $M$, $W^\perp$ é exatamente o **núcleo** $N(M)$.`,
+            r`**Quando $W$ é dado por equações homogêneas** (como $a_1x_1+\dots+a_nx_n=0$): cada equação diz que $x$ é ortogonal ao vetor de coeficientes $a=(a_1,\dots,a_n)$, então os próprios vetores de coeficientes **geram $W^\perp$** sem precisar fazer conta nenhuma.`,
+          ],
         },
         {
           type: "example",
-          statement: r`$W^\perp$ para $W=\operatorname{span}\{(1,1,0),(0,1,1)\}$.`,
-          steps: [r`$x+y=0$ e $y+z=0$: $(t,-t,t)$.`],
+          title: "Exemplo guiado 1 — Achando W⊥ a partir de geradores",
+          open: true,
+          statement: r`Em $\mathbb R^3$ com o produto escalar canônico, determine $W^\perp$ para $W=\operatorname{span}\{(1,1,0),\ (0,1,1)\}$.`,
+          understand: r`Um vetor $v=(x,y,z)$ pertence a $W^\perp$ se, e somente se, for ortogonal aos dois geradores de $W$. Isso produz um sistema linear homogêneo de duas equações.`,
+          steps: [
+            r`**Monte as equações de ortogonalidade:** $\langle(x,y,z),(1,1,0)\rangle=0\implies x+y=0$ (ou seja, $x=-y$) e $\langle(x,y,z),(0,1,1)\rangle=0\implies y+z=0$ (ou seja, $z=-y$).`,
+            r`**Parametrize a solução:** escolhendo $y=-t$ (para evitar sinais negativos sobrando), temos $x=t$ e $z=t$, logo $$(x,y,z)=(t,-t,t)=t(1,-1,1),\qquad t\in\mathbb R.$$`,
+            r`**Conferência:** $(1,-1,1)\cdot(1,1,0)=1-1+0=0$ e $(1,-1,1)\cdot(0,1,1)=0-1+1=0$ ✓.`,
+          ],
           answer: r`$W^\perp=\operatorname{span}\{(1,-1,1)\}$`,
+          takeaway: r`Em $\mathbb R^3$, $W$ é um plano pela origem e $W^\perp$ é a sua reta normal.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $W=\{(x,y,z)\in\mathbb R^3:\ 2x-y+5z=0\}$, quem é $W^\perp$ no produto escalar canônico?`,
+          options: [
+            {
+              label: r`$\operatorname{span}\{(2,-1,5)\}$`,
+              correct: true,
+              feedback: r`Exato! A equação $2x-y+5z=0$ diz exatamente $(2,-1,5)\cdot(x,y,z)=0$, logo o vetor de coeficientes $(2,-1,5)$ gera o complemento ortogonal.`,
+            },
+            {
+              label: r`$\operatorname{span}\{(1,2,0),\ (0,5,1)\}$`,
+              feedback: r`Esses dois vetores satisfazem $2x-y+5z=0$, então eles formam uma base de $W$, e não de $W^\perp$.`,
+            },
+            {
+              label: r`O plano $2x+y+5z=0$`,
+              feedback: r`Em $\mathbb R^3$, o complemento de um plano (dimensão $2$) tem dimensão $3-2=1$, ou seja, é uma **reta**, e não outro plano.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "propriedades",
-      title: "Propriedades",
+      title: "Propriedades e soma direta",
       blocks: [
+        {
+          type: "text",
+          text: r`O nome "complemento" vem do fato de que $W$ e $W^\perp$ repartem o espaço todo em duas direções perpendiculares que só se cruzam na origem:`,
+        },
         {
           type: "list",
           items: [
-            r`$\dim W+\dim W^\perp=n$ e $W\cap W^\perp=\{0\}$: então $\mathbb R^n=W\oplus W^\perp$.`,
-            r`$(W^\perp)^\perp=W$.`,
-            r`Se $U\subseteq W$, então $W^\perp\subseteq U^\perp$.`,
-            r`Em $\mathbb R^3$: o complemento de um plano pela origem é a reta normal, e vice-versa.`,
+            r`**Soma das dimensões:** em dimensão finita $n$, vale sempre $\dim W+\dim W^\perp=n$.`,
+            r`**Interseção trivial:** $W\cap W^\perp=\{0\}$, pois se $v$ está nos dois, $\langle v,v\rangle=0\implies v=0$.`,
+            r`**Soma direta:** combinando os dois itens anteriores, $V=W\oplus W^\perp$.`,
+            r`**Duplo complemento:** $(W^\perp)^\perp=W$ (tomar o perpendicular duas vezes devolve o subespaço original em dimensão finita).`,
+            r`**Inversão de inclusão:** se $U\subseteq W$, então $W^\perp\subseteq U^\perp$ (ser ortogonal a um subespaço maior é mais restritivo).`,
           ],
         },
         {
-          type: "text",
-          text: r`Como $\mathbb R^n=W\oplus W^\perp$, todo vetor se escreve de forma única como $v=w+w^\perp$. A parte $w$ é a **projeção ortogonal** de $v$ em $W$ (assunto da próxima aula).`,
+          type: "intuition",
+          title: "Decomposição única de qualquer vetor",
+          text: r`Como $\mathbb R^n=W\oplus W^\perp$, **todo vetor $v$** se escreve de uma única maneira como $v=w+w^\perp$, com $w\in W$ e $w^\perp\in W^\perp$. A parcela $w$ é exatamente a **projeção ortogonal** de $v$ em $W$, e $w^\perp=v-w$ é a parte perpendicular — o ponto de partida das próximas duas aulas.`,
         },
       ],
     },
     {
       id: "matrizes",
-      title: "Os quatro subespaços",
+      title: "Os quatro subespaços fundamentais",
       blocks: [
         {
+          type: "text",
+          text: r`Toda matriz $A_{m\times n}$ conecta seus quatro subespaços fundamentais em dois pares de complementos ortogonais (no produto escalar canônico):`,
+        },
+        {
           type: "formula",
-          title: "Núcleo e imagem são complementos",
-          text: r`$$N(A)=C(A^T)^\perp\qquad\text{e}\qquad N(A^T)=C(A)^\perp.$$ O núcleo de $A$ é ortogonal às linhas de $A$ (cada equação de $Ax=0$ diz "$x$ é ortogonal a uma linha").`,
+          title: "Núcleo e imagem são complementos ortogonais",
+          text: r`$$N(A)=C(A^T)^\perp\quad(\text{em }\mathbb R^n)\qquad\text{e}\qquad N(A^T)=C(A)^\perp\quad(\text{em }\mathbb R^m).$$`,
+        },
+        {
+          type: "intuition",
+          title: "Por que Ax = 0 significa ortogonalidade às linhas?",
+          text: r`Cada linha da equação $Ax=0$ faz o produto escalar de **uma linha de $A$** com $x$ e iguala a zero. Logo, $x\in N(A)$ significa exatamente "$x$ é ortogonal a todas as linhas de $A$", isto é, $x\in C(A^T)^\perp$. Trocando $A$ por $A^T$, vemos que $y\in N(A^T)$ significa "$y$ é ortogonal a todas as colunas de $A$".`,
         },
         {
           type: "text",
-          text: r`Consequência prática: $Ax=b$ tem solução $\iff b\in C(A)\iff b$ é ortogonal a todo vetor de $N(A^T)$.`,
+          text: r`**Consequência prática:** um sistema $Ax=b$ tem solução se, e somente se, $b\in C(A)$, o que equivale a **$b$ ser ortogonal a todo vetor de $N(A^T)$**.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Testando se Ax = b tem solução via N(Aᵀ)",
+          open: true,
+          statement: r`Com $A=${m([1, 2], [2, 4], [3, 6])}$, verifique se o sistema $Ax=(1,1,-1)$ tem solução.`,
+          understand: r`Queremos saber se $b=(1,1,-1)$ está em $C(A)$. Como $C(A)=N(A^T)^\perp$, basta encontrar um vetor $y\in N(A^T)$ e testar se $b\cdot y=0$. Se der diferente de zero, já sabemos que não há solução.`,
+          steps: [
+            r`**Monte $A^Ty=0$:** as linhas de $A^T$ são as colunas de $A$, então a primeira linha já dá $y_1+2y_2+3y_3=0$ (e a segunda é o dobro dessa).`,
+            r`**Escolha um vetor em $N(A^T)$:** por exemplo, $y=(-2,1,0)$, pois $-2+2(1)+3(0)=0$.`,
+            r`**Faça o produto escalar com $b$:** $$b\cdot y=(1,1,-1)\cdot(-2,1,0)=-2+1+0=-1\ne 0.$$ Como $b$ não é ortogonal a $y\in N(A^T)$, temos $b\notin C(A)$.`,
+          ],
+          answer: r`Não tem solução.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $A$ é uma matriz $4\times 6$ e $\dim C(A)=3$, quanto vale $\dim N(A^T)$?`,
+          options: [
+            {
+              label: r`$3$`,
+              feedback: r`Atenção ao espaço ambiente! $N(A^T)=C(A)^\perp$ vive em $\mathbb R^4$ (número de linhas de $A$), não em $\mathbb R^6$. Assim, $\dim N(A^T)=4-3=1$.`,
+            },
+            {
+              label: r`$1$`,
+              correct: true,
+              feedback: r`Isso mesmo! $C(A)$ e $N(A^T)$ são complementos ortogonais em $\mathbb R^4$, logo $\dim N(A^T)=4-\dim C(A)=4-3=1$.`,
+            },
+            {
+              label: r`$2$`,
+              feedback: r`Cuidado: $6-3=3$ daria $\dim N(A)$ (em $\mathbb R^6$). Para $N(A^T)$, subtraímos $\dim C(A)$ do número de linhas $m=4$.`,
+            },
+          ],
         },
       ],
     },
@@ -348,15 +646,36 @@ export const projecaoReflexao: Lesson = {
       title: "Projeção sobre uma reta",
       blocks: [
         {
+          type: "text",
+          text: r`Projetar ortogonalmente um vetor $v$ sobre a reta gerada por um vetor não nulo $u$ significa encontrar o múltiplo $cu$ que fica **mais próximo** de $v$ — ou seja, fazer o vetor diferença $v-cu$ ser perpendicular a $u$.`,
+        },
+        {
+          type: "intuition",
+          title: "De onde vem a fórmula (em uma linha)",
+          text: r`Exigimos $\langle v-cu,u\rangle=0$. Pela linearidade, isso dá $\langle v,u\rangle - c\langle u,u\rangle=0$. Isolando $c$, sai imediatamente $c=\dfrac{\langle v,u\rangle}{\langle u,u\rangle}$: é só multiplicar esse escalar por $u$!`,
+        },
+        {
           type: "formula",
-          title: "Fórmula",
-          text: r`$$\operatorname{proj}_{u}v=\frac{\langle v,u\rangle}{\langle u,u\rangle}u,\qquad P=\frac{uu^T}{u^Tu}\ \ \text{(matriz)}.$$ O resto $v-\operatorname{proj}_uv$ é ortogonal a $u$.`,
+          title: "Projeção sobre a reta gerada por u",
+          text: r`$$\operatorname{proj}_{u}v=\frac{\langle v,u\rangle}{\langle u,u\rangle}\,u,\qquad\text{e em }\mathbb R^n\text{ a matriz é}\qquad P=\frac{uu^T}{u^Tu}.$$ O resto $v-\operatorname{proj}_uv$ é sempre ortogonal a $u$.`,
+        },
+        {
+          type: "warning",
+          text: r`Não confunda $u^Tu$ com $uu^T$! No denominador, $u^Tu$ (linha $\times$ coluna) é um **número** ($\|u\|^2$). No numerador, $uu^T$ (coluna $\times$ linha) é uma **matriz** $n\times n$. Além disso, não esqueça de dividir por $u^Tu$ quando $u$ não for unitário!`,
         },
         {
           type: "example",
-          statement: r`Matriz de projeção na reta gerada por $(1,2)$.`,
-          steps: [r`$uu^T=${m([1, 2], [2, 4])}$, $u^Tu=5$.`],
-          answer: r`$\frac15${m([1, 2], [2, 4])}$`,
+          title: "Exemplo guiado 1 — Matriz de projeção na reta e aplicação",
+          open: true,
+          statement: r`Encontre a matriz de projeção ortogonal $P$ sobre a reta gerada por $u=(1,2)$ e calcule $\operatorname{proj}_u(3,1)$.`,
+          understand: r`Tratando $u$ como vetor coluna, calculamos o escalar $u^Tu$ no denominador e a matriz $2\times 2$ dada por $uu^T$ no numerador.`,
+          steps: [
+            r`**Calcule o denominador (escalar):** $u^Tu=1^2+2^2=5$.`,
+            r`**Calcule o numerador (matriz $2\times 2$):** $$uu^T=${m([1], [2])}${m([1, 2])}=${m([1, 2], [2, 4])}.$$`,
+            r`**Monte a matriz $P$:** $P=\dfrac{1}{5}${m([1, 2], [2, 4])}$.`,
+            r`**Projete $v=(3,1)$:** $$Pv=\frac15${m([1, 2], [2, 4])}${m([3], [1])}=\frac15${m([5], [10])}=${m([1], [2])}.$$ Conferindo: o erro $(3,1)-(1,2)=(2,-1)$ satisfaz $(2,-1)\cdot(1,2)=0$ ✓.`,
+          ],
+          answer: r`$P=\dfrac{1}{5}${m([1, 2], [2, 4])}$ e $\operatorname{proj}_u(3,1)=(1,2)$`,
         },
       ],
     },
@@ -365,47 +684,106 @@ export const projecaoReflexao: Lesson = {
       title: "Projeção sobre um subespaço",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Com base ortogonal** $\{u_1,\dots,u_k\}$ de $W$: some as projeções em cada $u_i$.`,
-            r`**Com o complemento:** se $W^\perp$ é uma reta (como um plano em $\mathbb R^3$), $\operatorname{proj}_Wv=v-\operatorname{proj}_nv$, com $n$ normal.`,
-            r`**Fórmula geral:** se as colunas de $A$ formam uma base de $W$, $P=A(A^TA)^{-1}A^T$.`,
+          type: "text",
+          text: r`Para projetar $v$ sobre um subespaço $W$ de dimensão maior que $1$ (como um plano em $\mathbb R^3$), há três caminhos possíveis. Escolher o certo poupa muito trabalho:`,
+        },
+        {
+          type: "recipe",
+          title: "Qual caminho escolher para projetar em W?",
+          steps: [
+            r`**Com base ortogonal $\{u_1,\dots,u_k\}$ de $W$:** basta somar as projeções sobre cada vetor da base: $\operatorname{proj}_Wv=\sum_{i=1}^k\dfrac{\langle v,u_i\rangle}{\langle u_i,u_i\rangle}u_i$. *(Atenção: só pode somar assim quando a base é ortogonal!)*`,
+            r`**Pelo complemento $W^\perp$:** se $W^\perp$ for simples (por exemplo, um plano em $\mathbb R^3$ tem $W^\perp$ gerado por um único vetor normal $n$), projete em $n$ e subtraia de $v$: $\operatorname{proj}_Wv=v-\operatorname{proj}_nv$.`,
+            r`**Fórmula matricial geral:** se as colunas de $A$ formam uma base qualquer de $W$ (mesmo não ortogonal), a matriz de projeção em $\mathbb R^n$ é $P=A(A^TA)^{-1}A^T$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Projete $v=(1,2,3)$ no plano $x+y+z=0$.`,
+          title: "Exemplo guiado 2 — Projetando em um plano pelo vetor normal",
+          open: true,
+          statement: r`Projete $v=(1,2,3)$ no plano $W:\ x+y+z=0$ e calcule a distância de $v$ até $W$.`,
+          understand: r`Como $W$ é um plano em $\mathbb R^3$, seu complemento ortogonal $W^\perp$ é uma reta com vetor normal $n=(1,1,1)$. É muito mais rápido achar $\operatorname{proj}_n v$ e subtrair de $v$ do que montar uma base ortogonal para o plano.`,
           steps: [
-            r`Normal $n=(1,1,1)$; $\operatorname{proj}_nv=\frac63(1,1,1)=(2,2,2)$.`,
-            r`$\operatorname{proj}_Wv=(1,2,3)-(2,2,2)$.`,
+            r`**Projete $v$ sobre o vetor normal $n=(1,1,1)$:** $$\operatorname{proj}_nv=\frac{(1,2,3)\cdot(1,1,1)}{(1,1,1)\cdot(1,1,1)}(1,1,1)=\frac{6}{3}(1,1,1)=(2,2,2).$$`,
+            r`**Subtraia de $v$ para cair no plano:** $$\operatorname{proj}_Wv=v-\operatorname{proj}_nv=(1,2,3)-(2,2,2)=(-1,0,1).$$ Conferindo: $-1+0+1=0$, então $(-1,0,1)\in W$ ✓.`,
+            r`**Calcule a distância até $W$:** a distância é a norma do vetor-erro $v-\operatorname{proj}_Wv=\operatorname{proj}_nv=(2,2,2)$: $$d(v,W)=\|(2,2,2)\|=\sqrt{2^2+2^2+2^2}=\sqrt{12}=2\sqrt{3}.$$`,
           ],
-          answer: r`$(-1,0,1)$`,
+          answer: r`Projeção: $(-1,0,1)$; distância: $2\sqrt{3}$.`,
         },
         {
           type: "formula",
-          title: "Distância",
-          text: r`$d(v,W)=\|v-\operatorname{proj}_Wv\|$: a projeção é o ponto de $W$ **mais próximo** de $v$.`,
+          title: "Distância e propriedades da matriz de projeção",
+          text: r`$$d(v,W)=\|v-\operatorname{proj}_Wv\|.$$ A projeção $\operatorname{proj}_Wv$ é o ponto de $W$ **mais próximo** de $v$. Toda matriz de projeção ortogonal satisfaz **$P^2=P$** (projetar duas vezes não muda nada) e **$P^T=P$**; seus autovalores são **$1$** (vetores de $W$) e **$0$** (vetores de $W^\perp$).`,
         },
         {
-          type: "text",
-          text: r`Toda matriz de projeção ortogonal satisfaz $P^2=P$ (projetar duas vezes não muda nada) e $P^T=P$. Seus autovalores são $1$ (vetores de $W$) e $0$ (vetores de $W^\perp$).`,
+          type: "checkpoint",
+          question: r`Qual afirmação sobre projeções ortogonais em $\mathbb R^n$ é **verdadeira**?`,
+          options: [
+            {
+              label: r`Se $\{v_1,v_2\}$ é uma base qualquer de $W$, então $\operatorname{proj}_Wv=\operatorname{proj}_{v_1}v+\operatorname{proj}_{v_2}v$`,
+              feedback: r`Armadilha clássica! Somar as projeções individuais só funciona quando $v_1$ e $v_2$ são **ortogonais** entre si.`,
+            },
+            {
+              label: r`Toda matriz de projeção ortogonal satisfaz $P^2=P$ e $P^T=P$`,
+              correct: true,
+              feedback: r`Exato! $P^2=P$ diz que projetar de novo não altera quem já caiu em $W$, e a simetria $P^T=P$ garante que o erro é ortogonal a $W$.`,
+            },
+            {
+              label: r`Os autovalores de uma projeção ortogonal são $1$ e $-1$`,
+              feedback: r`$1$ e $-1$ são os autovalores da **reflexão**. Na projeção, vetores de $W^\perp$ vão para $0$, então os autovalores são $1$ e $0$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "reflexao",
-      title: "Reflexão",
+      title: "Reflexão ortogonal",
       blocks: [
         {
+          type: "text",
+          text: r`Se projetar é andar de $v$ até encostar no espelho $W$, **refletir** em torno de $W$ é atravessar o espelho e andar a mesma distância para o outro lado.`,
+        },
+        {
+          type: "intuition",
+          title: "Projeção é o ponto médio entre v e R(v)",
+          text: r`Como $\operatorname{proj}_Wv$ fica exatamente no meio do caminho entre $v$ e seu reflexo $R(v)$, temos $\dfrac{v+R(v)}{2}=\operatorname{proj}_Wv$, o que dá $R(v)=2\operatorname{proj}_Wv-v$ — ou, olhando pelo erro perpendicular, você subtrai $\operatorname{proj}_{W^\perp}v$ **duas vezes** em vez de uma.`,
+        },
+        {
           type: "formula",
-          title: "Reflexão em W",
-          text: r`$$R=2P-I,\qquad R(v)=v-2\operatorname{proj}_{W^\perp}v.$$ A parte em $W$ fica, a parte em $W^\perp$ troca de sinal. $R^2=I$ e os autovalores são $\pm1$.`,
+          title: "Reflexão em torno de W",
+          text: r`$$R=2P-I,\qquad R(v)=2\operatorname{proj}_Wv-v=v-2\operatorname{proj}_{W^\perp}v.$$ A componente em $W$ fica parada (autovalor $1$) e a componente em $W^\perp$ troca de sinal (autovalor $-1$). Além disso, $R^2=I$ e $R$ é matriz ortogonal ($R^{-1}=R^T=R$).`,
         },
         {
           type: "example",
-          statement: r`Reflita $(1,2,3)$ no plano $x+y+z=0$.`,
-          steps: [r`$\operatorname{proj}_nv=(2,2,2)$; $v-2(2,2,2)$.`],
+          title: "Exemplo guiado 3 — Refletindo em um plano",
+          open: true,
+          statement: r`Reflita $v=(1,2,3)$ no plano $W:\ x+y+z=0$.`,
+          understand: r`No Exemplo 2 já vimos que $\operatorname{proj}_nv=(2,2,2)$ e $\operatorname{proj}_Wv=(-1,0,1)$. Podemos usar qualquer uma das duas expressões equivalentes para achar $R(v)$.`,
+          steps: [
+            r`**Pela componente normal:** $$R(v)=v-2\operatorname{proj}_nv=(1,2,3)-2(2,2,2)=(1,2,3)-(4,4,4)=(-3,-2,-1).$$`,
+            r`**Conferindo pela projeção:** $2\operatorname{proj}_Wv-v=2(-1,0,1)-(1,2,3)=(-3,-2,-1)$ ✓.`,
+            r`**Conferindo o comprimento:** $\|(-3,-2,-1)\|=\sqrt{9+4+1}=\sqrt{14}=\|(1,2,3)\|$ ✓.`,
+          ],
           answer: r`$(-3,-2,-1)$`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se $R$ é a reflexão ortogonal em torno de um subespaço $W$, quanto vale $R(w)$ quando $w$ já pertence a $W$?`,
+          options: [
+            {
+              label: r`$w$`,
+              correct: true,
+              feedback: r`Isso! Pontos sobre o espelho $W$ ficam fixos: como $Pw=w$, temos $Rw=2Pw-w=w$.`,
+            },
+            {
+              label: r`$-w$`,
+              feedback: r`Trocar de sinal acontece com vetores **ortogonais** ao espelho (em $W^\perp$), não com vetores que estão dentro de $W$.`,
+            },
+            {
+              label: r`$0$`,
+              feedback: r`Quem manda $W^\perp$ para $0$ é a **projeção** $P$. A reflexão não esmaga nenhum vetor não nulo.`,
+            },
+          ],
         },
       ],
     },
@@ -456,40 +834,99 @@ export const minimosQuadrados: Lesson = {
   sections: [
     {
       id: "ideia",
-      title: "A melhor solução possível",
+      title: "A melhor solução possível quando não há solução",
       blocks: [
         {
           type: "text",
-          text: r`Quando $Ax=b$ não tem solução ($b\notin C(A)$), dá para procurar o $\hat x$ que deixa $A\hat x$ **o mais perto possível** de $b$, ou seja, que minimiza $\|b-A\hat x\|^2$ (a soma dos quadrados dos erros, daí o nome).`,
+          text: r`Quando um sistema $Ax=b$ tem mais equações do que incógnitas (muito comum ao coletar dados reais), quase sempre ele é incompatível: $b\notin C(A)$, então nenhum $x$ zera $b-Ax$.`,
+        },
+        {
+          type: "intuition",
+          title: "Trocar solução exata por menor erro possível",
+          text: r`Se não dá para acertar $Ax=b$ em cheio, procuramos $\hat x$ que deixe $A\hat x$ **o mais perto possível** de $b$, minimizando $\|b-A\hat x\|^2$ — a soma dos quadrados dos erros (daí o nome **mínimos quadrados**). Pela aula anterior, o ponto de $C(A)$ mais perto de $b$ é a **projeção ortogonal** $\operatorname{proj}_{C(A)}b$!`,
         },
         {
           type: "text",
-          text: r`Pela aula anterior, o ponto de $C(A)$ mais perto de $b$ é a projeção de $b$. Então $A\hat x=\operatorname{proj}_{C(A)}b$, e o resíduo $b-A\hat x$ é ortogonal a $C(A)$, isto é, $A^T(b-A\hat x)=0$.`,
+          text: r`Para que $A\hat x=\operatorname{proj}_{C(A)}b$, o vetor resíduo $e=b-A\hat x$ precisa ser ortogonal a $C(A)$, isto é, pertencer a $C(A)^\perp=N(A^T)$. Traduzindo em equação, $A^T(b-A\hat x)=0$, que reorganizada vira:`,
         },
         {
           type: "formula",
           title: "Equações normais",
-          text: r`$$A^TA\,\hat x=A^Tb.$$ Se as colunas de $A$ são LI, $A^TA$ é inversível e $\hat x$ é único.`,
+          text: r`$$A^TA\,\hat x=A^Tb.$$ Aqui $A^TA$ é sempre quadrada ($n\times n$) e simétrica. Se as colunas de $A$ são linearmente independentes, $A^TA$ é inversível e a solução $\hat x$ é **única**.`,
+        },
+        {
+          type: "compare",
+          title: "Sistema compatível vs. Sistema incompatível",
+          left: {
+            label: "Quando b está em C(A)",
+            tone: "neutral",
+            items: [
+              r`$Ax=b$ já tem solução exata (erro mínimo igual a $0$).`,
+              r`As equações normais devolvem exatamente essa solução.`,
+            ],
+          },
+          right: {
+            label: "Quando b NÃO está em C(A)",
+            tone: "good",
+            items: [
+              r`$Ax=b$ não tem solução, mas $A^TA\hat x=A^Tb$ **sempre** tem solução.`,
+              r`$A\hat x$ é a projeção de $b$ sobre $C(A)$, e o resíduo $b-A\hat x$ é perpendicular às colunas de $A$.`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Por que multiplicamos $Ax=b$ à esquerda por $A^T$ para obter as equações normais $A^TA\hat x=A^Tb$?`,
+          options: [
+            {
+              label: r`Porque $A^T$ é a matriz inversa de $A$`,
+              feedback: r`Em geral $A$ nem é quadrada, então não possui inversa. O papel de $A^T$ aqui é impor ortogonalidade.`,
+            },
+            {
+              label: r`Porque o resíduo mínimo $b-A\hat x$ deve ser ortogonal às colunas de $A$, ou seja, $A^T(b-A\hat x)=0$`,
+              correct: true,
+              feedback: r`Exato! O ponto de $C(A)$ mais próximo de $b$ é a projeção ortogonal, e isso equivale ao resíduo estar em $C(A)^\perp=N(A^T)$.`,
+            },
+            {
+              label: r`Para forçar o erro $b-A\hat x$ a ser igual a zero`,
+              feedback: r`Se $b\notin C(A)$, nenhum $\hat x$ zera o erro: o objetivo é minimizar $\|b-A\hat x\|^2$.`,
+            },
+          ],
         },
       ],
     },
     {
       id: "retas",
-      title: "Ajuste de reta",
+      title: "Ajuste de reta a pontos",
       blocks: [
         {
           type: "text",
-          text: r`Para ajustar $y=a+bx$ a pontos $(x_1,y_1),\dots,(x_m,y_m)$, cada ponto dá uma equação $a+bx_i=y_i$. A matriz tem uma coluna de $1$'s e uma coluna com os $x_i$.`,
+          text: r`A aplicação mais clássica dos mínimos quadrados é ajustar uma reta $y=a+bx$ a pontos $(x_1,y_1),\dots,(x_m,y_m)$ que não estão exatamente alinhados.`,
+        },
+        {
+          type: "recipe",
+          title: "Como ajustar a reta y = a + bx passo a passo",
+          steps: [
+            r`Substitua cada ponto $(x_i,y_i)$ no modelo para montar as equações $a+bx_i=y_i$.`,
+            r`Escreva o sistema $A\begin{bmatrix}a\\ b\end{bmatrix}=y_{\text{dados}}$: a **primeira coluna** de $A$ é toda de $1$'s (multiplica $a$) e a **segunda coluna** traz os $x_i$ (multiplica $b$).`,
+            r`Calcule a matriz $2\times 2$ $A^TA$ e o vetor $A^Ty_{\text{dados}}$.`,
+            r`Resolva o sistema normal $2\times 2$ para achar $a$ e $b$.`,
+          ],
         },
         {
           type: "example",
-          statement: r`Reta de mínimos quadrados por $(0,1)$, $(1,2)$, $(2,4)$.`,
+          title: "Exemplo guiado 1 — Ajustando uma reta a três pontos",
+          open: true,
+          statement: r`Encontre a reta de mínimos quadrados $y=a+bx$ para os pontos $(0,1)$, $(1,2)$ e $(2,4)$.`,
+          understand: r`Os pontos não estão alinhados (de $0$ para $1$ sobe $1$; de $1$ para $2$ sobe $2$). Montamos o sistema ideal $a+bx_i=y_i$ com os três pontos e resolvemos $A^TA\hat x=A^Ty$.`,
           steps: [
-            r`$A=${m([1, 0], [1, 1], [1, 2])}$, $b=(1,2,4)$.`,
-            r`$A^TA=${m([3, 3], [3, 5])}$, $A^Tb=(7,10)$.`,
-            r`$3a+3b=7$ e $3a+5b=10$: $b=\frac32$, $a=\frac56$.`,
+            r`**Monte $A$ e o vetor de observações $y$:** $$A=${m([1, 0], [1, 1], [1, 2])},\qquad y=${m([1], [2], [4])}.$$`,
+            r`**Calcule $A^TA$ e $A^Ty$:** $$A^TA=${m([1, 1, 1], [0, 1, 2])}${m([1, 0], [1, 1], [1, 2])}=${m([3, 3], [3, 5])},\qquad A^Ty=${m([1, 1, 1], [0, 1, 2])}${m([1], [2], [4])}=${m([7], [10])}.$$`,
+            r`**Resolva o sistema normal $2\times 2$:** $$\begin{cases}3a+3b=7\\ 3a+5b=10\end{cases}$$ Subtraindo a primeira da segunda, obtemos $2b=3\implies b=\dfrac{3}{2}$.`,
+            r`**Ache $a$:** substituindo na primeira equação, $3a+3\cdot\dfrac{3}{2}=7\implies 3a=\dfrac{5}{2}\implies a=\dfrac{5}{6}$.`,
           ],
-          answer: r`$y=\frac56+\frac32x$`,
+          answer: r`$y=\dfrac{5}{6}+\dfrac{3}{2}x$`,
+          takeaway: r`Para qualquer ajuste de reta, $A^TA$ tem sempre a mesma cara: $\begin{bmatrix}m & \sum x_i\\ \sum x_i & \sum x_i^2\end{bmatrix}$.`,
         },
         {
           type: "warning",
@@ -499,15 +936,60 @@ export const minimosQuadrados: Lesson = {
     },
     {
       id: "conferir",
-      title: "Conferindo o resultado",
+      title: "Conferindo o resultado e ajustando curvas",
       blocks: [
         {
           type: "text",
-          text: r`O resíduo $e=b-A\hat x$ tem que ser ortogonal a cada coluna de $A$. Num ajuste de reta, isso quer dizer que **a soma dos erros é zero** e que a soma dos erros vezes $x_i$ também é zero. É um ótimo teste para achar erros de conta.`,
+          text: r`Existe um teste rápido infalível para saber se você não errou conta no meio do caminho: o vetor resíduo $e=y-A\hat x$ tem que ser **ortogonal a cada coluna de $A$**!`,
+        },
+        {
+          type: "formula",
+          title: "Teste dos resíduos no ajuste de reta",
+          text: r`Chamando os erros verticais de $e_i=y_i-(a+bx_i)$, temos obrigatoriamente $$\sum_{i=1}^m e_i = 0\qquad\text{e}\qquad \sum_{i=1}^m x_i e_i = 0.$$ A primeira soma vem da coluna de $1$'s; a segunda vem da coluna dos $x_i$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Conferindo os resíduos do Exemplo 1",
+          open: true,
+          statement: r`Verifique se a reta $y=\frac{5}{6}+\frac{3}{2}x$ do Exemplo 1 passa no teste de ortogonalidade dos resíduos e calcule o erro mínimo $\|e\|$.`,
+          understand: r`Calculamos o valor previsto $\hat y_i=\frac{5}{6}+\frac{3}{2}x_i$ em $x=0,1,2$, depois os resíduos $e_i=y_i-\hat y_i$, e testamos as duas somas.`,
+          steps: [
+            r`**Calcule os resíduos $e_i=y_i-\hat y_i$:** em $(0,1)$, $\hat y_1=\frac{5}{6}\implies e_1=1-\frac{5}{6}=\frac{1}{6}$; em $(1,2)$, $\hat y_2=\frac{5}{6}+\frac{3}{2}=\frac{7}{3}\implies e_2=2-\frac{7}{3}=-\frac{1}{3}$; em $(2,4)$, $\hat y_3=\frac{5}{6}+3=\frac{23}{6}\implies e_3=4-\frac{23}{6}=\frac{1}{6}$.`,
+            r`**Confira as duas somas:** a soma dos erros dá $\frac{1}{6}-\frac{1}{3}+\frac{1}{6}=0$ ✓, e a soma ponderada pelos $x_i$ dá $0\cdot\frac{1}{6}+1\cdot\left(-\frac{1}{3}\right)+2\cdot\frac{1}{6}=-\frac{1}{3}+\frac{1}{3}=0$ ✓.`,
+            r`**Erro mínimo:** $\|e\|=\sqrt{\left(\frac{1}{6}\right)^2+\left(-\frac{1}{3}\right)^2+\left(\frac{1}{6}\right)^2}=\sqrt{\frac{1+4+1}{36}}=\frac{1}{\sqrt{6}}$.`,
+          ],
+          answer: r`As duas somas dão zero (conta certa!), e o erro mínimo é $\dfrac{1}{\sqrt{6}}$.`,
         },
         {
           type: "text",
-          text: r`O mesmo método ajusta parábolas ($y=a+bx+cx^2$, com uma coluna de $x_i^2$) e, tomando logaritmos, exponenciais ($y=Ce^{kx}\Rightarrow\ln y=\ln C+kx$).`,
+          text: r`O mesmo método se adapta na hora para outros modelos:`,
+        },
+        {
+          type: "list",
+          items: [
+            r`**Parábola ($y=a+bx+cx^2$):** acrescente uma terceira coluna com $x_i^2$ na matriz $A$ e resolva o sistema normal $3\times 3$.`,
+            r`**Reta pela origem ($y=bx$):** $A$ tem só uma coluna com os $x_i$, dando direto $\hat b=\dfrac{\sum x_i y_i}{\sum x_i^2}$.`,
+            r`**Exponencial ($y=Ce^{kx}$):** aplicando logaritmo natural, $\ln y=\ln C+kx$ vira um ajuste linear em $a=\ln C$ e $b=k$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Para ajustar uma **parábola** $y=a+bx+cx^2$ a cinco pontos $(x_i,y_i)$ por mínimos quadrados, qual é o formato da matriz $A$?`,
+          options: [
+            {
+              label: r`$5\times 3$, com colunas formadas por $1$, $x_i$ e $x_i^2$`,
+              correct: true,
+              feedback: r`Perfeito! Cada um dos $5$ pontos dá uma linha (equação $a+bx_i+cx_i^2=y_i$) e cada um dos $3$ parâmetros ($a,b,c$) dá uma coluna.`,
+            },
+            {
+              label: r`$3\times 5$, com linhas formadas por $1$, $x_i$ e $x_i^2$`,
+              feedback: r`Cuidado com a transposição: cada **equação** (ponto) é uma linha de $A$, e cada **incógnita** ($a,b,c$) é uma coluna, então $A$ é $5\times 3$.`,
+            },
+            {
+              label: r`$5\times 2$, como na reta, elevando a solução ao quadrado`,
+              feedback: r`Não se eleva uma reta ao quadrado: os parâmetros $a,b,c$ entram linearmente em $a+bx+cx^2$, então basta colocar a coluna extra de $x_i^2$ em $A$.`,
+            },
+          ],
         },
       ],
     },

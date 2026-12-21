@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { findArea, findInstitution } from "@/content/aulas";
 import { listsOf } from "@/content/listas";
-import { examsOf } from "@/content/provas";
+import { loadExamsOf } from "@/content/provas/loader";
 import { simuladosOf } from "@/content/simulados";
 import {
   coursePath,
@@ -47,7 +47,7 @@ export default async function VesperaPage({ params }: { params: Params }) {
 
   const institution = findInstitution(course.institution);
   const area = findArea(course.area);
-  const exams = examsOf(course.slug);
+  const exams = await loadExamsOf(course.slug);
   const lists = listsOf(course.slug);
   const finalSimulado = simuladosOf(course).find((item) => item.slug === "final");
   const latestExam = [...exams].sort((a, b) =>

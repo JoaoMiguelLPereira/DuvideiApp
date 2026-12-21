@@ -7,6 +7,7 @@ import {
   resolveLessonByToken,
 } from "@/lib/content-paths";
 import { ACCEPTED_ANSWER_POINTS } from "@/lib/ranks";
+import { getAccountState } from "@/server/account-state";
 import { getAvatarUrls } from "@/server/avatars";
 
 /**
@@ -350,7 +351,7 @@ export async function deleteQuestion(viewer: Viewer, key: string, questionId: st
 }
 
 export async function getUserPoints(userId: string): Promise<number> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { points: true } });
+  const user = await getAccountState(userId);
   return user?.points ?? 0;
 }
 

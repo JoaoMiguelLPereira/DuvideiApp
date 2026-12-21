@@ -17,24 +17,49 @@ export const f2IntroMHS: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma massa numa mola, um pêndulo, uma corda de violão: tudo que vai e volta em torno de um equilíbrio. O caso mais simples, e o que aparece em quase tudo, é quando a força que puxa de volta é **proporcional ao deslocamento**: $F=-kx$. Afastou o dobro, volta com o dobro da força. Esse é o **movimento harmônico simples**.`,
+          text: r`Uma massa na ponta de uma mola, um pêndulo balançando devagar, uma corda de violão vibrando: todos esses movimentos repetem o mesmo vai e vem em torno de uma posição de equilíbrio. O modelo mais importante de todos — porque quase toda pequena vibração na natureza se comporta assim — é o **Movimento Harmônico Simples (MHS)**, que surge sempre que a força que puxa o corpo de volta ao centro é proporcional ao afastamento: $F = -kx$.`,
+        },
+        {
+          type: "intuition",
+          title: "O segredo do sinal negativo",
+          text: r`Em $F=-kx$, o sinal de menos diz que a força é **restauradora**: se você puxa o corpo para a direita ($x>0$), a força aponta para a esquerda ($F<0$); se você empurra para a esquerda ($x<0$), a força empurra para a direita ($F>0$). Afastou o dobro? Volta com o dobro da força. Pela 2ª Lei de Newton ($m\ddot x = F$), a aceleração também fica proporcional a $-x$.`,
         },
         {
           type: "formula",
-          title: "Movimento harmônico simples",
-          text: r`$$\frac{d^2x}{dt^2}=-\omega^2x,\qquad x=A\cos(\omega t+\phi),\qquad T=\frac{2\pi}{\omega},\ f=\frac1T$$`,
+          title: "Equação diferencial e solução do MHS",
+          text: r`$$\frac{d^2x}{dt^2}=-\omega^2x \quad\Longrightarrow\quad x(t)=A\cos(\omega t+\phi),\qquad T=\frac{2\pi}{\omega},\quad f=\frac{1}{T}=\frac{\omega}{2\pi}$$`,
         },
         {
           type: "list",
           items: [
-            r`**Como reconhecer:** se você chegar em "$\ddot x=-(\text{algo positivo})\cdot x$", é MHS, e esse "algo" é $\omega^2$.`,
-            r`$A$ (**amplitude**): o afastamento máximo. $\omega$ (**frequência angular**, rad/s): diz quão rápido oscila. $\phi$ (**fase**): diz onde o movimento começa.`,
-            r`$\omega$ e $f$ não são a mesma coisa: $\omega=2\pi f$. A frequência $f$ é em voltas por segundo (Hz).`,
+            r`**Como reconhecer o MHS:** sempre que você chegar em $\ddot x = -(\text{número positivo})\cdot x$, o movimento é harmônico simples e esse número positivo é $\omega^2$.`,
+            r`**$A$ (amplitude, em m):** é o afastamento máximo a partir do equilíbrio ($x=0$). Como $-1\le\cos(\dots)\le 1$, o corpo fica sempre entre $-A$ e $+A$.`,
+            r`**$\omega$ (frequência angular, em rad/s) vs. $f$ (frequência, em Hz):** $f$ conta quantos ciclos completos acontecem por segundo; $\omega = 2\pi f$ mede quantos radianos de fase passam por segundo.`,
+            r`**$\phi$ (constante de fase, em rad):** define em que ponto do ciclo o movimento está no instante inicial $t=0$.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "o período depende de quão longe eu solto?" Não. No MHS, $T$ só depende de $\omega$ (da mola e da massa, ou do comprimento do pêndulo). Soltar de mais longe aumenta a amplitude e a velocidade, mas o tempo de uma volta é o mesmo.`,
+          text: r`**Dúvida clássica:** "Se eu soltar a massa de mais longe, o período aumenta?" **Não!** No MHS ideal, $T$ depende apenas de $\omega$ (ou seja, das características do sistema, como massa e mola), e nunca da amplitude $A$. Soltar de mais longe aumenta a distância a percorrer, mas também aumenta a força e a velocidade na mesma medida — o tempo de uma ida e volta continua idêntico.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um oscilador obedece à equação $\ddot x = -16x$ (em unidades do SI). Qual é o período $T$ dessa oscilação?`,
+          options: [
+            {
+              label: r`$\dfrac{\pi}{8}\text{ s}$`,
+              feedback: r`Cuidado! Na equação $\ddot x = -\omega^2 x$, o número $16$ é $\omega^2$, e não $\omega$. Tire a raiz quadrada primeiro: $\omega = \sqrt{16} = 4\text{ rad/s}$.`,
+            },
+            {
+              label: r`$\dfrac{\pi}{2}\text{ s}$`,
+              correct: true,
+              feedback: r`Exato! Comparando $\ddot x=-16x$ com $\ddot x=-\omega^2 x$, temos $\omega^2=16 \implies \omega=4\text{ rad/s}$. Então $T=\dfrac{2\pi}{\omega}=\dfrac{2\pi}{4}=\dfrac{\pi}{2}\text{ s}$.`,
+            },
+            {
+              label: r`$8\pi\text{ s}$`,
+              feedback: r`Inverteu a relação entre $T$ e $\omega$: quanto maior $\omega$, mais rápida é a oscilação e menor é o período ($T=2\pi/\omega$).`,
+            },
+          ],
         },
       ],
     },
@@ -43,27 +68,67 @@ export const f2IntroMHS: Lesson = {
       title: "Velocidade, aceleração e o círculo",
       blocks: [
         {
-          type: "formula",
-          title: "Velocidade e aceleração",
-          text: r`$$v=-A\omega\sin(\omega t+\phi),\quad a=-\omega^2x,\quad v_{max}=A\omega,\quad a_{max}=A\omega^2$$`,
-        },
-        {
           type: "text",
-          text: r`O MHS é a **sombra de um movimento circular uniforme** num diâmetro: um ponto girando num círculo de raio $A$ com velocidade angular $\omega$, visto de lado. Por isso aparecem senos e cossenos, e por isso $\omega$ se chama "frequência angular".`,
+          text: r`Tendo a posição $x(t)=A\cos(\omega t+\phi)$, basta derivar em relação ao tempo para obter a velocidade $v(t)=\dot x(t)$ e derivar mais uma vez para achar a aceleração $a(t)=\ddot x(t)$. Mas antes de olhar as fórmulas, vale enxergar de onde esses senos e cossenos surgem geometricamente.`,
         },
         {
-          type: "list",
-          items: [
-            r`**No centro** ($x=0$): velocidade **máxima**, aceleração **zero** (não há força).`,
-            r`**Nos extremos** ($x=\pm A$): velocidade **zero** (está virando), aceleração **máxima** (força máxima).`,
-            r`**Em qualquer ponto:** $v=\pm\omega\sqrt{A^2-x^2}$, sem precisar do tempo.`,
-          ],
+          type: "intuition",
+          title: "O MHS é a sombra de um movimento circular",
+          text: r`Imagine uma bolinha girando com velocidade angular constante $\omega$ em um círculo de raio $A$. Se uma lanterna iluminar o círculo de lado, a sombra da bolinha projetada no eixo $x$ faz $x(t)=A\cos(\omega t+\phi)$ — exatamente um MHS! Nos extremos ($x=\pm A$), a bolinha está indo perpendicularmente à parede da sombra, então a sombra para ($v=0$); no centro ($x=0$), a bolinha anda paralela à parede, então a sombra tem velocidade máxima ($v_{\max}=A\omega$).`,
+        },
+        {
+          type: "formula",
+          title: "Velocidade e aceleração no MHS",
+          text: r`$$v(t)=-A\omega\sin(\omega t+\phi),\qquad a(t)=-A\omega^2\cos(\omega t+\phi)=-\omega^2x$$ $$v_{\max}=A\omega,\qquad a_{\max}=A\omega^2,\qquad v=\pm\omega\sqrt{A^2-x^2}$$`,
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Gráficos normalizados de posição x/A = cos(t) e velocidade v/(Aω) = -sin(t) ao longo de um ciclo completo.",
+            caption: "Quando a posição x é máxima (t = 0), a velocidade é zero. Quando o corpo passa pelo centro (x = 0, em t = π/2), a velocidade atinge o módulo máximo.",
+            x: [0, 6.28],
+            y: [-1.2, 1.2],
+            curves: [
+              { f: (t) => Math.cos(t), label: "x / A = cos(ωt)", color: 1 },
+              { f: (t) => -Math.sin(t), label: "v / (Aω) = -sen(ωt)", color: 2, dashed: true },
+            ],
+          },
+        },
+        {
+          type: "compare",
+          title: "O que acontece no centro vs. nos extremos",
+          left: {
+            label: "No equilíbrio (x = 0)",
+            tone: "good",
+            items: [
+              r`Velocidade tem módulo **máximo**: $|v| = A\omega$.`,
+              r`Força e aceleração são **zero**: $a = -\omega^2(0) = 0$.`,
+              r`O corpo não para aqui porque chega com inércia do caminho inteiro.`,
+            ],
+          },
+          right: {
+            label: "Nos extremos (x = ±A)",
+            tone: "neutral",
+            items: [
+              r`Velocidade é **zero**: o corpo para um instante para inverter o sentido.`,
+              r`Força e aceleração são **máximas**: $|a| = A\omega^2$.`,
+              r`A aceleração aponta sempre de volta para o centro.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`$x=0{,}1\cos(4t)$ (SI). Amplitude, período, $v_{max}$ e $a_{max}$.`,
-          steps: [r`$A=0{,}1$ m; $T=\frac{2\pi}{4}=1{,}57$ s.`, r`$v_{max}=0{,}4$ m/s; $a_{max}=1{,}6$ m/s².`],
-          answer: r`$A=0{,}1$ m, $T\approx1{,}57$ s, $v_{max}=0{,}4$ m/s, $a_{max}=1{,}6$ m/s²`,
+          title: "Exemplo guiado 1 — Lendo parâmetros de x(t)",
+          open: true,
+          statement: r`Um corpo oscila segundo $x(t)=0{,}1\cos(4t)$ (em unidades do SI). Determine amplitude, frequência angular, período, frequência, velocidade máxima e aceleração máxima.`,
+          understand: r`A equação já está na forma padrão $x(t)=A\cos(\omega t+\phi)$. Vamos comparar termo a termo para extrair $A$, $\omega$ e $\phi$, e depois calcular $T$, $f$, $v_{\max}$ e $a_{\max}$.`,
+          steps: [
+            r`**Leia $A$, $\omega$ e $\phi$ direto da equação:** comparando $0{,}1\cos(4t)$ com $A\cos(\omega t+\phi)$, temos $A=0{,}1\text{ m}$, $\omega=4\text{ rad/s}$ e $\phi=0$.`,
+            r`**Calcule o período $T$ e a frequência $f$:** $$T=\frac{2\pi}{\omega}=\frac{2\pi}{4}=\frac{\pi}{2}\approx1{,}57\text{ s},\qquad f=\frac{1}{T}=\frac{4}{2\pi}\approx0{,}64\text{ Hz}.$$`,
+            r`**Calcule os módulos máximos de velocidade e aceleração:** $$v_{\max}=A\omega=0{,}1\cdot4=0{,}4\text{ m/s},\qquad a_{\max}=A\omega^2=0{,}1\cdot4^2=1{,}6\text{ m/s}^2.$$`,
+          ],
+          answer: r`$A=0{,}1\text{ m}$, $\omega=4\text{ rad/s}$, $T\approx1{,}57\text{ s}$, $f\approx0{,}64\text{ Hz}$, $v_{\max}=0{,}4\text{ m/s}$ e $a_{\max}=1{,}6\text{ m/s}^2$`,
+          takeaway: r`Se o argumento do cosseno estiver em rad/s vezes $t$, o coeficiente de $t$ já é $\omega$ (não $f$).`,
         },
       ],
     },
@@ -72,21 +137,69 @@ export const f2IntroMHS: Lesson = {
       title: "Achando A e φ a partir do início",
       blocks: [
         {
+          type: "text",
+          text: r`Na maioria dos problemas, o enunciado não entrega $A$ e $\phi$ prontos: ele informa a posição inicial $x_0=x(0)$ e a velocidade inicial $v_0=v(0)$. Fazendo $t=0$ nas equações do MHS, obtemos o sistema $x_0 = A\cos\phi$ e $v_0 = -A\omega\sin\phi$.`,
+        },
+        {
           type: "formula",
-          title: "Condições iniciais",
+          title: "Amplitude e fase pelas condições iniciais",
           text: r`$$A=\sqrt{x_0^2+\left(\frac{v_0}{\omega}\right)^2},\qquad \tan\phi=-\frac{v_0}{\omega x_0}$$`,
+        },
+        {
+          type: "recipe",
+          title: "Como achar A e φ sem errar o quadrante",
+          steps: [
+            r`**Calcule $A$ primeiro:** use $A=\sqrt{x_0^2+(v_0/\omega)^2}$ (a amplitude é sempre positiva; se $v_0\ne 0$, note que $A>|x_0|$).`,
+            r`**Determine os sinais de $\cos\phi$ e $\sin\phi$:** de $x_0=A\cos\phi$ e $v_0=-A\omega\sin\phi$, sabemos que $\cos\phi=\dfrac{x_0}{A}$ e $\sin\phi=-\dfrac{v_0}{A\omega}$.`,
+            r`**Escolha o quadrante certo:** use $\tan\phi=-\dfrac{v_0}{\omega x_0}$ junto com os sinais de $\cos\phi$ e $\sin\phi$ para decidir entre $\phi$ e $\phi+\pi$.`,
+          ],
         },
         {
           type: "list",
           items: [
-            r`Solto do repouso em $x_0>0$: $A=x_0$ e $\phi=0$.`,
-            r`Passando pelo centro para a direita em $t=0$: $\phi=-\frac\pi2$.`,
-            r`Passando pelo centro para a esquerda: $\phi=+\frac\pi2$.`,
+            r`**Solto do repouso em $x_0>0$:** $v_0=0 \implies A=x_0$, $\cos\phi=1$ e $\sin\phi=0 \implies \phi=0$.`,
+            r`**Passando pelo centro ($x_0=0$) para a direita ($v_0>0$):** $\cos\phi=0$ e $\sin\phi=-1 \implies \phi=-\frac{\pi}{2}$.`,
+            r`**Passando pelo centro ($x_0=0$) para a esquerda ($v_0<0$):** $\cos\phi=0$ e $\sin\phi=+1 \implies \phi=+\frac{\pi}{2}$.`,
           ],
         },
         {
           type: "warning",
-          text: r`A tangente não distingue $\phi$ de $\phi+\pi$. Sempre confira com o sinal de $x_0=A\cos\phi$ e de $v_0=-A\omega\sin\phi$.`,
+          text: r`A função $\arctan$ da calculadora sempre devolve ângulos entre $-\frac{\pi}{2}$ e $+\frac{\pi}{2}$ (onde $\cos\phi \ge 0$). Se $x_0 < 0$, $\cos\phi$ é negativo e o ângulo real está do outro lado do círculo: **some $\pi$** ao resultado da calculadora.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Achando amplitude e fase inicial",
+          open: true,
+          statement: r`Um oscilador com $\omega=2\text{ rad/s}$ começa em $t=0$ na posição $x_0=0{,}1\text{ m}$ com velocidade $v_0=-0{,}2\text{ m/s}$. Escreva $x(t)$.`,
+          understand: r`Como temos $x_0$ e $v_0$, primeiro encontramos $A$ pela fórmula quadrática e depois usamos os sinais de $x_0$ e $v_0$ para travar o quadrante exato de $\phi$.`,
+          steps: [
+            r`**Calcule a razão $v_0/\omega$:** $$\frac{v_0}{\omega}=\frac{-0{,}2}{2}=-0{,}1\text{ m}.$$`,
+            r`**Ache a amplitude $A$:** $$A=\sqrt{x_0^2+\left(\frac{v_0}{\omega}\right)^2}=\sqrt{(0{,}1)^2+(-0{,}1)^2}=\sqrt{0{,}02}=0{,}1\sqrt{2}\approx0{,}141\text{ m}.$$`,
+            r`**Ache a fase $\phi$:** $$\tan\phi=-\frac{v_0}{\omega x_0}=-\frac{-0{,}1}{0{,}1}=+1.$$ Isso dá $\phi=\frac{\pi}{4}$ ou $\phi=-\frac{3\pi}{4}$. Como $x_0=A\cos\phi>0$, precisamos de $\cos\phi>0$ (e de fato $\sin\phi=-\frac{v_0}{A\omega}>0$), logo $\phi=\frac{\pi}{4}$.`,
+          ],
+          answer: r`$x(t)=0{,}1\sqrt{2}\cos\left(2t+\dfrac{\pi}{4}\right)\text{ m}$`,
+          pitfalls: [
+            r`Esquecer o sinal de menos em $\tan\phi = -\frac{v_0}{\omega x_0}$ (ele vem da derivada do cosseno: $\frac{d}{dt}\cos u = -\sin u$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Um bloco em MHS com $x(t)=A\cos(\omega t+\phi)$ passa pela origem ($x_0=0$) movendo-se no sentido positivo ($v_0>0$) em $t=0$. Qual deve ser a fase $\phi$?`,
+          options: [
+            {
+              label: r`$\phi=0$`,
+              feedback: r`Se $\phi=0$, então $x(0)=A\cos 0 = A$, ou seja, o corpo começaria no extremo direito, e não na origem.`,
+            },
+            {
+              label: r`$\phi=+\dfrac{\pi}{2}$`,
+              feedback: r`Com $\phi=+\pi/2$, temos $x(0)=0$, mas $v(0)=-A\omega\sin(\pi/2)=-A\omega < 0$ (indo para a esquerda).`,
+            },
+            {
+              label: r`$\phi=-\dfrac{\pi}{2}$`,
+              correct: true,
+              feedback: r`Isso! $x(0)=A\cos(-\pi/2)=0$ e $v(0)=-A\omega\sin(-\pi/2)=+A\omega > 0$, exatamente passando pelo centro para a direita.`,
+            },
+          ],
         },
       ],
     },
@@ -186,22 +299,54 @@ export const f2MassaMola: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`É o MHS "de livro": a mola faz $F=-kx$, a 2ª lei dá $m\ddot x=-kx$, e comparando com $\ddot x=-\omega^2x$ sai $\omega^2=\frac km$. **Mola dura** (k grande) oscila rápido; **massa grande** oscila devagar.`,
+          text: r`O bloco preso a uma mola horizontal sem atrito é o exemplo mais limpo de MHS. Pela Lei de Hooke, a força da mola é $F=-kx$, onde $k$ é a constante elástica (rigidez da mola, em N/m) e $x$ é a deformação em relação ao comprimento natural. Aplicando a 2ª Lei de Newton, temos $m\ddot x=-kx$, isto é, $\ddot x=-\frac{k}{m}x$. Comparando com a equação geral $\ddot x=-\omega^2x$, sai direto $\omega^2=\frac{k}{m}$.`,
+        },
+        {
+          type: "intuition",
+          title: "Mola dura vs. massa pesada",
+          text: r`Pense no que muda o ritmo da oscilação: uma **mola mais dura** ($k$ maior) puxa o bloco com mais força de volta ao centro, então o sistema oscila mais rápido ($\omega$ sobe, $T$ cai). Já uma **massa maior** ($m$ maior) tem mais inércia e resiste a acelerar, então vai e volta mais devagar ($\omega$ cai, $T$ sobe).`,
         },
         {
           type: "formula",
-          title: "Período",
-          text: r`$$m\ddot x=-kx,\qquad \omega=\sqrt{\frac km},\qquad T=2\pi\sqrt{\frac mk}$$ O período não depende da amplitude.`,
+          title: "Frequência angular e período do massa-mola",
+          text: r`$$m\ddot x=-kx,\qquad \omega=\sqrt{\frac{k}{m}},\qquad T=2\pi\sqrt{\frac{m}{k}},\qquad f=\frac{1}{2\pi}\sqrt{\frac{k}{m}}$$ O período não depende da amplitude nem da gravidade.`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** é $\sqrt{m/k}$ ou $\sqrt{k/m}$? Pense: massa maior deve deixar **mais lento**, então $T$ cresce com $m$: $T=2\pi\sqrt{m/k}$. E $\omega$ é o inverso: $\sqrt{k/m}$.`,
+          text: r`**Dúvida clássica:** na hora da prova dá branco — é $\sqrt{m/k}$ ou $\sqrt{k/m}$? Use o bom senso físico: massa maior deixa a oscilação mais lenta (período maior), então $m$ fica **em cima** no período ($T=2\pi\sqrt{m/k}$) e **embaixo** na frequência ($\omega=\sqrt{k/m}$).`,
         },
         {
           type: "example",
-          statement: r`Massa de $0{,}5$ kg numa mola de $200$ N/m. Período e frequência?`,
-          steps: [r`$\omega=\sqrt{400}=20$ rad/s.`, r`$T=\frac{2\pi}{20}=0{,}314$ s; $f=3{,}18$ Hz.`],
-          answer: r`$T\approx0{,}31$ s e $f\approx3{,}2$ Hz`,
+          title: "Exemplo guiado 1 — Frequência angular, período e frequência",
+          open: true,
+          statement: r`Um bloco de massa $m=0{,}5\text{ kg}$ oscila preso a uma mola ideal de constante $k=200\text{ N/m}$ sobre uma superfície sem atrito. Calcule $\omega$, $T$ e $f$.`,
+          understand: r`Temos $m$ e $k$ no SI. Vamos achar $\omega=\sqrt{k/m}$ primeiro, porque a divisão dá um quadrado perfeito, e depois passar para $T$ e $f$.`,
+          steps: [
+            r`**Calcule a frequência angular $\omega$:** $$\omega=\sqrt{\frac{k}{m}}=\sqrt{\frac{200}{0{,}5}}=\sqrt{400}=20\text{ rad/s}.$$`,
+            r`**Calcule o período $T$:** $$T=\frac{2\pi}{\omega}=\frac{2\pi}{20}=\frac{\pi}{10}\approx0{,}314\text{ s}.$$`,
+            r`**Calcule a frequência $f$:** $$f=\frac{1}{T}=\frac{10}{\pi}\approx3{,}18\text{ Hz}.$$`,
+          ],
+          answer: r`$\omega=20\text{ rad/s}$, $T\approx0{,}31\text{ s}$ e $f\approx3{,}18\text{ Hz}$`,
+          takeaway: r`Dividir por $0{,}5$ é multiplicar por $2$: sempre simplifique $k/m$ antes de tirar a raiz.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se trocarmos o bloco de massa $m$ por outro de massa $4m$ na mesma mola, o que acontece com o período $T$?`,
+          options: [
+            {
+              label: r`Quadruplica ($4T$)`,
+              feedback: r`Quase: a massa quadruplicou, mas $m$ está dentro de uma raiz quadrada em $T=2\pi\sqrt{m/k}$.`,
+            },
+            {
+              label: r`Dobra ($2T$)`,
+              correct: true,
+              feedback: r`Perfeito! Como $T\propto\sqrt{m}$, multiplicar a massa por $4$ multiplica o período por $\sqrt{4}=2$.`,
+            },
+            {
+              label: r`Cai pela metade ($T/2$)`,
+              feedback: r`Um bloco mais pesado tem mais inércia e oscila mais devagar, portanto o período aumenta (não diminui).`,
+            },
+          ],
         },
       ],
     },
@@ -211,16 +356,37 @@ export const f2MassaMola: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Pendurando a massa, o peso estica a mola até um **novo equilíbrio**, $\Delta=\frac{mg}{k}$ abaixo do comprimento natural. A gravidade só faz isso: **muda o centro** da oscilação. Medindo $x$ a partir desse novo equilíbrio, o movimento é o mesmo MHS com $\omega=\sqrt{k/m}$.`,
+          text: r`Quando você pendura a massa na vertical, o peso $mg$ estica a mola até atingir um **novo equilíbrio** a uma distância $\Delta=\frac{mg}{k}$ abaixo do comprimento natural. Agora vem a mágica: se você deslocar o bloco de uma distância $y$ a partir desse equilíbrio esticado, o peso e o estiramento inicial $k\Delta$ **se cancelam**! A força resultante volta a ser simplesmente $-ky$.`,
+        },
+        {
+          type: "intuition",
+          title: "O que a gravidade faz (e o que ela NÃO faz)",
+          text: r`A gravidade constante só **desloca o centro da oscilação** para baixo em $\Delta=mg/k$. Ela **não muda** a frequência angular $\omega=\sqrt{k/m}$ nem o período $T=2\pi\sqrt{m/k}$. Um massa-mola oscila exatamente com o mesmo período na horizontal, na vertical ou até na Lua!`,
         },
         {
           type: "formula",
-          title: "Atalho",
-          text: r`$$\frac km=\frac g\Delta\quad\Rightarrow\quad T=2\pi\sqrt{\frac\Delta g}$$ Basta saber quanto a mola esticou com a massa parada.`,
+          title: "Atalho da mola vertical",
+          text: r`$$k\Delta=mg \implies \frac{m}{k}=\frac{\Delta}{g} \quad\Longrightarrow\quad T=2\pi\sqrt{\frac{\Delta}{g}}$$ Se o enunciado der só quanto a mola esticou parada ($\Delta$), você acha $T$ sem precisar saber $m$ nem $k$.`,
         },
         {
           type: "warning",
-          text: r`A amplitude é medida a partir do **equilíbrio com o peso**, não do comprimento natural da mola. Se você puxa $3$ cm abaixo do equilíbrio e solta, $A=3$ cm.`,
+          text: r`Meça o deslocamento e a amplitude $A$ **a partir da posição de equilíbrio com a massa pendurada**, nunca a partir da mola vazia. Se a massa esticou a mola em $5\text{ cm}$ para equilibrar e você puxa mais $3\text{ cm}$ para baixo e solta, a amplitude é $A=3\text{ cm}$ (e não $8\text{ cm}$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Mola vertical sem m nem k",
+          open: true,
+          statement: r`Uma massa pendurada numa mola vertical fica em repouso após esticá-la em $\Delta=10\text{ cm}$. Em seguida, puxamos a massa $4\text{ cm}$ abaixo dessa posição de equilíbrio e a soltamos do repouso. Determine a amplitude e o período ($g=10\text{ m/s}^2$).`,
+          understand: r`Não sabemos nem $m$ nem $k$, mas sabemos a deformação de equilíbrio $\Delta$, que amarra a razão $m/k=\Delta/g$. Também precisamos separar o estiramento estático da amplitude da oscilação.`,
+          steps: [
+            r`**Identifique a amplitude $A$:** o movimento ocorre em torno do equilíbrio estático (onde a mola já está $10\text{ cm}$ esticada). Como puxamos $4\text{ cm}$ além desse equilíbrio e soltamos do repouso, $A=4\text{ cm}=0{,}04\text{ m}$.`,
+            r`**Converta $\Delta$ para metros:** $\Delta=10\text{ cm}=0{,}10\text{ m}$.`,
+            r`**Use o atalho $T=2\pi\sqrt{\Delta/g}$:** $$T=2\pi\sqrt{\frac{0{,}10}{10}}=2\pi\sqrt{0{,}01}=2\pi\cdot0{,}1\approx0{,}63\text{ s}.$$`,
+          ],
+          answer: r`$A=4\text{ cm}$ e $T\approx0{,}63\text{ s}$`,
+          pitfalls: [
+            r`Somar $10+4=14\text{ cm}$ como amplitude, ou usar $\Delta=10\text{ cm}$ sem converter para metros.`,
+          ],
         },
       ],
     },
@@ -229,17 +395,53 @@ export const f2MassaMola: Lesson = {
       title: "Associação de molas",
       blocks: [
         {
-          type: "formula",
-          title: "Constante equivalente",
-          text: r`$$\text{Paralelo: }k_{eq}=k_1+k_2,\qquad \text{Série: }\frac1{k_{eq}}=\frac1{k_1}+\frac1{k_2}$$`,
+          type: "text",
+          text: r`Quando um bloco está ligado a mais de uma mola, não é preciso deduzir a EDO do zero toda vez: você pode combinar as molas em uma única **mola equivalente** de constante $k_{eq}$ e usar $T=2\pi\sqrt{m/k_{eq}}$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Paralelo** (lado a lado, mesma deformação): as forças somam, mola mais dura.`,
-            r`**Série** (uma depois da outra, mesma força): as deformações somam, mola mais mole.`,
-            r`**Massa entre duas molas presas em paredes opostas:** desloque $x$; uma estica e a outra comprime, e **as duas** puxam de volta. Isso é paralelo: $k_1+k_2$.`,
-            r`**Cortar uma mola ao meio** dobra o $k$: cada metade deforma metade com a mesma força.`,
+          type: "formula",
+          title: "Constante elástica equivalente",
+          text: r`$$\text{Paralelo: }k_{eq}=k_1+k_2,\qquad \text{Série: }\frac{1}{k_{eq}}=\frac{1}{k_1}+\frac{1}{k_2}=\frac{k_1+k_2}{k_1k_2}$$`,
+        },
+        {
+          type: "compare",
+          title: "Paralelo vs. Série (cuidado para não inverter com resistores!)",
+          left: {
+            label: "Molas em paralelo",
+            tone: "good",
+            items: [
+              r`Ambas sofrem a **mesma deformação $x$** e empurram o bloco juntas.`,
+              r`As forças se somam: $F=-(k_1+k_2)x$, deixando o sistema **mais duro** ($k_{eq}=k_1+k_2$).`,
+              r`Inclui também o caso de um bloco **entre duas molas** presas em paredes opostas: deslocou $x$, uma estica $x$ e a outra comprime $x$, e as duas puxam de volta!`,
+            ],
+          },
+          right: {
+            label: "Molas em série",
+            tone: "neutral",
+            items: [
+              r`Uma mola na ponta da outra: ambas sentem a **mesma força $F$**.`,
+              r`As deformações se somam ($x=x_1+x_2$), deixando o conjunto **mais mole** ($1/k_{eq}=1/k_1+1/k_2$).`,
+              r`Caso clássico: cortar uma mola $k$ ao meio dá duas metades mais curtas, cada uma com constante **$2k$** (pois duas de $2k$ em série devolvem $k$).`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Um bloco de massa $m$ está preso entre duas molas idênticas de constante $k$, cada uma fixada em uma parede oposta. Qual é a constante equivalente $k_{eq}$ do sistema?`,
+          options: [
+            {
+              label: r`$k/2$`,
+              feedback: r`Cuidado! $k/2$ seria se as molas estivessem em série (uma na ponta da outra). Aqui o bloco está entre elas: se você move o bloco de $x$, **ambas** as molas deformam $x$ e empurram na mesma direção de retorno.`,
+            },
+            {
+              label: r`$2k$`,
+              correct: true,
+              feedback: r`Correto! Ao deslocar $x$ para a direita, a mola da esquerda estica $x$ (puxa para a esquerda com $kx$) e a da direita comprime $x$ (empurra para a esquerda com $kx$). Total: $F=-2kx$, logo atuam em paralelo com $k_{eq}=2k$.`,
+            },
+            {
+              label: r`$k$`,
+              feedback: r`As duas molas contribuem juntas para restaurar o bloco ao equilíbrio, então a rigidez total dobra.`,
+            },
           ],
         },
       ],
@@ -339,34 +541,79 @@ export const f2EnergiaMHS: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Sem atrito, a energia só troca de forma: nos **extremos** está toda na mola (potencial), no **centro** está toda no movimento (cinética). Isso é o jeito mais rápido de resolver muita questão de MHS, sem precisar do tempo.`,
+          text: r`Quando não há atrito, a energia mecânica total do oscilador se conserva e fica apenas trocando de forma a cada instante: nos **extremos** ($x=\pm A$), o corpo para ($v=0$) e toda a energia está armazenada na mola (potencial elástica $U$); no **centro** ($x=0$), a mola está relaxada ($U=0$) e toda a energia vira movimento (cinética $K$).`,
+        },
+        {
+          type: "intuition",
+          title: "Um tanque de energia com soma constante",
+          text: r`Pense na energia total $E=\frac{1}{2}kA^2$ como um balde cheio com capacidade fixa. O que falta na energia potencial $U=\frac{1}{2}kx^2$ é exatamente o que está na cinética $K=\frac{1}{2}mv^2$. Por isso, usar conservação de energia é o atalho mais rápido para ligar posição $x$ e velocidade $v$ sem precisar descobrir o tempo $t$.`,
         },
         {
           type: "formula",
-          title: "Energias no MHS",
-          text: r`$$E=\tfrac12kA^2=\tfrac12mv^2+\tfrac12kx^2,\qquad v=\pm\omega\sqrt{A^2-x^2}$$ Em média, metade da energia é cinética e metade potencial: $\bar K=\bar U=\frac E2$.`,
+          title: "Energias e velocidade em qualquer posição",
+          text: r`$$E=\frac{1}{2}kA^2=\frac{1}{2}mv_{\max}^2=\frac{1}{2}mv^2+\frac{1}{2}kx^2,\qquad v=\pm\omega\sqrt{A^2-x^2}$$ Ao longo de um ciclo completo, metade da energia média é cinética e metade é potencial: $\bar K=\bar U=\dfrac{E}{2}$.`,
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Parábola da energia potencial U(x) = x² e reta horizontal da energia total E = 1, mostrando o movimento preso entre -1 e 1.",
+            caption: "A energia total E é constante (linha tracejada). A altura da parábola é a energia potencial U(x), e a distância vertical até a linha tracejada é a energia cinética K(x) = E - U(x).",
+            x: [-1.25, 1.25],
+            y: [0, 1.4],
+            curves: [
+              { f: (x) => x * x, label: "U(x) = ½kx²", color: 1 },
+              { f: () => 1, label: "E total = ½kA²", color: 2, dashed: true },
+            ],
+            points: [
+              { x: -1, y: 1, label: "-A" },
+              { x: 1, y: 1, label: "+A" },
+            ],
+          },
         },
         {
           type: "list",
           items: [
-            r`**Energia total pela amplitude:** $E=\frac12kA^2$ (no extremo, $v=0$).`,
-            r`**Energia total pela velocidade máxima:** $E=\frac12mv_{max}^2$ (no centro, $x=0$).`,
-            r`**Em qualquer ponto:** $K=E-U=\frac12k(A^2-x^2)$.`,
+            r`**Energia total pela amplitude:** $E=\frac{1}{2}kA^2$ (avaliada nos extremos, onde $v=0$). Note que $E\propto A^2$: dobrar a amplitude **quadruplica** a energia.`,
+            r`**Energia total pela velocidade máxima:** $E=\frac{1}{2}mv_{\max}^2$ (avaliada no equilíbrio, onde $x=0$).`,
+            r`**Cinética em qualquer ponto:** $K=E-U=\frac{1}{2}k(A^2-x^2)$.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** em $x=\frac A2$ a energia está metade-metade? Não: $U=\frac12k\frac{A^2}4=\frac E4$. A energia vai com o **quadrado** de $x$. A divisão meio a meio acontece em $x=\frac{A}{\sqrt2}$.`,
-        },
-        {
-          type: "text",
-          text: r`Energia e amplitude: $E\propto A^2$. Dobrar a amplitude quadruplica a energia, mas o período não muda.`,
+          text: r`**Dúvida clássica:** "na metade da amplitude ($x=A/2$), a energia está dividida meio a meio ($K=U$)?" **Não!** A energia potencial cresce com o **quadrado** de $x$: em $x=A/2$, $U=\frac{1}{2}k\left(\frac{A}{2}\right)^2=\frac{E}{4}$ ($25\%$ potencial e $75\%$ cinética). A divisão meio a meio acontece só em $x=\pm\frac{A}{\sqrt{2}}\approx\pm0{,}71A$.`,
         },
         {
           type: "example",
-          statement: r`Massa-mola com $k=400$ N/m e $A=0{,}05$ m. Energia total e posição onde $K=U$?`,
-          steps: [r`$E=\frac12\cdot400\cdot0{,}0025=0{,}5$ J.`, r`$U=\frac E2$: $\frac12kx^2=\frac14kA^2$.`],
-          answer: r`$E=0{,}5$ J e $x=\pm\frac{A}{\sqrt2}\approx\pm3{,}5$ cm`,
+          title: "Exemplo guiado 1 — Energia total, velocidade máxima e ponto onde K = U",
+          open: true,
+          statement: r`Um sistema massa-mola com $m=0{,}5\text{ kg}$ e $k=400\text{ N/m}$ oscila com amplitude $A=0{,}05\text{ m}$. Calcule a energia total $E$, a velocidade máxima $v_{\max}$ e as posições onde $K=U$.`,
+          understand: r`A energia total sai direto de $E=\frac{1}{2}kA^2$. Igualando essa energia a $\frac{1}{2}mv_{\max}^2$, achamos $v_{\max}$. Para o ponto onde $K=U$, basta lembrar que $K+U=E$, logo cada metade vale $E/2$.`,
+          steps: [
+            r`**Calcule a energia total $E$:** $$E=\frac{1}{2}kA^2=\frac{1}{2}\cdot400\cdot(0{,}05)^2=200\cdot0{,}0025=0{,}5\text{ J}.$$`,
+            r`**Calcule a velocidade máxima $v_{\max}$:** no centro, $E=\frac{1}{2}mv_{\max}^2$, então $$0{,}5=\frac{1}{2}\cdot0{,}5\cdot v_{\max}^2 \implies v_{\max}^2=2 \implies v_{\max}=\sqrt{2}\approx1{,}41\text{ m/s}.$$`,
+            r`**Ache onde $K=U$:** como $K+U=E$, ter $K=U$ significa $U=\frac{E}{2}$: $$\frac{1}{2}kx^2=\frac{1}{2}\left(\frac{1}{2}kA^2\right) \implies x^2=\frac{A^2}{2} \implies x=\pm\frac{A}{\sqrt{2}}=\pm\frac{0{,}05}{\sqrt{2}}\approx\pm0{,}035\text{ m}.$$`,
+          ],
+          answer: r`$E=0{,}5\text{ J}$, $v_{\max}\approx1{,}41\text{ m/s}$ e $x\approx\pm3{,}5\text{ cm}$`,
+          takeaway: r`Para qualquer fração de energia, traduza tudo para $U/E = (x/A)^2$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se você dobrar a amplitude de um oscilador massa-mola (mantendo $m$ e $k$ iguais), o que acontece com a energia total $E$ e com o período $T$?`,
+          options: [
+            {
+              label: r`$E$ dobra e $T$ dobra`,
+              feedback: r`Duplo erro: $E=\frac{1}{2}kA^2$ cresce com o quadrado de $A$, e o período $T=2\pi\sqrt{m/k}$ não depende da amplitude.`,
+            },
+            {
+              label: r`$E$ quadruplica e $T$ não muda`,
+              correct: true,
+              feedback: r`Exato! Como $E\propto A^2$, dobrar $A$ multiplica $E$ por $2^2=4$. Já $T=2\pi\sqrt{m/k}$ independe de $A$.`,
+            },
+            {
+              label: r`$E$ quadruplica e $T$ dobra`,
+              feedback: r`A parte da energia está certa ($E\propto A^2$), mas no MHS ideal o período nunca depende da amplitude.`,
+            },
+          ],
         },
       ],
     },
@@ -376,12 +623,52 @@ export const f2EnergiaMHS: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Perto do fundo de **qualquer** poço de energia potencial, a curva parece uma parábola: $U\approx U_0+\frac12U''(x_0)(x-x_0)^2$. Parábola de energia é exatamente a de uma mola, com $k_{ef}=U''(x_0)$. Por isso pequenas oscilações em torno de um equilíbrio estável são quase sempre MHS.`,
+          text: r`Mesmo sistemas que não têm mola nenhuma — como átomos ligados numa molécula, um pêndulo ou um navio balançando — se comportam quase exatamente como um MHS quando oscilam com amplitude pequena em torno de um equilíbrio estável. O motivo é geométrico e vem do Cálculo.`,
+        },
+        {
+          type: "intuition",
+          title: "Todo fundo de vale parece uma parábola",
+          text: r`Em um equilíbrio estável $x_0$, a energia potencial $U(x)$ tem um **mínimo** (um "fundo de vale", onde a força $F=-U'(x_0)=0$ e a concavidade é para cima, $U''(x_0)>0$). Olhando bem de perto em torno de $x_0$ pela série de Taylor, qualquer curva suave se parece com uma parábola: $U(x)\approx U(x_0)+\frac{1}{2}U''(x_0)(x-x_0)^2$. E energia potencial parabólica é exatamente a energia de uma mola!`,
         },
         {
           type: "formula",
-          title: "Constante efetiva",
-          text: r`$$k_{ef}=\left.\frac{d^2U}{dx^2}\right|_{x_0},\qquad \omega=\sqrt{\frac{k_{ef}}{m}}$$`,
+          title: "Constante elástica efetiva em torno de um mínimo",
+          text: r`$$k_{ef}=\left.\frac{d^2U}{dx^2}\right|_{x_0},\qquad \omega=\sqrt{\frac{k_{ef}}{m}},\qquad T=2\pi\sqrt{\frac{m}{k_{ef}}}$$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Frequência a partir do potencial U(x)",
+          open: true,
+          statement: r`Uma partícula de massa $m$ move-se em um potencial $U(x)=ax^2+bx^4$, com $a>0$ e $b>0$. Qual é a frequência angular $\omega$ para pequenas oscilações em torno de $x_0=0$?`,
+          understand: r`Para pequenas oscilações em torno de um equilíbrio estável, confirmamos que $U'(x_0)=0$ e calculamos a segunda derivada $U''(x_0)$ para achar $k_{ef}$.`,
+          steps: [
+            r`**Verifique se $x_0=0$ é equilíbrio:** $$U'(x)=2ax+4bx^3 \implies U'(0)=0.$$ A força $-U'(0)$ é nula, então $x=0$ é de fato um ponto de equilíbrio.`,
+            r`**Calcule a segunda derivada para achar $k_{ef}$:** $$U''(x)=2a+12bx^2 \implies k_{ef}=U''(0)=2a>0.$$ Como $k_{ef}>0$, é um mínimo estável.`,
+            r`**Calcule $\omega$:** $$\omega=\sqrt{\frac{k_{ef}}{m}}=\sqrt{\frac{2a}{m}}.$$`,
+          ],
+          answer: r`$\omega=\sqrt{2a/m}$`,
+          pitfalls: [
+            r`Achar que $k_{ef}=a$ olhando para $ax^2$ e esquecer o fator $\frac{1}{2}$ de $U=\frac{1}{2}k_{ef}x^2$: como $ax^2=\frac{1}{2}(2a)x^2$, temos $k_{ef}=2a$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Em que posições de um oscilador harmônico a energia cinética vale $75\%$ da energia total ($K=\frac{3}{4}E$)?`,
+          options: [
+            {
+              label: r`$x=\pm\dfrac{A}{2}$`,
+              correct: true,
+              feedback: r`Isso! Se $K=\frac{3}{4}E$, sobra $U=\frac{1}{4}E$ para a potencial. Como $U/E = x^2/A^2 = 1/4$, temos $x=\pm A/2$.`,
+            },
+            {
+              label: r`$x=\pm\dfrac{A}{4}$`,
+              feedback: r`Quase: $\frac{1}{4}$ é a razão das energias ($U/E$), mas $U$ vai com $x^2$, então você precisa tirar a raiz quadrada de $\frac{1}{4}$.`,
+            },
+            {
+              label: r`$x=\pm\dfrac{A}{\sqrt{2}}$`,
+              feedback: r`Em $x=\pm A/\sqrt{2}$, temos $U=\frac{1}{2}E$ e $K=\frac{1}{2}E$ ($50\%$ para cada).`,
+            },
+          ],
         },
       ],
     },
@@ -475,22 +762,59 @@ export const f2Pendulos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Afastando o pêndulo de um ângulo $\theta$, a componente do peso ao longo do arco, $mg\sin\theta$, puxa de volta. Para ângulos pequenos, $\sin\theta\approx\theta$ (em radianos), e a força fica **proporcional ao deslocamento**: é MHS.`,
+          text: r`Um pêndulo simples é uma massa pontual presa a um fio ideal de comprimento $L$. Quando você afasta o fio de um ângulo $\theta$, a tração cancela a componente radial do peso, enquanto a componente tangencial $-mg\sin\theta$ puxa a massa ao longo do arco $s=L\theta$. Pela 2ª Lei de Newton, $mL\ddot\theta = -mg\sin\theta$, ou seja, $\ddot\theta=-\frac{g}{L}\sin\theta$.`,
+        },
+        {
+          type: "intuition",
+          title: "Onde entra a aproximação de ângulos pequenos?",
+          text: r`Por causa do $\sin\theta$, o pêndulo **não** é um MHS exato para ângulos grandes. Mas, quando $\theta$ é pequeno (medido em radianos, até uns $15^\circ\approx0{,}26\text{ rad}$), vale $\sin\theta\approx\theta$ com erro menor que $1\%$. Substituindo $\sin\theta$ por $\theta$, a equação vira $\ddot\theta=-\frac{g}{L}\theta$ — idêntica à do MHS com $\omega^2=\frac{g}{L}$.`,
         },
         {
           type: "formula",
-          title: "Pêndulo simples",
-          text: r`$$\ddot\theta=-\frac gL\sin\theta\approx-\frac gL\theta,\qquad T=2\pi\sqrt{\frac Lg}$$ Vale para ângulos pequenos (até uns $15°$). Não depende da massa.`,
+          title: "Pêndulo simples (pequenas oscilações)",
+          text: r`$$\ddot\theta=-\frac{g}{L}\sin\theta\approx-\frac{g}{L}\theta,\qquad \omega=\sqrt{\frac{g}{L}},\qquad T=2\pi\sqrt{\frac{L}{g}}$$ Vale para ângulos pequenos (até cerca de $15^\circ$).`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "pêndulo mais pesado oscila mais devagar?" Não: a massa cancela, como na queda livre. Só o **comprimento** e o **$g$** importam. E $L$ vai do ponto de suspensão até o **centro** da massa.`,
+          text: r`**Dúvida clássica:** "um pêndulo mais pesado oscila mais devagar?" **Não!** Assim como na queda livre, a massa $m$ aparece nos dois lados de $mL\ddot\theta=-mg\sin\theta$ e cancela. Só importam o comprimento $L$ (medido do ponto de suspensão até o **centro de massa** do corpo) e a gravidade $g$.`,
         },
         {
           type: "list",
           items: [
-            r`**$g$ efetivo:** num elevador acelerando para cima com $a$, use $g+a$; para baixo, $g-a$. Num carro acelerando para o lado, $\sqrt{g^2+a^2}$.`,
-            r`**Medir $g$:** cronometre várias oscilações, ache $T$ e use $g=\frac{4\pi^2L}{T^2}$.`,
+            r`**$g$ efetivo em referenciais acelerados:** se o elevador acelera para cima com $a$, a "gravidade" aparente aumenta para $g_{ef}=g+a$; se acelera para baixo, $g_{ef}=g-a$; se acelera na horizontal com $a$, some vetorialmente: $g_{ef}=\sqrt{g^2+a^2}$.`,
+            r`**Como medir $g$ no laboratório:** cronometre várias oscilações completas (ex.: $20$ ciclos) para diluir o erro de reação, divida pelo número de ciclos para achar $T$ e use $g=\frac{4\pi^2L}{T^2}$.`,
+          ],
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Pêndulo dentro de um elevador",
+          open: true,
+          statement: r`Um pêndulo simples de comprimento $L=1{,}0\text{ m}$ está dentro de um elevador que sobe acelerando a $a=2{,}5\text{ m/s}^2$. Qual é o período de oscilação ($g=10\text{ m/s}^2$)?`,
+          understand: r`Quando o elevador acelera para cima, o piso e o fio puxam tudo para cima com força extra: no referencial do elevador, tudo se comporta como se a gravidade fosse mais forte ($g_{ef}=g+a$).`,
+          steps: [
+            r`**Calcule a gravidade efetiva:** como a aceleração $a$ aponta para cima, $$g_{ef}=g+a=10+2{,}5=12{,}5\text{ m/s}^2.$$`,
+            r`**Substitua $g_{ef}$ na fórmula do período:** $$T=2\pi\sqrt{\frac{L}{g_{ef}}}=2\pi\sqrt{\frac{1{,}0}{12{,}5}}=2\pi\sqrt{0{,}08}\approx2\pi\cdot0{,}283\approx1{,}78\text{ s}.$$`,
+          ],
+          answer: r`$T\approx1{,}78\text{ s}$ (mais rápido que os $\approx1{,}99\text{ s}$ no elevador parado)`,
+          takeaway: r`Gravidade efetiva maior faz o pêndulo voltar mais depressa e diminui o período.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para **dobrar** o período de um pêndulo simples sem mudar de lugar, o que você deve fazer com o comprimento $L$ do fio?`,
+          options: [
+            {
+              label: r`Dobrar o comprimento ($2L$)`,
+              feedback: r`Como $T=2\pi\sqrt{L/g}$, dobrar $L$ multiplica o período apenas por $\sqrt{2}\approx1{,}41$.`,
+            },
+            {
+              label: r`Quadruplicar o comprimento ($4L$)`,
+              correct: true,
+              feedback: r`Exato! Como $T\propto\sqrt{L}$, para multiplicar $T$ por $2$ é preciso multiplicar $L$ por $2^2=4$.`,
+            },
+            {
+              label: r`Dobrar a massa pendurada`,
+              feedback: r`A massa não aparece em $T=2\pi\sqrt{L/g}$, portanto mudar a massa não altera o período.`,
+            },
           ],
         },
       ],
@@ -501,22 +825,58 @@ export const f2Pendulos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Quando o corpo que balança não é uma "bolinha na ponta do fio" (uma barra, um aro, um disco), use torque: o peso, aplicado no centro de massa a uma distância $d$ do eixo, faz $\tau=-mgd\sin\theta$. Com $\tau=I\ddot\theta$, sai o MHS com $\omega^2=\frac{mgd}{I}$.`,
+          text: r`Quando o objeto que oscila não é uma bolinha pontual na ponta de um fio leve — por exemplo, uma barra, um disco ou uma placa pendurada por um pino — a massa está espalhada pelo corpo. Em vez de $F=ma$, usamos a versão rotacional: **torque igual a momento de inércia vezes aceleração angular** ($\tau=I\ddot\theta$). O peso $mg$ age no centro de massa, a uma distância $d$ do pino, fazendo o torque restaurador $\tau=-mgd\sin\theta\approx-mgd\theta$.`,
         },
         {
           type: "formula",
-          title: "Pêndulo físico e de torção",
-          text: r`$$T=2\pi\sqrt{\frac{I}{mgd}},\qquad T_{\text{torção}}=2\pi\sqrt{\frac{I}{\kappa}}$$ $d$ é a distância do eixo ao centro de massa; $\kappa$ é a constante de torção do fio ($\tau=-\kappa\theta$).`,
+          title: "Pêndulo físico e pêndulo de torção",
+          text: r`$$T_{\text{físico}}=2\pi\sqrt{\frac{I}{mgd}},\qquad T_{\text{torção}}=2\pi\sqrt{\frac{I}{\kappa}}$$ Em que $d$ é a distância do eixo de suspensão ao centro de massa, $I$ é o momento de inércia em relação a esse eixo e $\kappa$ é a constante de torção do fio ($\tau=-\kappa\theta$, válida até para ângulos grandes).`,
         },
         {
           type: "warning",
-          text: r`$I$ é o momento de inércia em relação ao **eixo de suspensão**, não ao centro de massa. Use eixos paralelos: $I=I_{cm}+md^2$.`,
+          text: r`Erro campeão em provas: usar $I_{cm}$ direto na fórmula do pêndulo físico! O momento de inércia $I$ precisa ser calculado **em torno do eixo onde o corpo está pendurado**, usando o Teorema dos Eixos Paralelos: $I=I_{cm}+md^2$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro em 3 passos para pêndulo físico",
+          steps: [
+            r`Ache o centro de massa (CM) do corpo e meça a distância $d$ do eixo de suspensão até o CM.`,
+            r`Calcule o momento de inércia **no eixo de suspensão**: $I=I_{cm}+md^2$.`,
+            r`Substitua em $T=2\pi\sqrt{\dfrac{I}{mgd}}$ e verifique se $m$ cancela (em corpos homogêneos sempre cancela!).`,
+          ],
         },
         {
           type: "example",
-          statement: r`Barra de $1$ m pendurada pela ponta. Período ($g=9{,}8$)?`,
-          steps: [r`$I=\frac13mL^2$, $d=\frac L2$.`, r`$T=2\pi\sqrt{\frac{2L}{3g}}=2\pi\sqrt{0{,}068}$.`],
-          answer: r`$T\approx1{,}64$ s`,
+          title: "Exemplo guiado 2 — Barra pendurada pela ponta",
+          open: true,
+          statement: r`Uma barra homogênea de comprimento $L=1{,}0\text{ m}$ e massa $m$ é pendurada por uma extremidade. Calcule o período de pequenas oscilações ($g=9{,}8\text{ m/s}^2$).`,
+          understand: r`Como a barra tem massa distribuída, trata-se de um pêndulo físico. Precisamos de $d$ (do pino na ponta até o meio da barra) e de $I$ em relação à ponta.`,
+          steps: [
+            r`**Ache $d$:** o centro de massa de uma barra homogênea fica no meio, logo $d=\dfrac{L}{2}$.`,
+            r`**Calcule $I$ na ponta:** em relação ao CM, $I_{cm}=\frac{1}{12}mL^2$. Pelos eixos paralelos: $$I=\frac{1}{12}mL^2+m\left(\frac{L}{2}\right)^2=\left(\frac{1}{12}+\frac{1}{4}\right)mL^2=\frac{1}{3}mL^2.$$`,
+            r`**Substitua na fórmula do período:** $$T=2\pi\sqrt{\frac{\frac{1}{3}mL^2}{mg\frac{L}{2}}}=2\pi\sqrt{\frac{2L}{3g}}=2\pi\sqrt{\frac{2\cdot1{,}0}{3\cdot9{,}8}}\approx2\pi\sqrt{0{,}0680}\approx1{,}64\text{ s}.$$`,
+          ],
+          answer: r`$T\approx1{,}64\text{ s}$`,
+          takeaway: r`Note que a barra oscila como um pêndulo simples de comprimento equivalente $L_{eq}=\frac{2}{3}L$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um disco homogêneo de massa $m$ e raio $R$ ($I_{cm}=\frac{1}{2}mR^2$) é pendurado por um prego bem na sua borda ($d=R$). Qual é o momento de inércia $I$ que você deve colocar na fórmula do pêndulo físico?`,
+          options: [
+            {
+              label: r`$\frac{1}{2}mR^2$`,
+              feedback: r`Esse é o $I_{cm}$ (em torno do centro do disco), mas o disco está girando em torno da **borda**, então falta somar $md^2$.`,
+            },
+            {
+              label: r`$\frac{3}{2}mR^2$`,
+              correct: true,
+              feedback: r`Perfeito! Pelos eixos paralelos: $I=I_{cm}+md^2=\frac{1}{2}mR^2+mR^2=\frac{3}{2}mR^2$.`,
+            },
+            {
+              label: r`$mR^2$`,
+              feedback: r`$mR^2$ seria apenas o termo $md^2$ de uma massa pontual (ou um aro no centro), faltou somar $I_{cm}=\frac{1}{2}mR^2$.`,
+            },
+          ],
         },
       ],
     },
@@ -612,29 +972,76 @@ export const f2MHAForcadas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Na vida real, todo balanço para. O ar e o atrito tiram energia. O modelo mais simples é uma força **proporcional à velocidade**, $-bv$: quanto mais rápido, mais freia. Isso dá o **MHA** (movimento harmônico amortecido).`,
+          text: r`No mundo real, nenhuma oscilação dura para sempre: a resistência do ar e o atrito retiram energia mecânica a cada ciclo. O modelo padrão para essa perda é uma força de arrasto viscoso proporcional à velocidade e contrária a ela, $F_{at}=-bv$, onde $b$ é a constante de amortecimento (em kg/s). Pela 2ª Lei de Newton, a equação do movimento vira $m\ddot x + b\dot x + kx = 0$.`,
+        },
+        {
+          type: "intuition",
+          title: "Envelope exponencial por fora, cosseno por dentro",
+          text: r`Quando o atrito não é exagerado, o corpo ainda oscila, mas dentro de um "funil" exponencial que vai apertando a amplitude até zero. Na solução $x(t)=Ae^{-\frac{b}{2m}t}\cos(\omega't+\phi)$, o termo $\cos(\omega't+\phi)$ faz o vai e vem (um pouco mais lento que a frequência natural $\omega_0=\sqrt{k/m}$), enquanto $Ae^{-\frac{b}{2m}t}$ dita o encolhimento da amplitude.`,
         },
         {
           type: "formula",
-          title: "Oscilador amortecido",
-          text: r`$$m\ddot x+b\dot x+kx=0,\qquad x=Ae^{-bt/2m}\cos(\omega't+\phi),\qquad \omega'=\sqrt{\omega_0^2-\left(\frac{b}{2m}\right)^2}$$`,
+          title: "Oscilador harmônico amortecido (subamortecido)",
+          text: r`$$m\ddot x+b\dot x+kx=0,\qquad x(t)=Ae^{-\frac{b}{2m}t}\cos(\omega't+\phi),\qquad \omega'=\sqrt{\omega_0^2-\left(\frac{b}{2m}\right)^2}$$ onde $\omega_0=\sqrt{k/m}$ é a frequência natural sem atrito. O fator de qualidade é $Q=\dfrac{m\omega_0}{b}$ (quanto maior $Q$, mais ciclos o oscilador completa antes de parar).`,
         },
         {
-          type: "text",
-          text: r`Leia a solução em duas partes: o $\cos$ é a oscilação (um pouco mais lenta que a natural, $\omega'<\omega_0$) e o $e^{-bt/2m}$ é um "envelope" que vai encolhendo a amplitude.`,
+          type: "plot",
+          plot: {
+            alt: "Curva de oscilação subamortecida x(t) = e^(-0.25t)cos(3t) limitada pelos envelopes exponenciais +e^(-0.25t) e -e^(-0.25t).",
+            caption: "O cosseno faz a oscilação, enquanto o termo exponencial ±e^(-bt/2m) (tracejado) funciona como um envelope que encolhe a amplitude.",
+            x: [0, 10],
+            y: [-1.1, 1.1],
+            curves: [
+              { f: (t) => Math.exp(-0.25 * t) * Math.cos(3 * t), label: "x(t) subamortecido", color: 1 },
+              { f: (t) => Math.exp(-0.25 * t), label: "+envelope e^(-bt/2m)", color: 2, dashed: true },
+              { f: (t) => -Math.exp(-0.25 * t), label: "-envelope", color: 2, dashed: true },
+            ],
+          },
         },
         {
           type: "list",
           items: [
-            r`**Subamortecido** ($b<2m\omega_0$): oscila com amplitude caindo exponencialmente.`,
-            r`**Crítico** ($b=2m\omega_0$): volta ao equilíbrio o mais rápido possível sem oscilar (amortecedores de carro).`,
-            r`**Superamortecido** ($b>2m\omega_0$): volta devagar, sem oscilar.`,
-            r`Fator de qualidade: $Q=\frac{m\omega_0}{b}$; a energia cai como $e^{-bt/m}$.`,
+            r`**Subamortecido ($b < 2m\omega_0 = 2\sqrt{km}$):** o termo dentro da raiz de $\omega'$ é positivo; o sistema oscila várias vezes com amplitude caindo exponencialmente.`,
+            r`**Amortecimento crítico ($b = 2m\omega_0 = 2\sqrt{km}$):** retorna ao equilíbrio **o mais rápido possível sem oscilar**. É o ajuste ideal de amortecedores de carro e molas de porta.`,
+            r`**Superamortecido ($b > 2m\omega_0 = 2\sqrt{km}$):** o freio é forte demais; volta devagar ao equilíbrio, sem oscilar.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** a amplitude cai com $e^{-bt/2m}$, mas a **energia** cai com $e^{-bt/m}$ (o dobro da taxa), porque $E\propto A^2$. Para classificar o regime, compare $b$ com $2\sqrt{km}$, que é o mesmo que $2m\omega_0$.`,
+          text: r`**Dúvida clássica:** a **amplitude** decai como $e^{-\frac{b}{2m}t}$, mas como a energia é proporcional ao quadrado da amplitude ($E\propto A^2$), a **energia** decai com o **dobro** da taxa no expoente: $E(t)=E_0e^{-\frac{b}{m}t}$!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Regime, frequência amortecida e meia-amplitude",
+          open: true,
+          statement: r`Um oscilador tem $m=1\text{ kg}$, $k=100\text{ N/m}$ e $b=2\text{ kg/s}$. Classifique o regime, calcule $\omega'$ e ache o tempo necessário para a amplitude cair à metade.`,
+          understand: r`Primeiro comparamos $b$ com $b_{crit}=2\sqrt{km}$ para saber o regime. Como será subamortecido, calculamos $\omega'$ e igualamos o envelope exponencial $e^{-bt/(2m)}$ a $\frac{1}{2}$.`,
+          steps: [
+            r`**Classifique o regime:** $\omega_0=\sqrt{\frac{k}{m}}=\sqrt{100}=10\text{ rad/s}$, então $b_{crit}=2m\omega_0=2\cdot1\cdot10=20\text{ kg/s}$. Como $b=2<20$, o sistema é **subamortecido**.`,
+            r`**Calcule a frequência amortecida $\omega'$:** $$\frac{b}{2m}=\frac{2}{2\cdot1}=1\text{ s}^{-1} \implies \omega'=\sqrt{10^2-1^2}=\sqrt{99}\approx9{,}95\text{ rad/s}.$$`,
+            r`**Ache o tempo para a amplitude cair à metade:** $$e^{-\frac{b}{2m}t}=\frac{1}{2} \implies e^{-t}=\frac{1}{2} \implies -t=\ln\left(\frac{1}{2}\right)=-\ln 2 \implies t=\ln 2\approx0{,}69\text{ s}.$$`,
+          ],
+          answer: r`Subamortecido; $\omega'\approx9{,}95\text{ rad/s}$; $t=\ln 2\approx0{,}69\text{ s}$`,
+          takeaway: r`Com pouco amortecimento ($b \ll 2m\omega_0$), a frequência quase não muda ($\omega'\approx\omega_0$), mas a amplitude decai exponencialmente.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`A energia mecânica de um oscilador subamortecido cai à metade em $4\text{ s}$. Em quanto tempo a sua **amplitude** cai à metade?`,
+          options: [
+            {
+              label: r`$4\text{ s}$`,
+              feedback: r`Cuidado! Energia vai com o quadrado da amplitude ($E\propto A^2$): quando a energia cai à metade, a amplitude caiu apenas para $1/\sqrt{2}\approx71\%$.`,
+            },
+            {
+              label: r`$8\text{ s}$`,
+              correct: true,
+              feedback: r`Exato! Como $E\propto A^2$, a energia cai na taxa $b/m$ e a amplitude na metade dessa taxa ($b/2m$). Portanto, a amplitude leva o dobro do tempo ($8\text{ s}$) para cair pela metade.`,
+            },
+            {
+              label: r`$2\text{ s}$`,
+              feedback: r`A energia cai duas vezes mais rápido que a amplitude, e não o contrário.`,
+            },
+          ],
         },
       ],
     },
@@ -644,26 +1051,57 @@ export const f2MHAForcadas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Agora alguém empurra o oscilador periodicamente, com frequência $\omega$ (como empurrar uma criança no balanço). Depois de um tempo, o sistema "esquece" como começou e passa a oscilar **na frequência de quem empurra**, não na dele.`,
+          text: r`Até aqui o oscilador estava sozinho após o empurrão inicial. Agora imagine aplicar uma força externa periódica $F(t)=F_0\cos(\omega t)$ (como empurrar uma criança no balanço com frequência $\omega$). No começo existe um período transitório misturando a frequência natural e a da força, mas o amortecimento apaga o transiente e, no regime permanente, o sistema oscila **exatamente na frequência $\omega$ da força externa**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que a amplitude explode perto de ω₀?",
+          text: r`Se você empurra um balanço fora de ritmo, metade do tempo atrapalha o movimento. Mas quando a frequência da força externa $\omega$ coincide com a frequência natural $\omega_0=\sqrt{k/m}$ do sistema, cada empurrão chega na hora exata em que o corpo está se movendo a favor da força. O trabalho positivo se acumula ciclo após ciclo, levando a amplitude ao seu máximo: é a **ressonância**.`,
         },
         {
           type: "formula",
-          title: "Amplitude forçada",
-          text: r`$$m\ddot x+b\dot x+kx=F_0\cos\omega t,\qquad A=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}}$$ Depois do transiente, o sistema oscila na frequência da força. A amplitude é máxima perto de $\omega=\omega_0$: **ressonância**.`,
+          title: "Oscilação forçada e amplitude estacionária",
+          text: r`$$m\ddot x+b\dot x+kx=F_0\cos(\omega t) \quad\Longrightarrow\quad A(\omega)=\frac{F_0/m}{\sqrt{(\omega_0^2-\omega^2)^2+(b\omega/m)^2}}$$ Na ressonância ($\omega\approx\omega_0$), o primeiro termo do denominador zera e a amplitude atinge $A_{\text{res}}\approx\dfrac{F_0}{b\omega_0}$.`,
         },
         {
           type: "list",
           items: [
-            r`**Longe da ressonância:** o termo $(\omega_0^2-\omega^2)^2$ domina e o amortecimento quase não importa.`,
-            r`**Na ressonância:** esse termo zera e quem limita a amplitude é só o $b$: $A=\frac{F_0}{b\omega_0}$.`,
-            r`**$Q$ alto** (pouco amortecimento): pico alto e estreito, $\Delta\omega\approx\frac{\omega_0}{Q}$.`,
+            r`**Longe da ressonância ($|\omega-\omega_0|$ grande):** o termo $(\omega_0^2-\omega^2)^2$ domina o denominador, e o amortecimento $b$ quase não faz diferença.`,
+            r`**Na ressonância ($\omega=\omega_0$):** $(\omega_0^2-\omega^2)=0$, então **apenas o amortecimento $b$** impede a amplitude de crescer indefinidamente.`,
+            r`**$Q$ alto (pouco amortecimento):** pico de ressonância muito alto e estreito, com largura $\Delta\omega\approx\frac{\omega_0}{Q}$ (como uma taça de cristal afinada numa nota específica).`,
           ],
         },
         {
           type: "example",
-          statement: r`Massa de $1$ kg, $k=100$ N/m, $b=2$ kg/s. Frequência amortecida e tempo para a amplitude cair à metade?`,
-          steps: [r`$\omega_0=10$; $\frac{b}{2m}=1$; $\omega'=\sqrt{99}=9{,}95$ rad/s.`, r`$e^{-t}=\frac12$: $t=\ln2$.`],
-          answer: r`$\omega'\approx9{,}95$ rad/s e $t\approx0{,}69$ s`,
+          title: "Exemplo guiado 2 — Comparando a amplitude na ressonância e fora dela",
+          open: true,
+          statement: r`Um sistema com $m=1\text{ kg}$, $k=100\text{ N/m}$ e $b=0{,}5\text{ kg/s}$ é empurrado por uma força de amplitude $F_0=2\text{ N}$. Calcule a amplitude estacionária para $\omega=10\text{ rad/s}$ (na ressonância) e para $\omega=5\text{ rad/s}$ (fora da ressonância).`,
+          understand: r`A frequência natural é $\omega_0=\sqrt{k/m}=10\text{ rad/s}$. Vamos aplicar a fórmula de $A(\omega)$ nos dois casos para ver o tamanho do efeito da ressonância.`,
+          steps: [
+            r`**Na ressonância ($\omega=\omega_0=10\text{ rad/s}$):** o termo $\omega_0^2-\omega^2$ zera, restando apenas $b\omega_0/m$ na raiz: $$A=\frac{F_0/m}{b\omega_0/m}=\frac{F_0}{b\omega_0}=\frac{2}{0{,}5\cdot10}=0{,}40\text{ m}.$$`,
+            r`**Fora da ressonância ($\omega=5\text{ rad/s}$):** calculamos os dois termos dentro da raiz: $\omega_0^2-\omega^2=100-25=75$ e $\frac{b\omega}{m}=0{,}5\cdot5=2{,}5$. Logo: $$A=\frac{2/1}{\sqrt{75^2+2{,}5^2}}\approx\frac{2}{75{,}04}\approx0{,}027\text{ m}.$$`,
+          ],
+          answer: r`$A=40\text{ cm}$ na ressonância vs. $A\approx2{,}7\text{ cm}$ em $\omega=5\text{ rad/s}$`,
+          takeaway: r`A mesma força de $2\text{ N}$ gerou uma oscilação $15$ vezes maior só por estar sintonizada em $\omega_0$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para um sistema massa-mola com $m=2\text{ kg}$ e $k=50\text{ N/m}$, qual deve ser a constante de amortecimento $b$ para obter **amortecimento crítico**?`,
+          options: [
+            {
+              label: r`$10\text{ kg/s}$`,
+              feedback: r`Você calculou $\sqrt{km}=10$, mas esqueceu do fator $2$ na condição crítica $b_{crit}=2m\omega_0=2\sqrt{km}$.`,
+            },
+            {
+              label: r`$20\text{ kg/s}$`,
+              correct: true,
+              feedback: r`Correto! $\omega_0=\sqrt{k/m}=\sqrt{50/2}=5\text{ rad/s}$, logo $b_{crit}=2m\omega_0=2\cdot2\cdot5=20\text{ kg/s}$ (ou $2\sqrt{50\cdot2}=20$).`,
+            },
+            {
+              label: r`$100\text{ kg/s}$`,
+              feedback: r`Multiplique $k$ por $m$ antes de tirar a raiz quadrada ($b_{crit}=2\sqrt{km}$), e não $2km$.`,
+            },
+          ],
         },
       ],
     },
@@ -759,14 +1197,58 @@ export const f2IntroOndas: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Pense na "ola" de um estádio: cada pessoa só levanta e senta no lugar, mas a ola dá a volta no estádio. Uma **onda** é isso: uma perturbação que viaja, transportando energia e momento, **sem transportar matéria**. Cada pedaço do meio só oscila em torno de onde estava.`,
+          text: r`Pense na "ola" de um estádio de futebol: a onda dá a volta na arquibancada inteira, mas nenhum torcedor sai correndo pelo estádio — cada pessoa apenas levanta e senta no seu lugar. Uma **onda** é uma perturbação que se propaga transportando **energia e momento**, mas **sem transportar matéria**: cada pedaço do meio apenas oscila em torno da sua posição de equilíbrio.`,
+        },
+        {
+          type: "compare",
+          title: "Classificação quanto à direção de vibração",
+          left: {
+            label: "Ondas transversais",
+            tone: "good",
+            items: [
+              r`O meio vibra **perpendicularmente** à direção em que a onda viaja.`,
+              r`Exemplos: onda numa corda esticada, "ola" no estádio, ondas eletromagnéticas (luz).`,
+              r`Formam cristas e vales visíveis.`,
+            ],
+          },
+          right: {
+            label: "Ondas longitudinais",
+            tone: "neutral",
+            items: [
+              r`O meio vibra **na mesma direção** (paralela) em que a onda viaja.`,
+              r`Exemplos: som no ar, pulsos de empurrão numa mola helicoidal.`,
+              r`Formam regiões alternadas de compressão e rarefação.`,
+            ],
+          },
         },
         {
           type: "list",
           items: [
-            r`**Mecânicas** precisam de um meio (som, corda, água); **eletromagnéticas** (luz) não.`,
-            r`**Transversais:** o meio vibra **perpendicular** à propagação (corda, ola).`,
-            r`**Longitudinais:** o meio vibra **na mesma direção** da propagação, em compressões e rarefações (som, mola empurrada).`,
+            r`**Mecânicas vs. Eletromagnéticas:** ondas mecânicas (som, corda, água) precisam de um meio material para existir; ondas eletromagnéticas (luz, rádio, raio X) viajam até no vácuo.`,
+            r`**Quem manda em quê:** a **frequência $f$** é imposta pela fonte que vibra; a **velocidade $v$** depende apenas das propriedades do meio.`,
+          ],
+        },
+        {
+          type: "warning",
+          text: r`Quando uma onda atravessa a fronteira para outro meio (por exemplo, o som passando do ar para a água), a **frequência $f$ permanece a mesma**, pois cada crista que chega gera uma crista do outro lado. Como $v$ muda, o comprimento de onda $\lambda=v/f$ ajusta-se junto com $v$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma onda sonora de $500\text{ Hz}$ passa do ar ($v=340\text{ m/s}$) para a água ($v=1480\text{ m/s}$). O que acontece com sua frequência $f$ e com seu comprimento de onda $\lambda$?`,
+          options: [
+            {
+              label: r`A frequência aumenta e o comprimento de onda fica igual`,
+              feedback: r`Ao contrário: a frequência é fixada pela fonte e não muda ao trocar de meio; quem muda acompanhando $v$ é $\lambda=v/f$.`,
+            },
+            {
+              label: r`A frequência continua $500\text{ Hz}$ e $\lambda$ aumenta`,
+              correct: true,
+              feedback: r`Isso! $f$ fica fixa em $500\text{ Hz}$ (ditada pela fonte). Como a velocidade sobe de $340$ para $1480\text{ m/s}$, $\lambda=v/f$ aumenta na mesma proporção (de $0{,}68\text{ m}$ para $2{,}96\text{ m}$).`,
+            },
+            {
+              label: r`Ambos aumentam na mesma proporção`,
+              feedback: r`Em $v=\lambda f$, se $v$ cresce e $f$ é constante pela continuidade na fronteira, apenas $\lambda$ cresce.`,
+            },
           ],
         },
       ],
@@ -776,31 +1258,69 @@ export const f2IntroOndas: Lesson = {
       title: "Onda harmônica",
       blocks: [
         {
-          type: "formula",
-          title: "Onda harmônica",
-          text: r`$$y(x,t)=A\sin(kx-\omega t+\phi),\qquad k=\frac{2\pi}{\lambda},\quad \omega=2\pi f,\quad v=\lambda f=\frac\omega k$$ $kx-\omega t$: onda indo para $+x$; $kx+\omega t$: para $-x$.`,
+          type: "text",
+          text: r`Quando a fonte oscila em MHS, ela produz uma onda senoidal contínua chamada **onda harmônica**. Como a altura $y$ muda tanto ao longo da corda ($x$) quanto ao passar dos segundos ($t$), precisamos de uma função das duas variáveis: $y(x,t)$.`,
         },
         {
-          type: "list",
-          items: [
-            r`**$\lambda$ (comprimento de onda):** distância entre duas cristas, uma "foto" da onda. **$T$ (período):** tempo para um ponto fazer uma oscilação, um "vídeo" num ponto fixo.`,
-            r`**$v=\lambda f$:** em um período, a onda anda exatamente um comprimento de onda.`,
-            r`**Ler a equação:** o número na frente de $x$ é $k$; o da frente de $t$ é $\omega$; $v=\frac\omega k$. O sinal entre eles dá o sentido.`,
+          type: "intuition",
+          title: "Foto no espaço (λ) vs. Vídeo no tempo (T)",
+          text: r`Para não confundir $\lambda$ e $T$, pense em duas maneiras de observar a onda: se você tirar uma **foto** (congelando $t$), vê ondas repetidas no espaço, separadas pelo **comprimento de onda $\lambda$**. Se você gravar um **vídeo** olhando para um único ponto $x$ fixo, vê esse ponto fazendo um MHS no tempo, levando um **período $T$** por ciclo. Em um período $T$, a onda anda exatamente a distância $\lambda$, logo $v=\frac{\lambda}{T}=\lambda f$.`,
+        },
+        {
+          type: "formula",
+          title: "Função de onda harmônica",
+          text: r`$$y(x,t)=A\sin(kx-\omega t+\phi),\qquad k=\frac{2\pi}{\lambda},\qquad \omega=2\pi f=\frac{2\pi}{T},\qquad v=\lambda f=\frac{\omega}{k}$$`,
+        },
+        {
+          type: "recipe",
+          title: "Como ler qualquer equação de onda sem errar",
+          steps: [
+            r`**Amplitude $A$:** é o número positivo multiplicando o seno (atenção à unidade: cm ou m).`,
+            r`**Número de onda $k$ e $\lambda$:** $k$ é o coeficiente de $x$; ache $\lambda=\dfrac{2\pi}{k}$.`,
+            r`**Frequência angular $\omega$ e $f$:** $|\omega|$ é o coeficiente de $t$; ache $f=\dfrac{\omega}{2\pi}$.`,
+            r`**Velocidade da onda:** divida o coeficiente de $t$ pelo de $x$, $v=\dfrac{\omega}{k}$.`,
+            r`**Sentido de propagação:** se $kx$ e $\omega t$ têm **sinais opostos** ($kx-\omega t$), vai para **$+x$**; se têm **sinais iguais** ($kx+\omega t$), vai para **$-x$**.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** a velocidade da **onda** ($v=\omega/k$) não é a velocidade de um **ponto do meio** subindo e descendo ($v_y$, que chega a $A\omega$). São coisas diferentes: uma onda numa corda pode andar a $100$ m/s com os pontos da corda se mexendo a $1$ m/s.`,
-        },
-        {
-          type: "warning",
-          text: r`A frequência é fixada pela **fonte**; a velocidade, pelo **meio**. Ao mudar de meio, a frequência fica e o comprimento de onda muda ($\lambda=v/f$).`,
+          text: r`**Dúvida clássica:** não confunda a velocidade com que a **onda** viaja pela corda ($v=\omega/k$) com a velocidade com que um **ponto da corda** sobe e desce ($v_y=\frac{\partial y}{\partial t}$, cujo valor máximo é $v_{y,\max}=A\omega$). São movimentos em direções diferentes e com valores bem diferentes!`,
         },
         {
           type: "example",
-          statement: r`$y=0{,}02\sin(4x-20t)$ (SI). Amplitude, $\lambda$, $f$ e velocidade.`,
-          steps: [r`$A=0{,}02$ m; $\lambda=\frac{2\pi}4=1{,}57$ m.`, r`$f=\frac{20}{2\pi}=3{,}18$ Hz; $v=\frac{20}{4}=5$ m/s.`],
-          answer: r`$A=2$ cm, $\lambda\approx1{,}57$ m, $f\approx3{,}2$ Hz, $v=5$ m/s para $+x$`,
+          title: "Exemplo guiado — Extraindo tudo da função de onda",
+          open: true,
+          statement: r`Uma onda transversal numa corda é descrita por $y(x,t)=0{,}02\sin(4x-20t)$ (em unidades do SI). Determine a amplitude, o comprimento de onda, a frequência, a velocidade, o sentido de propagação e a velocidade transversal máxima de um ponto da corda.`,
+          understand: r`Vamos comparar a equação dada com a forma padrão $y(x,t)=A\sin(kx-\omega t+\phi)$ para identificar $A$, $k$ e $\omega$, e a partir deles calcular todas as grandezas pedidas.`,
+          steps: [
+            r`**Identifique $A$, $k$ e $\omega$:** comparando $0{,}02\sin(4x-20t)$ com $A\sin(kx-\omega t)$, temos $A=0{,}02\text{ m}$ ($2\text{ cm}$), $k=4\text{ rad/m}$ e $\omega=20\text{ rad/s}$.`,
+            r`**Calcule $\lambda$ e $f$:** $$\lambda=\frac{2\pi}{k}=\frac{2\pi}{4}=\frac{\pi}{2}\approx1{,}57\text{ m},\qquad f=\frac{\omega}{2\pi}=\frac{20}{2\pi}\approx3{,}18\text{ Hz}.$$`,
+            r`**Ache a velocidade e o sentido da onda:** $$v=\frac{\omega}{k}=\frac{20}{4}=5\text{ m/s}.$$ Como $4x$ e $-20t$ têm **sinais opostos**, para manter a fase $4x-20t$ constante quando $t$ aumenta, $x$ precisa aumentar: a onda vai no sentido **$+x$**.`,
+            r`**Calcule a velocidade transversal máxima de um ponto:** $$v_{y,\max}=A\omega=0{,}02\cdot20=0{,}4\text{ m/s}.$$`,
+          ],
+          answer: r`$A=2\text{ cm}$, $\lambda\approx1{,}57\text{ m}$, $f\approx3{,}18\text{ Hz}$, $v=5\text{ m/s}$ para $+x$ e $v_{y,\max}=0{,}4\text{ m/s}$`,
+          pitfalls: [
+            r`Achar que a velocidade de um ponto da corda é $5\text{ m/s}$: $5\text{ m/s}$ é a velocidade da onda viajando ao longo do eixo $x$, enquanto os pontos da corda oscilam no eixo $y$ no máximo a $0{,}4\text{ m/s}$.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`A onda $y(x,t)=0{,}05\sin(2\pi x+10\pi t)$ (no SI) propaga-se com qual velocidade e em qual sentido?`,
+          options: [
+            {
+              label: r`$5\text{ m/s}$ para $+x$`,
+              feedback: r`O módulo da velocidade está certo ($\omega/k = 10\pi/(2\pi)=5\text{ m/s}$), mas observe o sinal entre $2\pi x$ e $10\pi t$: ambos são positivos!`,
+            },
+            {
+              label: r`$5\text{ m/s}$ para $-x$`,
+              correct: true,
+              feedback: r`Perfeito! $v=\frac{\omega}{k}=\frac{10\pi}{2\pi}=5\text{ m/s}$, e como $2\pi x$ e $10\pi t$ têm o mesmo sinal ($+$), quando $t$ cresce, $x$ precisa diminuir para manter a fase constante: anda para $-x$.`,
+            },
+            {
+              label: r`$0{,}2\text{ m/s}$ para $-x$`,
+              feedback: r`Você dividiu $k/\omega$ em vez de $\omega/k$: lembre que $v=\lambda f = \frac{2\pi}{k}\cdot\frac{\omega}{2\pi} = \frac{\omega}{k}$.`,
+            },
+          ],
         },
       ],
     },
@@ -895,22 +1415,50 @@ export const f2OndasCorda: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A tração é o que puxa cada pedaço da corda de volta; a massa é o que resiste a se mexer. Corda **esticada** e **leve** transmite o pulso rápido; corda **frouxa** e **pesada**, devagar.`,
+          text: r`Por que um pulso corre rápido numa corda de violão fina e bem esticada, mas anda devagar numa corda grossa e frouxa? Como em toda onda mecânica, a velocidade nasce do equilíbrio entre o **agente restaurador** (a tração $T$, que puxa cada pedaço de volta à reta) e a **inércia do meio** (a densidade linear de massa $\mu=m/L$, que resiste à aceleração).`,
         },
         {
           type: "formula",
-          title: "Velocidade na corda",
-          text: r`$$v=\sqrt{\frac{T}{\mu}},\qquad \mu=\frac mL$$ Mais tensão, mais rápido; corda mais pesada, mais lento.`,
+          title: "Velocidade de propagação na corda",
+          text: r`$$v=\sqrt{\frac{T}{\mu}},\qquad \mu=\frac{m}{L}$$ Corda mais esticada ($T$ maior) transmite o pulso mais depressa; corda mais pesada por metro ($\mu$ maior) transmite mais devagar.`,
         },
         {
           type: "warning",
-          text: r`$\mu$ é massa **por metro** (kg/m), não a massa da corda. Converta gramas para kg antes. E aqui $T$ é **tração** (N), não período.`,
+          text: r`Atenção dupla para não tropeçar nas contas: $\mu$ é a massa **por metro** ($\text{kg/m}$), não a massa total — passe gramas para quilogramas e divida pelo comprimento $L$. E aqui $T$ representa a **força de tração** (em Newtons), não o período!`,
         },
         {
           type: "example",
-          statement: r`Corda de $2$ m e $10$ g sob tração de $50$ N. Velocidade da onda?`,
-          steps: [r`$\mu=0{,}005$ kg/m.`, r`$v=\sqrt{10\,000}$.`],
-          answer: r`$100$ m/s`,
+          title: "Exemplo guiado 1 — Calculando a velocidade na corda",
+          open: true,
+          statement: r`Uma corda homogênea de $2{,}0\text{ m}$ de comprimento e $10\text{ g}$ de massa é mantida sob tração de $50\text{ N}$. Qual é a velocidade de propagação de um pulso nessa corda?`,
+          understand: r`Precisamos primeiro converter a massa para kg e achar a densidade linear $\mu=m/L$, para só então aplicar $v=\sqrt{T/\mu}$.`,
+          steps: [
+            r`**Converta a massa e calcule $\mu$:** $m=10\text{ g}=0{,}010\text{ kg}$, logo $$\mu=\frac{m}{L}=\frac{0{,}010}{2{,}0}=0{,}005\text{ kg/m}=5\times10^{-3}\text{ kg/m}.$$`,
+            r`**Calcule a velocidade $v$:** $$v=\sqrt{\frac{T}{\mu}}=\sqrt{\frac{50}{0{,}005}}=\sqrt{10\,000}=100\text{ m/s}.$$`,
+          ],
+          answer: r`$100\text{ m/s}$`,
+          pitfalls: [
+            r`Colocar $m=10\text{ g}$ direto no lugar de $\mu$ (esquecendo tanto de dividir por $L$ quanto de converter g para kg).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Se aumentarmos a tração em uma corda de $T$ para $4T$ (mantendo a mesma corda), o que acontece com a velocidade das ondas nela?`,
+          options: [
+            {
+              label: r`Quadruplica ($4v$)`,
+              feedback: r`Quase: a tração quadruplicou, mas $T$ está dentro da raiz quadrada em $v=\sqrt{T/\mu}$.`,
+            },
+            {
+              label: r`Dobra ($2v$)`,
+              correct: true,
+              feedback: r`Exato! Como $v\propto\sqrt{T}$, multiplicar a tração por $4$ multiplica a velocidade por $\sqrt{4}=2$.`,
+            },
+            {
+              label: r`Cai pela metade ($v/2$)`,
+              feedback: r`Corda mais esticada puxa os elementos de volta com mais força, portanto a onda fica mais rápida, e não mais lenta.`,
+            },
+          ],
         },
       ],
     },
@@ -919,17 +1467,58 @@ export const f2OndasCorda: Lesson = {
       title: "Reflexão e transmissão",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Extremidade fixa:** o pulso volta **invertido** (a parede puxa a corda para o lado oposto).`,
-            r`**Extremidade livre** (anel solto numa haste): volta **sem inverter**.`,
-            r`**Junção de duas cordas:** indo para uma mais **densa** (mais lenta), o refletido inverte (parece parede); indo para uma menos densa, não inverte (parece ponta livre). O transmitido **nunca** inverte.`,
-          ],
+          type: "text",
+          text: r`Quando um pulso chega ao fim da corda ou encontra a emenda com outra corda diferente, ele sofre reflexão. Para saber se o pulso volta **invertido** (de cabeça para baixo) ou **sem inverter**, pense na 3ª Lei de Newton atuando na ponta.`,
+        },
+        {
+          type: "compare",
+          title: "Extremidade fixa vs. Extremidade livre",
+          left: {
+            label: "Ponta fixa (parede)",
+            tone: "neutral",
+            items: [
+              r`A crista chega tentando puxar a parede para cima.`,
+              r`A parede não se move e reage puxando a corda **para baixo**.`,
+              r`O pulso volta **invertido** (defasado de $\pi$ rad).`,
+            ],
+          },
+          right: {
+            label: "Ponta livre (anel sem atrito)",
+            tone: "good",
+            items: [
+              r`Nada segura a ponta: o anel sobe livremente além da altura do pulso.`,
+              r`Ao puxar a corda junto para cima, gera um novo pulso do mesmo lado.`,
+              r`O pulso volta **sem inverter** (em fase).`,
+            ],
+          },
+        },
+        {
+          type: "text",
+          text: r`Na emenda de duas cordas, tudo funciona pela mesma intuição: se o pulso passa de uma corda leve para uma **mais densa** (onde a onda anda mais devagar, $v_2<v_1$), a corda pesada oferece resistência parecida com uma parede, então o pulso **refletido inverte**. Se passa para uma corda **menos densa** ($v_2>v_1$), a ponta cede fácil como um anel livre e o refletido **não inverte**. Já o pulso **transmitido nunca inverte**.`,
         },
         {
           type: "formula",
-          title: "Amplitudes na junção",
-          text: r`$$\frac{A_r}{A_i}=\frac{v_2-v_1}{v_2+v_1},\qquad \frac{A_t}{A_i}=\frac{2v_2}{v_1+v_2}$$ Sinal negativo em $A_r$ significa refletido invertido.`,
+          title: "Amplitudes refletida e transmitida na junção",
+          text: r`$$\frac{A_r}{A_i}=\frac{v_2-v_1}{v_2+v_1},\qquad \frac{A_t}{A_i}=\frac{2v_2}{v_1+v_2}$$ Se $A_r$ der negativo ($v_2<v_1$), o pulso refletido volta invertido. Note que $A_t$ é sempre positivo.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um pulso de crista (para cima) viaja numa corda fina e atinge a emenda com uma corda bem mais grossa, sob mesma tração. Como ficam os pulsos refletido e transmitido?`,
+          options: [
+            {
+              label: r`Refletido invertido (vale) e transmitido sem inverter (crista)`,
+              correct: true,
+              feedback: r`Isso! A corda grossa tem $\mu_2 > \mu_1$, logo $v_2 < v_1$: ela funciona como um obstáculo mais rígido e inverte o pulso refletido. Já o pulso transmitido nunca inverte.`,
+            },
+            {
+              label: r`Ambos voltam/seguem sem inverter`,
+              feedback: r`Isso aconteceria se o pulso fosse da corda grossa para a fina ($v_2 > v_1$), onde a corda fina oferece menos resistência.`,
+            },
+            {
+              label: r`Refletido sem inverter e transmitido invertido`,
+              feedback: r`Inverteu a regra: o pulso transmitido **nunca** sofre inversão de fase na junção.`,
+            },
+          ],
         },
       ],
     },
@@ -938,13 +1527,26 @@ export const f2OndasCorda: Lesson = {
       title: "Energia transportada",
       blocks: [
         {
-          type: "formula",
-          title: "Potência transportada",
-          text: r`$$\bar P=\tfrac12\mu v\omega^2A^2$$ Proporcional ao quadrado da amplitude e da frequência.`,
+          type: "text",
+          text: r`Para manter uma onda harmônica viajando continuamente, a fonte gasta energia o tempo todo. Pense em cada pedacinho da corda de massa $dm=\mu\,dx$: ele faz um MHS de amplitude $A$ e frequência angular $\omega$, cuja energia total é $dE=\frac{1}{2}(\mu\,dx)\omega^2A^2$. Como a onda avança a uma taxa $\frac{dx}{dt}=v$, a taxa média de entrega de energia (a potência média $\bar P=\frac{dE}{dt}$) sai multiplicando por $v$.`,
         },
         {
-          type: "text",
-          text: r`De onde vem: cada pedaço da corda faz um MHS com energia $\frac12(\mu\,dx)\omega^2A^2$; a onda "entrega" esses pedaços a uma taxa $v$ metros por segundo.`,
+          type: "formula",
+          title: "Potência média transportada pela onda",
+          text: r`$$\bar P=\frac{1}{2}\mu v\omega^2A^2$$ A potência cresce com o quadrado da amplitude ($A^2$) e com o quadrado da frequência ($\omega^2$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Potência média numa corda",
+          open: true,
+          statement: r`Uma corda de densidade linear $\mu=0{,}05\text{ kg/m}$ transporta uma onda harmônica com velocidade $v=40\text{ m/s}$, frequência $f=60\text{ Hz}$ e amplitude $A=6\text{ mm}$. Calcule a potência média transportada.`,
+          understand: r`A fórmula da potência pede $\omega$ (em rad/s) e $A$ (em metros). Vamos converter os dados para o SI antes de substituir em $\bar P=\frac{1}{2}\mu v\omega^2A^2$.`,
+          steps: [
+            r`**Converta $f$ para $\omega$ e $A$ para metros:** $$\omega=2\pi f=2\pi\cdot60=120\pi\approx377\text{ rad/s},\qquad A=6\text{ mm}=0{,}006\text{ m}.$$`,
+            r`**Substitua na fórmula da potência:** $$\bar P=\frac{1}{2}\cdot0{,}05\cdot40\cdot(377)^2\cdot(0{,}006)^2=1\cdot142\,129\cdot3{,}6\times10^{-5}\approx5{,}1\text{ W}.$$`,
+          ],
+          answer: r`$\bar P\approx5{,}1\text{ W}$`,
+          takeaway: r`Na potência de onda, sempre converta $f$ em $\omega=2\pi f$ e $A$ em metros — um erro de milímetro vira fator $10^6$ por causa de $A^2$!`,
         },
       ],
     },
@@ -1040,16 +1642,40 @@ export const f2Interferencia: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Quando duas ondas passam pelo mesmo lugar, os deslocamentos simplesmente **se somam**, e depois cada uma segue o seu caminho como se nada tivesse acontecido. Ondas não "batem" uma na outra como bolas.`,
+          text: r`Quando duas bolas de bilhar se encontram, elas colidem e mudam de trajetória. Com ondas é diferente: pelo **Princípio da Superposição**, quando duas ondas passam pela mesma região do meio ao mesmo tempo, o deslocamento resultante é simplesmente a **soma** dos deslocamentos individuais ($y=y_1+y_2$). Depois que se cruzam, cada onda segue viagem como se nunca tivesse encontrado a outra.`,
+        },
+        {
+          type: "intuition",
+          title: "Do reforço total ao cancelamento",
+          text: r`Se duas ondas iguais chegam **em fase** ($\phi=0$, crista sobre crista), as alturas somam e formam uma onda com o dobro da amplitude (**interferência construtiva**). Se chegam em **oposição de fase** ($\phi=\pi$, crista sobre vale), elas se cancelam exatamente (**interferência destrutiva**). Para defasagens intermediárias, a amplitude resultante fica entre $0$ e $2A$.`,
         },
         {
           type: "formula",
-          title: "Soma de duas ondas iguais defasadas",
-          text: r`$$y=2A\cos\frac\phi2\,\sin\left(kx-\omega t+\frac\phi2\right)$$ $\phi=0$: construtiva ($2A$). $\phi=\pi$: destrutiva ($0$).`,
+          title: "Soma de duas ondas iguais defasadas de φ",
+          text: r`$$y(x,t)=A\sin(kx-\omega t)+A\sin(kx-\omega t+\phi)=\left[2A\cos\frac{\phi}{2}\right]\sin\left(kx-\omega t+\frac{\phi}{2}\right)$$ $\phi=0 \implies$ construtiva (amplitude $2A$). $\phi=\pi \implies$ destrutiva (amplitude $0$).`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** na interferência destrutiva a energia some? Não. Ela é redistribuída: onde uma região tem destrutiva, outra tem construtiva, e no total a energia se conserva.`,
+          text: r`**Dúvida clássica:** "na interferência destrutiva, a energia das ondas desaparece?" **Não!** A energia nunca some; ela apenas é **redistribuída**. Nos pontos de interferência destrutiva a energia é zero, mas nos pontos de interferência construtiva a amplitude é $2A$, logo a energia é $4$ vezes maior que a de uma onda só — na média espacial, a energia total se conserva.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas ondas idênticas de amplitude $A=3\text{ mm}$, mesma frequência e mesmo sentido, sobrepõem-se com defasagem $\phi=\frac{\pi}{2}$. Qual é a amplitude resultante?`,
+          options: [
+            {
+              label: r`$6\text{ mm}$`,
+              feedback: r`$6\text{ mm}$ ($2A$) só ocorre quando $\phi=0$ (totalmente em fase).`,
+            },
+            {
+              label: r`$3\sqrt{2}\approx4{,}2\text{ mm}$`,
+              correct: true,
+              feedback: r`Exato! Pela fórmula da amplitude resultante: $A_{res}=2A\left|\cos\frac{\phi}{2}\right|=2\cdot3\cdot\cos\frac{\pi}{4}=6\cdot\frac{\sqrt{2}}{2}=3\sqrt{2}\text{ mm}$.`,
+            },
+            {
+              label: r`$0\text{ mm}$`,
+              feedback: r`O cancelamento total ocorre apenas quando $\phi=\pi$ (oposição de fase).`,
+            },
+          ],
         },
       ],
     },
@@ -1059,31 +1685,77 @@ export const f2Interferencia: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Numa corda presa nas duas pontas, a onda vai, reflete, volta e se soma com ela mesma. Em certas frequências, o resultado não anda: fica "parado" vibrando no lugar. É uma **onda estacionária**.`,
+          text: r`Em uma corda presa nas duas pontas (como num violão ou piano), uma onda vai até a extremidade fixa, reflete invertida, volta e se soma com a onda que continua indo. Pela identidade trigonométrica $\sin(kx-\omega t)+\sin(kx+\omega t)=2\sin(kx)\cos(\omega t)$, a onda resultante não viaja para lado nenhum: ela forma uma **onda estacionária**, em que a corda apenas vibra no lugar.`,
         },
         {
           type: "formula",
-          title: "Onda estacionária",
-          text: r`$$y=2A\sin kx\cos\omega t$$ Nós onde $\sin kx=0$, separados por $\lambda/2$; ventres no meio.`,
+          title: "Equação da onda estacionária",
+          text: r`$$y(x,t)=2A\sin(kx)\cos(\omega t)$$ Pontos onde $\sin(kx)=0$ nunca saem do lugar (**nós**); pontos onde $|\sin(kx)|=1$ vibram com amplitude máxima (**ventres**). A distância entre dois nós vizinhos é sempre $\dfrac{\lambda}{2}$.`,
+        },
+        {
+          type: "plot",
+          plot: {
+            alt: "Três primeiros modos normais de uma corda fixa nas extremidades x=0 e x=1: n=1 (1 ventre), n=2 (2 ventres) e n=3 (3 ventres).",
+            caption: "Cada modo normal n encaixa exatamente n 'barrigas' (meios comprimentos de onda) entre as duas pontas fixas.",
+            x: [0, 1],
+            y: [-1.15, 1.15],
+            curves: [
+              { f: (x) => Math.sin(Math.PI * x), label: "n = 1 (fundamental, 1 ventre)", color: 1 },
+              { f: (x) => Math.sin(2 * Math.PI * x), label: "n = 2 (2º harmônico, 2 ventres)", color: 2, dashed: true },
+              { f: (x) => Math.sin(3 * Math.PI * x), label: "n = 3 (3º harmônico, 3 ventres)", color: 3 },
+            ],
+          },
+        },
+        {
+          type: "text",
+          text: r`Como as duas pontas ($x=0$ e $x=L$) estão presas, ambas precisam ser **nós** da onda estacionária. Isso significa que na corda inteira precisa caber um número inteiro $n$ de "barrigas" de tamanho $\lambda/2$: $L = n\frac{\lambda_n}{2}$. Só essas frequências especiais sobrevivem na corda — são os **modos normais** ou **harmônicos**.`,
         },
         {
           type: "formula",
           title: "Modos normais de uma corda fixa nas duas pontas",
-          text: r`$$\lambda_n=\frac{2L}{n},\qquad f_n=n\frac{v}{2L}=\frac{n}{2L}\sqrt{\frac T\mu},\quad n=1,2,3\ldots$$ $f_1$ é a fundamental; as outras são harmônicos.`,
+          text: r`$$\lambda_n=\frac{2L}{n},\qquad f_n=n\frac{v}{2L}=\frac{n}{2L}\sqrt{\frac{T}{\mu}},\qquad n=1,2,3,\dots$$ $f_1=\dfrac{v}{2L}$ é a **frequência fundamental** (1º harmônico); as demais são múltiplos inteiros dela ($f_n=nf_1$).`,
         },
         {
           type: "list",
           items: [
-            r`**Regra visual:** as pontas fixas são nós, e cabem $n$ "barrigas" (ventres) de tamanho $\frac\lambda2$ na corda: $L=n\frac\lambda2$.`,
-            r`**Número de ventres = $n$**; número de nós = $n+1$ (contando as pontas).`,
-            r`**Harmônicos sucessivos** diferem sempre de $f_1$: a diferença entre dois vizinhos dá a fundamental.`,
+            r`**Regra visual para contar:** o número do harmônico $n$ é igual ao **número de ventres** ("barrigas"). Contando as duas pontas presas, existem **$n+1$ nós**.`,
+            r`**Atalho de prova para descobrir $f_1$:** como $f_n=nf_1$, dois harmônicos consecutivos diferem sempre da fundamental: $f_{n+1}-f_n=f_1$.`,
           ],
         },
         {
           type: "example",
-          statement: r`Corda de violão de $0{,}65$ m, $\mu=0{,}5$ g/m, sob $80$ N. Frequência fundamental?`,
-          steps: [r`$v=\sqrt{\frac{80}{5\times10^{-4}}}=400$ m/s.`, r`$f_1=\frac{400}{1{,}3}$.`],
-          answer: r`$\approx308$ Hz`,
+          title: "Exemplo guiado — Afinando uma corda de violão",
+          open: true,
+          statement: r`Uma corda de violão de comprimento $L=0{,}65\text{ m}$ e densidade linear $\mu=0{,}5\text{ g/m}$ está esticada com tração $T=80\text{ N}$. Calcule a frequência fundamental $f_1$ e a frequência do $3^\circ$ harmônico.`,
+          understand: r`Primeiro convertemos $\mu$ para $\text{kg/m}$ e achamos a velocidade $v=\sqrt{T/\mu}$. Depois aplicamos $f_1=\frac{v}{2L}$ para o modo fundamental e multiplicamos por $3$ para o $3^\circ$ harmônico.`,
+          steps: [
+            r`**Converta $\mu$ e calcule $v$:** $\mu=0{,}5\text{ g/m}=5\times10^{-4}\text{ kg/m}$, então $$v=\sqrt{\frac{T}{\mu}}=\sqrt{\frac{80}{5\times10^{-4}}}=\sqrt{160\,000}=400\text{ m/s}.$$`,
+            r`**Calcule a frequência fundamental ($n=1$):** $$f_1=\frac{v}{2L}=\frac{400}{2\cdot0{,}65}=\frac{400}{1{,}3}\approx308\text{ Hz}.$$`,
+            r`**Calcule o $3^\circ$ harmônico ($n=3$):** $$f_3=3f_1=3\cdot307{,}7\approx923\text{ Hz}.$$`,
+          ],
+          answer: r`$f_1\approx308\text{ Hz}$ e $f_3\approx923\text{ Hz}$`,
+          pitfalls: [
+            r`Esquecer o fator $2$ em $\lambda_1=2L$ e calcular $v/L$ em vez de $v/(2L)$: no modo fundamental, a corda inteira é apenas **meio** comprimento de onda.`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Medindo as ressonâncias de uma corda presa nas duas pontas, um estudante encontra dois harmônicos consecutivos em $420\text{ Hz}$ e $490\text{ Hz}$. Qual é a frequência fundamental $f_1$ dessa corda?`,
+          options: [
+            {
+              label: r`$70\text{ Hz}$`,
+              correct: true,
+              feedback: r`Exato! Como $f_n=nf_1$ e $f_{n+1}=(n+1)f_1$, a diferença entre dois harmônicos vizinhos é sempre $f_1=490-420=70\text{ Hz}$ (e de fato $420=6\cdot70$ e $490=7\cdot70$).`,
+            },
+            {
+              label: r`$35\text{ Hz}$`,
+              feedback: r`$35\text{ Hz}$ seria a metade da diferença (regra de tubo fechado, que só tem harmônicos ímpares). Na corda presa nas duas pontas existem todos os harmônicos inteiros!`,
+            },
+            {
+              label: r`$210\text{ Hz}$`,
+              feedback: r`$210\text{ Hz}$ divide $420\text{ Hz}$, mas não divide $490\text{ Hz}$ — toda frequência da corda precisa ser múltiplo inteiro de $f_1$.`,
+            },
+          ],
         },
       ],
     },
@@ -1178,16 +1850,21 @@ export const f2OndasSonoras: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O som é uma onda **longitudinal** de pressão: o alto-falante empurra o ar, cria uma região mais comprimida, que empurra a vizinha, e assim por diante. O ouvido sente essas pequenas variações de pressão.`,
+          text: r`O som é uma onda mecânica **longitudinal** de pressão: quando a membrana de um alto-falante avança, comprime o ar à frente; quando recua, cria uma rarefação. Essa alternância de pressões se propaga empurrando camada após camada do meio até atingir o tímpano.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que o som corre mais rápido no aço do que no ar?",
+          text: r`Como vimos na corda ($v=\sqrt{T/\mu}$), toda onda mecânica tem velocidade dada por $\sqrt{\text{rigidez}/\text{inércia}}$. Aqui, a "rigidez" do meio é o módulo de compressibilidade $B$ (o quanto o meio resiste a ser comprimido) e a "inércia" é a densidade $\rho$. Sólidos e líquidos são muito mais difíceis de comprimir do que gases, por isso o som anda cerca de $4$ vezes mais rápido na água e $15$ vezes mais rápido no aço do que no ar.`,
         },
         {
           type: "formula",
-          title: "Velocidade do som",
-          text: r`$$v=\sqrt{\frac B\rho},\qquad v_{\text{gás}}=\sqrt{\frac{\gamma RT}{M}}$$ No ar a $20$ °C: $343$ m/s; água: $\sim1480$ m/s; aço: $\sim5000$ m/s.`,
+          title: "Velocidade do som em fluidos e gases",
+          text: r`$$v=\sqrt{\frac{B}{\rho}},\qquad v_{\text{gás}}=\sqrt{\frac{\gamma R T}{M}}$$ Valores típicos: no ar a $20^\circ\text{C}$, $v\approx343\text{ m/s}$; na água, $\approx1480\text{ m/s}$; no aço, $\approx5000\text{ m/s}$.`,
         },
         {
-          type: "text",
-          text: r`Mesma lógica da corda: $B$ (módulo de compressibilidade, a "dureza" do meio) faz o papel da tração, e $\rho$ o da massa. Sólidos e líquidos são muito mais duros que o ar, por isso o som anda mais rápido neles. Num gás, $v$ cresce com $\sqrt T$ (temperatura absoluta).`,
+          type: "warning",
+          text: r`Na fórmula para gases ($v\propto\sqrt{T}$), a temperatura $T$ é **sempre a temperatura absoluta em Kelvin** ($T_{\text{K}}=T_{^\circ\text{C}}+273{,}15$), e nunca em graus Celsius.`,
         },
       ],
     },
@@ -1196,27 +1873,58 @@ export const f2OndasSonoras: Lesson = {
       title: "Intensidade e decibéis",
       blocks: [
         {
+          type: "text",
+          text: r`A **intensidade sonora $I$** mede quanta potência (em Watts) atravessa cada metro quadrado perpendicular à propagação ($I$ em $\text{W/m}^2$). Como o ouvido humano enxerga uma faixa absurda de intensidades — do sussurro quase inaudível em $I_0=10^{-12}\text{ W/m}^2$ até o limiar da dor em $1\text{ W/m}^2$ — e percebe o volume numa escala logarítmica, usamos o **nível sonoro $\beta$** em **decibéis (dB)**.`,
+        },
+        {
           type: "formula",
-          title: "Intensidade e decibéis",
-          text: r`$$I=\frac{P}{4\pi r^2},\qquad I=\frac{p_{max}^2}{2\rho v},\qquad \beta=10\log\frac{I}{I_0},\ I_0=10^{-12}\ \text{W/m}^2$$ Cada $\times10$ na intensidade soma $10$ dB; dobrar soma $3$ dB.`,
+          title: "Intensidade, amplitude de pressão e decibéis",
+          text: r`$$I=\frac{P}{4\pi r^2},\qquad I=\frac{p_{\max}^2}{2\rho v},\qquad \beta=10\log_{10}\!\left(\frac{I}{I_0}\right)\quad (I_0=10^{-12}\text{ W/m}^2)$$ A primeira vale para fonte pontual sem obstáculos (a potência $P$ se espalha na área $4\pi r^2$ de uma esfera).`,
         },
         {
           type: "list",
           items: [
-            r`**Fonte pontual:** a potência se espalha numa esfera, $I\propto\frac1{r^2}$. Dobrou a distância: $\frac14$ da intensidade, $-6$ dB.`,
-            r`**Decibéis são logaritmo:** o ouvido percebe razões, não diferenças. $10$ dB a mais = $10$ vezes a intensidade; $20$ dB = $100$ vezes.`,
-            r`**Somar fontes:** some as **intensidades**, depois converta para dB.`,
+            r`**Regra dos $+10\text{ dB}$:** multiplicar a intensidade $I$ por $10$ **soma $10\text{ dB}$** ($\times 100$ soma $20\text{ dB}$; $\times 1000$ soma $30\text{ dB}$).`,
+            r`**Regra dos $+3\text{ dB}$:** dobrar a intensidade $I$ soma $10\log_{10}2\approx 3\text{ dB}$.`,
+            r`**Distância de fonte pontual ($I\propto 1/r^2$):** dobrar a distância $r$ divide $I$ por $4$ ($\approx -6\text{ dB}$); multiplicar $r$ por $10$ divide $I$ por $100$ ($-20\text{ dB}$).`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** duas fontes de $60$ dB juntas dão $120$ dB? Não! Dão $63$ dB. Decibéis não se somam; intensidades sim ($2I$ ⟹ $+10\log2=+3$ dB).`,
+          text: r`**Dúvida clássica:** "duas caixas de som de $60\text{ dB}$ ligadas juntas produzem $120\text{ dB}$?" **Não!** Decibéis não se somam diretamente. O que você soma são as **intensidades** ($I_{\text{total}}=I+I=2I$). Dobrar a intensidade aumenta o nível em apenas $10\log_{10}2\approx3\text{ dB}$, dando **$63\text{ dB}$**.`,
         },
         {
           type: "example",
-          statement: r`Fonte de $1$ W emitindo igualmente em todas as direções. Intensidade e nível a $10$ m?`,
-          steps: [r`$I=\frac{1}{4\pi\cdot100}=7{,}96\times10^{-4}$ W/m².`, r`$\beta=10\log(7{,}96\times10^8)$.`],
-          answer: r`$\approx89$ dB`,
+          title: "Exemplo guiado 1 — Da potência da fonte para dB",
+          open: true,
+          statement: r`Uma fonte sonora pontual emite $P=1{,}0\text{ W}$ igualmente em todas as direções. Calcule a intensidade $I$ e o nível sonoro $\beta$ a uma distância $r=10\text{ m}$.`,
+          understand: r`Como a fonte é pontual e isotrópica, a potência $P$ se espalha pela superfície de uma esfera de raio $r=10\text{ m}$. Achamos $I$ primeiro e depois aplicamos a fórmula do decibel.`,
+          steps: [
+            r`**Calcule a intensidade a $r=10\text{ m}$:** $$I=\frac{P}{4\pi r^2}=\frac{1{,}0}{4\pi\cdot10^2}=\frac{1}{400\pi}\approx7{,}96\times10^{-4}\text{ W/m}^2.$$`,
+            r`**Calcule a razão $I/I_0$:** $$\frac{I}{I_0}=\frac{7{,}96\times10^{-4}}{10^{-12}}=7{,}96\times10^8.$$`,
+            r`**Aplique o logaritmo para achar $\beta$:** $$\beta=10\log_{10}(7{,}96\times10^8)=10\cdot(\log_{10}7{,}96+8)\approx10\cdot(0{,}90+8)=89\text{ dB}.$$`,
+          ],
+          answer: r`$I\approx7{,}96\times10^{-4}\text{ W/m}^2$ e $\beta\approx89\text{ dB}$`,
+          takeaway: r`Separar a potência de $10$ dentro do log ($\log(a\cdot10^n)=n+\log a$) deixa a conta imediata mesmo sem calculadora.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Quantos violinos idênticos, cada um produzindo $70\text{ dB}$ no ouvido do ouvinte, precisam tocar juntos para elevar o nível sonoro para $80\text{ dB}$?`,
+          options: [
+            {
+              label: r`$2$ violinos`,
+              feedback: r`Dobrar a intensidade ($2$ violinos) aumenta o nível em apenas $+3\text{ dB}$, chegando a $73\text{ dB}$.`,
+            },
+            {
+              label: r`$10$ violinos`,
+              correct: true,
+              feedback: r`Exato! Subir $10\text{ dB}$ (de $70$ para $80\text{ dB}$) exige multiplicar a intensidade por $10^1=10$, logo são necessários $10$ violinos.`,
+            },
+            {
+              label: r`$100$ violinos`,
+              feedback: r`$100$ violinos multiplicariam a intensidade por $100$, somando $+20\text{ dB}$ (chegando a $90\text{ dB}$).`,
+            },
+          ],
         },
       ],
     },
@@ -1226,12 +1934,44 @@ export const f2OndasSonoras: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Audição humana: de $20$ Hz a $20$ kHz. Abaixo, infrassom; acima, ultrassom. Duas fontes em fase: o que importa é a **diferença de caminho** $\Delta r$ até o ouvinte.`,
+          text: r`A faixa audível humana vai de $20\text{ Hz}$ a $20\text{ kHz}$ (abaixo é infrassom; acima, ultrassom). Quando duas fontes ligadas **em fase** emitem a mesma nota, o tipo de interferência em um ponto depende só da **diferença de caminho** $\Delta r=|r_1-r_2|$ até o ouvinte: se uma onda anda um número inteiro de comprimentos de onda a mais que a outra, chegam juntas em crista; se anda meio comprimento de onda a mais, chegam em oposição.`,
         },
         {
           type: "formula",
-          title: "Condições",
-          text: r`$$\text{construtiva: }\Delta r=n\lambda,\qquad \text{destrutiva: }\Delta r=\left(n+\tfrac12\right)\lambda$$`,
+          title: "Interferência por diferença de caminho (fontes em fase)",
+          text: r`$$\text{Construtiva: }\Delta r=n\lambda,\qquad \text{Destrutiva: }\Delta r=\left(n+\frac{1}{2}\right)\lambda\qquad (n=0,1,2,\dots)$$`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Interferência de duas caixas de som",
+          open: true,
+          statement: r`Duas caixas de som ligadas em fase emitem um som puro de comprimento de onda $\lambda=1{,}0\text{ m}$. Um ouvinte está a $3{,}0\text{ m}$ de uma caixa e a $4{,}5\text{ m}$ da outra. Ele ouve interferência construtiva ou destrutiva?`,
+          understand: r`Como as fontes estão em fase, basta calcular a diferença de caminho $\Delta r$ e dividir por $\lambda$ para ver se é inteiro ou semi-inteiro.`,
+          steps: [
+            r`**Calcule a diferença de caminho $\Delta r$:** $$\Delta r=|4{,}5-3{,}0|=1{,}5\text{ m}.$$`,
+            r`**Compare $\Delta r$ com $\lambda=1{,}0\text{ m}$:** $$\frac{\Delta r}{\lambda}=\frac{1{,}5}{1{,}0}=1{,}5=\left(1+\frac{1}{2}\right).$$`,
+          ],
+          answer: r`Interferência **destrutiva** (o som fica mínimo)`,
+          takeaway: r`Divida $\Delta r$ por $\lambda$: deu inteiro ($0,1,2\dots$)? Construtiva. Deu meio-inteiro ($0{,}5;1{,}5;2{,}5\dots$)? Destrutiva.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Ao se afastar de uma fonte sonora pontual em campo aberto de $r=10\text{ m}$ para $r=100\text{ m}$, quantos decibéis o nível sonoro cai?`,
+          options: [
+            {
+              label: r`Cai $10\text{ dB}$`,
+              feedback: r`A distância aumentou $10$ vezes, mas $I$ cai com o **quadrado** da distância ($I\propto 1/r^2$), logo $I$ cai $10^2=100$ vezes!`,
+            },
+            {
+              label: r`Cai $20\text{ dB}$`,
+              correct: true,
+              feedback: r`Perfeito! Multiplicar $r$ por $10$ divide $I$ por $10^2=100$, e $\Delta\beta = 10\log_{10}(1/100) = -20\text{ dB}$.`,
+            },
+            {
+              label: r`Cai $100\text{ dB}$`,
+              feedback: r`$100$ é o fator pelo qual a **intensidade** cai, mas na escala logarítmica dB uma redução de $100$ vezes vale $10\log_{10}(1/100)=-20\text{ dB}$.`,
+            },
+          ],
         },
       ],
     },
@@ -1328,30 +2068,81 @@ export const f2TubosBatimentos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Uma flauta é uma "corda de ar": o som vai e volta dentro do tubo e forma ondas estacionárias. A diferença é nas pontas. Numa ponta **aberta**, o ar se mexe livremente: **ventre** de deslocamento. Numa ponta **fechada**, o ar não pode passar: **nó** de deslocamento.`,
-        },
-        {
-          type: "formula",
-          title: "Tubos sonoros",
-          text: r`$$\text{aberto nas duas pontas: } f_n=n\frac{v}{2L},\ n=1,2,3\ldots\qquad \text{fechado numa ponta: } f_n=n\frac{v}{4L},\ n=1,3,5\ldots$$ Na ponta aberta há ventre de deslocamento (nó de pressão); na fechada, nó de deslocamento.`,
+          text: r`Uma flauta, um clarinete ou um tubo de órgão funcionam como uma "corda de ar": as ondas sonoras vão até a extremidade, refletem e formam ondas estacionárias dentro do tubo. O que define quais frequências cabem ali dentro é o comportamento do ar em cada ponta:`,
         },
         {
           type: "list",
           items: [
-            r`**Aberto–aberto:** ventre nas duas pontas, como a corda (mas com ventres em vez de nós): todos os harmônicos, $L=n\frac\lambda2$.`,
-            r`**Fechado numa ponta:** nó numa ponta, ventre na outra: cabem quartos de onda ímpares, $L=n\frac\lambda4$ com $n$ ímpar.`,
-            r`**Consequência:** um tubo fechado tem fundamental com **metade** da frequência de um aberto do mesmo tamanho (uma oitava abaixo).`,
+            r`**Ponta aberta:** o ar oscila livremente para fora e para dentro — é um **ventre de deslocamento** (e um nó de pressão, pois ali a pressão fica presa à atmosférica).`,
+            r`**Ponta fechada:** o ar bate na parede rígida e não consegue se mover — é um **nó de deslocamento** (e um ventre de pressão).`,
           ],
         },
         {
+          type: "formula",
+          title: "Frequências de ressonância em tubos sonoros",
+          text: r`$$\text{Aberto nas duas pontas: }f_n=n\frac{v}{2L}\ (n=1,2,3,\dots)\qquad\text{Fechado numa ponta: }f_n=n\frac{v}{4L}\ (n=1,3,5,\dots)$$`,
+        },
+        {
+          type: "compare",
+          title: "Tubo aberto vs. Tubo fechado numa ponta",
+          left: {
+            label: "Aberto–aberto (como a corda)",
+            tone: "good",
+            items: [
+              r`Ventre nas duas pontas: $L=n\frac{\lambda_n}{2}$ com $n=1,2,3\dots$`,
+              r`Possui **todos** os harmônicos ($f_1, 2f_1, 3f_1\dots$).`,
+              r`Fundamental: $f_1=\dfrac{v}{2L}$.`,
+              r`Ressonâncias vizinhas diferem de **$f_1$**.`,
+            ],
+          },
+          right: {
+            label: "Fechado–aberto",
+            tone: "neutral",
+            items: [
+              r`Nó numa ponta e ventre na outra: só cabem quartos de onda **ímpares**, $L=n\frac{\lambda_n}{4}$ com $n=1,3,5\dots$`,
+              r`Possui **apenas harmônicos ímpares** ($f_1, 3f_1, 5f_1\dots$).`,
+              r`Fundamental: $f_1=\dfrac{v}{4L}$ (metade da do aberto = uma oitava abaixo).`,
+              r`Ressonâncias vizinhas diferem de **$2f_1$**!`,
+            ],
+          },
+        },
+        {
           type: "warning",
-          text: r`**Dúvida clássica:** no tubo fechado, o "$n$" pula de $2$ em $2$ ($1, 3, 5$). Então a diferença entre ressonâncias vizinhas é $2f_1$, não $f_1$. É assim que se descobre se um tubo é aberto ou fechado.`,
+          text: r`**Dúvida clássica:** no tubo fechado, $n$ pula de $2$ em $2$ ($1,3,5,\dots$), então a diferença entre duas ressonâncias consecutivas é **$2f_1$** (e não $f_1$). Esse é o truque padrão de prova para descobrir se um tubo desconhecido é aberto ou fechado!`,
         },
         {
           type: "example",
-          statement: r`Tubo fechado de $0{,}5$ m ($v=340$ m/s). Três primeiras frequências?`,
-          steps: [r`$f_1=\frac{340}{2}=170$ Hz.`, r`Só ímpares: $510$ e $850$ Hz.`],
-          answer: r`$170$, $510$ e $850$ Hz`,
+          title: "Exemplo guiado 1 — Frequências de um tubo fechado",
+          open: true,
+          statement: r`Um tubo sonoro fechado em uma das pontas tem comprimento $L=0{,}50\text{ m}$ ($v_{\text{som}}=340\text{ m/s}$). Calcule suas três primeiras frequências de ressonância.`,
+          understand: r`Como o tubo é fechado em uma ponta, só existem harmônicos ímpares ($n=1,3,5,\dots$) com fundamental $f_1=\frac{v}{4L}$.`,
+          steps: [
+            r`**Calcule a frequência fundamental ($n=1$):** $$f_1=\frac{v}{4L}=\frac{340}{4\cdot0{,}50}=\frac{340}{2{,}0}=170\text{ Hz}.$$`,
+            r`**Gere as próximas usando apenas ímpares ($3f_1$ e $5f_1$):** $$f_3=3\cdot170=510\text{ Hz},\qquad f_5=5\cdot170=850\text{ Hz}.$$`,
+          ],
+          answer: r`$170\text{ Hz}$, $510\text{ Hz}$ e $850\text{ Hz}$`,
+          pitfalls: [
+            r`Responder $170$, $340$ e $510\text{ Hz}$: o $2^\circ$ harmônico ($340\text{ Hz}$) não existe num tubo fechado numa ponta!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`As duas ressonâncias consecutivas medidas num tubo desconhecido são $350\text{ Hz}$ e $450\text{ Hz}$. Esse tubo é aberto ou fechado, e qual é sua fundamental $f_1$?`,
+          options: [
+            {
+              label: r`Aberto nas duas pontas, com $f_1=100\text{ Hz}$`,
+              feedback: r`Se fosse aberto com $f_1=100\text{ Hz}$, todas as ressonâncias seriam múltiplos inteiros de $100\text{ Hz}$ — mas $350$ e $450$ não são múltiplos de $100$!`,
+            },
+            {
+              label: r`Fechado numa ponta, com $f_1=50\text{ Hz}$`,
+              correct: true,
+              feedback: r`Exato! Num tubo fechado, vizinhas diferem de $2f_1 = 450-350 = 100\text{ Hz}$, logo $f_1=50\text{ Hz}$. Conferindo: $350=7\cdot50$ e $450=9\cdot50$, dois harmônicos ímpares seguidos!`,
+            },
+            {
+              label: r`Fechado numa ponta, com $f_1=100\text{ Hz}$`,
+              feedback: r`Num tubo fechado, a diferença $450-350=100\text{ Hz}$ vale $2f_1$, e não $f_1$.`,
+            },
+          ],
         },
       ],
     },
@@ -1361,16 +2152,36 @@ export const f2TubosBatimentos: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Duas notas quase iguais tocadas juntas ficam ora em fase (som forte), ora em oposição (som fraco). O resultado é um volume que pulsa: "uó-uó-uó".`,
+          text: r`Quando duas ondas sonoras de frequências muito próximas ($f_1$ e $f_2$) soam juntas, elas vão lentamente saindo e entrando em fase: ora se somam em interferência construtiva (som forte), ora se cancelam em destrutiva (som fraco). O resultado que você escuta é uma nota média cujo volume pulsa ritmicamente — são os **batimentos**.`,
         },
         {
           type: "formula",
-          title: "Batimento",
-          text: r`$$f_{bat}=|f_1-f_2|$$ Duas notas próximas produzem um som com volume que sobe e desce nessa frequência. É assim que se afinam instrumentos.`,
+          title: "Frequência de batimento",
+          text: r`$$f_{\text{bat}}=|f_1-f_2|$$ Se você ouvir $4$ pulsações de volume por segundo, a diferença entre as duas notas é de $4\text{ Hz}$.`,
         },
         {
-          type: "text",
-          text: r`**Afinando:** se o batimento diminui quando você aperta a corda, a nota estava abaixo; se aumenta, estava acima.`,
+          type: "intuition",
+          title: "Como afinar um instrumento usando batimentos",
+          text: r`Se uma corda de violão bate $3\text{ Hz}$ contra um diapasão de $440\text{ Hz}$, você sabe que a corda está em $437\text{ Hz}$ ou em $443\text{ Hz}$, mas o batimento sozinho não diz o sinal. O truque é **apertar um pouco a corda** (o que aumenta sua frequência): se o batimento diminuir ou sumir, ela estava abaixo ($437\text{ Hz}$) e subiu rumo a $440\text{ Hz}$; se o batimento ficar mais rápido, ela já estava acima ($443\text{ Hz}$) e se afastou ainda mais!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma corda de violão produz $4$ batimentos por segundo quando tocada com um diapasão de $440\text{ Hz}$. Ao apertar levemente a tarraxa (aumentando a frequência da corda), o batimento cai para $2\text{ Hz}$. Qual era a frequência inicial da corda?`,
+          options: [
+            {
+              label: r`$436\text{ Hz}$`,
+              correct: true,
+              feedback: r`Perfeito! Com $4\text{ Hz}$ de batimento, as opções eram $436$ ou $444\text{ Hz}$. Como aumentar a frequência reduziu o batimento para $2\text{ Hz}$, a corda estava abaixo de $440$ e se aproximou dele ($436\to438\text{ Hz}$).`,
+            },
+            {
+              label: r`$444\text{ Hz}$`,
+              feedback: r`Se estivesse em $444\text{ Hz}$ e você apertasse a corda (subindo para $446\text{ Hz}$), a diferença em relação a $440\text{ Hz}$ aumentaria para $6\text{ Hz}$, em vez de cair para $2\text{ Hz}$.`,
+            },
+            {
+              label: r`$438\text{ Hz}$`,
+              feedback: r`$438\text{ Hz}$ é a frequência **depois** de apertar (quando o batimento já caiu para $2\text{ Hz}$), não a inicial.`,
+            },
+          ],
         },
       ],
     },
@@ -1465,30 +2276,63 @@ export const f2Doppler: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A ambulância passa e a sirene "cai" de tom. Quando a fonte vem na sua direção, ela persegue as próprias ondas: as frentes chegam **mais juntas** (frequência maior). Quando se afasta, chegam mais espaçadas. Se é você que corre em direção à fonte, você encontra as frentes mais vezes por segundo.`,
+          text: r`Você já reparou no som de uma ambulância passando na rua: enquanto ela vem vindo, a sirene soa mais aguda; assim que passa por você e começa a se afastar, o som cai para um tom mais grave. Essa mudança na frequência percebida sempre que há movimento relativo entre a fonte sonora e o observador ao longo da linha que os liga é o **Efeito Doppler**.`,
+        },
+        {
+          type: "intuition",
+          title: "Por que o tom muda?",
+          text: r`Pense em dois mecanismos diferentes: se a **fonte se move em sua direção**, ela persegue as frentes de onda que acabou de emitir, espremendo o comprimento de onda $\lambda$ na sua frente — mais cristas chegam a você por segundo ($f'>f$). Se **você (observador) corre em direção à fonte**, o $\lambda$ no ar não muda, mas você cruza as frentes de onda mais depressa ($f'>f$).`,
         },
         {
           type: "formula",
-          title: "Fórmula do Doppler para o som",
-          text: r`$$f'=f\,\frac{v\pm v_o}{v\mp v_f}$$ Sinais de cima quando **se aproximam** (frequência sobe); de baixo quando se afastam. $v$ é a velocidade do som no meio.`,
+          title: "Fórmula geral do Efeito Doppler (para ondas mecânicas)",
+          text: r`$$f'=f\,\frac{v\pm v_o}{v\mp v_f}$$ onde $v$ é a velocidade do som no meio, $v_o$ é a velocidade do observador e $v_f$ é a velocidade da fonte (todas em relação ao meio). Use os **sinais de cima** ($\frac{v+v_o}{v-v_f}$) para **aproximação** e os **sinais de baixo** ($\frac{v-v_o}{v+v_f}$) para **afastamento**.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Observador** ($v_o$) vai no **numerador**; **fonte** ($v_f$) no **denominador**.`,
-            r`**Regra dos sinais:** escolha o sinal que faz a frequência **subir** quando há aproximação e **descer** quando há afastamento. Não precisa decorar mais nada.`,
-            r`**Eco num alvo móvel:** dois passos. (1) O alvo **ouve** como observador; (2) o alvo **reemite** como fonte.`,
+          type: "recipe",
+          title: "Como acertar os sinais toda vez (sem decorar)",
+          steps: [
+            r`Lembre quem vai onde: **observador ($v_o$) no numerador**, **fonte ($v_f$) no denominador**.`,
+            r`Olhe para o **observador**: ele se aproxima da fonte? A frequência deve **subir**, então use **$+$** no numerador ($v+v_o$). Se afasta? Use **$-$** ($v-v_o$).`,
+            r`Olhe para a **fonte**: ela se aproxima do observador? A frequência deve **subir**, logo o denominador precisa diminuir — use **$-$** ($v-v_f$). Se afasta? Use **$+$** ($v+v_f$).`,
+            r`**Eco em um alvo móvel:** aplique o Doppler duas vezes! Primeiro, o alvo **ouve** o som como observador ($f_1$); depois, o alvo **reemite** $f_1$ como fonte.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** a frequência ouvida muda **enquanto** a ambulância se aproxima? Não: com velocidade constante, é um tom fixo mais agudo enquanto ela vem, e outro fixo mais grave depois que passa. Também não depende da distância, só das velocidades.`,
+          text: r`**Dúvida clássica:** "enquanto a ambulância se aproxima em velocidade constante, a frequência vai ficando cada vez mais aguda?" **Não!** Com velocidade constante, a frequência ouvida é um valor **fixo** mais agudo durante toda a aproximação, e outro valor **fixo** mais grave durante todo o afastamento. E a distância não entra na fórmula — só as velocidades.`,
         },
         {
           type: "example",
-          statement: r`Ambulância com sirene de $700$ Hz a $20$ m/s ($v=340$). O que ouve um pedestre parado quando ela se aproxima e quando se afasta?`,
-          steps: [r`Aproximando: $700\cdot\frac{340}{320}=743{,}75$ Hz.`, r`Afastando: $700\cdot\frac{340}{360}=661$ Hz.`],
-          answer: r`$\approx744$ Hz e $\approx661$ Hz`,
+          title: "Exemplo guiado 1 — Ambulância chegando e indo embora",
+          open: true,
+          statement: r`Uma ambulância move-se a $20\text{ m/s}$ com sirene de frequência própria $f=700\text{ Hz}$ ($v_{\text{som}}=340\text{ m/s}$). O que ouve um pedestre parado ($v_o=0$) quando ela se aproxima e quando ela se afasta?`,
+          understand: r`Como o pedestre está parado, $v_o=0$ no numerador. Vamos apenas escolher o sinal certo para $v_f=20\text{ m/s}$ no denominador em cada etapa.`,
+          steps: [
+            r`**Na aproximação:** a fonte se aproxima, logo $f'$ deve aumentar — diminuímos o denominador ($v-v_f$): $$f'_{\text{aprox}}=700\cdot\frac{340}{340-20}=700\cdot\frac{340}{320}\approx743{,}8\text{ Hz}.$$`,
+            r`**No afastamento:** a fonte se afasta, logo $f'$ deve diminuir — aumentamos o denominador ($v+v_f$): $$f'_{\text{afast}}=700\cdot\frac{340}{340+20}=700\cdot\frac{340}{360}\approx661{,}1\text{ Hz}.$$`,
+          ],
+          answer: r`$\approx744\text{ Hz}$ (aproximando) e $\approx661\text{ Hz}$ (afastando)`,
+          takeaway: r`Se você quiser conferir rápido: na aproximação a fração precisa ser maior que $1$; no afastamento, menor que $1$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um carro a $30\text{ m/s}$ buzina ($400\text{ Hz}$) indo ao encontro de outro carro que vem na direção oposta a $20\text{ m/s}$ ($v_{\text{som}}=340\text{ m/s}$). Qual é a conta correta para a frequência ouvida pelo segundo carro?`,
+          options: [
+            {
+              label: r`$400\cdot\dfrac{340+20}{340-30}$`,
+              correct: true,
+              feedback: r`Exato! Os dois carros estão se aproximando: o observador ($20\text{ m/s}$) aproxima-se da fonte ($+$ no numerador) e a fonte ($30\text{ m/s}$) aproxima-se do observador ($-$ no denominador).`,
+            },
+            {
+              label: r`$400\cdot\dfrac{340+30}{340-20}$`,
+              feedback: r`Você trocou fonte e observador de lugar! Lembre: quem emite a buzina ($30\text{ m/s}$) é a **fonte** e fica no **denominador**.`,
+            },
+            {
+              label: r`$400\cdot\dfrac{340-20}{340+30}$`,
+              feedback: r`Essa conta daria uma frequência menor que $400\text{ Hz}$, o que só acontece quando os carros estão se afastando.`,
+            },
+          ],
         },
       ],
     },
@@ -1498,12 +2342,44 @@ export const f2Doppler: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Se a fonte anda mais rápido que o som, ela ultrapassa as próprias frentes de onda, que se acumulam num **cone de Mach**. Quando o cone passa por você, ouve-se o estrondo sônico.`,
+          text: r`Quando uma fonte sonora viaja **mais rápido que o som** ($v_f>v$, regime supersônico), ela ultrapassa todas as frentes de onda que acabou de emitir. Em vez de viajarem na frente dela, essas esferas de pressão vão ficando para trás e se sobrepõem numa superfície cônica de alta pressão: uma **onda de choque**, chamada **cone de Mach**.`,
         },
         {
           type: "formula",
-          title: "Cone de Mach",
-          text: r`$$\sin\theta=\frac{v}{v_f}=\frac1{\text{Mach}}$$ $\theta$ é o semiângulo do cone. Quanto mais rápido, mais fechado o cone.`,
+          title: "Ângulo do cone de Mach",
+          text: r`$$\sin\theta=\frac{v}{v_f}=\frac{1}{\text{Mach}}$$ em que $\theta$ é o semiângulo do cone e $\text{Mach}=\dfrac{v_f}{v}$ é o número de Mach. Quanto mais rápido o objeto, menor $\theta$ (cone mais fechado).`,
+        },
+        {
+          type: "warning",
+          text: r`O estrondo sônico não é emitido só no segundo em que o avião cruza a velocidade do som: o cone de choque acompanha o jato durante **todo** o voo supersônico. Cada observador no solo ouve um estrondo quando a borda do cone varre o seu ouvido — em geral, quando o avião já passou bem à frente!`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Cone de Mach de um caça",
+          open: true,
+          statement: r`Um avião voa horizontalmente a $\text{Mach } 2{,}0$ (o dobro da velocidade do som). Qual é o semiângulo $\theta$ do cone de choque que ele produz?`,
+          understand: r`O número de Mach já é a razão $v_f/v=2{,}0$. Basta aplicar $\sin\theta = 1/\text{Mach}$.`,
+          steps: [
+            r`**Aplique a relação do cone de Mach:** $$\sin\theta=\frac{1}{\text{Mach}}=\frac{1}{2}=0{,}5.$$`,
+            r`**Encontre o ângulo:** o ângulo agudo cujo seno vale $0{,}5$ é $\theta=30^\circ$.`,
+          ],
+          answer: r`$\theta=30^\circ$`,
+          takeaway: r`Para $v_f=v$ ($\text{Mach }1$), $\sin\theta=1 \implies \theta=90^\circ$ (uma parede plana de som na frente do avião). Acima disso, o cone vai fechando.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Se um jato acelera de $\text{Mach } 1{,}5$ para $\text{Mach } 3{,}0$, o que acontece com o semiângulo $\theta$ do seu cone de Mach?`,
+          options: [
+            {
+              label: r`Aumenta (o cone fica mais aberto)`,
+              feedback: r`Como $\sin\theta = 1/\text{Mach}$, aumentar o número de Mach diminui $\sin\theta$, portanto $\theta$ diminui.`,
+            },
+            {
+              label: r`Diminui (o cone fica mais fechado e pontudo)`,
+              correct: true,
+              feedback: r`Correto! Quanto mais rápido o jato anda em relação ao som, mais para trás ficam as frentes antigas e mais estreito fica o cone ($\sin\theta = 1/3 < 1/1{,}5$).`,
+            },
+          ],
         },
       ],
     },

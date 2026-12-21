@@ -51,6 +51,7 @@ export function FeedComposer({
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const photoUrl = photo?.url;
   useEffect(() => {
@@ -100,6 +101,12 @@ export function FeedComposer({
         } | null;
         throw new Error(data?.error ?? "Não foi possível publicar.");
       }
+      const created = (await response.json().catch(() => null)) as { hidden?: boolean } | null;
+      setNotice(
+        created?.hidden
+          ? "Publicado! Sua foto passa por uma revisão rápida antes de aparecer para todo mundo."
+          : null,
+      );
 
       setSessionId("");
       setKind("STUDY");
@@ -119,6 +126,7 @@ export function FeedComposer({
   return (
     <form onSubmit={submit} className="space-y-4">
       {error ? <Alert tone="error">{error}</Alert> : null}
+      {notice ? <Alert tone="info">{notice}</Alert> : null}
 
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink-700">

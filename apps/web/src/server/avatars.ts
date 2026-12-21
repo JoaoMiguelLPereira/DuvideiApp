@@ -4,6 +4,11 @@ import { MAX_AVATAR_BYTES } from "@respondeaki/core";
 import { prisma } from "@respondeaki/db";
 
 import { detectImageType } from "@/lib/images";
+import {
+  BLOCKED_IMAGE_MESSAGE,
+  fileAutomaticReport,
+  moderateImage,
+} from "@/server/image-moderation";
 import { ProfileError } from "@/server/users";
 
 /**
@@ -21,11 +26,23 @@ export async function setAvatar(userId: string, bytes: Buffer): Promise<void> {
   const type = detectImageType(bytes);
   if (!type) throw new ProfileError("Envie uma imagem JPG, PNG ou WebP.", 422);
 
+  // bloqueada nem é salva; na dúvida salva e manda a conta para a fila
+  // (com a API fora do ar a foto passa, para não travar o perfil)
+  const moderation = await moderateImage(bytes, type);
+  if (moderation.verdict === "block") {
+    console.warn("[avatar] foto bloqueada:", userId, moderation.reasons.join("; "));
+    throw new ProfileError(BLOCKED_IMAGE_MESSAGE, 422);
+  }
+
   await prisma.user.update({
     where: { id: userId },
     data: { image: `data:${type};base64,${bytes.toString("base64")}` },
     select: { id: true },
   });
+
+  if (moderation.verdict === "review") {
+    await fileAutomaticReport("USER", userId, moderation.reasons, "Foto de perfil");
+  }
 }
 
 export async function removeAvatar(userId: string): Promise<void> {

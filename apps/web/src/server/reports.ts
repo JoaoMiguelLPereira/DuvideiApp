@@ -36,7 +36,7 @@ export async function createReport(reporterId: string, input: CreateReportInput)
   });
   if (existing) throw new HttpError("Você já denunciou isto. A moderação vai analisar.", 409);
 
-  return prisma.report.create({
+  const report = await prisma.report.create({
     data: {
       reporterId,
       targetType: input.targetType,
@@ -45,6 +45,26 @@ export async function createReport(reporterId: string, input: CreateReportInput)
       details: input.details?.trim() ? input.details.trim() : null,
     },
     select: { id: true, status: true },
+  });
+
+  if (input.targetType === "FEED_POST") await hideIfManyReports(input.targetId);
+  return report;
+}
+
+/** Com tantas pessoas diferentes denunciando, a publicação some até a revisão. */
+export const AUTO_HIDE_REPORTS = 3;
+
+async function hideIfManyReports(postId: string) {
+  const reporters = await prisma.report.findMany({
+    where: { targetType: "FEED_POST", targetId: postId, status: "OPEN", reporterId: { not: null } },
+    distinct: ["reporterId"],
+    select: { reporterId: true },
+  });
+  if (reporters.length < AUTO_HIDE_REPORTS) return;
+
+  await prisma.feedPost.updateMany({
+    where: { id: postId, hiddenAt: null },
+    data: { hiddenAt: new Date(), hiddenReason: `${reporters.length} denúncias` },
   });
 }
 
@@ -93,7 +113,8 @@ export type ReportQueueItem = {
   reason: string;
   details: string | null;
   createdAt: string;
-  reporter: { name: string; handle: string };
+  /** null: aberta pela moderação automática */
+  reporter: { name: string; handle: string } | null;
   /** quantas denúncias abertas o mesmo alvo tem */
   sameTarget: number;
   document: {
@@ -103,12 +124,25 @@ export type ReportQueueItem = {
     subject: string;
     author: string;
   } | null;
-  post: { id: string; text: string | null; hasPhoto: boolean; author: Person } | null;
+  post: {
+    id: string;
+    text: string | null;
+    hasPhoto: boolean;
+    hidden: boolean;
+    hiddenReason: string | null;
+    author: Person;
+  } | null;
   comment: { id: string; postId: string; text: string; author: Person } | null;
   user: (Person & { role: string }) | null;
 };
 
 const person = { select: { id: true, name: true, handle: true } } as const;
+
+/** "AUTOMATIC" é o motivo das denúncias abertas pela moderação automática. */
+function reasonLabel(reason: string): string {
+  if (reason === "AUTOMATIC") return "Moderação automática";
+  return reportReasonLabels[reason as ReportReasonValue] ?? reason;
+}
 
 /** Denúncias abertas, mais antigas primeiro, com o alvo de cada uma já carregado. */
 export async function listReportQueue(): Promise<ReportQueueItem[]> {
@@ -142,7 +176,14 @@ export async function listReportQueue(): Promise<ReportQueueItem[]> {
   const [posts, comments, users] = await Promise.all([
     prisma.feedPost.findMany({
       where: { id: { in: ids("FEED_POST") } },
-      select: { id: true, text: true, photo: { select: { postId: true } }, author: person },
+      select: {
+        id: true,
+        text: true,
+        hiddenAt: true,
+        hiddenReason: true,
+        photo: { select: { postId: true } },
+        author: person,
+      },
     }),
     prisma.feedComment.findMany({
       where: { id: { in: ids("FEED_COMMENT") } },
@@ -172,7 +213,7 @@ export async function listReportQueue(): Promise<ReportQueueItem[]> {
       return {
         id: r.id,
         targetType: r.targetType as ReportTargetValue,
-        reason: reportReasonLabels[r.reason as ReportReasonValue] ?? r.reason,
+        reason: reasonLabel(r.reason),
         details: r.details,
         createdAt: r.createdAt.toISOString(),
         reporter: r.reporter,
@@ -187,7 +228,14 @@ export async function listReportQueue(): Promise<ReportQueueItem[]> {
             }
           : null,
         post: post
-          ? { id: post.id, text: post.text, hasPhoto: Boolean(post.photo), author: post.author }
+          ? {
+              id: post.id,
+              text: post.text,
+              hasPhoto: Boolean(post.photo),
+              hidden: post.hiddenAt !== null,
+              hiddenReason: post.hiddenReason,
+              author: post.author,
+            }
           : null,
         comment: comment ?? null,
         user: user ?? null,
@@ -218,7 +266,7 @@ export async function listMyReports(reporterId: string): Promise<MyReport[]> {
   return rows.map((row) => ({
     id: row.id,
     targetType: row.targetType as ReportTargetValue,
-    reason: reportReasonLabels[row.reason as ReportReasonValue] ?? row.reason,
+    reason: reasonLabel(row.reason),
     status: row.status,
     createdAt: row.createdAt.toISOString(),
   }));

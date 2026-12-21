@@ -7,6 +7,7 @@ import { youtubeEmbedUrl, youtubeWatchUrl } from "@respondeaki/core";
 import { FlashcardsCta } from "@/components/flashcards-cta";
 import { LessonBlock } from "@/components/lesson-block";
 import { LessonDoneButton } from "@/components/lesson-done-button";
+import { LessonTutor } from "@/components/lesson-tutor";
 import { LessonVideoForm } from "@/components/lesson-video-form";
 import { MathText } from "@/components/math-text";
 import { PremiumLock } from "@/components/premium-lock";
@@ -19,7 +20,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { LEVELS } from "@/content/aulas/types";
 import { findTopic } from "@/content/calculo-1";
-import { deckOf } from "@/content/flashcards";
+import { lessonCardsOf } from "@/content/flashcards";
 import {
   coursePath,
   exerciseTopicPath,
@@ -35,6 +36,7 @@ import { isLessonDone } from "@/server/lesson-progress";
 import { resolveLessonVideo } from "@/server/lesson-videos";
 import { isPremium } from "@/server/premium";
 import { loadQuestionsPanel } from "@/server/questions";
+import { tutorEnabled } from "@/server/tutor";
 
 type Params = Promise<{ curso: string; tema: string }>;
 
@@ -88,13 +90,14 @@ export default async function AulaPage({ params }: { params: Params }) {
   ]);
   const admin = isAdmin(user);
   const canWatch = video ? video.free || (await isPremium(user.id)) : false;
-  const lessonCards = deckOf(course).filter(
-    (card) => card.lessonSlug === lesson.slug,
-  );
+  const lessonCards = lessonCardsOf(lesson);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <ScrollToHash />
+      {tutorEnabled() ? (
+        <LessonTutor courseToken={curso} lessonToken={tema} lessonTitle={lesson.title} />
+      ) : null}
       <div>
         <Link
           href={coursePath(user.id, course.slug)}

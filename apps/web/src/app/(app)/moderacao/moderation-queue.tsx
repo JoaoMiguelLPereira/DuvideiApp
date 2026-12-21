@@ -78,7 +78,9 @@ export function ModerationQueue({ reports }: { reports: ReportQueueItem[] }) {
                 ) : null}
 
                 <p className="mt-2 text-xs text-ink-400">
-                  Denunciado por {report.reporter.name} (@{report.reporter.handle})
+                  {report.reporter
+                    ? `Denunciado por ${report.reporter.name} (@${report.reporter.handle})`
+                    : "Aberta pela moderação automática de fotos"}
                 </p>
               </div>
 
@@ -116,6 +118,36 @@ export function ModerationQueue({ reports }: { reports: ReportQueueItem[] }) {
                       Recusar material
                     </Button>
                   </>
+                ) : null}
+
+                {report.post?.hidden ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      act(
+                        report.id,
+                        [() => sendJson(`/api/feed/${report.post!.id}/visibility`, "PATCH", { hidden: false })],
+                        "dismissed",
+                      )
+                    }
+                  >
+                    Liberar publicação
+                  </Button>
+                ) : report.post ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      resolve([
+                        () => sendJson(`/api/feed/${report.post!.id}/visibility`, "PATCH", { hidden: true }),
+                      ])
+                    }
+                  >
+                    Esconder publicação
+                  </Button>
                 ) : null}
 
                 {report.post ? (
@@ -168,7 +200,16 @@ export function ModerationQueue({ reports }: { reports: ReportQueueItem[] }) {
                   size="sm"
                   variant="ghost"
                   disabled={busy}
-                  onClick={() => act(report.id, [], target.exists ? "dismissed" : "resolved")}
+                  onClick={() =>
+                    act(
+                      report.id,
+                      // dispensar = não há nada de errado; a publicação volta ao feed
+                      report.post?.hidden
+                        ? [() => sendJson(`/api/feed/${report.post!.id}/visibility`, "PATCH", { hidden: false })]
+                        : [],
+                      target.exists ? "dismissed" : "resolved",
+                    )
+                  }
                 >
                   {target.exists ? "Dispensar denúncia" : "Fechar (já foi apagado)"}
                 </Button>
@@ -228,9 +269,15 @@ function describe(report: ReportQueueItem): { body: ReactNode; author: string | 
                 ver no feed
               </Link>
             </p>
+            {post.hidden ? (
+              <p className="mt-1 text-xs font-medium text-amber-700">
+                Escondida do feed{post.hiddenReason ? ` · ${post.hiddenReason}` : ""}
+              </p>
+            ) : null}
             <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm text-ink-800">
               {post.text || (post.hasPhoto ? "(só foto)" : "(sem texto)")}
             </p>
+            {post.hasPhoto ? <BlurredPhoto src={`/api/feed/${post.id}/photo`} /> : null}
           </>
         ),
         author: post.author.handle,
@@ -278,4 +325,29 @@ function describe(report: ReportQueueItem): { body: ReactNode; author: string | 
       };
     }
   }
+}
+
+/** Miniatura borrada: o moderador decide quando olhar. */
+function BlurredPhoto({ src }: { src: string }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => setShown((value) => !value)}
+      className="relative mt-2 block overflow-hidden rounded-lg border border-ink-100"
+      aria-label={shown ? "Borrar a foto de novo" : "Mostrar a foto"}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="Foto da publicação denunciada"
+        className={`h-40 w-auto max-w-full object-cover transition ${shown ? "" : "scale-110 blur-xl"}`}
+      />
+      {shown ? null : (
+        <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-white drop-shadow">
+          Clique para ver
+        </span>
+      )}
+    </button>
+  );
 }

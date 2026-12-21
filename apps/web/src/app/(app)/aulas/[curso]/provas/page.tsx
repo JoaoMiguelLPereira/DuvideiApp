@@ -6,7 +6,8 @@ import { CourseTabs } from "@/components/course-tabs";
 import { RateLimitNotice } from "@/components/rate-limit-notice";
 import { findArea, findInstitution } from "@/content/aulas";
 import { listsOf } from "@/content/listas";
-import { EXAM_SOURCES, examsOf, type Exam } from "@/content/provas";
+import { loadExamsOf } from "@/content/provas/loader";
+import { EXAM_SOURCES, type Exam } from "@/content/provas/utils";
 import {
   coursePath,
   examPath,
@@ -95,7 +96,7 @@ export default async function ProvasPage({ params }: { params: Params }) {
   }
 
   const course = resolveCourseByToken(user.id, (await params).curso);
-  const exams = course ? examsOf(course.slug) : [];
+  const exams = course ? await loadExamsOf(course.slug) : [];
   if (!course || exams.length === 0) notFound();
 
   const institution = findInstitution(course.institution);

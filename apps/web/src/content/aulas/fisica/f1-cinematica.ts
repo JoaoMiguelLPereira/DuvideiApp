@@ -18,11 +18,53 @@ export const f1Vetores: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Se alguém diz "andei $5$ km", você não sabe onde a pessoa foi parar. Falta dizer **para onde**. Grandezas assim, que precisam de **módulo, direção e sentido**, são **vetores**: deslocamento, velocidade, aceleração, força. Já massa, tempo, temperatura e energia ficam completas só com um número e uma unidade: são **escalares**.`,
+          text: r`Se alguém diz "andei $5$ km", você sabe o tamanho da caminhada, mas não tem ideia de onde a pessoa foi parar: falta dizer **para onde**. Grandezas assim, que precisam de **módulo** (tamanho), **direção** (a reta ao longo da qual acontecem) e **sentido** (para que lado nessa reta), são chamadas de **vetores**. É o caso do deslocamento, da velocidade, da aceleração e da força. Já massa, tempo, temperatura e energia ficam completamente definidas apenas com um número e uma unidade: são grandezas **escalares**.`,
         },
         {
-          type: "text",
-          text: r`Isso muda a conta: $3$ kg $+$ $4$ kg são sempre $7$ kg, mas $3$ N $+$ $4$ N pode dar qualquer coisa entre $1$ N e $7$ N, dependendo do ângulo entre as forças. Boa parte dos erros de Física 1 vem de somar vetores como se fossem números.`,
+          type: "intuition",
+          title: "Por que isso muda a conta",
+          text: r`$3\text{ kg} + 4\text{ kg}$ dá sempre $7\text{ kg}$, sem mistério. Mas se duas pessoas empurram uma caixa com forças de $3\text{ N}$ e $4\text{ N}$, o resultado pode ser $7\text{ N}$ (empurrando juntas), $1\text{ N}$ (uma contra a outra) ou $5\text{ N}$ (em ângulo reto). Boa parte dos erros em Física 1 acontece quando alguém soma vetores como se fossem números comuns.`,
+        },
+        {
+          type: "compare",
+          title: "Grandeza Escalar vs. Grandeza Vetorial",
+          left: {
+            label: "Escalar (só número + unidade)",
+            tone: "neutral",
+            items: [
+              r`Exemplos: massa, tempo, temperatura, energia, distância percorrida.`,
+              r`Não tem orientação no espaço (não faz sentido dizer "$5\text{ kg}$ para o norte").`,
+              r`Soma-se pela aritmética comum: $3 + 4 = 7$.`,
+            ],
+          },
+          right: {
+            label: "Vetor (módulo + direção + sentido)",
+            tone: "neutral",
+            items: [
+              r`Exemplos: deslocamento, velocidade, aceleração, força, campo elétrico.`,
+              r`Representado por uma seta $\vec A$ de tamanho $|\vec A|=A$.`,
+              r`Soma-se levando em conta o ângulo entre as setas (ou por componentes).`,
+            ],
+          },
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas forças perpendiculares ($90°$ entre si), uma de $3\text{ N}$ para o leste e outra de $4\text{ N}$ para o norte, atuam sobre um bloco. Qual é o módulo da força resultante?`,
+          options: [
+            {
+              label: r`$7\text{ N}$`,
+              feedback: r`Cuidado! $3 + 4 = 7\text{ N}$ só aconteceria se as duas forças apontassem exatamente no mesmo sentido. Como formam $90°$, elas formam os catetos de um triângulo retângulo.`,
+            },
+            {
+              label: r`$5\text{ N}$`,
+              correct: true,
+              feedback: r`Perfeito! Por Pitágoras, $|\vec R| = \sqrt{3^2 + 4^2} = \sqrt{25} = 5\text{ N}$, apontando na diagonal entre leste e norte.`,
+            },
+            {
+              label: r`$1\text{ N}$`,
+              feedback: r`Isso aconteceria se elas apontassem em sentidos opostos ($180°$ entre si). Com $90°$, use Pitágoras.`,
+            },
+          ],
         },
       ],
     },
@@ -32,29 +74,61 @@ export const f1Vetores: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Trabalhar com setas e ângulos é chato. O truque é "projetar a sombra" do vetor em cada eixo: são as **componentes**. Um vetor de módulo $A$ fazendo ângulo $\theta$ com o eixo $x$ tem sombra $A\cos\theta$ no eixo $x$ e $A\sin\theta$ no eixo $y$. Daí em diante, cada eixo é uma conta comum de números.`,
+          text: r`Somar dois ou três vetores desenhando triângulos e aplicando lei dos cossenos dá muito trabalho. O jeito limpo e universal é trocar cada seta pelas suas **componentes** ao longo dos eixos $x$, $y$ e $z$. Assim, em vez de fazer geometria com ângulos tortos, você passa a somar números comuns em cada eixo separado.`,
+        },
+        {
+          type: "intuition",
+          title: "Pense na sombra de uma lanterna",
+          text: r`Imagine o vetor $\vec A$ como uma vareta inclinada no plano $xy$. Se você acender uma lanterna bem acima dele, a sombra projetada no chão (eixo $x$) tem tamanho $A_x$. Se acender outra lanterna na horizontal, a sombra na parede (eixo $y$) tem tamanho $A_y$. Essas duas sombras perpendiculares carregam toda a informação do vetor original.`,
         },
         {
           type: "formula",
-          title: "Componentes e módulo",
-          text: r`$$\vec A=A_x\hat i+A_y\hat j+A_z\hat k,\qquad A_x=A\cos\theta,\ A_y=A\sin\theta,\qquad |\vec A|=\sqrt{A_x^2+A_y^2+A_z^2}$$ No plano, a direção é $\theta=\arctan\frac{A_y}{A_x}$.`,
+          title: "Componentes, módulo e direção",
+          text: r`$$\vec A = A_x\hat i + A_y\hat j + A_z\hat k, \qquad |\vec A| = \sqrt{A_x^2 + A_y^2 + A_z^2}$$ No plano $xy$, para um vetor formando ângulo $\theta$ com o semieixo $+x$: $$A_x = A\cos\theta, \qquad A_y = A\sin\theta, \qquad \tan\theta = \frac{A_y}{A_x}$$`,
         },
         {
           type: "text",
-          text: r`$\hat i$, $\hat j$, $\hat k$ são os **vetores unitários** (módulo $1$) nas direções $x$, $y$, $z$. Escrever $\vec A=3\hat i+4\hat j$ é só dizer "$3$ para a direita e $4$ para cima".`,
+          text: r`Os símbolos $\hat i$, $\hat j$ e $\hat k$ são os **versores** (vetores de módulo $1$) que apontam nos sentidos positivos de $x$, $y$ e $z$. Escrever $\vec A = 3\hat i + 4\hat j$ significa simplesmente: "ande $3$ unidades para a direita e $4$ para cima".`,
         },
         {
           type: "formula",
-          title: "Soma de vetores",
-          text: r`$$\vec A+\vec B=(A_x+B_x)\hat i+(A_y+B_y)\hat j+(A_z+B_z)\hat k$$ Graficamente: coloque a cauda de $\vec B$ na ponta de $\vec A$; a soma vai da cauda de $\vec A$ à ponta de $\vec B$.`,
+          title: "Soma de vetores por componentes",
+          text: r`$$\vec A + \vec B = (A_x + B_x)\hat i + (A_y + B_y)\hat j + (A_z + B_z)\hat k$$ Geometricamente, basta colocar a cauda de $\vec B$ na ponta de $\vec A$: o vetor soma sai da cauda de $\vec A$ e chega à ponta de $\vec B$.`,
+        },
+        {
+          type: "recipe",
+          title: "Roteiro para somar quaisquer vetores sem errar",
+          steps: [
+            r`**Faça um rascunho rápido** dos vetores nos eixos $x$ e $y$ para enxergar o sinal ($+$ ou $-$) de cada componente.`,
+            r`**Decomponha cada vetor:** use cosseno na componente colada (adjacente) ao ângulo dado e seno na oposta.`,
+            r`**Some eixo por eixo:** $R_x = A_x + B_x + \dots$ e $R_y = A_y + B_y + \dots$`,
+            r`**Reconstrua o vetor final** com $|\vec R| = \sqrt{R_x^2 + R_y^2}$ e ajuste o ângulo de acordo com o quadrante do seu rascunho.`,
+          ],
         },
         {
           type: "warning",
-          text: r`**Cuidado com o quadrante:** a calculadora devolve $\arctan$ só entre $-90°$ e $90°$. Se $A_x<0$, o vetor aponta para a esquerda e você precisa somar $180°$. Faça sempre um rascunho do vetor antes de confiar no ângulo.`,
+          text: r`**Cuidado com o quadrante:** a função $\arctan(A_y/A_x)$ na calculadora só devolve ângulos entre $-90°$ e $+90°$ (1º e 4º quadrantes). Se $A_x < 0$, o vetor aponta para a esquerda (2º ou 3º quadrante) e você precisa **somar $180°$** ao valor da calculadora.`,
         },
         {
           type: "warning",
-          text: r`**Seno ou cosseno?** Não decore "$x$ é cosseno". O cosseno vai na componente **adjacente** ao ângulo dado. Se o ângulo é medido a partir do eixo $y$, os papéis se invertem.`,
+          text: r`**Seno ou cosseno?** Nunca decore "$x$ é cosseno". O cosseno vai sempre na componente **adjacente** ao ângulo informado. Se o enunciado medir o ângulo a partir do eixo $y$ (vertical), então $A_y = A\cos\theta$ e $A_x = A\sin\theta$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Somando vetores por componentes",
+          open: true,
+          statement: r`Um vetor $\vec A$ tem módulo $10$ e faz $37°$ acima do eixo $+x$ ($\cos37°\approx 0{,}8$ e $\sin37°\approx 0{,}6$). Outro vetor é $\vec B = -2\hat i + 2\hat j$. Determine $\vec R = \vec A + \vec B$, seu módulo e o ângulo com o eixo $+x$.`,
+          understand: r`Como $\vec A$ foi dado em módulo e ângulo e $\vec B$ já está em componentes, o primeiro passo é colocar tudo na mesma língua: decompomos $\vec A$ em $\hat i$ e $\hat j$ para depois somar cada eixo separadamente.`,
+          steps: [
+            r`**Decomponha $\vec A$:** o ângulo de $37°$ é medido a partir do eixo $+x$, então $x$ é o lado adjacente e $y$ é o oposto: $$A_x = 10\cos37° = 10\cdot 0{,}8 = 8, \qquad A_y = 10\sin37° = 10\cdot 0{,}6 = 6.$$ Logo, $\vec A = 8\hat i + 6\hat j$.`,
+            r`**Some componente a componente:** $$\vec R = (8 + (-2))\hat i + (6 + 2)\hat j = 6\hat i + 8\hat j.$$`,
+            r`**Calcule o módulo e o ângulo:** como $R_x = 6 > 0$ e $R_y = 8 > 0$, o vetor está no 1º quadrante: $$|\vec R| = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = 10, \qquad \theta = \arctan\!\left(\frac{8}{6}\right) \approx 53{,}1°.$$`,
+          ],
+          answer: r`$\vec R = 6\hat i + 8\hat j$, $|\vec R| = 10$ e $\theta \approx 53{,}1°$`,
+          pitfalls: [
+            r`Somar diretamente os módulos ($10 + \sqrt{8} \approx 12{,}8$): os vetores não são paralelos, então não se somam os tamanhos.`,
+          ],
+          takeaway: r`Transforme todos os vetores em componentes $(A_x, A_y)$, some eixo por eixo e só no final calcule módulo e ângulo.`,
         },
       ],
     },
@@ -64,35 +138,86 @@ export const f1Vetores: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Existem duas formas de "multiplicar" vetores, e cada uma responde a uma pergunta diferente. O **produto escalar** mede **o quanto um vetor aponta na direção do outro** e dá um número (aparece em trabalho, $W=\vec F\cdot\vec d$). O **produto vetorial** mede **o quanto eles "giram" um em relação ao outro** e dá um vetor perpendicular aos dois (aparece em torque e força magnética).`,
+          text: r`Em física, existem duas maneiras diferentes de multiplicar vetores, e cada uma responde a uma pergunta geométrica específica. O **produto escalar** mede o quanto um vetor acompanha a direção do outro e devolve um **número** (como no cálculo do trabalho $W = \vec F\cdot\vec d$). Já o **produto vetorial** mede a área/rotação formada pelos dois vetores e devolve um **novo vetor perpendicular** ao plano deles (como no torque $\vec\tau = \vec r\times\vec F$).`,
         },
         {
           type: "formula",
           title: "Produto escalar",
-          text: r`$$\vec A\cdot\vec B=AB\cos\phi=A_xB_x+A_yB_y+A_zB_z$$ É máximo com vetores paralelos, zero com vetores perpendiculares e negativo quando o ângulo passa de $90°$. Serve para achar ângulos: $\cos\phi=\frac{\vec A\cdot\vec B}{AB}$.`,
+          text: r`$$\vec A\cdot\vec B = AB\cos\phi = A_xB_x + A_yB_y + A_zB_z$$ Aqui $\phi$ é o menor ângulo entre $\vec A$ e $\vec B$ (entre $0°$ e $180°$). Isolando o cosseno, achamos o ângulo entre dois vetores dados por componentes: $$\cos\phi = \frac{\vec A\cdot\vec B}{AB}$$`,
         },
         {
           type: "formula",
           title: "Produto vetorial",
-          text: r`$$|\vec A\times\vec B|=AB\sin\phi,\qquad \vec A\times\vec B=\begin{vmatrix}\hat i&\hat j&\hat k\\A_x&A_y&A_z\\B_x&B_y&B_z\end{vmatrix}$$ É zero com vetores paralelos e máximo com perpendiculares. O módulo é a **área do paralelogramo** formado por eles.`,
+          text: r`$$|\vec A\times\vec B| = AB\sin\phi, \qquad \vec A\times\vec B = \begin{vmatrix}\hat i & \hat j & \hat k \\ A_x & A_y & A_z \\ B_x & B_y & B_z\end{vmatrix}$$ O módulo $|\vec A\times\vec B|$ é igual à **área do paralelogramo** formado pelos lados $\vec A$ e $\vec B$.`,
+        },
+        {
+          type: "compare",
+          title: "Produto Escalar vs. Produto Vetorial",
+          left: {
+            label: "Produto Escalar (A · B)",
+            tone: "neutral",
+            items: [
+              r`Resultado é um **número** (escalar).`,
+              r`Mede alinhamento ($\cos\phi$): máximo quando paralelos ($\phi=0°$).`,
+              r`Vale **zero** quando os vetores são perpendiculares ($\phi=90°$).`,
+              r`A ordem não muda nada: $\vec A\cdot\vec B = \vec B\cdot\vec A$.`,
+            ],
+          },
+          right: {
+            label: "Produto Vetorial (A × B)",
+            tone: "neutral",
+            items: [
+              r`Resultado é um **vetor** perpendicular ao plano de $\vec A$ e $\vec B$.`,
+              r`Mede perpendicularidade ($\sin\phi$): máximo quando perpendiculares ($\phi=90°$).`,
+              r`Vale **$\vec 0$** quando os vetores são paralelos ($\phi=0°$ ou $180°$).`,
+              r`Trocar a ordem **inverte o sinal**: $\vec B\times\vec A = -\vec A\times\vec B$.`,
+            ],
+          },
         },
         {
           type: "list",
           items: [
-            r`**Regra da mão direita:** dedos apontando para $\vec A$, curve-os em direção a $\vec B$; o polegar dá o sentido de $\vec A\times\vec B$.`,
-            r`**Ciclo:** $\hat i\times\hat j=\hat k$, $\hat j\times\hat k=\hat i$, $\hat k\times\hat i=\hat j$. Na ordem contrária, troca o sinal.`,
-            r`**A ordem importa:** $\vec B\times\vec A=-\vec A\times\vec B$. E $\hat i\times\hat i=\vec 0$.`,
+            r`**Regra da mão direita:** estique os dedos da mão direita na direção de $\vec A$ e curve-os em direção a $\vec B$ (pelo menor ângulo); o polegar aponta o sentido de $\vec A\times\vec B$.`,
+            r`**Ciclo dos versores:** $\hat i\times\hat j=\hat k$, $\hat j\times\hat k=\hat i$, $\hat k\times\hat i=\hat j$. Na ordem contrária, ganha sinal negativo (ex.: $\hat j\times\hat i=-\hat k$).`,
+            r`**Vetores iguais:** qualquer vetor vezes ele mesmo no produto vetorial dá zero ($\hat i\times\hat i=\vec 0$), pois $\sin 0° = 0$.`,
           ],
         },
         {
           type: "example",
-          statement: r`$\vec A=3\hat i+4\hat j$ e $\vec B=4\hat i-3\hat j$. Calcule $\vec A\cdot\vec B$ e $\vec A\times\vec B$.`,
+          title: "Exemplo guiado 2 — Calculando produto escalar e produto vetorial",
+          open: true,
+          statement: r`Dados $\vec A=3\hat i+4\hat j$ e $\vec B=4\hat i-3\hat j$, calcule $\vec A\cdot\vec B$ e $\vec A\times\vec B$.`,
+          understand: r`Os dois vetores estão escritos em componentes no plano $xy$ ($A_z=0$ e $B_z=0$). Podemos usar a fórmula direta das componentes para os dois produtos e depois conferir o módulo pelo ângulo.`,
           steps: [
-            r`**Escalar:** multiplique componente com componente e some: $3\cdot4+4\cdot(-3)=12-12=0$. Logo os vetores são perpendiculares.`,
-            r`**Vetorial:** os dois estão no plano $xy$, então o resultado só tem $\hat k$: $(A_xB_y-A_yB_x)\hat k=(3\cdot(-3)-4\cdot4)\hat k=-25\hat k$.`,
-            r`**Confere:** $|\vec A\times\vec B|=AB\sin90°=5\cdot5=25$. ✓`,
+            r`**Produto escalar:** multiplique cada componente correspondente e some: $$\vec A\cdot\vec B = A_xB_x + A_yB_y = 3\cdot 4 + 4\cdot(-3) = 12 - 12 = 0.$$ Como o produto escalar deu zero (e os vetores não são nulos), $\vec A$ e $\vec B$ são **perpendiculares** ($\phi = 90°$).`,
+            r`**Produto vetorial:** montando o determinante com $A_z=B_z=0$, apenas o termo em $\hat k$ sobrevive: $$\vec A\times\vec B = \begin{vmatrix}\hat i & \hat j & \hat k \\ 3 & 4 & 0 \\ 4 & -3 & 0\end{vmatrix} = (3\cdot(-3) - 4\cdot 4)\hat k = (-9 - 16)\hat k = -25\hat k.$$`,
+            r`**Conferência geométrica:** temos $|\vec A|=\sqrt{3^2+4^2}=5$ e $|\vec B|=\sqrt{4^2+(-3)^2}=5$. Como $\phi=90°$, $|\vec A\times\vec B| = AB\sin90° = 5\cdot 5\cdot 1 = 25$, batendo com $|-25\hat k|=25$.`,
           ],
           answer: r`$\vec A\cdot\vec B=0$ e $\vec A\times\vec B=-25\hat k$`,
+          pitfalls: [
+            r`Esquecer o sinal de menos do termo $\hat j$ ao expandir determinantes $3\times 3$ com componentes $z$ não nulas.`,
+            r`Escrever apenas $-25$ no produto vetorial: ele é um **vetor**, então precisa do versor $\hat k$.`,
+          ],
+          takeaway: r`Produto escalar $=0$ é o teste mais rápido da prova para verificar se dois vetores são perpendiculares.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Dois vetores não nulos $\vec u$ e $\vec v$ satisfazem $\vec u\times\vec v = \vec 0$. O que podemos garantir sobre eles?`,
+          options: [
+            {
+              label: r`São perpendiculares ($90°$)`,
+              feedback: r`Cuidado! Vetores perpendiculares zeram o produto **escalar** ($\cos 90°=0$), mas tornam o produto vetorial máximo ($\sin 90°=1$).`,
+            },
+            {
+              label: r`São paralelos (mesmo sentido ou sentidos opostos)`,
+              correct: true,
+              feedback: r`Exato! Como $|\vec u\times\vec v|=uv\sin\phi=0$ e $u,v\neq 0$, temos $\sin\phi=0$, logo $\phi=0°$ ou $\phi=180°$.`,
+            },
+            {
+              label: r`Têm o mesmo módulo`,
+              feedback: r`O módulo não precisa ser igual: quaisquer dois vetores na mesma direção têm produto vetorial nulo.`,
+            },
+          ],
         },
       ],
     },
@@ -195,11 +320,38 @@ export const f1Velocidade: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Tudo começa escolhendo uma **origem** e um sentido positivo numa reta. A posição $x$ diz onde o corpo está em relação à origem (pode ser negativa). O **deslocamento** $\Delta x=x_f-x_i$ só compara onde terminou com onde começou. A **distância percorrida** soma todo o caminho, com idas e voltas, e nunca é negativa.`,
+          text: r`Para descrever o movimento em linha reta, o primeiro passo é escolher um ponto de referência (a **origem**, $x=0$) e decidir qual lado é o sentido positivo. A **posição** $x(t)$ diz onde o corpo está em cada instante e pode ser positiva, zero ou negativa. Quando o corpo muda de lugar entre dois instantes, medimos isso de duas formas que não podem ser confundidas: o **deslocamento** e a **distância percorrida**.`,
+        },
+        {
+          type: "intuition",
+          title: "GPS em linha reta vs. odômetro do carro",
+          text: r`O **deslocamento** $\Delta x = x_f - x_i$ só olha onde você começou e onde terminou — não importa se você deu voltas no quarteirão no meio do caminho. Já a **distância percorrida** funciona como o odômetro do painel: soma cada metro andado, tanto na ida quanto na volta, e nunca diminui.`,
+        },
+        {
+          type: "compare",
+          title: "Deslocamento vs. Distância percorrida",
+          left: {
+            label: "Deslocamento (Δx = x_f - x_i)",
+            tone: "neutral",
+            items: [
+              r`Depende apenas das posições inicial e final.`,
+              r`Pode ser positivo, negativo ou zero.`,
+              r`Dividido por $\Delta t$, dá a **velocidade média**.`,
+            ],
+          },
+          right: {
+            label: "Distância percorrida (d)",
+            tone: "neutral",
+            items: [
+              r`Soma o comprimento de todos os trechos, inclusive idas e voltas.`,
+              r`É sempre maior ou igual a zero.`,
+              r`Dividida por $\Delta t$, dá a **rapidez média**.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Exemplo que confunde:** quem dá uma volta completa numa pista de $400$ m percorre $400$ m, mas tem deslocamento **zero**. Por isso a velocidade média dessa volta é zero, enquanto a **rapidez média** (distância/tempo) não é.`,
+          text: r`**Exemplo que confunde:** quem dá uma volta completa numa pista de $400$ m e volta ao ponto de partida percorre uma **distância** de $400$ m, mas tem **deslocamento zero** ($\Delta x = 0$). Por isso a velocidade média dessa volta é zero, enquanto a rapidez média não é.`,
         },
       ],
     },
@@ -208,21 +360,63 @@ export const f1Velocidade: Lesson = {
       title: "Velocidade e aceleração: médias e instantâneas",
       blocks: [
         {
+          type: "text",
+          text: r`A velocidade **média** olha apenas o saldo de um intervalo inteiro $\Delta t$ (como calcular a média da viagem dividindo quilômetros por horas). Já a velocidade **instantânea** é o que o velocímetro mostra num único instante — ela aparece quando encolhemos $\Delta t$ até quase zero, virando uma **derivada**. A mesma lógica liga a aceleração média à aceleração instantânea.`,
+        },
+        {
           type: "formula",
-          title: "As quatro definições",
-          text: r`$$v_m=\frac{\Delta x}{\Delta t},\quad v=\frac{dx}{dt},\quad a_m=\frac{\Delta v}{\Delta t},\quad a=\frac{dv}{dt}=\frac{d^2x}{dt^2}$$`,
+          title: "As quatro definições da cinemática 1D",
+          text: r`$$v_m = \frac{\Delta x}{\Delta t}, \qquad v = \frac{dx}{dt}, \qquad a_m = \frac{\Delta v}{\Delta t}, \qquad a = \frac{dv}{dt} = \frac{d^2x}{dt^2}$$ No SI, $x$ é medido em $\text{m}$, $v$ em $\text{m/s}$ (para passar de $\text{km/h}$ para $\text{m/s}$, divida por $3{,}6$) e $a$ em $\text{m/s}^2$.`,
         },
         {
-          type: "text",
-          text: r`A **média** olha só o começo e o fim do intervalo. A **instantânea** é o que o velocímetro mostra num instante: é a média num intervalo tão curto que vira derivada. Na prática: se te dão $x(t)$, **derive** para achar $v(t)$; derive de novo para $a(t)$.`,
+          type: "intuition",
+          title: "Aceleração negativa sempre significa frear?",
+          text: r`**Não!** O sinal de $a$ sozinho só diz para que lado a velocidade está sendo puxada. Se você está dirigindo de ré ($v < 0$) e pisa mais no acelerador ($a < 0$), sua rapidez aumenta! Quem decide se o corpo está ganhando ou perdendo rapidez é a comparação entre os sinais de $v$ e $a$.`,
         },
         {
-          type: "text",
-          text: r`**Acelerar ou frear?** Não é o sinal de $a$ sozinho que decide. Se $v$ e $a$ têm o **mesmo sinal**, o módulo da velocidade aumenta (acelera). Com **sinais opostos**, diminui (freia). Um carro andando para trás ($v<0$) com $a<0$ está ficando mais rápido.`,
+          type: "compare",
+          title: "Acelerando vs. Freando",
+          left: {
+            label: "Ganha rapidez (mesmo sinal)",
+            tone: "good",
+            items: [
+              r`$v > 0$ e $a > 0$: vai para a frente cada vez mais rápido.`,
+              r`$v < 0$ e $a < 0$: vai para trás (de ré) cada vez mais rápido.`,
+              r`Em ambos os casos, $|v|$ **aumenta**.`,
+            ],
+          },
+          right: {
+            label: "Freia (sinais opostos)",
+            tone: "bad",
+            items: [
+              r`$v > 0$ e $a < 0$: vai para a frente, mas diminuindo o ritmo.`,
+              r`$v < 0$ e $a > 0$: vai para trás, desacelerando até parar.`,
+              r`Em ambos os casos, $|v|$ **diminui**.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Velocidade média não é a média das velocidades.** Ir a $30$ km/h e voltar a $60$ km/h não dá $45$ km/h de média: você passa mais **tempo** no trecho lento. Sempre calcule distância total sobre tempo total.`,
+          text: r`**Velocidade média não é a média das velocidades.** Ir a $30$ km/h e voltar o mesmo caminho a $60$ km/h não dá $45$ km/h de média: você passa o dobro do **tempo** no trecho lento, então ele pesa mais. Sempre calcule $\dfrac{\text{distância total}}{\text{tempo total}}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Em uma estrada reta, um carro se move no sentido negativo ($v = -15$ m/s) e sua aceleração naquele instante é $a = -3$ m/s². O que está acontecendo com o módulo da velocidade do carro?`,
+          options: [
+            {
+              label: r`Está diminuindo (o carro está freando)`,
+              feedback: r`Cuidado com a armadilha do sinal! Aqui $v$ e $a$ são **ambos negativos**, então a aceleração empurra no mesmo sentido em que o carro já vai.`,
+            },
+            {
+              label: r`Está aumentando (o carro está ficando mais rápido para trás)`,
+              correct: true,
+              feedback: r`Isso mesmo! Como $v$ e $a$ têm o mesmo sinal, após $1$ s a velocidade passa de $-15$ para $-18$ m/s: a rapidez aumentou de $15$ para $18$ m/s.`,
+            },
+            {
+              label: r`Permanece constante`,
+              feedback: r`A rapidez só ficaria constante se a aceleração fosse zero.`,
+            },
+          ],
         },
       ],
     },
@@ -231,22 +425,76 @@ export const f1Velocidade: Lesson = {
       title: "Lendo gráficos (e o caminho de volta: integrar)",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Gráfico $x(t)$:** a velocidade é a **inclinação** da reta tangente. Reta inclinada: velocidade constante. Curva: velocidade mudando. Ponto de máximo ou mínimo: $v=0$ (o corpo vira).`,
-            r`**Gráfico $v(t)$:** a aceleração é a inclinação, e o **deslocamento é a área** entre a curva e o eixo $t$ (área abaixo do eixo conta negativa).`,
-            r`**Caminho inverso:** de $a$ para $v$ e de $v$ para $x$, **integre**: $v(t)=v_0+\int_0^ta\,dt$ e $x(t)=x_0+\int_0^tv\,dt$. A constante de integração vem da condição inicial.`,
+          type: "text",
+          text: r`Cálculo e gráficos contam a mesma história. Para descer a escada ($x \to v \to a$), você **deriva** — o que no gráfico significa olhar a **inclinação** da reta tangente. Para subir a escada de volta ($a \to v \to x$), você **integra** — o que no gráfico significa calcular a **área** entre a curva e o eixo do tempo.`,
+        },
+        {
+          type: "recipe",
+          title: "Como ler qualquer gráfico de cinemática sem confundir",
+          steps: [
+            r`**Confira o eixo vertical antes de tudo:** é posição $x(t)$, velocidade $v(t)$ ou aceleração $a(t)$?`,
+            r`**No gráfico $x(t)$:** a inclinação dá $v$. Reta inclinada $=$ $v$ constante; pico ou vale (tangente horizontal) $=$ $v=0$ (o corpo parou e inverteu o sentido).`,
+            r`**No gráfico $v(t)$:** a inclinação dá $a$, e a **área** sob a curva dá o deslocamento $\Delta x$ (área abaixo do eixo $t$ entra com sinal negativo).`,
+            r`**No gráfico $a(t)$:** a área sob a curva dá a variação de velocidade $\Delta v$.`,
           ],
         },
         {
+          type: "formula",
+          title: "O caminho de volta: integrando com condição inicial",
+          text: r`$$v(t) = v_0 + \int_0^t a(t')\,dt', \qquad x(t) = x_0 + \int_0^t v(t')\,dt'$$ A integral sozinha só dá a *variação* ($\Delta v$ ou $\Delta x$). Por isso você sempre soma o valor inicial ($v_0$ ou $x_0$) para achar a função completa no instante $t$.`,
+        },
+        {
           type: "example",
-          statement: r`$x(t)=2t^3-6t$ (SI). Ache $v$ e $a$ em $t=2$ s e quando o corpo para.`,
+          title: "Exemplo guiado 1 — Derivando a posição para achar velocidade, aceleração e parada",
+          open: true,
+          statement: r`A posição de uma partícula varia com o tempo segundo $x(t)=2t^3-6t$ (no SI, para $t\ge 0$). Ache $v$ e $a$ em $t=2$ s e determine em que instante o corpo para.`,
+          understand: r`Como o enunciado dá a função posição $x(t)$, achamos a velocidade instantânea derivando $x$ em $t$, e a aceleração derivando $v$ em $t$. "Parar" significa velocidade instantânea nula ($v=0$).`,
           steps: [
-            r`**Velocidade:** derive a posição: $v=6t^2-6$. Em $t=2$: $v=24-6=18$ m/s.`,
-            r`**Aceleração:** derive de novo: $a=12t$. Em $t=2$: $a=24$ m/s².`,
-            r`**Parar** significa $v=0$: $6t^2=6\Rightarrow t=1$ s (o $t=-1$ não serve).`,
+            r`**Calcule $v(t)$ derivando $x(t)$:** $$v(t) = \frac{dx}{dt} = \frac{d}{dt}(2t^3 - 6t) = 6t^2 - 6.$$ Substituindo $t=2$: $v(2) = 6\cdot 2^2 - 6 = 24 - 6 = 18$ m/s.`,
+            r`**Calcule $a(t)$ derivando $v(t)$:** $$a(t) = \frac{dv}{dt} = \frac{d}{dt}(6t^2 - 6) = 12t.$$ Substituindo $t=2$: $a(2) = 12\cdot 2 = 24$ m/s².`,
+            r`**Encontre quando o corpo para ($v=0$):** $$6t^2 - 6 = 0 \Rightarrow t^2 = 1 \Rightarrow t = 1\text{ s}$$ (descartamos $t=-1$ s porque o movimento começa em $t\ge 0$).`,
           ],
-          answer: r`$v=18$ m/s, $a=24$ m/s² e para em $t=1$ s`,
+          answer: r`$v(2)=18$ m/s, $a(2)=24$ m/s² e para em $t=1$ s`,
+          pitfalls: [
+            r`Substituir $t=2$ antes de derivar: se você jogar $t=2$ em $x(t)$ primeiro, obtém um número fixo cuja derivada daria zero! Derive sempre antes de substituir o instante.`,
+          ],
+          takeaway: r`De $x(t)$ para $v(t)$ e $a(t)$: derive primeiro e só substitua o tempo depois.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Integrando aceleração variável com condições iniciais",
+          open: true,
+          statement: r`Uma partícula parte com $x(0)=1$ m e $v(0)=2$ m/s sob aceleração variável $a(t)=6t$ (SI). Qual é sua posição em $t=2$ s?`,
+          understand: r`Atenção: $a(t)=6t$ **não é constante**, então as fórmulas do MRUV são proibidas aqui! Precisamos integrar $a(t)$ para achar $v(t)$ e depois integrar $v(t)$ para achar $x(t)$, usando os dados de $t=0$ em cada etapa.`,
+          steps: [
+            r`**Integre $a(t)$ para achar $v(t)$:** $$v(t) = v(0) + \int_0^t 6t'\,dt' = 2 + \left[3t'^2\right]_0^t = 2 + 3t^2.$$`,
+            r`**Integre $v(t)$ para achar $x(t)$:** $$x(t) = x(0) + \int_0^t (2 + 3t'^2)\,dt' = 1 + \left[2t' + t'^3\right]_0^t = 1 + 2t + t^3.$$`,
+            r`**Substitua $t=2$ s:** $$x(2) = 1 + 2\cdot 2 + 2^3 = 1 + 4 + 8 = 13\text{ m}.$$`,
+          ],
+          answer: r`$x(2)=13$ m`,
+          pitfalls: [
+            r`Aplicar $x=x_0+v_0t+\frac12at^2$ com $a=12$ m/s²: essa fórmula só vale quando $a$ é constante do início ao fim.`,
+          ],
+          takeaway: r`Aceleração depende do tempo? Esqueça o MRUV e integre duas vezes usando $v_0$ e $x_0$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`No gráfico $v \times t$ de um movimento retilíneo, a linha cruza o eixo horizontal (passando de $v>0$ para $v<0$) em $t=4$ s. O que acontece exatamente em $t=4$ s?`,
+          options: [
+            {
+              label: r`O corpo volta à posição inicial`,
+              feedback: r`Voltar à origem depende de a área positiva igualar a área negativa, o que só acontece bem depois de $t=4$ s.`,
+            },
+            {
+              label: r`O corpo para instantaneamente e inverte o sentido do movimento`,
+              correct: true,
+              feedback: r`Correto! Antes de $t=4$ s ele se movia no sentido positivo ($v>0$), zera a velocidade em $t=4$ s e passa a andar no sentido negativo ($v<0$).`,
+            },
+            {
+              label: r`A aceleração é necessariamente zero`,
+              feedback: r`Não! A linha está cruzando o eixo com inclinação diferente de zero, então $a = dv/dt \neq 0$.`,
+            },
+          ],
         },
       ],
     },
@@ -349,29 +597,69 @@ export const f1MRUV: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`MRUV é o movimento em linha reta com **aceleração constante**: a velocidade muda sempre a mesma quantidade por segundo. É o caso de um carro freando de forma uniforme ou de algo caindo sem resistência do ar. Só nesse caso valem as fórmulas abaixo (se $a$ varia, é preciso integrar).`,
+          text: r`O Movimento Retilíneo Uniformemente Variado (**MRUV**) descreve um corpo andando em linha reta com **aceleração constante**: a cada segundo que passa, a velocidade muda exatamente a mesma quantidade. É o modelo ideal para um carro freando de forma uniforme ou uma pedra caindo sem resistência do ar. Lembre-se sempre da regra de ouro: **só use estas fórmulas quando $a$ for constante**; se $a$ variar no tempo, você precisa integrar.`,
+        },
+        {
+          type: "intuition",
+          title: "De onde vêm essas equações?",
+          text: r`Elas não caem do céu: quando $a$ é constante, $v(t) = v_0 + at$ é uma reta. A área desse trapézio no gráfico $v\times t$ dá o deslocamento $\Delta x = \frac{v_0+v}{2}t$. Substituindo $v = v_0+at$, aparece $x = x_0 + v_0t + \frac12at^2$. E eliminando o tempo $t$, nasce a equação de Torricelli.`,
         },
         {
           type: "formula",
-          title: "Aceleração constante",
-          text: r`$$v=v_0+at,\qquad x=x_0+v_0t+\tfrac12at^2,\qquad v^2=v_0^2+2a\Delta x,\qquad \Delta x=\frac{v_0+v}{2}t$$`,
+          title: "As quatro equações do MRUV (a constante)",
+          text: r`$$v = v_0 + at, \qquad x = x_0 + v_0t + \tfrac12at^2, \qquad v^2 = v_0^2 + 2a\Delta x, \qquad \Delta x = \frac{v_0+v}{2}t$$ Aqui $x_0$ e $v_0$ são a posição e a velocidade em $t=0$, $\Delta x = x - x_0$ é o deslocamento, $v$ é a velocidade no instante $t$ e $a$ é a aceleração constante.`,
         },
         {
-          type: "text",
-          text: r`**Qual equação usar?** Cada uma deixa de fora uma grandeza. Liste o que o problema dá e o que pede, e escolha a equação que **não tem** a grandeza que você não conhece nem quer:`,
-        },
-        {
-          type: "list",
-          items: [
-            r`Sem $\Delta x$: $v=v_0+at$.`,
-            r`Sem $v$ final: $x=x_0+v_0t+\frac12at^2$.`,
-            r`Sem **tempo**: Torricelli, $v^2=v_0^2+2a\Delta x$. É a favorita em frenagens ("em quantos metros para?").`,
-            r`Sem $a$: $\Delta x=\frac{v_0+v}{2}t$ (a velocidade média é a média das velocidades, só no MRUV).`,
+          type: "recipe",
+          title: "Como escolher a equação certa em 10 segundos",
+          steps: [
+            r`**Fixe o eixo e os sinais:** escolha qual sentido é positivo e coloque sinal em $v_0$, $a$ e $\Delta x$ sem mudar no meio da conta.`,
+            r`**Liste as 5 grandezas do MRUV** ($\Delta x$, $v_0$, $v$, $a$, $t$): identifique quais 3 você conhece e qual 1 você quer achar.`,
+            r`**Veja qual grandeza ficou de fora** (nem foi dada, nem foi pedida) e pegue a equação que não tem ela:`,
+            r`Sem $\Delta x$ $\to$ $v=v_0+at$; sem $v$ final $\to$ $x=x_0+v_0t+\frac12at^2$; sem **tempo $t$** $\to$ Torricelli ($v^2=v_0^2+2a\Delta x$); sem $a$ $\to$ $\Delta x=\frac{v_0+v}{2}t$.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Sinais:** escolha um sentido positivo no começo e não mude mais. Um carro freando que anda no sentido positivo tem $a$ **negativa**. A maior parte dos erros de MRUV é um sinal trocado no meio da conta.`,
+          text: r`**Cuidado com os sinais:** um carro freando que anda no sentido positivo ($v_0 > 0$) tem aceleração **negativa** ($a < 0$). A maior parte dos erros de MRUV vem de trocar esse sinal ou esquecer de converter $\text{km/h}$ para $\text{m/s}$ (dividindo por $3{,}6$).`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Frenagem sem tempo dado (Torricelli)",
+          open: true,
+          statement: r`Um carro trafega a $72$ km/h quando o motorista freia com desaceleração constante de módulo $4$ m/s² até parar. Calcule a distância de frenagem e o tempo gasto para parar.`,
+          understand: r`Primeiro precisamos colocar tudo no SI ($72$ km/h em m/s). Como o enunciado pede a distância antes de sabermos o tempo, a equação sem $t$ (Torricelli) resolve direto.`,
+          steps: [
+            r`**Converta a velocidade e defina os sinais:** escolhendo o sentido do movimento como positivo, temos $v_0 = \frac{72}{3{,}6} = 20$ m/s, $v = 0$ (parou) e $a = -4$ m/s² (freando).`,
+            r`**Ache a distância com Torricelli** (sem tempo): $$v^2 = v_0^2 + 2a\Delta x \Rightarrow 0^2 = 20^2 + 2(-4)\Delta x \Rightarrow 0 = 400 - 8\Delta x \Rightarrow \Delta x = \frac{400}{8} = 50\text{ m}.$$`,
+            r`**Ache o tempo usando $v = v_0 + at$:** $$0 = 20 + (-4)t \Rightarrow 4t = 20 \Rightarrow t = 5\text{ s}.$$`,
+            r`**Conferência rápida:** a velocidade média foi $\frac{20+0}{2} = 10$ m/s durante $5$ s, dando $10\cdot 5 = 50$ m. Bate perfeitamente!`,
+          ],
+          answer: r`Distância de $50$ m e tempo de $5$ s`,
+          pitfalls: [
+            r`Usar $a = +4$ m/s² na frenagem: daria $\Delta x = -50$ m ou tempo negativo.`,
+            r`Esquecer de passar $72$ km/h para $20$ m/s e misturar km/h com m/s².`,
+          ],
+          takeaway: r`Não tem tempo nem pediu tempo? Pense em Torricelli imediatamente.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um trem a $30$ m/s freia uniformemente até parar em exatamente $150$ m. Qual equação permite achar diretamente a aceleração $a$ sem calcular o tempo antes?`,
+          options: [
+            {
+              label: r`$x = x_0 + v_0t + \frac12at^2$`,
+              feedback: r`Essa equação tem duas incógnitas que você ainda não sabe ($a$ e $t$).`,
+            },
+            {
+              label: r`$v^2 = v_0^2 + 2a\Delta x$`,
+              correct: true,
+              feedback: r`Isso! Torricelli liga $v_0=30$, $v=0$, $\Delta x=150$ e $a$ direto, sem depender do tempo ($0 = 900 + 300a \Rightarrow a = -3$ m/s²).`,
+            },
+            {
+              label: r`$v = v_0 + at$`,
+              feedback: r`Aqui também faltaria o tempo $t$ para poder isolar $a$.`,
+            },
+          ],
         },
       ],
     },
@@ -381,26 +669,71 @@ export const f1MRUV: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Queda livre é MRUV com $a=g\approx9{,}8$ m/s² (muitas vezes $10$), sempre **para baixo**, sem depender da massa: sem ar, uma pena e um martelo caem juntos. Usando eixo $y$ para cima, $a=-g$ durante **todo** o movimento: subindo, parando no alto e descendo.`,
+          text: r`Queda livre e lançamento vertical não são um assunto novo: são apenas **MRUV no eixo vertical $y$** com aceleração da gravidade $g \approx 9{,}8$ m/s² (frequentemente aproximada para $10$ m/s²), apontando sempre **para baixo**. Sem resistência do ar, a aceleração é exatamente a mesma para qualquer massa — uma pena e um martelo soltos juntos na Lua chegam juntos ao chão.`,
+        },
+        {
+          type: "intuition",
+          title: "Subida e descida formam um filme simétrico",
+          text: r`Adotando eixo $+y$ para cima, a aceleração é $a = -g$ durante **todo** o voo. Isso significa que, se você lança uma bola para cima a $20$ m/s (com $g=10$ m/s²), a gravidade rouba $10$ m/s por segundo na subida ($20 \to 10 \to 0$ em $2$ s) e devolve $10$ m/s por segundo na descida ($0 \to -10 \to -20$ em mais $2$ s). Quando volta à altura de partida, tem o mesmo tempo de ida e volta e a mesma rapidez.`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "no ponto mais alto a aceleração é zero?" **Não.** A **velocidade** é zero, por um instante; a aceleração continua $g$ para baixo. Se ela fosse zero ali, a bola ficaria parada no ar.`,
+          text: r`**Dúvida clássica:** "no ponto mais alto a aceleração é zero?" **Não!** No topo, apenas a **velocidade** é zero por um instante ($v=0$). A aceleração continua sendo $g$ para baixo — se a aceleração zerasse lá em cima, a bola ficaria flutuando parada no ar para sempre!`,
         },
         {
           type: "formula",
-          title: "Lançamento vertical (volta ao mesmo nível)",
-          text: r`$$t_{subida}=\frac{v_0}{g},\qquad h_{max}=\frac{v_0^2}{2g},\qquad t_{total}=\frac{2v_0}{g},\qquad v_{chegada}=v_0$$ A descida é o "filme" da subida ao contrário: mesmo tempo, mesma velocidade em cada altura.`,
+          title: "Atalhos do lançamento vertical (quando volta ao mesmo nível)",
+          text: r`$$t_{\text{subida}} = \frac{v_0}{g}, \qquad h_{\max} = \frac{v_0^2}{2g}, \qquad t_{\text{total}} = \frac{2v_0}{g}, \qquad v_{\text{chegada}} = -v_0$$ Use estes atalhos **apenas** quando o objeto retorna exatamente à altura de lançamento (caso contrário, use a equação horária $y(t) = y_0 + v_0t - \frac12gt^2$).`,
         },
         {
           type: "example",
-          statement: r`Uma pedra cai de $45$ m. Tempo de queda e velocidade ao chegar ($g=10$ m/s²)?`,
+          title: "Exemplo guiado 2 — Queda livre a partir do repouso",
+          open: true,
+          statement: r`Uma pedra é solta do repouso de uma altura de $45$ m ($g=10$ m/s²). Calcule o tempo de queda e a velocidade ao tocar o chão.`,
+          understand: r`"Solta do repouso" significa $v_0 = 0$. Como só há queda em um sentido, fica bem simples escolher o eixo apontando para baixo (origem no ponto de soltura, então $a = +g = 10$ m/s² e $y = 45$ m no chão).`,
           steps: [
-            r`Parte do repouso ($v_0=0$). Medindo a queda para baixo: $h=\frac12gt^2\Rightarrow45=5t^2\Rightarrow t=3$ s.`,
-            r`$v=gt=10\cdot3=30$ m/s.`,
-            r`Confira por Torricelli: $v^2=2gh=900\Rightarrow v=30$ m/s. ✓`,
+            r`**Use a equação da posição para achar $t$:** com $y_0=0$ e $v_0=0$, $$y = \tfrac12gt^2 \Rightarrow 45 = \tfrac12\cdot 10\cdot t^2 = 5t^2 \Rightarrow t^2 = 9 \Rightarrow t = 3\text{ s}.$$`,
+            r`**Calcule a velocidade na chegada:** $$v = v_0 + gt = 0 + 10\cdot 3 = 30\text{ m/s (para baixo)}.$$`,
+            r`**Confira por Torricelli:** $v^2 = 0 + 2gh = 2\cdot 10\cdot 45 = 900 \Rightarrow v = 30$ m/s. ✓`,
           ],
           answer: r`$3$ s e $30$ m/s`,
+          takeaway: r`Na queda livre a partir do repouso, $t=\sqrt{2h/g}$ e $v=\sqrt{2gh}$.`,
+        },
+        {
+          type: "example",
+          title: "Tente você antes de abrir — Lançamento de cima de um prédio",
+          open: false,
+          statement: r`Uma bola é lançada verticalmente para cima a $15$ m/s do topo de um prédio de $20$ m ($g=10$ m/s²). Quanto tempo leva até atingir o chão?`,
+          understand: r`Aqui o corpo **não** volta ao mesmo nível: ele sai do topo e cai $20$ m abaixo. Em vez de quebrar em "subida + descida", use uma única equação de $y(t)$ com origem no topo e $+y$ para cima — o chão fica em $y = -20$ m.`,
+          steps: [
+            r`**Monte a equação única $y(t)$:** com $y_0=0$, $v_0=+15$ m/s e $a=-10$ m/s²: $$y(t) = 15t - 5t^2.$$`,
+            r`**Substitua o ponto de chegada ($y = -20$ m):** $$-20 = 15t - 5t^2 \Rightarrow 5t^2 - 15t - 20 = 0 \Rightarrow t^2 - 3t - 4 = 0.$$`,
+            r`**Resolva a equação do 2º grau:** $(t - 4)(t + 1) = 0 \Rightarrow t = 4$ s (descartamos $t=-1$ s).`,
+          ],
+          answer: r`$4$ s`,
+          pitfalls: [
+            r`Usar $t_{\text{total}}=2v_0/g = 3$ s: esse atalho daria apenas o instante em que a bola passa de volta pelo topo do prédio, não quando chega ao chão.`,
+          ],
+          takeaway: r`Uma única equação $y(t)=y_0+v_0t-\frac12gt^2$ cuida da subida e da descida juntas.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma moeda é lançada verticalmente para cima. No exato instante em que atinge a altura máxima, quanto valem sua velocidade e sua aceleração?`,
+          options: [
+            {
+              label: r`Velocidade zero e aceleração zero`,
+              feedback: r`Cuidado! Se a aceleração também fosse zero no topo, nenhuma força mudaria sua velocidade e a moeda ficaria parada no ar.`,
+            },
+            {
+              label: r`Velocidade zero e aceleração igual a $g$ para baixo`,
+              correct: true,
+              feedback: r`Perfeito! A velocidade zera instantaneamente na inversão de sentido, mas a gravidade continua puxando o tempo todo com aceleração $g$ para baixo.`,
+            },
+            {
+              label: r`Velocidade máxima e aceleração igual a $g$ para baixo`,
+              feedback: r`No topo a velocidade é mínima (zero), não máxima.`,
+            },
+          ],
         },
       ],
     },
@@ -506,16 +839,45 @@ export const f1Mov2D: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`No plano ou no espaço, a posição deixa de ser um número e vira um vetor $\vec r$ que vai da origem até o corpo. A boa notícia: **cada componente é um movimento em linha reta independente**. Tudo o que você fez com $x(t)$ em 1D, faz agora com $x(t)$, $y(t)$ e $z(t)$, um de cada vez.`,
+          text: r`Quando um corpo se move no plano ou no espaço (um carro fazendo curvas, um drone voando), a posição deixa de ser um único número $x$ e vira o **vetor posição** $\vec r(t)$ que vai da origem até o corpo. A grande vantagem é que **cada eixo funciona de forma totalmente independente**: tudo o que você aprendeu para $x(t)$ em 1D vale separadamente para $x(t)$, $y(t)$ e $z(t)$.`,
+        },
+        {
+          type: "intuition",
+          title: "Três câmeras filmando o mesmo movimento",
+          text: r`Imagine três câmeras filmando uma mosca no quarto: uma vê apenas a sombra dela no eixo $x$, outra vê a sombra no eixo $y$ e a terceira vê a altura $z$. Cada câmera enxerga um movimento em linha reta de 1D, ligado aos outros dois apenas pelo mesmo relógio $t$.`,
         },
         {
           type: "formula",
-          title: "Vetores posição, velocidade e aceleração",
-          text: r`$$\vec r=x\hat i+y\hat j+z\hat k,\qquad \vec v=\frac{d\vec r}{dt}=\frac{dx}{dt}\hat i+\frac{dy}{dt}\hat j+\frac{dz}{dt}\hat k,\qquad \vec a=\frac{d\vec v}{dt}$$`,
+          title: "Posição, velocidade e aceleração vetoriais",
+          text: r`$$\vec r(t) = x(t)\hat i + y(t)\hat j + z(t)\hat k$$ $$\vec v(t) = \frac{d\vec r}{dt} = \frac{dx}{dt}\hat i + \frac{dy}{dt}\hat j + \frac{dz}{dt}\hat k, \qquad \vec a(t) = \frac{d\vec v}{dt} = \frac{dv_x}{dt}\hat i + \frac{dv_y}{dt}\hat j + \frac{dv_z}{dt}\hat k$$ Para fazer o caminho inverso (achar $\vec v$ a partir de $\vec a$, ou $\vec r$ a partir de $\vec v$), integre **cada componente separadamente**, somando as respectivas componentes iniciais de $\vec v_0$ e $\vec r_0$.`,
         },
         {
-          type: "text",
-          text: r`**Trajetória** é o desenho do caminho, sem o tempo. Para achá-la, isole $t$ numa componente e substitua na outra. Ex.: $x=2t$ e $y=t^2$ dão $t=x/2$ e $y=x^2/4$, uma parábola.`,
+          type: "recipe",
+          title: "Como achar a equação da trajetória (sem o tempo t)",
+          steps: [
+            r`**Separe as equações** de $x(t)$ e $y(t)$ a partir de $\vec r(t)$.`,
+            r`**Isole o tempo $t$** na equação mais simples (geralmente a linear).`,
+            r`**Substitua esse $t$** na outra equação para obter $y$ diretamente em função de $x$ (ou use uma identidade trigonométrica como $\cos^2 t + \sin^2 t = 1$).`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma partícula se move no plano $xy$ com posição $\vec r(t) = 3t\,\hat i + (4t - 5t^2)\,\hat j$ (SI). Qual é o vetor aceleração $\vec a$?`,
+          options: [
+            {
+              label: r`$3\hat i + 4\hat j$ m/s²`,
+              feedback: r`Essa é a velocidade inicial $\vec v(0)$, obtida após derivar uma única vez em $t=0$. Para achar a aceleração, derive mais uma vez.`,
+            },
+            {
+              label: r`$-10\hat j$ m/s²`,
+              correct: true,
+              feedback: r`Perfeito! Derivando uma vez: $\vec v = 3\hat i + (4 - 10t)\hat j$. Derivando de novo: $\vec a = 0\hat i - 10\hat j = -10\hat j$ m/s².`,
+            },
+            {
+              label: r`$3\hat i - 10\hat j$ m/s²`,
+              feedback: r`Cuidado! A componente $x$ da velocidade é $3$ (constante), e a derivada de constante é zero.`,
+            },
+          ],
         },
       ],
     },
@@ -525,33 +887,94 @@ export const f1Mov2D: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A velocidade é sempre **tangente** à trajetória. Já a aceleração pode apontar para qualquer lado, e vale separá-la em duas partes com papéis bem diferentes:`,
+          text: r`O vetor velocidade $\vec v$ aponta sempre na direção do movimento, isto é, é sempre **tangente à trajetória**. Já o vetor aceleração $\vec a$ pode apontar para qualquer lado. Para entender o que a aceleração está fazendo fisicamente com o corpo, decompomos $\vec a$ em duas componentes perpendiculares em relação a $\vec v$: a **tangencial** ($a_t$) e a **normal** ($a_n$).`,
         },
         {
-          type: "list",
-          items: [
-            r`**Tangencial** $a_t$ (na direção de $\vec v$): muda o **módulo** da velocidade. É o pedal do acelerador ou do freio.`,
-            r`**Normal** ou centrípeta $a_n$ (perpendicular a $\vec v$, apontando para dentro da curva): muda a **direção**. É o volante.`,
-          ],
+          type: "intuition",
+          title: "Pedal e volante do carro",
+          text: r`Pense em dois controles independentes ao dirigir: o **pedal** (acelerador ou freio) altera apenas o tamanho da velocidade — isso é a componente **tangencial** $a_t$, alinhada com $\vec v$. Já o **volante** gira a direção do movimento sem precisar mudar o velocímetro — isso é a componente **normal** (ou centrípeta) $a_n$, sempre perpendicular a $\vec v$ e apontando para dentro da curva.`,
         },
         {
           type: "formula",
           title: "Componentes tangencial e normal",
-          text: r`$$a_t=\frac{d|\vec v|}{dt}=\frac{\vec a\cdot\vec v}{v},\qquad a_n=\frac{v^2}{R}=\sqrt{a^2-a_t^2}$$ $R$ é o raio de curvatura da trajetória naquele ponto: curva fechada, $R$ pequeno.`,
+          text: r`$$a_t = \frac{d|\vec v|}{dt} = \frac{\vec a\cdot\vec v}{v}, \qquad a_n = \frac{v^2}{R} = \sqrt{a^2 - a_t^2}, \qquad a = \sqrt{a_t^2 + a_n^2}$$ Aqui $v = |\vec v|$ é a rapidez, $a = |\vec a|$ é o módulo da aceleração total e $R$ é o **raio de curvatura** da trajetória naquele ponto (curva bem fechada significa $R$ pequeno).`,
+        },
+        {
+          type: "compare",
+          title: "Aceleração Tangencial vs. Aceleração Normal",
+          left: {
+            label: "Tangencial (a_t)",
+            tone: "neutral",
+            items: [
+              r`Paralela a $\vec v$ (mesmo sentido se acelera, sentido oposto se freia).`,
+              r`Muda o **módulo** (rapidez) da velocidade.`,
+              r`Vale zero se a rapidez for constante.`,
+            ],
+          },
+          right: {
+            label: "Normal ou Centrípeta (a_n)",
+            tone: "neutral",
+            items: [
+              r`Perpendicular a $\vec v$, apontando para o centro da curva.`,
+              r`Muda a **direção** do vetor velocidade.`,
+              r`Vale zero apenas quando a trajetória é uma linha reta ($R\to\infty$).`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "velocidade constante de $60$ km/h numa curva: tem aceleração?" **Tem.** O módulo é constante ($a_t=0$), mas a direção muda ($a_n\neq0$). Aceleração zero só com velocidade constante **em módulo e direção**.`,
+          text: r`**Dúvida clássica:** "um carro faz uma curva mantendo exatamente $60$ km/h no velocímetro. A aceleração é zero?" **Não!** Como a rapidez é constante, apenas $a_t = 0$. Mas como a direção está mudando, existe $a_n = v^2/R \neq 0$. Aceleração só é zero quando a velocidade é constante **em módulo e em direção** (linha reta).`,
         },
         {
           type: "example",
-          statement: r`$\vec r=(2t)\hat i+(t^2)\hat j$ (SI). Velocidade, aceleração e equação da trajetória.`,
+          title: "Exemplo guiado 1 — Derivando r(t) e encontrando a trajetória",
+          open: true,
+          statement: r`Uma partícula tem posição $\vec r(t) = (2t)\hat i + (t^2)\hat j$ (SI). Determine $\vec v(t)$, $\vec a(t)$ e a equação da trajetória.`,
+          understand: r`Para achar velocidade e aceleração, derivamos cada componente de $\vec r(t)$ em relação a $t$. Para achar a trajetória, eliminamos o parâmetro $t$ entre $x(t)$ e $y(t)$.`,
           steps: [
-            r`**Derive cada componente:** $\vec v=2\hat i+2t\hat j$; derive de novo: $\vec a=2\hat j$ (constante).`,
-            r`**Trajetória:** de $x=2t$, $t=x/2$; em $y$: $y=\frac{x^2}{4}$.`,
-            r`Repare: aceleração constante e só em $y$, velocidade constante em $x$. É exatamente o padrão de um lançamento de projétil.`,
+            r`**Derive para achar $\vec v(t)$:** $$\vec v(t) = \frac{dx}{dt}\hat i + \frac{dy}{dt}\hat j = 2\hat i + 2t\,\hat j.$$`,
+            r`**Derive novamente para achar $\vec a(t)$:** $$\vec a(t) = 0\hat i + 2\hat j = 2\hat j\text{ (constante)}.$$`,
+            r`**Elimine o tempo $t$:** temos $x = 2t$ e $y = t^2$. Isolando $t = x/2$ na primeira e substituindo na segunda: $$y = \left(\frac{x}{2}\right)^2 = \frac{x^2}{4}.$$`,
           ],
-          answer: r`$\vec v=2\hat i+2t\hat j$, $\vec a=2\hat j$, trajetória $y=x^2/4$ (parábola)`,
+          answer: r`$\vec v = 2\hat i + 2t\hat j$, $\vec a = 2\hat j$ e trajetória $y = x^2/4$ (parábola)`,
+          takeaway: r`Velocidade constante em um eixo ($v_x=2$) combinada com aceleração constante no outro ($a_y=2$) produz sempre uma parábola.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Decompondo a aceleração em tangencial e normal",
+          open: true,
+          statement: r`Num certo instante, uma partícula tem $\vec v = 3\hat i + 4\hat j$ m/s e $\vec a = 2\hat i$ m/s². Calcule $a_t$, $a_n$ e o raio de curvatura $R$ da trajetória nesse ponto.`,
+          understand: r`Como $\vec a$ e $\vec v$ são dados em componentes, achamos $a_t$ projetando $\vec a$ na direção de $\vec v$ com o produto escalar ($\vec a\cdot\vec v/v$). Depois usamos Pitágoras para achar $a_n$ e isolamos $R$ de $a_n = v^2/R$.`,
+          steps: [
+            r`**Calcule os módulos de $\vec v$ e $\vec a$:** $$v = \sqrt{3^2 + 4^2} = 5\text{ m/s}, \qquad a = |\vec a| = 2\text{ m/s}^2.$$`,
+            r`**Ache a aceleração tangencial $a_t$:** $$a_t = \frac{\vec a\cdot\vec v}{v} = \frac{2\cdot 3 + 0\cdot 4}{5} = \frac{6}{5} = 1{,}2\text{ m/s}^2.$$ Como $a_t > 0$, a rapidez está aumentando nesse instante.`,
+            r`**Ache $a_n$ por Pitágoras:** como $a^2 = a_t^2 + a_n^2$, $$a_n = \sqrt{a^2 - a_t^2} = \sqrt{2^2 - 1{,}2^2} = \sqrt{4 - 1{,}44} = \sqrt{2{,}56} = 1{,}6\text{ m/s}^2.$$`,
+            r`**Ache o raio de curvatura $R$:** $$a_n = \frac{v^2}{R} \Rightarrow R = \frac{v^2}{a_n} = \frac{5^2}{1{,}6} = \frac{25}{1{,}6} \approx 15{,}6\text{ m}.$$`,
+          ],
+          answer: r`$a_t = 1{,}2$ m/s², $a_n = 1{,}6$ m/s² e $R \approx 15{,}6$ m`,
+          pitfalls: [
+            r`Tentar calcular $a_n$ usando apenas $a_y$ e $a_t$ usando $a_x$: os eixos tangencial e normal acompanham $\vec v$, não os eixos fixos $x$ e $y$!`,
+          ],
+          takeaway: r`Com $\vec v$ e $\vec a$ em componentes: $a_t = \frac{\vec a\cdot\vec v}{v}$, depois $a_n = \sqrt{a^2 - a_t^2}$ e por fim $R = \frac{v^2}{a_n}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um carro percorre uma pista circular mantendo o ponteiro do velocímetro sempre em $50$ km/h. Sobre a aceleração do carro, podemos afirmar que:`,
+          options: [
+            {
+              label: r`É nula, pois a velocidade não varia`,
+              feedback: r`Apenas o *módulo* da velocidade não varia ($a_t=0$), mas a *direção* muda continuamente ao longo da curva.`,
+            },
+            {
+              label: r`Possui apenas componente tangencial`,
+              feedback: r`É o oposto: a componente tangencial muda o módulo da velocidade (que aqui é constante), portanto $a_t = 0$.`,
+            },
+            {
+              label: r`A aceleração tangencial é zero, mas há aceleração normal não nula`,
+              correct: true,
+              feedback: r`Exato! Como a rapidez é constante, $a_t = 0$; como há curva, a direção de $\vec v$ muda e surge $a_n = v^2/R$ apontando para o centro.`,
+            },
+          ],
         },
       ],
     },
@@ -649,15 +1072,41 @@ export const f1Lancamento: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um projétil parece fazer uma curva complicada, mas ele está fazendo **duas coisas simples ao mesmo tempo**. Na horizontal, nada o empurra nem freia (sem ar): velocidade **constante**. Na vertical, só a gravidade age: **queda livre**, igual a uma pedra jogada para cima. Um não interfere no outro.`,
+          text: r`Um projétil no ar parece fazer uma trajetória curva difícil, mas na verdade ele está executando **dois movimentos simples e independentes ao mesmo tempo**. Na direção **horizontal** (sem resistência do ar), não há nenhuma força empurrando nem freando: a velocidade horizontal $v_x$ é **constante** (MRU). Na direção **vertical**, apenas a gravidade atua: é uma **queda livre** comum (MRUV com $a_y = -g$).`,
         },
         {
-          type: "text",
-          text: r`Experimento mental: solte uma bola e, no mesmo instante, atire outra na horizontal da mesma altura. As duas chegam ao chão **juntas**. A velocidade horizontal não ajuda nem atrapalha a queda.`,
+          type: "intuition",
+          title: "Experimento mental: duas bolas soltas ao mesmo tempo",
+          text: r`Imagine soltar uma bola do repouso da altura de uma mesa e, no mesmo instante, lançar outra bola exatamente na horizontal da mesma altura. Qual bate no chão primeiro? **As duas chegam juntas!** A velocidade horizontal leva a segunda bola para o lado, mas não atrapalha nem ajuda a queda vertical.`,
         },
         {
-          type: "text",
-          text: r`O que liga os dois movimentos é o **tempo**: é o mesmo relógio nos dois eixos. Quase todo problema segue o roteiro: use um eixo para achar $t$, depois use esse $t$ no outro eixo.`,
+          type: "recipe",
+          title: "O roteiro universal para qualquer problema de lançamento",
+          steps: [
+            r`**Decomponha a velocidade inicial $\vec v_0$:** com o ângulo $\theta$ medido a partir da horizontal, $v_{0x} = v_0\cos\theta$ e $v_{0y} = v_0\sin\theta$.`,
+            r`**Escolha a origem e os eixos:** geralmente colocamos $(0,0)$ no ponto de lançamento (ou no chão abaixo dele) com $+y$ para cima.`,
+            r`**Use um eixo para achar o tempo $t$** (quase sempre o eixo vertical, que controla a subida e a queda).`,
+            r`**Leve esse mesmo $t$ para o outro eixo:** o relógio é único para os dois movimentos!`,
+          ],
+        },
+        {
+          type: "checkpoint",
+          question: r`Do alto de um penhasco de altura $h$, uma pedra A é solta do repouso e, no mesmo instante, uma pedra B é lançada horizontalmente a $25$ m/s (despreze o ar). Qual chega ao chão primeiro?`,
+          options: [
+            {
+              label: r`A pedra A, porque cai reto e percorre menos distância`,
+              feedback: r`A distância total realmente é menor para A, mas nos dois casos a componente vertical começa com $v_{0y}=0$ e cai com a mesma aceleração $g$.`,
+            },
+            {
+              label: r`A pedra B, porque foi lançada com velocidade inicial maior`,
+              feedback: r`Essa velocidade inicial de $25$ m/s é puramente horizontal: ela só faz a pedra ir mais longe para o lado, sem empurrá-la para baixo.`,
+            },
+            {
+              label: r`Chegam exatamente no mesmo instante`,
+              correct: true,
+              feedback: r`Exato! Os movimentos horizontal e vertical são independentes. Para as duas, $v_{0y}=0$ e $h = \frac12gt^2$, dando exatamente o mesmo tempo de queda $t=\sqrt{2h/g}$.`,
+            },
+          ],
         },
       ],
     },
@@ -666,42 +1115,104 @@ export const f1Lancamento: Lesson = {
       title: "Equações do lançamento",
       blocks: [
         {
-          type: "list",
-          items: [
-            r`**Decomponha** a velocidade inicial: $v_{0x}=v_0\cos\theta$ e $v_{0y}=v_0\sin\theta$ ($\theta$ medido da horizontal).`,
-            r`**Horizontal (MRU):** $x=v_{0x}t$, e $v_x$ nunca muda.`,
-            r`**Vertical (MRUV com $a=-g$):** $y=y_0+v_{0y}t-\frac12gt^2$ e $v_y=v_{0y}-gt$.`,
-            r`**Lançamento horizontal:** é o caso $\theta=0$: $v_{0y}=0$, e o tempo de queda depende **só da altura**: $t=\sqrt{2h/g}$.`,
-          ],
+          type: "text",
+          text: r`Como os dois eixos são independentes, você não precisa decorar nenhuma fórmula nova além das que já conhece do MRU e do MRUV:`,
         },
         {
           type: "formula",
-          title: "Trajetória (eliminando o tempo)",
-          text: r`$$y=x\tan\theta-\frac{g x^2}{2v_0^2\cos^2\theta}$$ É uma parábola.`,
+          title: "Equações horárias nos dois eixos",
+          text: r`$$\text{Horizontal (MRU): }\quad x = x_0 + v_{0x}t, \qquad v_x = v_{0x} = v_0\cos\theta$$ $$\text{Vertical (MRUV): }\quad y = y_0 + v_{0y}t - \tfrac12gt^2, \qquad v_y = v_{0y} - gt, \qquad v_y^2 = v_{0y}^2 - 2g\Delta y$$ No **lançamento horizontal**, o ângulo é $\theta = 0°$, logo $v_{0x} = v_0$, $v_{0y} = 0$ e o tempo de queda de uma altura $h$ vale sempre $t = \sqrt{2h/g}$.`,
         },
         {
           type: "formula",
-          title: "Atalhos: só quando sai e chega na mesma altura",
-          text: r`$$T=\frac{2v_0\sin\theta}{g},\qquad H=\frac{v_0^2\sin^2\theta}{2g},\qquad R=\frac{v_0^2\sin2\theta}{g}$$ Alcance máximo a $45°$; ângulos complementares ($30°$ e $60°$) dão o mesmo alcance.`,
+          title: "Equação da trajetória (eliminando o tempo t)",
+          text: r`$$y = x\tan\theta - \frac{g x^2}{2v_0^2\cos^2\theta}$$ Como $y$ depende de $x$ e $x^2$ (com coeficiente negativo em $x^2$), a trajetória de qualquer projétil sem ar é uma **parábola** com concavidade para baixo.`,
+        },
+        {
+          type: "formula",
+          title: "Atalhos de alcance, altura máxima e tempo total",
+          text: r`$$T = \frac{2v_0\sin\theta}{g}, \qquad H = \frac{v_0^2\sin^2\theta}{2g}, \qquad R = \frac{v_0^2\sin(2\theta)}{g}$$ O alcance horizontal $R$ é máximo quando $\sin(2\theta)=1$, ou seja, $\theta = 45°$. Ângulos complementares (como $30°$ e $60°$) dão o mesmo alcance $R$ (o mais alto apenas fica mais tempo no ar).`,
+        },
+        {
+          type: "compare",
+          title: "Quando usar os atalhos (T, H, R) vs. Voltar às equações completas",
+          left: {
+            label: "Atalhos funcionam (mesma altura)",
+            tone: "good",
+            items: [
+              r`O projétil sai do chão e volta ao mesmo nível do chão ($\Delta y = 0$).`,
+              r`A subida e a descida são simétricas, então $T = 2t_{\text{subida}}$ e $R = v_{0x}T$.`,
+            ],
+          },
+          right: {
+            label: "Atalhos NÃO valem (alturas diferentes)",
+            tone: "bad",
+            items: [
+              r`Sai de um prédio, penhasco, mesa ou cai num alvo elevado ($\Delta y \neq 0$).`,
+              r`Aqui $T$ e $R$ acima **dão errado**! Monte $y(t) = y_0 + v_{0y}t - \frac12gt^2$ e ache $t$ pela equação do 2º grau.`,
+              r`Obs.: $H = \frac{v_{0y}^2}{2g}$ ainda dá o quanto ele sobe **acima do ponto de partida**.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Cuidado com os atalhos:** se o projétil sai de um prédio, de uma mesa ou cai num ponto mais alto, $T$, $H$ e $R$ acima **não valem**. Volte às equações de $x(t)$ e $y(t)$ e resolva a equação do 2º grau para o tempo.`,
-        },
-        {
-          type: "warning",
-          text: r`**Dúvida clássica:** "no ponto mais alto a velocidade é zero?" Só a **vertical**. A horizontal continua $v_0\cos\theta$; a bola está andando para o lado. E a aceleração continua $g$ para baixo o tempo todo.`,
+          text: r`**Dúvida clássica:** "no ponto mais alto do lançamento oblíquo a velocidade é zero?" **Não!** Apenas a componente **vertical** zera ($v_y = 0$). A componente horizontal continua valendo $v_x = v_0\cos\theta$, então a bola segue se movendo para o lado — e a aceleração continua sendo $g$ para baixo o tempo todo.`,
         },
         {
           type: "example",
-          statement: r`Bola chutada a $20$ m/s, $30°$ acima da horizontal ($g=10$). Alcance e altura máxima?`,
+          title: "Exemplo guiado 1 — Lançamento oblíquo no mesmo nível",
+          open: true,
+          statement: r`Uma bola é chutada do chão a $20$ m/s formando $30°$ acima da horizontal ($g=10$ m/s²). Calcule a altura máxima $H$ e o alcance horizontal $R$.`,
+          understand: r`Como a bola sai do chão e volta ao chão (mesmo nível), podemos tanto aplicar o roteiro passo a passo (decompondo $\vec v_0$ e achando $t$) quanto conferir pelos atalhos.`,
           steps: [
-            r`**Componentes:** $v_{0x}=20\cos30°\approx17{,}3$ m/s e $v_{0y}=20\sin30°=10$ m/s.`,
-            r`**Altura máxima** (só o eixo vertical): $H=\frac{v_{0y}^2}{2g}=\frac{100}{20}=5$ m.`,
-            r`**Tempo de voo** (sai e volta ao chão): $T=\frac{2v_{0y}}{g}=2$ s.`,
-            r`**Alcance:** $R=v_{0x}T=17{,}3\cdot2\approx34{,}6$ m. (Pelo atalho: $\frac{400\sin60°}{10}$, o mesmo.)`,
+            r`**Decomponha a velocidade inicial:** usando $\cos30° \approx 0{,}866$ e $\sin30° = 0{,}5$: $$v_{0x} = 20\cos30° \approx 17{,}3\text{ m/s}, \qquad v_{0y} = 20\sin30° = 10\text{ m/s}.$$`,
+            r`**Ache a altura máxima $H$ pelo eixo vertical:** no ponto mais alto, $v_y = 0$. Por Torricelli vertical ($0 = v_{0y}^2 - 2gH$): $$H = \frac{v_{0y}^2}{2g} = \frac{10^2}{2\cdot 10} = \frac{100}{20} = 5\text{ m}.$$`,
+            r`**Ache o tempo total de voo $T$:** para subir até $v_y=0$, $0 = 10 - 10t_{\text{sub}} \Rightarrow t_{\text{sub}} = 1$ s. Como volta ao mesmo nível, a descida também leva $1$ s, logo $T = 2$ s.`,
+            r`**Ache o alcance horizontal $R$:** durante os $2$ s, a velocidade horizontal não muda: $$R = v_{0x}\cdot T \approx 17{,}3\cdot 2 = 34{,}6\text{ m}.$$ (Pelo atalho: $R = \frac{20^2\sin 60°}{10} = 40\cdot 0{,}866 \approx 34{,}6$ m. ✓)`,
           ],
-          answer: r`$R\approx34{,}6$ m e $H=5$ m`,
+          answer: r`$H = 5$ m e $R \approx 34{,}6$ m`,
+          pitfalls: [
+            r`Usar $v_0=20$ m/s na fórmula da altura máxima em vez de $v_{0y}=10$ m/s.`,
+            r`Multiplicar $v_{0x}$ apenas pelo tempo de subida ($1$ s) em vez do tempo total ($2$ s).`,
+          ],
+          takeaway: r`Decompor $\vec v_0$ primeiro resolve quase tudo: o eixo $y$ dá o tempo e a altura; o eixo $x$ dá o alcance.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Quando sai de uma altura diferente (lançamento de um prédio)",
+          open: true,
+          statement: r`Uma bola é lançada do alto de um prédio de $20$ m com velocidade $v_0 = 25$ m/s a $37°$ acima da horizontal ($\sin37°=0{,}6$, $\cos37°=0{,}8$ e $g=10$ m/s²). Quanto tempo leva até atingir o chão e a que distância horizontal da base do prédio ela cai?`,
+          understand: r`Aqui o ponto de chegada está $20$ m abaixo do ponto de saída ($\Delta y = -20$ m). Os atalhos $T$ e $R$ de mesmo nível **não funcionam**! Precisamos escrever $y(t)$ completo com origem no topo do prédio e $+y$ para cima.`,
+          steps: [
+            r`**Decomponha $\vec v_0$:** $$v_{0x} = 25\cos37° = 25\cdot 0{,}8 = 20\text{ m/s}, \qquad v_{0y} = 25\sin37° = 25\cdot 0{,}6 = 15\text{ m/s}.$$`,
+            r`**Monte a equação vertical até o chão ($y = -20$ m):** com $y_0 = 0$: $$-20 = 15t - \tfrac12\cdot 10\,t^2 \Rightarrow -20 = 15t - 5t^2.$$`,
+            r`**Resolva a equação do 2º grau:** passando tudo para o mesmo lado e dividindo por $5$: $$t^2 - 3t - 4 = 0 \Rightarrow (t - 4)(t + 1) = 0.$$ Como $t > 0$, ficamos com $t = 4$ s.`,
+            r`**Calcule o alcance horizontal $x$:** $$x = v_{0x}\cdot t = 20\cdot 4 = 80\text{ m}.$$`,
+          ],
+          answer: r`$4$ s e $80$ m da base do prédio`,
+          pitfalls: [
+            r`Usar $T = 2v_{0y}/g = 3$ s: aos $3$ s a bola ainda está a $20$ m de altura, na mesma altura do topo do prédio!`,
+          ],
+          takeaway: r`Alturas diferentes? Esqueça $T$ e $R$ prontos e resolva $y(t) = y_{\text{chão}}$ direto.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Uma bola é chutada do chão com velocidade inicial $v_0$ formando um ângulo $\theta$ com a horizontal (sem ar). No ponto mais alto da trajetória, quanto vale o módulo da sua velocidade?`,
+          options: [
+            {
+              label: r`Zero`,
+              feedback: r`Cuidado! Zero é apenas a componente vertical $v_y$. Se a velocidade total fosse zero no topo, a bola cairia verticalmente dali em diante.`,
+            },
+            {
+              label: r`$v_0\sin\theta$`,
+              feedback: r`$v_0\sin\theta$ é a componente vertical *inicial* ($v_{0y}$), que vai diminuindo até zerar no ponto mais alto.`,
+            },
+            {
+              label: r`$v_0\cos\theta$`,
+              correct: true,
+              feedback: r`Perfeito! No ponto mais alto $v_y=0$, então sobra apenas a componente horizontal, que se mantém constante igual a $v_x = v_0\cos\theta$.`,
+            },
+          ],
         },
       ],
     },
@@ -800,24 +1311,65 @@ export const f1Relativo: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Dentro de um avião, o passageiro ao lado está parado. Para quem está no chão, ele está a $900$ km/h. Os dois estão certos: velocidade só tem sentido **em relação a algo** (o referencial). Por isso a notação usa dois índices: $\vec v_{A/B}$ é a velocidade de A medida por quem está em B.`,
+          text: r`Dentro de um avião em cruzeiro, o passageiro sentado ao lado parece completamente parado. Para alguém olhando do chão com um binóculo, esse mesmo passageiro está voando a $900$ km/h. Os dois observadores têm razão: **velocidade não existe de forma absoluta, ela só faz sentido em relação a um referencial**. Por isso usamos dois índices na notação: $\vec v_{A/B}$ significa a velocidade do corpo $A$ medida por quem está no referencial $B$.`,
+        },
+        {
+          type: "intuition",
+          title: "Os índices se encaixam como dominó",
+          text: r`Para traduzir a velocidade de um referencial para outro, basta encaixar os índices na ordem certa: $\vec v_{A/C} = \vec v_{A/B} + \vec v_{B/C}$. Repare que o índice do meio ($B$) aparece embaixo na primeira parcela e em cima na segunda, "cancelando" por dentro ($A/\cancel{B} + \cancel{B}/C = A/C$). E se você trocar quem observa ($\vec v_{B/A}$), o vetor apenas inverte o sentido.`,
         },
         {
           type: "formula",
-          title: "Regra da composição",
-          text: r`$$\vec v_{A/C}=\vec v_{A/B}+\vec v_{B/C},\qquad \vec v_{A/B}=-\vec v_{B/A}$$ Os índices "de dentro" se encaixam e somem: $A/\cancel{B}+\cancel{B}/C=A/C$.`,
+          title: "Regra da composição de velocidades",
+          text: r`$$\vec v_{A/C} = \vec v_{A/B} + \vec v_{B/C}, \qquad \vec v_{A/B} = -\vec v_{B/A}$$ Em problemas no chão, costumamos escrever tudo em relação ao **solo** ($S$): $$\vec v_{A/B} = \vec v_{A/S} - \vec v_{B/S}$$`,
         },
         {
           type: "list",
           items: [
-            r`**Mesmo sentido:** as velocidades relativas se subtraem (um trem "anda devagar" ao lado do outro).`,
-            r`**Sentidos opostos:** se somam (por isso cruzar outro carro na estrada parece tão rápido).`,
-            r`**Direções diferentes:** some como **vetores**, com componentes ou Pitágoras.`,
+            r`**Mesmo sentido:** as velocidades relativas se subtraem (por isso ultrapassar um carro a $100$ km/h estando a $110$ km/h parece lento: $10$ km/h relativos).`,
+            r`**Sentidos opostos:** os módulos se somam (por isso cruzar outro carro vindo na mão contrária parece tão rápido).`,
+            r`**Direções diferentes:** some ou subtraia sempre como **vetores**, usando componentes $\hat i, \hat j$ ou Pitágoras.`,
           ],
         },
         {
           type: "warning",
-          text: r`**Como não errar o sinal:** escreva a frase da regra com os índices antes de pôr números. Ex.: "velocidade da chuva em relação ao carro" $=\vec v_{chuva/solo}-\vec v_{carro/solo}$, porque $\vec v_{chuva/carro}=\vec v_{chuva/solo}+\vec v_{solo/carro}$.`,
+          text: r`**Como nunca errar o sinal:** escreva a regra dos índices antes de colocar números! Por exemplo, "velocidade da chuva vista do carro" é $\vec v_{\text{chuva/carro}} = \vec v_{\text{chuva/solo}} - \vec v_{\text{carro/solo}}$. Esse sinal de menos explica por que, quando você corre ou dirige, tudo parece ganhar uma velocidade extra vindo contra você.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 1 — Chuva vista de um carro em movimento",
+          open: true,
+          statement: r`Gotas de chuva caem verticalmente a $8$ m/s em relação ao solo, em um dia sem vento. Um carro anda em linha reta a $6$ m/s para a frente ($+\hat i$). Qual é o módulo e a inclinação da velocidade da chuva vista pelo motorista?`,
+          understand: r`Queremos $\vec v_{c/\text{carro}}$, sabendo $\vec v_{c/\text{solo}}$ (vertical para baixo) e $\vec v_{\text{carro/solo}}$ (horizontal para a frente). Aplicamos direto $\vec v_{c/\text{carro}} = \vec v_{c/\text{solo}} - \vec v_{\text{carro/solo}}$.`,
+          steps: [
+            r`**Escreva os dois vetores em relação ao solo:** adotando $+\hat i$ para a frente e $+\hat j$ para cima: $$\vec v_{c/\text{solo}} = -8\hat j\text{ m/s}, \qquad \vec v_{\text{carro/solo}} = 6\hat i\text{ m/s}.$$`,
+            r`**Aplique a fórmula da velocidade relativa:** $$\vec v_{c/\text{carro}} = \vec v_{c/\text{solo}} - \vec v_{\text{carro/solo}} = -6\hat i - 8\hat j\text{ m/s}.$$ O sinal negativo em $\hat i$ mostra que o motorista vê a chuva vindo **de frente para trás**!`,
+            r`**Calcule o módulo e o ângulo com a vertical:** como as componentes são perpendiculares, $$|\vec v_{c/\text{carro}}| = \sqrt{(-6)^2 + (-8)^2} = \sqrt{36 + 64} = 10\text{ m/s},$$ $$\tan\alpha = \frac{6}{8} = 0{,}75 \Rightarrow \alpha \approx 37°\text{ em relação à vertical}.$$`,
+          ],
+          answer: r`$10$ m/s, inclinada aproximadamente $37°$ da vertical (vindo de frente para trás)`,
+          pitfalls: [
+            r`Somar $+6\hat i$ em vez de subtrair $\vec v_{\text{carro/solo}}$: isso faria a chuva parecer vir por trás do carro.`,
+          ],
+          takeaway: r`Quem se move vê o mundo ao redor "vindo ao seu encontro" com velocidade $-\vec v_{\text{observador}}$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um trem A viaja para o leste a $80$ km/h e um trem B viaja para o oeste (sentido oposto) a $60$ km/h, ambos em relação aos trilhos. Com que rapidez o passageiro do trem B vê o trem A se aproximar?`,
+          options: [
+            {
+              label: r`$20$ km/h`,
+              feedback: r`$20$ km/h seria a rapidez relativa se os dois trens estivessem andando no **mesmo** sentido.`,
+            },
+            {
+              label: r`$140$ km/h`,
+              correct: true,
+              feedback: r`Exato! Com $\vec v_{A/S} = +80\hat i$ e $\vec v_{B/S} = -60\hat i$, temos $\vec v_{A/B} = 80 - (-60) = 140\hat i$ km/h.`,
+            },
+            {
+              label: r`$100$ km/h`,
+              feedback: r`Pitágoras ($\sqrt{80^2+60^2}=100$) só vale quando as direções são perpendiculares ($90°$), não opostas ($180°$).`,
+            },
+          ],
         },
       ],
     },
@@ -827,28 +1379,69 @@ export const f1Relativo: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`O barco tem velocidade $\vec v_{b/a}$ em relação à **água**, e a água anda com a correnteza $\vec v_{a/m}$ em relação à **margem**. O que você vê da margem é a soma: $\vec v_{b/m}=\vec v_{b/a}+\vec v_{a/m}$. Duas perguntas típicas têm respostas diferentes:`,
+          text: r`Nos problemas de barco e avião, o motor só garante uma velocidade em relação ao **meio** (água ou ar). O barco tem velocidade $\vec v_{b/a}$ em relação à **água**, e a água escoa com a velocidade da correnteza $\vec v_{a/m}$ em relação à **margem**. Para quem observa da margem, a velocidade resultante do barco é a soma vetorial: $$\vec v_{b/m} = \vec v_{b/a} + \vec v_{a/m}$$`,
         },
         {
-          type: "list",
-          items: [
-            r`**Atravessar no menor tempo:** aponte o barco **direto para a outra margem**. Toda a velocidade do barco serve para atravessar; a correnteza só o arrasta rio abaixo.`,
-            r`**Chegar exatamente em frente:** aponte **um pouco rio acima**, de modo que a componente do barco contra a correnteza a anule. Demora mais, mas não desvia.`,
-          ],
+          type: "compare",
+          title: "Os dois objetivos clássicos na travessia",
+          left: {
+            label: "Objetivo 1: Menor tempo possível",
+            tone: "neutral",
+            items: [
+              r`Aponte o barco **perpendicularmente às margens** (direto para o outro lado).`,
+              r`100% da velocidade do barco é usada para cruzar a largura $L$: $t_{\min} = \dfrac{L}{v_{b/a}}$.`,
+              r`A correnteza não atrapalha o tempo, mas arrasta o barco rio abaixo ($d = v_{a/m}\cdot t$).`,
+            ],
+          },
+          right: {
+            label: "Objetivo 2: Chegar exatamente em frente",
+            tone: "neutral",
+            items: [
+              r`Aponte o barco **um pouco rio acima** (ângulo $\alpha$ contra a correnteza).`,
+              r`A componente rio acima anula a correnteza: $v_{b/a}\sin\alpha = v_{a/m}$.`,
+              r`Sobra menos velocidade para atravessar ($v_{b/a}\cos\alpha = \sqrt{v_{b/a}^2 - v_{a/m}^2}$): demora mais, mas não há desvio.`,
+            ],
+          },
         },
         {
           type: "example",
-          statement: r`Um barco com velocidade $4$ m/s em relação à água atravessa um rio de $80$ m com correnteza de $3$ m/s, apontando direto para a outra margem. Tempo de travessia e quanto desce o rio?`,
+          title: "Exemplo guiado 2 — Travessia de rio no menor tempo",
+          open: true,
+          statement: r`Um barco com velocidade $4$ m/s em relação à água atravessa um rio de $80$ m de largura com correnteza de $3$ m/s, apontando diretamente para a outra margem. Calcule o tempo de travessia, o quanto ele desce o rio e sua velocidade em relação à margem.`,
+          understand: r`Como o barco aponta perpendicularmente às margens, os movimentos "atravessar o rio" e "descer com a correnteza" são perpendiculares e independentes. O tempo vem só da largura dividida pela velocidade do barco.`,
           steps: [
-            r`**Atravessar:** só a componente perpendicular às margens conta: $4$ m/s. $t=\frac{80}{4}=20$ s.`,
-            r`**Arrasto:** durante esses $20$ s, a correnteza leva o barco $3\cdot20=60$ m rio abaixo.`,
-            r`**Velocidade vista da margem:** $\sqrt{4^2+3^2}=5$ m/s, na diagonal.`,
+            r`**Tempo de travessia:** toda a velocidade do barco ($4$ m/s) está perpendicular às margens para vencer os $80$ m de largura: $$t = \frac{80}{4} = 20\text{ s}.$$`,
+            r`**Arrasto rio abaixo:** durante esses mesmos $20$ s, a correnteza de $3$ m/s empurra o barco paralelamente à margem: $$\Delta x = v_{\text{correnteza}}\cdot t = 3\cdot 20 = 60\text{ m}.$$`,
+            r`**Velocidade vista da margem:** é a soma vetorial dos dois vetores perpendiculares ($4$ m/s cruzando e $3$ m/s descendo): $$|\vec v_{b/m}| = \sqrt{4^2 + 3^2} = \sqrt{16 + 9} = 5\text{ m/s, na diagonal}.$$`,
           ],
-          answer: r`$20$ s, descendo $60$ m`,
+          answer: r`$20$ s, descendo $60$ m rio abaixo (velocidade de $5$ m/s vista da margem)`,
+          pitfalls: [
+            r`Dividir a largura $80$ m pela velocidade resultante $5$ m/s: os $5$ m/s estão na diagonal, e na diagonal o barco também percorre $\sqrt{80^2+60^2}=100$ m ($100/5=20$ s).`,
+          ],
+          takeaway: r`Use cada eixo com sua própria distância: largura $\div$ componente perpendicular; arrasto $=$ correnteza $\times$ tempo.`,
         },
         {
           type: "text",
-          text: r`**E a aceleração?** Se um referencial se move com velocidade **constante** em relação a outro, os dois medem a mesma aceleração (é derivada de uma velocidade somada a uma constante). Por isso as leis de Newton valem igual nos dois: são referenciais **inerciais**. Num trem acelerando, não: lá surgem acelerações "fantasmas".`,
+          text: r`**E a aceleração (referenciais inerciais)?** Se um referencial $B$ se move com **velocidade constante** em relação a $A$, ao derivarmos $\vec v_{P/A} = \vec v_{P/B} + \vec v_{B/A}$ a derivada da constante $\vec v_{B/A}$ dá zero, logo **$\vec a_{P/A} = \vec a_{P/B}$**. Por isso, dentro de um trem em movimento retilíneo uniforme, uma moeda cai exatamente como no solo — as leis de Newton funcionam igual em todo **referencial inercial**. Já num ônibus freando ou acelerando (referencial não inercial), surgem acelerações relativas aparentes que "jogam" você para a frente ou para trás.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Para atravessar um rio com correnteza no **menor tempo possível**, para onde o barqueiro deve apontar a proa do barco?`,
+          options: [
+            {
+              label: r`Perpendicularmente às margens (direto para o outro lado)`,
+              correct: true,
+              feedback: r`Perfeito! Assim toda a velocidade do barco em relação à água contribui para vencer a largura do rio, minimizando o tempo (mesmo que a correnteza o arraste rio abaixo).`,
+            },
+            {
+              label: r`Inclinado rio acima, para compensar a correnteza`,
+              feedback: r`Apontar rio acima serve para chegar exatamente em frente, mas parte da velocidade do barco é gasta lutando contra a correnteza, aumentando o tempo de travessia.`,
+            },
+            {
+              label: r`Inclinado rio abaixo, a favor da correnteza`,
+              feedback: r`Isso aumenta sua velocidade em relação à margem na diagonal, mas reduz a componente que realmente cruza a largura do rio, deixando a travessia mais demorada.`,
+            },
+          ],
         },
       ],
     },
@@ -951,28 +1544,48 @@ export const f1MCU: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`No MCU, o corpo dá voltas num círculo sempre com a mesma rapidez. Em vez de perguntar "quantos metros por segundo", é mais natural perguntar "**quanto ele gira** por segundo". Daí as grandezas angulares:`,
+          text: r`No Movimento Circular Uniforme (**MCU**), um corpo percorre uma circunferência de raio $R$ mantendo a rapidez constante. Em vez de perguntar apenas "quantos metros ele anda por segundo", quando algo gira (como uma roda, uma engrenagem ou um planeta) é muito mais natural medir **quanto ele gira por segundo**. Para isso usamos três grandezas ligadas entre si:`,
         },
         {
           type: "list",
           items: [
-            r`**Período $T$:** tempo de uma volta completa (s).`,
-            r`**Frequência $f$:** voltas por segundo (Hz). É o inverso do período: $f=1/T$. Em rpm, são voltas por minuto.`,
-            r`**Velocidade angular $\omega$:** ângulo percorrido por segundo, em **rad/s**. Uma volta tem $2\pi$ rad, então $\omega=\frac{2\pi}{T}=2\pi f$.`,
+            r`**Período ($T$):** é o tempo de **uma volta completa**, medido em segundos ($\text{s}$).`,
+            r`**Frequência ($f$):** é o número de voltas por segundo, medido em Hertz ($\text{Hz} = \text{s}^{-1}$). É simplesmente o inverso do período: $f = 1/T$. (Em motores, costuma aparecer em $\text{rpm}$ = rotações por minuto.)`,
+            r`**Velocidade angular ($\omega$):** é o ângulo girado por segundo, medido em **radianos por segundo** ($\text{rad/s}$). Como uma volta inteira tem $2\pi\text{ rad}$, em $T$ segundos o corpo gira $2\pi\text{ rad}$.`,
           ],
         },
         {
           type: "formula",
           title: "Relações do MCU",
-          text: r`$$\omega=\frac{2\pi}{T}=2\pi f,\qquad v=\omega R,\qquad \theta=\theta_0+\omega t$$`,
+          text: r`$$\omega = \frac{2\pi}{T} = 2\pi f, \qquad v = \omega R, \qquad \theta(t) = \theta_0 + \omega t$$ Aqui $v$ é a velocidade linear (ao longo da borda, em $\text{m/s}$), $R$ é o raio da trajetória (em $\text{m}$) e $\theta$ é o ângulo percorrido (em $\text{rad}$).`,
         },
         {
-          type: "text",
-          text: r`**Por que $v=\omega R$?** Num disco girando, todos os pontos dão uma volta no mesmo tempo (mesmo $\omega$), mas o ponto da borda percorre um círculo maior. Mais longe do centro, mais rápido. Isso só funciona com o ângulo em **radianos** (é a definição de radiano: arco $=$ raio $\times$ ângulo).`,
+          type: "intuition",
+          title: "Por que v = ωR só funciona em radianos?",
+          text: r`O radiano foi criado exatamente para deixar essa conta limpa: por definição, o comprimento de um arco na circunferência é $s = R\theta$ (desde que $\theta$ esteja em radianos). Dividindo os dois lados pelo tempo, sai direto $v = \omega R$. Pense em um carrossel: todos os cavalinhos dão uma volta no mesmo tempo (mesmo $\omega$), mas quem senta na borda externa ($R$ maior) percorre um círculo maior e anda mais rápido em $\text{m/s}$.`,
         },
         {
           type: "warning",
-          text: r`**Rpm não é rad/s.** Converta antes de usar $v=\omega R$: $\omega=\frac{2\pi\cdot\text{rpm}}{60}$. Esquecer essa conversão é o erro mais comum do capítulo.`,
+          text: r`**Rpm não é rad/s!** Antes de usar $v = \omega R$ ou $a_c = \omega^2 R$, converta sempre para $\text{rad/s}$: primeiro divida os $\text{rpm}$ por $60$ (para achar voltas por segundo, $\text{Hz}$) e depois multiplique por $2\pi$: $$\omega = \frac{2\pi \cdot \text{rpm}}{60}.$$ Esquecer essa conversão é o erro mais comum deste capítulo.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um disco gira a $120$ rpm. Qual é a sua velocidade angular $\omega$ em $\text{rad/s}$?`,
+          options: [
+            {
+              label: r`$2\text{ rad/s}$`,
+              feedback: r`Você dividiu $120$ por $60$ e achou $2\text{ Hz}$ (duas voltas por segundo), mas faltou multiplicar por $2\pi$ para converter voltas em radianos.`,
+            },
+            {
+              label: r`$4\pi\text{ rad/s}$`,
+              correct: true,
+              feedback: r`Exato! $120\text{ rpm} = \frac{120}{60} = 2$ voltas por segundo ($f=2\text{ Hz}$), logo $\omega = 2\pi f = 4\pi\text{ rad/s}$.`,
+            },
+            {
+              label: r`$240\pi\text{ rad/s}$`,
+              feedback: r`Aqui faltou dividir por $60$ para transformar minutos em segundos.`,
+            },
+          ],
         },
       ],
     },
@@ -982,16 +1595,21 @@ export const f1MCU: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`A rapidez não muda, mas a **direção** da velocidade muda o tempo todo, e velocidade é vetor. Logo existe aceleração. Ela aponta sempre **para o centro** (puxa a velocidade para "dentro" da curva) e se chama centrípeta.`,
+          text: r`Mesmo que o velocímetro do carro não saia de $60$ km/h, ao fazer uma curva o **vetor** velocidade $\vec v$ muda de direção a todo instante. Como aceleração mede qualquer mudança no vetor velocidade (seja em tamanho ou em direção), existe sim aceleração no MCU!`,
+        },
+        {
+          type: "intuition",
+          title: "Para onde aponta a mudança da velocidade?",
+          text: r`Desenhe o vetor velocidade $\vec v_1$ num instante e $\vec v_2$ um pouquinho depois na curva: ele tem o mesmo tamanho, mas girou para dentro. A diferença $\Delta\vec v = \vec v_2 - \vec v_1$ aponta exatamente **para o centro do círculo**. É por isso que ela se chama aceleração **centrípeta** ("que busca o centro").`,
         },
         {
           type: "formula",
           title: "Aceleração centrípeta",
-          text: r`$$a_c=\frac{v^2}{R}=\omega^2R$$ Use a forma com $v$ se conhece a velocidade linear e a forma com $\omega$ se conhece a rotação.`,
+          text: r`$$a_c = \frac{v^2}{R} = \omega^2 R$$ Use $a_c = v^2/R$ quando conhecer a velocidade linear $v$, e $a_c = \omega^2 R$ quando conhecer a rotação $\omega$ (lembrando que $v = \omega R$ transforma uma na outra na hora).`,
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "centrífuga" é uma força que joga para fora? No referencial do chão, **não existe** força para fora. O que existe é a tendência (inércia) de seguir em linha reta; a força real (atrito, tração, normal) puxa para dentro. A sensação de ser "jogado para fora" no carro é o seu corpo querendo seguir reto.`,
+          text: r`**Dúvida clássica ("força centrífuga"):** quando o carro faz curva à esquerda, você sente ser "jogado para a direita" contra a porta. Existe alguma força te empurrando para fora? No referencial do chão, **não!** Seu corpo quer seguir em linha reta (por inércia), e a porta empurra você **para dentro** da curva para obrigá-lo a virar. Essa força para o centro é que gera a aceleração centrípeta.`,
         },
       ],
     },
@@ -1001,25 +1619,87 @@ export const f1MCU: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Problemas de transmissão se resolvem com **duas regras**. O segredo é identificar, em cada ligação, o que é igual:`,
+          text: r`Sistemas com várias rodas, correntes de bicicleta ou caixas de engrenagens parecem complicados à primeira vista, mas qualquer acoplamento segue apenas **uma de duas regras físicas** muito simples. O segredo é olhar para cada ligação e perguntar o que os dois discos são obrigados a ter igual.`,
         },
         {
-          type: "list",
-          items: [
-            r`**Correia ou engrenagens encostadas:** a correia não escorrega, então as **bordas** andam juntas: mesma velocidade **linear** $v$. Logo $\omega_1R_1=\omega_2R_2$: a roda menor gira mais rápido.`,
-            r`**Mesmo eixo** (presas uma na outra): giram juntas, mesma velocidade **angular** $\omega$. A maior tem borda mais rápida.`,
-            r`Com engrenagens, raio é proporcional ao número de dentes: $\omega_1N_1=\omega_2N_2$.`,
-          ],
+          type: "compare",
+          title: "Correia / Contato vs. Mesmo eixo",
+          left: {
+            label: "Correia, corrente ou encostadas",
+            tone: "neutral",
+            items: [
+              r`Como a correia (ou os dentes) não escorrega, todos os pontos das bordas andam juntos: **mesma velocidade linear $v$**.`,
+              r`Igualando $v_1 = v_2$, obtemos $\omega_1 R_1 = \omega_2 R_2$ (ou $f_1 R_1 = f_2 R_2$).`,
+              r`A roda **menor** precisa girar mais rápido ($\omega$ maior) para acompanhar a borda da maior.`,
+            ],
+          },
+          right: {
+            label: "Presas no mesmo eixo (concêntricas)",
+            tone: "neutral",
+            items: [
+              r`Estão soldadas no mesmo eixo e completam uma volta juntas: **mesma velocidade angular $\omega$** (e mesmo $f$ e $T$).`,
+              r`Logo $\omega_1 = \omega_2$, ou seja, $\dfrac{v_1}{R_1} = \dfrac{v_2}{R_2}$.`,
+              r`A borda da roda **maior** tem velocidade linear $v$ maior.`,
+            ],
+          },
+        },
+        {
+          type: "text",
+          text: r`Em **engrenagens** encostadas, o raio é proporcional ao número de dentes $N$ ($R \propto N$), então a condição de mesma velocidade na borda vira diretamente $\omega_1 N_1 = \omega_2 N_2$.`,
         },
         {
           type: "example",
-          statement: r`Um disco de $0{,}2$ m de raio gira a $300$ rpm. Velocidade de um ponto da borda e aceleração centrípeta?`,
+          title: "Exemplo guiado 1 — Convertendo rpm e calculando velocidade e centrípeta",
+          open: true,
+          statement: r`Um disco de raio $R = 0{,}2$ m gira uniformemente a $300$ rpm. Calcule a velocidade linear de um ponto na borda e a sua aceleração centrípeta.`,
+          understand: r`O problema deu a rotação em rpm. Antes de aplicar $v = \omega R$ e $a_c = \omega^2 R$, precisamos converter $300$ rpm para rad/s.`,
           steps: [
-            r`**Converta:** $\omega=\frac{2\pi\cdot300}{60}=10\pi\approx31{,}4$ rad/s.`,
-            r`**Velocidade linear:** $v=\omega R=31{,}4\cdot0{,}2\approx6{,}28$ m/s.`,
-            r`**Centrípeta:** $a_c=\omega^2R=(31{,}4)^2\cdot0{,}2\approx197$ m/s², uns $20g$!`,
+            r`**Converta rpm para rad/s:** $$\omega = \frac{2\pi\cdot 300}{60} = 10\pi \approx 31{,}4\text{ rad/s}.$$`,
+            r`**Calcule a velocidade linear na borda:** $$v = \omega R = (10\pi)\cdot 0{,}2 = 2\pi \approx 6{,}28\text{ m/s}.$$`,
+            r`**Calcule a aceleração centrípeta:** $$a_c = \omega^2 R = (31{,}4)^2 \cdot 0{,}2 \approx 986 \cdot 0{,}2 \approx 197\text{ m/s}^2$$ (quase $20$ vezes a aceleração da gravidade!).`,
           ],
-          answer: r`$v\approx6{,}3$ m/s e $a_c\approx197$ m/s²`,
+          answer: r`$v \approx 6{,}3$ m/s e $a_c \approx 197$ m/s²`,
+          pitfalls: [
+            r`Jogar $300$ direto em $v = \omega R$ sem passar para rad/s.`,
+          ],
+          takeaway: r`Viu rpm? Primeiro passo automático: $\omega = \frac{2\pi\cdot\text{rpm}}{60}$.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Transmissão mista na bicicleta (corrente + mesmo eixo)",
+          open: true,
+          statement: r`Em uma bicicleta, o ciclista gira a coroa dianteira ($R_1 = 20$ cm) a $1$ volta por segundo. Uma corrente liga a coroa à catraca traseira ($R_2 = 5$ cm), que está presa no mesmo eixo da roda traseira ($R_3 = 35$ cm). Qual é a velocidade da bicicleta em m/s?`,
+          understand: r`Temos duas ligações diferentes em sequência: coroa $\leftrightarrow$ catraca (ligadas por corrente, logo mesmo $v$) e catraca $\leftrightarrow$ roda (presas no mesmo eixo, logo mesmo $\omega$). Vamos passar de uma para outra passo a passo.`,
+          steps: [
+            r`**Velocidade angular da coroa:** $f_1 = 1\text{ Hz} \Rightarrow \omega_1 = 2\pi f_1 = 2\pi\text{ rad/s}$.`,
+            r`**Da coroa para a catraca (corrente $\Rightarrow$ mesmo $v$):** $$\omega_1 R_1 = \omega_2 R_2 \Rightarrow 2\pi \cdot 20 = \omega_2 \cdot 5 \Rightarrow \omega_2 = 8\pi\text{ rad/s}.$$ Como a catraca é $4$ vezes menor que a coroa, ela gira $4$ vezes mais rápido! (Não precisamos converter cm para m aqui porque cm cancela dos dois lados.)`,
+            r`**Da catraca para a roda (mesmo eixo $\Rightarrow$ mesmo $\omega$):** $$\omega_3 = \omega_2 = 8\pi\text{ rad/s}.$$`,
+            r`**Velocidade da bicicleta:** com a roda rolando sem deslizar, a velocidade da bicicleta é a velocidade linear da borda da roda ($R_3 = 0{,}35$ m): $$v = \omega_3 R_3 = 8\pi \cdot 0{,}35 = 2{,}8\pi \approx 8{,}8\text{ m/s}\text{ (cerca de }31{,}7\text{ km/h)}.$$`,
+          ],
+          answer: r`$v \approx 8{,}8$ m/s`,
+          pitfalls: [
+            r`Achar que a roda e a catraca têm a mesma velocidade linear $v$, ou esquecer de passar $R_3 = 35$ cm para $0{,}35$ m na hora de calcular $v$ em m/s.`,
+          ],
+          takeaway: r`Em transmissões mistas, identifique cada elo antes da conta: correia/corrente iguala $v$; eixo iguala $\omega$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Duas polias de raios $R_A = 30$ cm e $R_B = 10$ cm estão ligadas por uma correia que não escorrega. Quando a polia A gira a $60$ rpm, qual é a rotação da polia B?`,
+          options: [
+            {
+              label: r`$20$ rpm`,
+              feedback: r`A polia menor precisa dar **mais** voltas para percorrer o mesmo comprimento de correia que a maior, não menos!`,
+            },
+            {
+              label: r`$60$ rpm`,
+              feedback: r`Mesma rotação ($60$ rpm) só aconteceria se estivessem presas no mesmo eixo, não ligadas por correia.`,
+            },
+            {
+              label: r`$180$ rpm`,
+              correct: true,
+              feedback: r`Perfeito! Como a correia garante $v_A = v_B$, temos $f_A R_A = f_B R_B \Rightarrow 60\cdot 30 = f_B\cdot 10 \Rightarrow f_B = 180$ rpm.`,
+            },
+          ],
         },
       ],
     },
@@ -1119,24 +1799,40 @@ export const f1CircularAcelerado: Lesson = {
       blocks: [
         {
           type: "text",
-          text: r`Um ventilador ligando ou um motor desligando não giram com $\omega$ constante. A **aceleração angular** $\alpha=\frac{d\omega}{dt}$ (rad/s²) mede quanto a velocidade angular muda por segundo. A boa notícia: se $\alpha$ é constante, as equações são **exatamente as do MRUV**, só trocando as letras.`,
+          text: r`Um ventilador acabando de ser ligado ou a roda de um carro freando não giram com velocidade angular $\omega$ constante. Para medir o quão rápido o giro está acelerando ou freando, definimos a **aceleração angular** $\alpha = \frac{d\omega}{dt}$ (em $\text{rad/s}^2$). Quando $\alpha$ é constante, temos o Movimento Circular Uniformemente Variado (**MCUV**), e a ótima notícia é que você **não precisa aprender nenhuma matemática nova**: são exatamente as mesmas equações do MRUV, apenas trocando as letras!`,
         },
         {
-          type: "list",
-          items: [
-            r`$x\to\theta$ (posição vira ângulo)`,
-            r`$v\to\omega$ (velocidade vira velocidade angular)`,
-            r`$a\to\alpha$ (aceleração vira aceleração angular)`,
-          ],
+          type: "intuition",
+          title: "Dicionário de tradução MRUV → MCUV",
+          text: r`Basta fazer três trocas diretas: a posição $x$ vira o ângulo $\theta$, a velocidade $v$ vira a velocidade angular $\omega$, e a aceleração $a$ vira a aceleração angular $\alpha$. Todo o resto — inclusive sinais contrários na frenagem e a escolha da equação pela grandeza que está faltando — funciona exatamente igual.`,
         },
         {
           type: "formula",
-          title: "Equações do MCUV",
-          text: r`$$\omega=\omega_0+\alpha t,\qquad \theta=\theta_0+\omega_0t+\tfrac12\alpha t^2,\qquad \omega^2=\omega_0^2+2\alpha\Delta\theta,\qquad \Delta\theta=\frac{\omega_0+\omega}{2}t$$ O mesmo raciocínio de "escolher a equação que não tem a grandeza que falta" funciona aqui.`,
+          title: "Equações do MCUV (α constante)",
+          text: r`$$\omega = \omega_0 + \alpha t, \qquad \theta = \theta_0 + \omega_0 t + \tfrac12\alpha t^2, \qquad \omega^2 = \omega_0^2 + 2\alpha\Delta\theta, \qquad \Delta\theta = \frac{\omega_0 + \omega}{2}t$$ Aqui $\theta_0$ e $\omega_0$ são o ângulo e a velocidade angular iniciais ($t=0$), $\Delta\theta = \theta - \theta_0$ é o deslocamento angular e $\alpha$ é a aceleração angular constante.`,
         },
         {
           type: "warning",
-          text: r`**Voltas, rpm e radianos:** as equações pedem rad, rad/s e rad/s². Se o problema fala em voltas, converta ($1$ volta $=2\pi$ rad) ou use todas as grandezas em voltas e voltas/s, **sem misturar**.`,
+          text: r`**Voltas, rpm e radianos:** as fórmulas funcionam diretamente com $\text{rad}$, $\text{rad/s}$ e $\text{rad/s}^2$. Se o problema falar em voltas ou $\text{rpm}$, converta tudo para radianos e segundos ($1\text{ volta} = 2\pi\text{ rad}$) **ou** trabalhe com tudo em voltas e segundos — nunca misture voltas com radianos ou minutos com segundos na mesma conta!`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um ventilador gira a $20\text{ rad/s}$ quando é desligado da tomada e para uniformemente em $5$ s. Qual é a sua aceleração angular $\alpha$?`,
+          options: [
+            {
+              label: r`$4\text{ rad/s}^2$`,
+              feedback: r`Quase! O módulo está certo ($20/5=4$), mas como o ventilador está **freando** (passando de $20$ para $0$), $\alpha$ precisa ter sinal oposto ao de $\omega_0$.`,
+            },
+            {
+              label: r`$-4\text{ rad/s}^2$`,
+              correct: true,
+              feedback: r`Perfeito! Aplicando $\omega = \omega_0 + \alpha t$, temos $0 = 20 + \alpha\cdot 5 \Rightarrow \alpha = -4\text{ rad/s}^2$.`,
+            },
+            {
+              label: r`$-100\text{ rad/s}^2$`,
+              feedback: r`Cuidado! Você multiplicou $20\cdot 5$ em vez de dividir $\Delta\omega/\Delta t = (0-20)/5$.`,
+            },
+          ],
         },
       ],
     },
@@ -1145,39 +1841,92 @@ export const f1CircularAcelerado: Lesson = {
       title: "Do giro para o ponto: as duas acelerações",
       blocks: [
         {
-          type: "formula",
-          title: "Ligação com o movimento linear",
-          text: r`$$s=R\theta,\qquad v=R\omega,\qquad a_t=R\alpha,\qquad a_c=\omega^2R=\frac{v^2}{R}$$`,
-        },
-        {
           type: "text",
-          text: r`Um ponto de um disco que acelera tem **duas** acelerações ao mesmo tempo, perpendiculares entre si:`,
-        },
-        {
-          type: "list",
-          items: [
-            r`**Tangencial** $a_t=R\alpha$: ao longo da borda, muda a rapidez. Existe só se $\omega$ está mudando.`,
-            r`**Centrípeta** $a_c=\omega^2R$: para o centro, muda a direção. Existe sempre que há giro, e cresce à medida que $\omega$ aumenta.`,
-          ],
+          text: r`Enquanto o disco inteiro gira com $\omega$ e $\alpha$, cada pontinho localizado a uma distância $R$ do centro percorre uma circunferência com grandezas lineares proporcionais a $R$. Além disso, como o ponto está ao mesmo tempo **girando** e **mudando de rapidez**, ele possui **duas acelerações perpendiculares** atuando juntas.`,
         },
         {
           type: "formula",
-          title: "Aceleração total",
-          text: r`$$a=\sqrt{a_t^2+a_c^2}$$ Como são perpendiculares, combine por Pitágoras, nunca somando direto.`,
+          title: "Ligação entre giro e movimento linear",
+          text: r`$$s = R\theta, \qquad v = R\omega, \qquad a_t = R\alpha, \qquad a_c = \omega^2 R = \frac{v^2}{R}$$ Como $a_t$ (ao longo da borda) e $a_c$ (para o centro) formam sempre $90°$ entre si, o módulo da aceleração total sai por Pitágoras: $$a = \sqrt{a_t^2 + a_c^2}$$`,
+        },
+        {
+          type: "compare",
+          title: "As duas componentes da aceleração no MCUV",
+          left: {
+            label: "Tangencial (a_t = Rα)",
+            tone: "neutral",
+            items: [
+              r`Aponta ao longo da borda (tangente ao círculo).`,
+              r`Responsável por mudar a rapidez $v$ do ponto.`,
+              r`Só existe se $\alpha \neq 0$ (quando $\alpha$ é constante, $|a_t|$ é constante).`,
+            ],
+          },
+          right: {
+            label: "Centrípeta (a_c = ω²R)",
+            tone: "neutral",
+            items: [
+              r`Aponta sempre para o centro do círculo.`,
+              r`Responsável por fazer a velocidade virar na curva.`,
+              r`Existe sempre que $\omega \neq 0$, e cresce muito rápido ($\propto \omega^2$) enquanto o disco acelera.`,
+            ],
+          },
         },
         {
           type: "warning",
-          text: r`**Dúvida clássica:** "aceleração angular constante significa aceleração constante?" **Não.** $a_t$ fica constante, mas $a_c=\omega^2R$ cresce com o tempo. A aceleração total muda de módulo e de direção.`,
+          text: r`**Dúvida clássica:** "se a aceleração angular $\alpha$ é constante, a aceleração total $a$ de um ponto da borda também é constante?" **Não!** Embora o tamanho de $a_t = R\alpha$ fique fixo, a componente centrípeta $a_c = \omega^2 R$ cresce com o tempo conforme $\omega$ aumenta — e além disso ambas giram de direção junto com o disco!`,
         },
         {
           type: "example",
-          statement: r`Um motor sai do repouso e chega a $120$ rad/s em $6$ s. Aceleração angular e voltas dadas?`,
+          title: "Exemplo guiado 1 — Motor acelerando: achando α e o número de voltas",
+          open: true,
+          statement: r`Um motor elétrico parte do repouso e atinge $\omega = 120\text{ rad/s}$ em $6$ s com aceleração angular constante. Calcule $\alpha$ e quantas voltas ele deu nesse intervalo.`,
+          understand: r`"Parte do repouso" significa $\omega_0 = 0$. Temos $\omega_0$, $\omega$ e $t$, então achamos $\alpha$ direto pela definição (ou por $\omega = \omega_0 + \alpha t$) e depois achamos o ângulo total $\Delta\theta$ em radianos para converter em voltas dividindo por $2\pi$.`,
           steps: [
-            r`**Aceleração angular:** $\alpha=\frac{\Delta\omega}{\Delta t}=\frac{120}{6}=20$ rad/s².`,
-            r`**Ângulo:** do repouso, $\Delta\theta=\frac12\alpha t^2=\frac12\cdot20\cdot36=360$ rad.`,
-            r`**Voltas:** $\frac{360}{2\pi}\approx57$ voltas.`,
+            r`**Calcule a aceleração angular $\alpha$:** $$\alpha = \frac{\omega - \omega_0}{t} = \frac{120 - 0}{6} = 20\text{ rad/s}^2.$$`,
+            r`**Calcule o ângulo girado $\Delta\theta$ (em rad):** usando $\Delta\theta = \omega_0 t + \frac12\alpha t^2$ com $\omega_0=0$: $$\Delta\theta = 0 + \frac12\cdot 20\cdot 6^2 = 10\cdot 36 = 360\text{ rad}.$$ (Conferindo pela média: $\frac{0+120}{2}\cdot 6 = 360\text{ rad}$. ✓)`,
+            r`**Converta radianos para voltas:** como $1\text{ volta} = 2\pi\text{ rad}$: $$N_{\text{voltas}} = \frac{360}{2\pi} \approx \frac{360}{6{,}28} \approx 57{,}3\text{ voltas}.$$`,
           ],
-          answer: r`$\alpha=20$ rad/s² e $\approx57$ voltas`,
+          answer: r`$\alpha = 20\text{ rad/s}^2$ e aproximadamente $57{,}3$ voltas`,
+          pitfalls: [
+            r`Responder $360$ voltas em vez de dividir por $2\pi$: $360$ é o ângulo em **radianos**, não em voltas nem em graus.`,
+          ],
+          takeaway: r`Ângulo em radianos $\div\, 2\pi =$ número de voltas completas.`,
+        },
+        {
+          type: "example",
+          title: "Exemplo guiado 2 — Calculando a aceleração total de um ponto da borda",
+          open: true,
+          statement: r`Um disco de raio $R = 0{,}5$ m está girando a $\omega = 6\text{ rad/s}$ e acelerando com $\alpha = 8\text{ rad/s}^2$. Qual é o módulo da aceleração total de um ponto na borda nesse instante?`,
+          understand: r`Um ponto na borda sofre tanto a aceleração tangencial $a_t = R\alpha$ quanto a aceleração centrípeta $a_c = \omega^2 R$. Como são perpendiculares, primeiro calculamos cada uma separada e depois combinamos por Pitágoras.`,
+          steps: [
+            r`**Calcule a aceleração tangencial:** $$a_t = R\alpha = 0{,}5\cdot 8 = 4\text{ m/s}^2.$$`,
+            r`**Calcule a aceleração centrípeta:** $$a_c = \omega^2 R = 6^2 \cdot 0{,}5 = 36\cdot 0{,}5 = 18\text{ m/s}^2.$$`,
+            r`**Combine por Pitágoras:** $$a = \sqrt{a_t^2 + a_c^2} = \sqrt{4^2 + 18^2} = \sqrt{16 + 324} = \sqrt{340} \approx 18{,}4\text{ m/s}^2.$$`,
+          ],
+          answer: r`$a \approx 18{,}4\text{ m/s}^2$`,
+          pitfalls: [
+            r`Somar diretamente $4 + 18 = 22\text{ m/s}^2$: $a_t$ e $a_c$ são sempre perpendiculares ($90°$), nunca paralelas!`,
+          ],
+          takeaway: r`No MCUV, a aceleração total tem sempre duas peças perpendiculares: $a_t = R\alpha$ e $a_c = \omega^2 R$.`,
+        },
+        {
+          type: "checkpoint",
+          question: r`Um disco começa a girar a partir do repouso ($\omega_0 = 0$) com aceleração angular constante $\alpha > 0$. No exato instante inicial ($t=0$), como é a aceleração total de um ponto da borda?`,
+          options: [
+            {
+              label: r`É nula, pois o disco acabou de partir`,
+              feedback: r`Embora $\omega=0$ em $t=0$, $\alpha$ já é diferente de zero — o disco já está ganhando rotação naquele instante, então $a_t = R\alpha \neq 0$.`,
+            },
+            {
+              label: r`É puramente centrípeta (aponta direto para o centro)`,
+              feedback: r`A centrípeta vale $a_c = \omega^2 R$. Como no instante inicial $\omega = 0$, a centrípeta é zero!`,
+            },
+            {
+              label: r`É puramente tangencial (ao longo da borda), pois $a_c = 0$ no início`,
+              correct: true,
+              feedback: r`Exato! Em $t=0$, $\omega=0 \Rightarrow a_c = \omega^2 R = 0$, restando apenas $a_t = R\alpha$. Depois que o disco ganha velocidade, $a_c$ cresce rapidamente e o vetor aceleração total vai se inclinando para o centro.`,
+            },
+          ],
         },
       ],
     },
