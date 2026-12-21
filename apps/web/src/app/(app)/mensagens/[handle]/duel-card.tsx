@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { ExamText } from "@/components/exam-text";
 import { MathText } from "@/components/math-text";
@@ -48,7 +48,11 @@ function SwordsIcon() {
  * O duelo dentro da conversa: convite, questão com as alternativas, placar e
  * resultado. O cartão busca o estado sozinho enquanto o duelo está vivo.
  */
-export function DuelCard({
+/**
+ * Memorizado: digitar no chat redesenha a conversa, mas o cartão só muda
+ * quando o duelo muda (ou o próprio cronômetro anda).
+ */
+export const DuelCard = memo(function DuelCard({
   duelId,
   fromMe,
   otherFirstName,
@@ -398,4 +402,4 @@ export function DuelCard({
       {errorLine}
     </div>
   );
-}
+});

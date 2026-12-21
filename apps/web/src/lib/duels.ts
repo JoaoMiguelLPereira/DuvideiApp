@@ -13,7 +13,13 @@ export type DuelSeconds = (typeof DUEL_SECONDS)[number];
 /** Por quanto tempo o convite pode ser aceito. */
 export const DUEL_INVITE_MINUTES = 10;
 
-export type DuelCourse = { slug: string; title: string; questions: number };
+export type DuelCourse = {
+  slug: string;
+  title: string;
+  questions: number;
+  /** grupo no seletor: a faculdade de cada um ou "Geral" */
+  group: string;
+};
 
 export type DuelStatus =
   | "PENDING"

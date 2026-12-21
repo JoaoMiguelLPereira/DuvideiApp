@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@respondeaki/db";
 
+import { courses, findInstitution } from "@/content/aulas";
 import { getCurrentUser } from "@/lib/session";
 import { safeDecode } from "@/lib/utils";
 import { getAvatarUrl } from "@/server/avatars";
@@ -37,10 +38,38 @@ export default async function ThreadPage({ params }: { params: Params }) {
   if (!person) notFound();
   if (person.id === user.id) redirect("/mensagens");
 
-  const [avatarUrl, subjects] = await Promise.all([
+  const [avatarUrl, subjects, faculdades] = await Promise.all([
     getAvatarUrl(person.id),
     listSubjectsForSelect(user.id),
+    prisma.user.findMany({
+      where: { id: { in: [user.id, person.id] } },
+      select: { id: true, institution: { select: { slug: true } } },
+    }),
   ]);
+
+  // duelo: as matérias da faculdade de cada um (quando ela tem aulas
+  // próprias) e as gerais, em vez de todas as faculdades do site
+  const firstName = person.name.split(" ")[0] || person.name;
+  const groups: { label: string; institution: string | null }[] = [];
+  for (const [id, label] of [
+    [user.id, "Da sua faculdade"],
+    [person.id, `Da faculdade de ${firstName}`],
+  ] as const) {
+    const slug = faculdades.find((row) => row.id === id)?.institution?.slug;
+    const institution = findInstitution(slug);
+    if (
+      !institution ||
+      groups.some((group) => group.institution === institution.slug) ||
+      !courses.some((course) => course.institution === institution.slug)
+    ) {
+      continue;
+    }
+    groups.push({
+      label: `${label} (${institution.short})`,
+      institution: institution.slug,
+    });
+  }
+  groups.push({ label: "Geral", institution: null });
 
   return (
     <ChatThread
@@ -48,7 +77,7 @@ export default async function ThreadPage({ params }: { params: Params }) {
       key={person.handle}
       other={{ name: person.name, handle: person.handle, avatarUrl }}
       subjects={subjects}
-      duelCourses={listDuelCourses()}
+      duelCourses={listDuelCourses(groups)}
     />
   );
 }

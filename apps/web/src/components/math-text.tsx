@@ -10,6 +10,30 @@ const MACROS = {
   "\\arctg": "\\operatorname{arctg}",
 };
 
+/**
+ * O HTML de cada fórmula, guardado: a mesma fórmula redesenhada (um cartão
+ * de duelo com cronômetro, a tela que redesenha a cada letra digitada) não
+ * passa de novo pelo KaTeX. Como cada fórmula usa uma cópia nova das macros,
+ * o resultado só depende do texto.
+ */
+const RENDERED = new Map<string, string>();
+const MAX_RENDERED = 3000;
+
+function renderFormula(tex: string, block: boolean): string {
+  const key = `${block ? "B" : "I"}${tex}`;
+  const cached = RENDERED.get(key);
+  if (cached !== undefined) return cached;
+  // KaTeX altera o objeto de macros: passa uma cópia a cada fórmula
+  const html = katex.renderToString(tex, {
+    displayMode: block,
+    throwOnError: true,
+    macros: { ...MACROS },
+  });
+  if (RENDERED.size >= MAX_RENDERED) RENDERED.clear();
+  RENDERED.set(key, html);
+  return html;
+}
+
 /** Fórmulas até este tamanho não se separam da pontuação que vem depois. */
 const SHORT = 24;
 
@@ -118,10 +142,9 @@ function MathChunk({ children }: { children: string }) {
         }
 
         const block = part.startsWith("$$");
-        const html = katex.renderToString(
+        const html = renderFormula(
           block ? part.slice(2, -2) : part.slice(1, -1),
-          // KaTeX altera o objeto de macros: passa uma cópia a cada fórmula
-          { displayMode: block, throwOnError: true, macros: { ...MACROS } },
+          block,
         );
         const formula = (
           <span
