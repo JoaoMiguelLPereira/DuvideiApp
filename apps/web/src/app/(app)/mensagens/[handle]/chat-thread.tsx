@@ -27,6 +27,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 import { DuelCard } from "./duel-card";
+import { Reactable } from "./message-reactions";
 import { InviteCard, InviteReplyNotice, SessionCard } from "./message-cards";
 import {
   StudyAttach,
@@ -110,6 +111,13 @@ export function ChatThread({
   const [error, setError] = useState<string | null>(null);
   /** convite sendo respondido agora */
   const [responding, setResponding] = useState<string | null>(null);
+  /** mensagem com o seletor de reações aberto */
+  const [reactingTo, setReactingTo] = useState<string | null>(null);
+  /** reações ainda salvando: a conferência não passa por cima delas */
+  const pendingReactions = useRef(new Set<string>());
+  const closeReactions = useCallback((open: boolean) => {
+    if (!open) setReactingTo(null);
+  }, []);
   /** placar dos duelos já terminados da dupla */
   const [duelRecord, setDuelRecord] = useState<DuelRecord | null>(null);
 
@@ -216,6 +224,28 @@ export function ChatThread({
           (message) =>
             !messagesRef.current.some((known) => known.id === message.id),
         );
+        const reacted = (page.reactions ?? []).filter(
+          (item) => !pendingReactions.current.has(item.id),
+        );
+        if (reacted.length > 0) {
+          const byId = new Map(reacted.map((item) => [item.id, item]));
+          setMessages((current) =>
+            current.map((message) => {
+              const update = byId.get(message.id);
+              if (
+                !update ||
+                (update.mine === message.reactions?.mine &&
+                  update.theirs === message.reactions?.theirs)
+              ) {
+                return message;
+              }
+              return {
+                ...message,
+                reactions: { mine: update.mine, theirs: update.theirs },
+              };
+            }),
+          );
+        }
         if (incoming.length > 0) {
           gotMessages = true;
           if (nearBottom()) scrollIntent.current = { kind: "bottom" };
@@ -339,6 +369,7 @@ export function ChatThread({
         text,
         createdAt: new Date().toISOString(),
         fromMe: true,
+        reactions: { mine: null, theirs: null },
         status: "sending",
       },
     ]);
@@ -432,6 +463,69 @@ export function ChatThread({
     } finally {
       setResponding(null);
     }
+  }
+
+  async function react(message: LocalMessage, emoji: string | null) {
+    setReactingTo(null);
+    const before = message.reactions ?? { mine: null, theirs: null };
+    if (before.mine === emoji) return;
+    const setMine = (mine: string | null) =>
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id
+            ? {
+                ...item,
+                reactions: {
+                  mine,
+                  theirs: item.reactions?.theirs ?? null,
+                },
+              }
+            : item,
+        ),
+      );
+    setMine(emoji);
+    if (emoji) navigator.vibrate?.(10);
+    pendingReactions.current.add(message.id);
+    try {
+      const response = await fetch(`${base}/reacoes`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId: message.id, emoji }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        reactions?: { mine: string | null; theirs: string | null };
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.reactions) {
+        setMine(before.mine);
+        setError(data?.error ?? "Não foi possível reagir agora.");
+        return;
+      }
+      const saved = data.reactions;
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id ? { ...item, reactions: saved } : item,
+        ),
+      );
+    } catch {
+      setMine(before.mine);
+      setError("Sem conexão. Tente reagir de novo.");
+    } finally {
+      pendingReactions.current.delete(message.id);
+    }
+  }
+
+  function reactProps(message: LocalMessage) {
+    return {
+      fromMe: message.fromMe,
+      reactions: message.reactions ?? { mine: null, theirs: null },
+      open: reactingTo === message.id,
+      otherFirstName,
+      disabled: Boolean(message.status),
+      onOpenChange: (open: boolean) =>
+        open ? setReactingTo(message.id) : closeReactions(false),
+      onReact: (emoji: string | null) => void react(message, emoji),
+    };
   }
 
   function retry(message: LocalMessage) {
@@ -607,13 +701,15 @@ export function ChatThread({
                       )}
                     >
                       {message.duel ? (
-                        <DuelCard
-                          duelId={message.duel.id}
-                          fromMe={message.fromMe}
-                          otherFirstName={otherFirstName}
-                          time={timeOf(message.createdAt)}
-                          onFinished={() => void loadDuelRecord()}
-                        />
+                        <Reactable {...reactProps(message)}>
+                          <DuelCard
+                            duelId={message.duel.id}
+                            fromMe={message.fromMe}
+                            otherFirstName={otherFirstName}
+                            time={timeOf(message.createdAt)}
+                            onFinished={loadDuelRecord}
+                          />
+                        </Reactable>
                       ) : (
                         <p className="text-xs text-ink-400">Duelo apagado.</p>
                       )}
@@ -626,17 +722,19 @@ export function ChatThread({
                         !newDay && "mt-2",
                       )}
                     >
-                      {message.kind === "SESSION" ? (
-                        <SessionCard message={message} time={timeOf(message.createdAt)} />
-                      ) : (
-                        <InviteCard
-                          message={message}
-                          time={timeOf(message.createdAt)}
-                          otherFirstName={otherFirstName}
-                          busy={responding === message.id}
-                          onRespond={(accept) => void respond(message, accept)}
-                        />
-                      )}
+                      <Reactable {...reactProps(message)}>
+                        {message.kind === "SESSION" ? (
+                          <SessionCard message={message} time={timeOf(message.createdAt)} />
+                        ) : (
+                          <InviteCard
+                            message={message}
+                            time={timeOf(message.createdAt)}
+                            otherFirstName={otherFirstName}
+                            busy={responding === message.id}
+                            onRespond={(accept) => void respond(message, accept)}
+                          />
+                        )}
+                      </Reactable>
                       {message.id === lastOwnSeen ? (
                         <span className="mt-0.5 text-[11px] text-ink-400">Visto</span>
                       ) : null}
@@ -649,28 +747,30 @@ export function ChatThread({
                       !sameSender && !newDay && "mt-2",
                     )}
                   >
-                    <div
-                      className={cn(
-                        "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed sm:max-w-[70%]",
-                        message.fromMe
-                          ? "rounded-br-md bg-brand-600 text-white"
-                          : "rounded-bl-md bg-ink-100 text-ink-900",
-                        message.status === "sending" && "opacity-70",
-                        message.status === "failed" && "bg-red-600",
-                      )}
-                    >
-                      {message.text}
-                      <span
+                    <Reactable {...reactProps(message)}>
+                      <div
                         className={cn(
-                          "ml-2 inline-block translate-y-0.5 text-[10px]",
-                          message.fromMe ? "text-white/75" : "text-ink-400",
+                          "max-w-full whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm leading-relaxed",
+                          message.fromMe
+                            ? "rounded-br-md bg-brand-600 text-white"
+                            : "rounded-bl-md bg-ink-100 text-ink-900",
+                          message.status === "sending" && "opacity-70",
+                          message.status === "failed" && "bg-red-600",
                         )}
                       >
-                        {message.status === "sending"
-                          ? "enviando"
-                          : timeOf(message.createdAt)}
-                      </span>
-                    </div>
+                        {message.text}
+                        <span
+                          className={cn(
+                            "ml-2 inline-block translate-y-0.5 text-[10px]",
+                            message.fromMe ? "text-white/75" : "text-ink-400",
+                          )}
+                        >
+                          {message.status === "sending"
+                            ? "enviando"
+                            : timeOf(message.createdAt)}
+                        </span>
+                      </div>
+                    </Reactable>
                     {message.status === "failed" ? (
                       <button
                         type="button"

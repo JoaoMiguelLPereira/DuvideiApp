@@ -59,3 +59,14 @@ export type InviteReplyInput = z.infer<typeof inviteReplySchema>;
 export function inviteDeadline(invite: { at: Date | null; sentAt: Date }): Date {
   return new Date((invite.at ?? invite.sentAt).getTime() + INVITE_EXPIRES_MS);
 }
+
+/** Reações possíveis numa mensagem do chat. */
+export const MESSAGE_REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"] as const;
+export type MessageReaction = (typeof MESSAGE_REACTIONS)[number];
+
+/** Reagir a uma mensagem; `emoji: null` tira a reação. */
+export const reactMessageSchema = z.object({
+  messageId: z.string().min(1).max(64),
+  emoji: z.enum(MESSAGE_REACTIONS).nullable(),
+});
+export type ReactMessageInput = z.infer<typeof reactMessageSchema>;

@@ -8,6 +8,7 @@ import { prisma, type Prisma } from "@respondeaki/db";
 import type {
   ConversationItem,
   MessageItem,
+  MessageReactions,
   NewMessagesPage,
   PersonRef,
   ThreadPage,
@@ -76,6 +77,8 @@ const MESSAGE_SELECT = {
   inviteStatus: true,
   replyToId: true,
   duelId: true,
+  senderReaction: true,
+  recipientReaction: true,
   subject: { select: { id: true, name: true } },
   session: {
     select: {
@@ -91,6 +94,21 @@ const MESSAGE_SELECT = {
 
 type MessageRow = Prisma.MessageGetPayload<{ select: typeof MESSAGE_SELECT }>;
 
+function reactionsOf(
+  row: {
+    senderId: string;
+    senderReaction: string | null;
+    recipientReaction: string | null;
+  },
+  viewerId: string,
+): MessageReactions {
+  const fromMe = row.senderId === viewerId;
+  return {
+    mine: fromMe ? row.senderReaction : row.recipientReaction,
+    theirs: fromMe ? row.recipientReaction : row.senderReaction,
+  };
+}
+
 function toItem(row: MessageRow, viewerId: string): MessageItem {
   const item: MessageItem = {
     id: row.id,
@@ -98,6 +116,7 @@ function toItem(row: MessageRow, viewerId: string): MessageItem {
     text: row.text,
     createdAt: row.createdAt.toISOString(),
     fromMe: row.senderId === viewerId,
+    reactions: reactionsOf(row, viewerId),
   };
 
   if (row.kind === "SESSION") {
@@ -345,9 +364,9 @@ export async function getNewMessages(
     },
     select: { id: true },
   });
-  if (!conversation) return { messages: [], seenUntil: null };
+  if (!conversation) return { messages: [], seenUntil: null, reactions: [] };
 
-  const [rows, lastSeen] = await Promise.all([
+  const [rows, lastSeen, reacted] = await Promise.all([
     prisma.message.findMany({
       where: { conversationId: conversation.id, createdAt: { gte: after } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -362,6 +381,22 @@ export async function getNewMessages(
       },
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
+    }),
+    // reações postas ou tiradas nas mensagens que já estão na tela
+    prisma.message.findMany({
+      where: {
+        conversationId: conversation.id,
+        reactedAt: { gte: after },
+        createdAt: { lt: after },
+      },
+      orderBy: { reactedAt: "asc" },
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        senderId: true,
+        senderReaction: true,
+        recipientReaction: true,
+      },
     }),
   ]);
 
@@ -379,7 +414,51 @@ export async function getNewMessages(
   return {
     messages: rows.map((row) => toItem(row, viewerId)),
     seenUntil: lastSeen?.createdAt.toISOString() ?? null,
+    reactions: reacted.map((row) => ({
+      id: row.id,
+      ...reactionsOf(row, viewerId),
+    })),
   };
+}
+
+/**
+ * Reage a uma mensagem da conversa com `handle` (ou tira a reação, com
+ * `emoji: null`). Cada pessoa tem uma reação por mensagem; reagir de novo
+ * troca o emoji.
+ */
+export async function reactToMessage(
+  viewerId: string,
+  handle: string,
+  messageId: string,
+  emoji: string | null,
+): Promise<MessageReactions> {
+  const person = await findPerson(handle);
+  if (await isBlockedBetween(viewerId, person.id)) {
+    throw new MessageError("Não é possível reagir nesta conversa.", 403);
+  }
+
+  const message = await prisma.message.findFirst({
+    where: {
+      id: messageId,
+      OR: [
+        { senderId: viewerId, recipientId: person.id },
+        { senderId: person.id, recipientId: viewerId },
+      ],
+    },
+    select: { senderId: true },
+  });
+  if (!message) throw new MessageError("Mensagem não encontrada.", 404);
+
+  const reactedAt = new Date();
+  const row = await prisma.message.update({
+    where: { id: messageId },
+    data:
+      message.senderId === viewerId
+        ? { senderReaction: emoji, reactedAt }
+        : { recipientReaction: emoji, reactedAt },
+    select: { senderId: true, senderReaction: true, recipientReaction: true },
+  });
+  return reactionsOf(row, viewerId);
 }
 
 /** Grava a mensagem e põe a conversa no topo da lista das duas pessoas. */

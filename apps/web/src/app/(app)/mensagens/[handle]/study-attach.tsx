@@ -274,11 +274,19 @@ export function StudyAttach({
                 value={duelCourse}
                 onChange={(event) => setDuelCourse(event.target.value)}
               >
-                {duelCourses.map((course) => (
-                  <option key={course.slug} value={course.slug}>
-                    {course.title}
-                  </option>
-                ))}
+                {[...new Set(duelCourses.map((course) => course.group))].map(
+                  (group) => (
+                    <optgroup key={group} label={group}>
+                      {duelCourses
+                        .filter((course) => course.group === group)
+                        .map((course) => (
+                          <option key={course.slug} value={course.slug}>
+                            {course.title}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ),
+                )}
               </Select>
             </label>
 
