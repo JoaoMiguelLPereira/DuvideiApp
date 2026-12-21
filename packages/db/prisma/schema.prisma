@@ -788,6 +788,12 @@ model Message {
   replyToId    String?
   /// DUEL: o duelo desafiado nesta mensagem
   duelId       String?       @unique
+  /// reação (emoji) de quem mandou e de quem recebeu; a conversa é de duas
+  /// pessoas, então cada mensagem tem no máximo duas
+  senderReaction    String?
+  recipientReaction String?
+  /// última vez que alguém reagiu ou tirou a reação (a tela aberta confere)
+  reactedAt         DateTime?
 
   conversation Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User          @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
@@ -799,6 +805,7 @@ model Message {
   replies      Message[]     @relation("InviteReply")
 
   @@index([conversationId, createdAt])
+  @@index([conversationId, reactedAt])
   @@index([recipientId, readAt])
   @@index([senderId])
   @@index([sessionId])

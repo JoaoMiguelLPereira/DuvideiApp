@@ -66,7 +66,11 @@ export type MessageItem = {
   duel?: { id: string } | null;
   /** INVITE_REPLY */
   reply?: { inviteId: string | null; accepted: boolean };
+  /** reação de quem vê e da outra pessoa (emoji ou null) */
+  reactions: MessageReactions;
 };
+
+export type MessageReactions = { mine: string | null; theirs: string | null };
 
 export type ConversationItem = {
   id: string;
@@ -88,4 +92,6 @@ export type ThreadPage = {
 export type NewMessagesPage = {
   messages: MessageItem[];
   seenUntil: string | null;
+  /** reações postas ou tiradas desde `depois`, em mensagens já na tela */
+  reactions: ({ id: string } & MessageReactions)[];
 };

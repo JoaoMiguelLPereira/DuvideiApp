@@ -80,33 +80,51 @@ function normalize(answer: string): string {
  * do mesmo nível. A ordem das alternativas sai de um hash da chave, então é a
  * mesma em toda consulta.
  */
+const lessonCache = new WeakMap<Lesson, PoolQuestion[]>();
+
 function lessonQuestions(lesson: Lesson): PoolQuestion[] {
+  // a mesma aula aparece em várias faculdades: calcula uma vez só
+  const cached = lessonCache.get(lesson);
+  if (cached) return cached;
+
   const all = lesson.exercises.flatMap((level, levelIndex) =>
     level.map((exercise, index) => ({ exercise, level: levelIndex, key: `aula:${lesson.slug}:${levelIndex}:${index}` })),
   );
-  const usable = all.filter(
-    ({ exercise }) =>
-      exercise.answer.length > 0 &&
-      exercise.answer.length <= MAX_OPTION_LENGTH &&
-      !NEEDS_CONTEXT.test(exercise.statement) &&
-      !ASKS_PROOF.test(exercise.statement),
-  );
+  const usable = all
+    .filter(
+      ({ exercise }) =>
+        exercise.answer.length > 0 &&
+        exercise.answer.length <= MAX_OPTION_LENGTH &&
+        !NEEDS_CONTEXT.test(exercise.statement) &&
+        !ASKS_PROOF.test(exercise.statement),
+    )
+    // formato e texto normalizado de cada resposta, calculados uma vez
+    .map((item) => ({
+      ...item,
+      shape: shapeOf(item.exercise.answer),
+      normalized: normalize(item.exercise.answer),
+    }));
   const out: PoolQuestion[] = [];
   for (const item of usable) {
-    const right = normalize(item.exercise.answer);
-    const seen = new Set([right]);
+    const seen = new Set([item.normalized]);
     const distractors: string[] = [];
-    // alternativa errada boa parece a certa: mesmo formato, tamanho parecido, mesmo nível
-    const score = (other: (typeof usable)[number]) =>
-      (shapeOf(other.exercise.answer) === shapeOf(item.exercise.answer) ? 0 : 1000) +
-      Math.abs(other.exercise.answer.length - item.exercise.answer.length) +
-      (other.level === item.level ? 0 : 15) +
-      seeded(item.key + other.key) * 20;
-    const candidates = usable.filter((other) => other !== item).sort((a, b) => score(a) - score(b));
-    for (const other of candidates) {
-      const text = normalize(other.exercise.answer);
-      if (seen.has(text)) continue;
-      seen.add(text);
+    // alternativa errada boa parece a certa: mesmo formato, tamanho parecido,
+    // mesmo nível. A nota de cada candidata é calculada uma vez (antes saía
+    // dentro da ordenação, com um hash a cada comparação); a ordem é a mesma.
+    const candidates = usable
+      .filter((other) => other !== item)
+      .map((other) => ({
+        other,
+        score:
+          (other.shape === item.shape ? 0 : 1000) +
+          Math.abs(other.exercise.answer.length - item.exercise.answer.length) +
+          (other.level === item.level ? 0 : 15) +
+          seeded(item.key + other.key) * 20,
+      }))
+      .sort((a, b) => a.score - b.score);
+    for (const { other } of candidates) {
+      if (seen.has(other.normalized)) continue;
+      seen.add(other.normalized);
       distractors.push(other.exercise.answer);
       if (distractors.length === 3) break;
     }
@@ -127,6 +145,7 @@ function lessonQuestions(lesson: Lesson): PoolQuestion[] {
       },
     });
   }
+  lessonCache.set(lesson, out);
   return out;
 }
 
@@ -159,16 +178,34 @@ function findQuestion(courseSlug: string, key: string): PoolQuestion {
   return found;
 }
 
-/** Matérias que têm questões suficientes para um duelo. */
-export function listDuelCourses(): DuelCourse[] {
-  return courses
-    .map((course) => ({
-      slug: course.slug,
-      title: course.title,
-      questions: poolOf(course.slug).length,
-    }))
-    .filter((course) => course.questions >= MIN_POOL)
-    .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+/**
+ * Matérias para duelo, em grupos: as da faculdade de cada um (quando ela tem
+ * aulas próprias) e as gerais. Só entra matéria com questões suficientes.
+ */
+export function listDuelCourses(
+  groups: { label: string; institution: string | null }[],
+): DuelCourse[] {
+  const out: DuelCourse[] = [];
+  const taken = new Set<string>();
+  for (const group of groups) {
+    const list = courses
+      .filter(
+        (course) =>
+          (course.institution ?? null) === group.institution &&
+          !taken.has(course.slug),
+      )
+      .map((course) => ({
+        slug: course.slug,
+        title: course.title,
+        questions: poolOf(course.slug).length,
+        group: group.label,
+      }))
+      .filter((course) => course.questions >= MIN_POOL)
+      .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+    for (const course of list) taken.add(course.slug);
+    out.push(...list);
+  }
+  return out;
 }
 
 function pickQuestion(courseSlug: string, used: string[]): string | null {
@@ -406,7 +443,10 @@ export async function createDuel(
   if (!(DUEL_SECONDS as readonly number[]).includes(seconds)) {
     throw new DuelError("Escolha 1, 3 ou 5 minutos por questão.", 422);
   }
-  if (!listDuelCourses().some((course) => course.slug === courseSlug)) {
+  if (
+    !courses.some((course) => course.slug === courseSlug) ||
+    poolOf(courseSlug).length < MIN_POOL
+  ) {
     throw new DuelError("Essa matéria ainda não tem questões para duelo.", 422);
   }
   const opponent = await prisma.user.findUnique({
