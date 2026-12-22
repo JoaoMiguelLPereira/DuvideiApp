@@ -146,7 +146,7 @@ export default async function HomePage() {
                   className={buttonClass(
                     "obsidian",
                     "lg",
-                    "w-full justify-between rounded-full pl-6 pr-2.5 sm:w-auto sm:gap-5",
+                    "fokar-frost-btn w-full justify-between rounded-full pl-6 pr-2.5 sm:w-auto sm:gap-5",
                   )}
                 >
                   <span>Começar gratuitamente</span>
