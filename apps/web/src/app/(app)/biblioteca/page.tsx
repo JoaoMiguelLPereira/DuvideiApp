@@ -9,11 +9,11 @@ import {
 } from "@respondeaki/core";
 
 import { LibraryTabs } from "@/components/library-tabs";
+import { ViewSwitch } from "@/components/view-switch";
 import { DocumentCard } from "@/components/document-card";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/form";
-import { calculo1, calculo1Total } from "@/content/calculo-1";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { listDocuments } from "@/server/documents";
@@ -91,30 +91,7 @@ export default async function BibliotecaPage({
       </div>
       <LibraryTabs active="materiais" />
 
-      <Link href="/biblioteca/exercicios" prefetch={false} className="block">
-        <Card className="transition-shadow hover:shadow-md">
-          <CardContent className="flex items-center gap-4">
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-xl font-semibold text-white"
-            >
-              ∫
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold text-ink-900">
-                Cálculo 1 resolvido
-              </h2>
-              <p className="text-sm text-ink-500">
-                {calculo1Total} questões em {calculo1.length} temas, com
-                resolução passo a passo.
-              </p>
-            </div>
-            <span aria-hidden className="text-ink-400">
-              →
-            </span>
-          </CardContent>
-        </Card>
-      </Link>
+      <ViewSwitch to="3d" />
 
       <Card>
         <CardContent className="space-y-4">

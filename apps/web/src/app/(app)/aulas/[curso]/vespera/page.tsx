@@ -257,10 +257,10 @@ export default async function VesperaPage({ params }: { params: Params }) {
             )}
             <p className="text-xs text-ink-500">
               Tem uma prova antiga de {course.title}?{" "}
-              <Link href="/enviar-prova" prefetch={false} className="font-medium text-link-700 hover:underline">
-                Mande para a gente
+              <Link href="/enviar" prefetch={false} className="font-medium text-link-700 hover:underline">
+                Envie na biblioteca
               </Link>{" "}
-              e a equipe publica com gabarito.
+              para todo mundo treinar.
             </p>
           </CardContent>
         </Card>

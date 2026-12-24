@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { documentTypeLabels } from "@respondeaki/core";
 
+import { DeleteDocumentButton } from "@/components/delete-document-button";
 import { DocumentActions } from "@/components/document-actions";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { ReportButton } from "@/components/report-button";
@@ -91,6 +92,13 @@ export default async function DocumentPage({ params }: { params: Params }) {
           >
             Baixar PDF
           </a>
+          {document.author.id === user.id ? (
+            <DeleteDocumentButton
+              documentId={document.id}
+              title={document.title}
+              redirectTo="/biblioteca/meus"
+            />
+          ) : null}
         </div>
       </div>
 

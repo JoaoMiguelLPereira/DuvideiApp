@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { Bookcase } from "@/components/bookcase";
 import { LibraryTabs } from "@/components/library-tabs";
+import { ViewSwitch } from "@/components/view-switch";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
@@ -28,7 +29,8 @@ export default async function EstantePage() {
           para ver a capa e use a lupa para pesquisar.
         </p>
       </div>
-      <LibraryTabs active="estante" />
+      <LibraryTabs active="materiais" />
+      <ViewSwitch to="2d" />
 
       {books.length === 0 ? (
         <Card>
