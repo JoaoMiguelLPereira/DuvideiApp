@@ -210,6 +210,7 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
 export const THEME_SCRIPT = `(function () {
   var key = ${JSON.stringify(THEME_STORAGE_KEY)};
   var premiumKey = ${JSON.stringify(THEME_PREMIUM_KEY)};
+  var holidayOffKey = "tema-natal-off";
   var modes = ${JSON.stringify(THEME_MODE_MAP)};
   var free = ${JSON.stringify(FREE_THEMES)};
   var root = document.documentElement;
@@ -228,20 +229,40 @@ export const THEME_SCRIPT = `(function () {
     }
     return fallback();
   }
+  function isChristmas() {
+    var now = new Date();
+    var m = now.getMonth();
+    var d = now.getDate();
+    return (m === 11 && d >= 1) || (m === 0 && d <= 6);
+  }
   function apply() {
     var saved = null;
     var premium = false;
+    var holidayOff = false;
     try {
       saved = localStorage.getItem(key);
       premium = localStorage.getItem(premiumKey) === "1";
+      holidayOff = localStorage.getItem(holidayOffKey) === "1";
     } catch (e) {}
     var theme = normalize(saved, premium);
     root.dataset.theme = theme;
     root.dataset.mode = modes[theme];
+    if (isChristmas() && !holidayOff) {
+      root.dataset.holiday = "christmas";
+    } else {
+      delete root.dataset.holiday;
+    }
   }
   apply();
   device.addEventListener("change", apply);
   window.addEventListener("storage", function (event) {
-    if (event.key === key || event.key === premiumKey || event.key === null) apply();
+    if (
+      event.key === key ||
+      event.key === premiumKey ||
+      event.key === holidayOffKey ||
+      event.key === null
+    ) {
+      apply();
+    }
   });
 })();`;

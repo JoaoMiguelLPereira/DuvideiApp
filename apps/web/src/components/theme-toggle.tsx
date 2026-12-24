@@ -6,6 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
+  CHRISTMAS_DISABLED_KEY,
+  isChristmasSeason,
+} from "@/lib/seasonal";
+import {
   DEFAULT_LIGHT_THEME,
   defaultTheme,
   isPremiumTheme,
@@ -34,6 +38,29 @@ function readPremiumFlag(): boolean {
     return localStorage.getItem(THEME_PREMIUM_KEY) === "1";
   } catch {
     return false;
+  }
+}
+
+function readChristmasEnabled(): boolean {
+  try {
+    return localStorage.getItem(CHRISTMAS_DISABLED_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+function applyChristmasEnabled(enabled: boolean) {
+  const root = document.documentElement;
+  if (enabled && isChristmasSeason()) {
+    root.dataset.holiday = "christmas";
+  } else {
+    delete root.dataset.holiday;
+  }
+  try {
+    if (enabled) localStorage.removeItem(CHRISTMAS_DISABLED_KEY);
+    else localStorage.setItem(CHRISTMAS_DISABLED_KEY, "1");
+  } catch {
+    // sem armazenamento, vale só até fechar a página
   }
 }
 
@@ -66,6 +93,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
   const [active, setActive] = useState<ThemeId>(DEFAULT_LIGHT_THEME);
   const [tab, setTab] = useState<ThemeMode>("light");
   const [unlocked, setUnlocked] = useState(premium ?? false);
+  const [christmasEnabled, setChristmasEnabled] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const mobileSheetRef = useRef<HTMLDivElement>(null);
 
@@ -89,6 +117,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     }
     setActive(current);
     setTab(THEME_MODE_MAP[current]);
+    setChristmasEnabled(readChristmasEnabled());
   }, [premium]);
 
   const closeMenu = useCallback(() => {
@@ -151,9 +180,16 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     previewThemeDom(active);
   }
 
+  function toggleChristmas() {
+    const next = !christmasEnabled;
+    setChristmasEnabled(next);
+    applyChristmasEnabled(next);
+  }
+
   const current = THEMES.find((item) => item.id === active) ?? THEMES[0];
   const visibleThemes = tab === "light" ? LIGHT_THEMES : DARK_THEMES;
   const premiumCount = THEMES.filter((t) => isPremiumTheme(t.id)).length;
+  const christmasActive = isChristmasSeason();
 
   const panelContent = (
     <>
@@ -230,6 +266,35 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
           );
         })}
       </div>
+
+      {christmasActive ? (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={christmasEnabled}
+          onClick={toggleChristmas}
+          className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-ink-50/90 px-3 py-2 text-xs font-medium text-ink-800 ring-1 ring-inset ring-ink-200/80 transition-colors hover:bg-ink-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <span className="flex items-center gap-1.5">
+            <SnowflakeIcon className="size-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
+            Enfeites de Natal
+          </span>
+          <span
+            aria-hidden
+            className={cn(
+              "relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors",
+              christmasEnabled ? "bg-brand-600" : "bg-ink-300",
+            )}
+          >
+            <span
+              className={cn(
+                "inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform",
+                christmasEnabled ? "translate-x-4" : "translate-x-0.5",
+              )}
+            />
+          </span>
+        </button>
+      ) : null}
 
       {!unlocked ? (
         <Link
@@ -478,6 +543,24 @@ function LockIcon({ className }: { className?: string }) {
     >
       <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </svg>
+  );
+}
+
+function SnowflakeIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M8 2v12M2.8 5l10.4 6M13.2 5 2.8 11" />
+      <path d="m6.5 3.2 1.5 1.3 1.5-1.3M6.5 12.8 8 11.5l1.5 1.3" />
     </svg>
   );
 }

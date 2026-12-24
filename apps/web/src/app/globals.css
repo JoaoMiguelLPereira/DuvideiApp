@@ -1613,3 +1613,179 @@ html[data-native] [data-web-only] {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Enfeites de Natal por tempo limitado (todos os temas; pode ser desativado)
+   Ativados via data-holiday="christmas".
+   ========================================================================== */
+
+:root:not([data-holiday="christmas"]) .fokar-christmas-only {
+  display: none !important;
+}
+
+/* Névoa gelada e neve delicada nos botões principais */
+:root[data-holiday="christmas"] :is(.fokar-primary:not(.fixed), .fokar-frost-btn) {
+  position: relative;
+  overflow: visible;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.14),
+    0 0 16px -3px rgba(186, 230, 253, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+:root[data-holiday="christmas"][data-mode="dark"]
+  :is(.fokar-primary:not(.fixed), .fokar-frost-btn) {
+  box-shadow:
+    0 2px 10px rgba(14, 19, 29, 0.45),
+    0 0 18px -3px rgba(147, 197, 253, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Camada nítida e delicada de neve apoiada na borda superior dos botões escuros/coloridos */
+:root[data-holiday="christmas"] .fokar-primary:not(.fixed)::before,
+:root[data-holiday="christmas"][data-mode="light"] .fokar-frost-btn::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: -3px;
+  left: 10%;
+  right: 10%;
+  height: 7px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C10 1, 22 1, 32 5 C42 9, 50 2, 64 3 C76 4, 82 10, 94 5 C104 1, 113 2, 118 6 C115 9, 108 11, 102 8 C96 6, 90 12, 82 11 C74 10, 68 7, 58 9 C48 11, 40 12, 32 8 C24 5, 16 11, 9 9 C5 8, 2 7, 2 6 Z' fill='%23ffffff' fill-opacity='0.96'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18));
+}
+
+/* Nos temas escuros, o CTA claro (.fokar-frost-btn) recebe uma névoa azul-gelo sutil em vez de neve branca sobre branco */
+:root[data-holiday="christmas"][data-mode="dark"] .fokar-frost-btn {
+  box-shadow:
+    0 2px 12px rgba(14, 19, 29, 0.45),
+    0 0 22px -2px rgba(125, 211, 252, 0.55),
+    inset 0 2px 10px -2px rgba(125, 211, 252, 0.5);
+}
+
+/* Névoa invernal muito sutil no hover */
+:root[data-holiday="christmas"] :is(.fokar-primary:not(.fixed), .fokar-frost-btn):hover {
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.2),
+    0 0 24px -2px rgba(186, 230, 253, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Botão circular central na barra inferior mobile */
+:root[data-holiday="christmas"] .fokar-primary.size-13::before {
+  top: -2px;
+  left: 18%;
+  right: 18%;
+  height: 6px;
+}
+
+/* Toque de geada sutil no painel do cronômetro */
+:root[data-holiday="christmas"] .fokar-timer-panel {
+  box-shadow:
+    0 12px 30px -14px rgba(15, 23, 42, 0.45),
+    inset 0 1px 0 rgba(224, 242, 254, 0.4),
+    inset 0 12px 24px -16px rgba(186, 230, 253, 0.35);
+}
+
+/* Animação suave de neve caindo */
+@keyframes fokar-snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.65);
+  }
+  50% {
+    transform: translate3d(var(--flake-drift, 18px), 48vh, 0) rotate(180deg);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-drift, 18px) * -0.5), 106vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.fokar-snowflake {
+  position: fixed;
+  top: -12px;
+  pointer-events: none;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: fokar-snow-fall var(--flake-duration, 14s) linear var(--flake-delay, 0s) infinite;
+}
+
+:root[data-mode="light"] .fokar-snowflake {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(147, 197, 253, 0.72) 60%, transparent 100%);
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.25);
+}
+
+:root[data-mode="dark"] .fokar-snowflake {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(191, 219, 254, 0.55) 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(186, 230, 253, 0.4);
+}
+
+/* Pisca-pisca minimalista no topo */
+@keyframes fokar-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.fokar-garland-bulb {
+  animation: fokar-twinkle 2.8s ease-in-out var(--bulb-delay, 0s) infinite;
+}
+
+/* Foca natalina */
+@keyframes fokar-seal-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes fokar-seal-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-10px) scale(1.06, 0.96);
+  }
+  65% {
+    transform: translateY(0) scale(0.97, 1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fokar-seal-float {
+  animation: fokar-seal-float 3.6s ease-in-out infinite;
+}
+
+.fokar-seal-hop {
+  animation: fokar-seal-hop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fokar-snowflake,
+  .fokar-garland-bulb,
+  .fokar-seal-float,
+  .fokar-seal-hop {
+    animation: none;
+  }
+  .fokar-snowflake {
+    display: none;
+  }
+}
