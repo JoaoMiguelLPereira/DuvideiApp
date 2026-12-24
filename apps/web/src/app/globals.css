@@ -1780,12 +1780,107 @@ html[data-native] [data-web-only] {
 
 @media (prefers-reduced-motion: reduce) {
   .fokar-snowflake,
+  .fokar-confetti,
   .fokar-garland-bulb,
   .fokar-seal-float,
   .fokar-seal-hop {
     animation: none;
   }
-  .fokar-snowflake {
+  .fokar-snowflake,
+  .fokar-confetti {
     display: none;
   }
+}
+
+/* ==========================================================================
+   Enfeites de Ano Novo (a partir de 27 de dezembro; todos os temas)
+   Ativados via data-holiday="newyear".
+   ========================================================================== */
+
+:root:not([data-holiday="newyear"]) .fokar-newyear-only {
+  display: none !important;
+}
+
+/* Brilho dourado/champanhe festivo nos botões principais */
+:root[data-holiday="newyear"] :is(.fokar-primary:not(.fixed), .fokar-frost-btn) {
+  position: relative;
+  overflow: visible;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.14),
+    0 0 18px -3px rgba(251, 191, 36, 0.45),
+    inset 0 1px 0 rgba(254, 243, 199, 0.55);
+}
+
+:root[data-holiday="newyear"][data-mode="dark"]
+  :is(.fokar-primary:not(.fixed), .fokar-frost-btn) {
+  box-shadow:
+    0 2px 10px rgba(14, 19, 29, 0.45),
+    0 0 20px -3px rgba(251, 191, 36, 0.42),
+    inset 0 1px 0 rgba(254, 243, 199, 0.42);
+}
+
+/* Estrelinhas douradas sutis apoiadas na borda superior dos botões */
+:root[data-holiday="newyear"] :is(.fokar-primary:not(.fixed), .fokar-frost-btn)::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: -5px;
+  left: 10%;
+  right: 10%;
+  height: 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M16 2 L17.5 6.5 L22 8 L17.5 9.5 L16 14 L14.5 9.5 L10 8 L14.5 6.5 Z' fill='%23fbbf24'/%3E%3Ccircle cx='44' cy='7' r='1.7' fill='%23fef08a'/%3E%3Cpath d='M68 3 L69.2 6.2 L72.5 7.5 L69.2 8.8 L68 12 L66.8 8.8 L63.5 7.5 L66.8 6.2 Z' fill='%23fde68a'/%3E%3Ccircle cx='96' cy='6.5' r='1.5' fill='%23fbbf24'/%3E%3Cpath d='M108 3.5 L109 6 L111.5 7 L109 8 L108 10.5 L107 8 L104.5 7 L107 6 Z' fill='%23f59e0b'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 1px 2px rgba(180, 83, 9, 0.28));
+}
+
+:root[data-holiday="newyear"] :is(.fokar-primary:not(.fixed), .fokar-frost-btn):hover {
+  box-shadow:
+    0 2px 10px rgba(15, 23, 42, 0.22),
+    0 0 26px -2px rgba(251, 191, 36, 0.65),
+    inset 0 1px 0 rgba(254, 243, 199, 0.68);
+}
+
+:root[data-holiday="newyear"] .fokar-primary.size-13::before {
+  top: -4px;
+  left: 16%;
+  right: 16%;
+  height: 8px;
+}
+
+/* Toque dourado sutil no painel do cronômetro */
+:root[data-holiday="newyear"] .fokar-timer-panel {
+  box-shadow:
+    0 12px 30px -14px rgba(15, 23, 42, 0.45),
+    inset 0 1px 0 rgba(254, 243, 199, 0.42),
+    inset 0 12px 24px -16px rgba(251, 191, 36, 0.3);
+}
+
+/* Confetes/brilhos dourados suaves caindo no fundo */
+@keyframes fokar-confetti-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.65);
+  }
+  50% {
+    transform: translate3d(var(--flake-drift, 16px), 48vh, 0) rotate(200deg);
+  }
+  90% {
+    opacity: var(--flake-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-drift, 16px) * -0.45), 106vh, 0) rotate(400deg);
+    opacity: 0;
+  }
+}
+
+.fokar-confetti {
+  position: fixed;
+  top: -12px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: fokar-confetti-fall var(--flake-duration, 15s) linear var(--flake-delay, 0s) infinite;
 }

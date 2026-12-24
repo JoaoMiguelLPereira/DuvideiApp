@@ -16,7 +16,7 @@ export function Logo({ wordmarkClassName }: { wordmarkClassName?: string }) {
           <path d={LOGO_PATH} />
           <circle {...LOGO_DOT} fill={LOGO_DOT_COLOR} />
         </svg>
-        {/* Gorrinho de Papai Noel no K, visível só nos temas padrão no Natal */}
+        {/* Gorrinho de Papai Noel no K (Natal) */}
         <svg
           viewBox="0 0 36 28"
           fill="none"
@@ -48,6 +48,22 @@ export function Logo({ wordmarkClassName }: { wordmarkClassName?: string }) {
             stroke="#cbd5e1"
             strokeWidth="1.2"
           />
+        </svg>
+        {/* Estrelinha festiva dourada no K (Ano Novo) */}
+        <svg
+          viewBox="0 0 28 28"
+          fill="none"
+          aria-hidden
+          className="fokar-newyear-only pointer-events-none absolute -top-2 -left-1.5 h-5 w-5 drop-shadow-[0_1px_3px_rgba(180,83,9,0.35)]"
+        >
+          <path
+            d="M12 2 L14.4 9.2 L21.5 11.5 L14.4 13.8 L12 21 L9.6 13.8 L2.5 11.5 L9.6 9.2 Z"
+            fill="#fbbf24"
+            stroke="#b45309"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="22.5" cy="5.5" r="2" fill="#fef08a" />
         </svg>
       </span>
       <span
