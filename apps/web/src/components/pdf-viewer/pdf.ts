@@ -97,6 +97,13 @@ export function pixelRatio(): number {
  * Desenha a página num canvas com `cssWidth` de largura. Devolve a página e o
  * viewport em CSS px (para a camada de texto) e uma função que cancela.
  */
+/**
+ * Limite de pixels por canvas. O Safari (iPhone/iPad e, em alguns casos, Mac)
+ * não desenha canvas acima de ~16,7 milhões de pixels: a página sairia em
+ * branco. Abaixo disso com folga, reduzindo a nitidez só no zoom extremo.
+ */
+const MAX_CANVAS_PIXELS = 16_000_000;
+
 export function drawPage(
   page: PDFPageProxy,
   canvas: HTMLCanvasElement,
@@ -105,7 +112,10 @@ export function drawPage(
   const base = page.getViewport({ scale: 1 });
   const scale = cssWidth / base.width;
   const cssViewport = page.getViewport({ scale });
-  const viewport = page.getViewport({ scale: scale * pixelRatio() });
+  let density = pixelRatio();
+  const pixels = base.width * base.height * (scale * density) ** 2;
+  if (pixels > MAX_CANVAS_PIXELS) density *= Math.sqrt(MAX_CANVAS_PIXELS / pixels);
+  const viewport = page.getViewport({ scale: scale * density });
 
   canvas.width = Math.max(1, Math.floor(viewport.width));
   canvas.height = Math.max(1, Math.floor(viewport.height));

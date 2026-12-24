@@ -96,7 +96,17 @@ export function Flipbook({
   const [flip, setFlip] = useState<Flip | null>(null);
   const [images, setImages] = useState<Record<number, string>>({});
   const urls = useRef(new Map<string, string>());
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useRef<{
+    x: number;
+    y: number;
+    scrollLeft: number;
+    scrollTop: number;
+    atLeft: boolean;
+    atRight: boolean;
+    panning: boolean;
+  } | null>(null);
+  // depois de virar com zoom, volta ao começo (ou fim) da nova vista
+  const turnedDir = useRef<1 | -1 | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoomState] = useState(1);
   const zoomed = zoom > 1;
@@ -246,6 +256,7 @@ export function Flipbook({
       if (flip) return;
       const to = view + dir;
       if (to < 0 || to >= total) return;
+      turnedDir.current = dir;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setView(to);
         return;
@@ -303,10 +314,44 @@ export function Flipbook({
     }
   }
 
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    const dir = turnedDir.current;
+    turnedDir.current = null;
+    if (!element || !dir || !zoomed) return;
+    element.scrollTop = 0;
+    element.scrollLeft = dir === 1 ? 0 : element.scrollWidth;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  // Toque/clique parado vira pelo lado tocado; deslizar vira a página. Com
+  // zoom, arrastar move o livro, e deslizar só vira quando ele já está
+  // encostado na borda daquele lado.
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    // com zoom, arrastar rola o livro: só setas e teclado viram a página
-    if (zoomed) return;
-    swipe.current = { x: event.clientX, y: event.clientY };
+    if (event.button > 0) return;
+    const element = event.currentTarget;
+    const maxLeft = element.scrollWidth - element.clientWidth;
+    swipe.current = {
+      x: event.clientX,
+      y: event.clientY,
+      scrollLeft: element.scrollLeft,
+      scrollTop: element.scrollTop,
+      atLeft: element.scrollLeft <= 1,
+      atRight: element.scrollLeft >= maxLeft - 1,
+      panning: false,
+    };
+    if (zoomed) element.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const start = swipe.current;
+    if (!start || !zoomed) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!start.panning && Math.abs(dx) + Math.abs(dy) < 8) return;
+    start.panning = true;
+    event.currentTarget.scrollLeft = start.scrollLeft - dx;
+    event.currentTarget.scrollTop = start.scrollTop - dy;
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -315,14 +360,15 @@ export function Flipbook({
     if (!start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-      turn(dx < 0 ? 1 : -1);
-      return;
-    }
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-      // toque: metade esquerda volta, metade direita avança
+      // toque: metade esquerda da área visível volta, metade direita avança
       const box = event.currentTarget.getBoundingClientRect();
       turn(event.clientX - box.left < box.width / 2 ? -1 : 1);
+      return;
+    }
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      const dir = dx < 0 ? 1 : -1;
+      if (!zoomed || (dir === 1 ? start.atRight : start.atLeft)) turn(dir);
     }
   }
 
@@ -365,10 +411,16 @@ export function Flipbook({
         <div
           ref={scrollRef}
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            swipe.current = null;
+          }}
           className={cn(
             "absolute inset-0",
-            zoomed ? "cursor-grab overflow-auto" : "touch-pan-y overflow-hidden",
+            zoomed
+              ? "cursor-grab touch-none overflow-auto active:cursor-grabbing"
+              : "touch-pan-y overflow-hidden",
           )}
         >
         <div
