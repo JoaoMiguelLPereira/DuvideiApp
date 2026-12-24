@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 
 import {
   dayKey,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/storage";
 
 import { detectImageType } from "@/lib/images";
+import { createSubject } from "@/server/subjects";
 
 export class DocumentError extends Error {
   constructor(
@@ -73,11 +74,30 @@ export async function registerDocument(
     throw new DocumentError("O PDF deve ter no máximo 25 MB.", 413);
   }
 
-  const subject = await prisma.subject.findUnique({
-    where: { id: input.subjectId },
-    select: { id: true },
-  });
+  const [subject, uploader] = await Promise.all([
+    prisma.subject.findUnique({
+      where: { id: input.subjectId },
+      select: { id: true, name: true, courseId: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { courseId: true },
+    }),
+  ]);
   if (!subject) throw new DocumentError("Matéria inválida.", 404);
+
+  // O seletor junta matérias de mesmo nome de todos os cursos (e as do seed,
+  // da Eng. de Computação da USP, vêm primeiro). Sem isto, quem é de outro
+  // curso e escolhe "Cálculo I" publicaria o PDF como sendo da USP: o
+  // material vai para a matéria equivalente no curso de quem envia.
+  let subjectId = subject.id;
+  if (!uploader?.courseId || subject.courseId !== uploader.courseId) {
+    const own = await createSubject(userId, { name: subject.name });
+    if (own.id !== subject.id) {
+      subjectId = own.id;
+      revalidateTag(CATALOG_TAG);
+    }
+  }
 
   let buffer: Buffer;
   try {
@@ -112,7 +132,7 @@ export async function registerDocument(
   }
 
   const existing = await prisma.document.findUnique({
-    where: { sha256_subjectId: { sha256, subjectId: input.subjectId } },
+    where: { sha256_subjectId: { sha256, subjectId } },
     select: { id: true, deletedAt: true },
   });
 
@@ -132,7 +152,7 @@ export async function registerDocument(
   }
 
   // chave canônica imutável: o mesmo conteúdo nunca ocupa espaço duas vezes
-  const fileKey = `documents/${input.subjectId}/${sha256}.pdf`;
+  const fileKey = `documents/${subjectId}/${sha256}.pdf`;
   if (input.fileKey !== fileKey) {
     await copyObject(input.fileKey, fileKey);
     await deleteObject(input.fileKey);
@@ -148,7 +168,7 @@ export async function registerDocument(
         const thumbBytes = await readObject(input.thumbnailKey, MAX_THUMBNAIL_BYTES);
         const thumbType = detectImageType(thumbBytes);
         if (thumbType) {
-          thumbnailKey = `documents/${input.subjectId}/${sha256}.webp`;
+          thumbnailKey = `documents/${subjectId}/${sha256}.webp`;
           if (input.thumbnailKey !== thumbnailKey) {
             await copyObject(input.thumbnailKey, thumbnailKey, thumbType);
           }
@@ -167,7 +187,7 @@ export async function registerDocument(
     title: input.title,
     description: input.description?.trim() ? input.description.trim() : null,
     type: input.type,
-    subjectId: input.subjectId,
+    subjectId,
     authorId: userId,
     fileKey,
     thumbnailKey,
