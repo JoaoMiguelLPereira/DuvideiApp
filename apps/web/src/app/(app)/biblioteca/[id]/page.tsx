@@ -5,10 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { documentTypeLabels } from "@respondeaki/core";
 
 import { DocumentActions } from "@/components/document-actions";
+import { PdfViewer } from "@/components/pdf-viewer";
 import { ReportButton } from "@/components/report-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/session";
 import { formatDate, formatFileSize } from "@/lib/utils";
 import { getDocumentForViewer, getViewerFlags } from "@/server/documents";
@@ -94,15 +94,7 @@ export default async function DocumentPage({ params }: { params: Params }) {
         </div>
       </div>
 
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <iframe
-            src={`/api/documents/${document.id}/file`}
-            title={`Visualização de ${document.title}`}
-            className="h-[60vh] w-full bg-ink-100 sm:h-[75vh]"
-          />
-        </CardContent>
-      </Card>
+      <PdfViewer documentId={document.id} title={document.title} />
 
       <div>
         <ReportButton targetType="DOCUMENT" targetId={document.id} />

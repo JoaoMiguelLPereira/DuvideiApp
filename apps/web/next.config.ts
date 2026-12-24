@@ -75,6 +75,20 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // O PDF da biblioteca é aberto pelo leitor embutido do navegador, que
+        // conta como plugin: com o `object-src 'none'` da CSP geral, o iframe
+        // fica em branco e ninguém consegue ver material nenhum. Esta regra vem
+        // depois da geral e substitui só a CSP desta rota (resposta binária, sem
+        // script nem estilo próprios).
+        source: "/api/documents/:id/file",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; object-src 'self'; frame-ancestors 'self'",
+          },
+        ],
+      },
+      {
         // o navegador precisa sempre buscar a versão nova do service worker
         source: "/sw.js",
         headers: [

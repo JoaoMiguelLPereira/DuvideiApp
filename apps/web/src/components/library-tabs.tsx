@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { key: "materiais", href: "/biblioteca", label: "Materiais" },
+  { key: "estante", href: "/biblioteca/estante", label: "Estante" },
   { key: "salvos", href: "/biblioteca/salvos", label: "Salvos" },
   { key: "enviar", href: "/enviar", label: "Enviar PDF" },
   { key: "prova", href: "/enviar-prova", label: "Mandar prova anterior" },

@@ -54,6 +54,15 @@
         "DATABASE_URL=postgresql://respondeaki:respondeaki@localhost:55432/respondeaki DATABASE_URL_UNPOOLED=postgresql://respondeaki:respondeaki@localhost:55432/respondeaki PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" npm run dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "reels-chat",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v24.15.0/bin:$PATH\" node divulgacao/reels-chat/server.mjs"
+      ],
+      "port": 4317
     }
   ]
 }

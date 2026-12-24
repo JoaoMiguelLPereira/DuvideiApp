@@ -210,7 +210,7 @@ export const THEME_MODE_MAP: Record<ThemeId, "light" | "dark"> = {
 export const THEME_SCRIPT = `(function () {
   var key = ${JSON.stringify(THEME_STORAGE_KEY)};
   var premiumKey = ${JSON.stringify(THEME_PREMIUM_KEY)};
-  var holidayOffKey = "tema-natal-off";
+  var holidayOffKeys = { christmas: "tema-natal-off", newyear: "tema-ano-novo-off" };
   var modes = ${JSON.stringify(THEME_MODE_MAP)};
   var free = ${JSON.stringify(FREE_THEMES)};
   var root = document.documentElement;
@@ -229,26 +229,31 @@ export const THEME_SCRIPT = `(function () {
     }
     return fallback();
   }
-  function isChristmas() {
+  function activeHoliday() {
     var now = new Date();
     var m = now.getMonth();
     var d = now.getDate();
-    return (m === 11 && d >= 1) || (m === 0 && d <= 6);
+    if (m === 11 && d >= 1 && d <= 26) return "christmas";
+    if ((m === 11 && d >= 27) || (m === 0 && d <= 6)) return "newyear";
+    return null;
   }
   function apply() {
     var saved = null;
     var premium = false;
+    var holiday = activeHoliday();
     var holidayOff = false;
     try {
       saved = localStorage.getItem(key);
       premium = localStorage.getItem(premiumKey) === "1";
-      holidayOff = localStorage.getItem(holidayOffKey) === "1";
+      if (holiday) {
+        holidayOff = localStorage.getItem(holidayOffKeys[holiday]) === "1";
+      }
     } catch (e) {}
     var theme = normalize(saved, premium);
     root.dataset.theme = theme;
     root.dataset.mode = modes[theme];
-    if (isChristmas() && !holidayOff) {
-      root.dataset.holiday = "christmas";
+    if (holiday && !holidayOff) {
+      root.dataset.holiday = holiday;
     } else {
       delete root.dataset.holiday;
     }
@@ -259,7 +264,8 @@ export const THEME_SCRIPT = `(function () {
     if (
       event.key === key ||
       event.key === premiumKey ||
-      event.key === holidayOffKey ||
+      event.key === holidayOffKeys.christmas ||
+      event.key === holidayOffKeys.newyear ||
       event.key === null
     ) {
       apply();

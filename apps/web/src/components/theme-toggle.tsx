@@ -6,8 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
-  CHRISTMAS_DISABLED_KEY,
-  isChristmasSeason,
+  getActiveHoliday,
+  HOLIDAY_DISABLED_KEYS,
+  HOLIDAY_LABELS,
+  type HolidayId,
 } from "@/lib/seasonal";
 import {
   DEFAULT_LIGHT_THEME,
@@ -41,24 +43,27 @@ function readPremiumFlag(): boolean {
   }
 }
 
-function readChristmasEnabled(): boolean {
+function readHolidayEnabled(holiday: HolidayId | null): boolean {
+  if (!holiday) return false;
   try {
-    return localStorage.getItem(CHRISTMAS_DISABLED_KEY) !== "1";
+    return localStorage.getItem(HOLIDAY_DISABLED_KEYS[holiday]) !== "1";
   } catch {
     return true;
   }
 }
 
-function applyChristmasEnabled(enabled: boolean) {
+function applyHolidayEnabled(holiday: HolidayId | null, enabled: boolean) {
   const root = document.documentElement;
-  if (enabled && isChristmasSeason()) {
-    root.dataset.holiday = "christmas";
+  if (holiday && enabled) {
+    root.dataset.holiday = holiday;
   } else {
     delete root.dataset.holiday;
   }
+  if (!holiday) return;
   try {
-    if (enabled) localStorage.removeItem(CHRISTMAS_DISABLED_KEY);
-    else localStorage.setItem(CHRISTMAS_DISABLED_KEY, "1");
+    const key = HOLIDAY_DISABLED_KEYS[holiday];
+    if (enabled) localStorage.removeItem(key);
+    else localStorage.setItem(key, "1");
   } catch {
     // sem armazenamento, vale só até fechar a página
   }
@@ -93,7 +98,8 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
   const [active, setActive] = useState<ThemeId>(DEFAULT_LIGHT_THEME);
   const [tab, setTab] = useState<ThemeMode>("light");
   const [unlocked, setUnlocked] = useState(premium ?? false);
-  const [christmasEnabled, setChristmasEnabled] = useState(true);
+  const [holidayEnabled, setHolidayEnabled] = useState(true);
+  const activeHoliday = getActiveHoliday();
   const containerRef = useRef<HTMLDivElement>(null);
   const mobileSheetRef = useRef<HTMLDivElement>(null);
 
@@ -117,7 +123,7 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     }
     setActive(current);
     setTab(THEME_MODE_MAP[current]);
-    setChristmasEnabled(readChristmasEnabled());
+    setHolidayEnabled(readHolidayEnabled(getActiveHoliday()));
   }, [premium]);
 
   const closeMenu = useCallback(() => {
@@ -180,16 +186,15 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
     previewThemeDom(active);
   }
 
-  function toggleChristmas() {
-    const next = !christmasEnabled;
-    setChristmasEnabled(next);
-    applyChristmasEnabled(next);
+  function toggleHoliday() {
+    const next = !holidayEnabled;
+    setHolidayEnabled(next);
+    applyHolidayEnabled(activeHoliday, next);
   }
 
   const current = THEMES.find((item) => item.id === active) ?? THEMES[0];
   const visibleThemes = tab === "light" ? LIGHT_THEMES : DARK_THEMES;
   const premiumCount = THEMES.filter((t) => isPremiumTheme(t.id)).length;
-  const christmasActive = isChristmasSeason();
 
   const panelContent = (
     <>
@@ -267,29 +272,33 @@ export function ThemeToggle({ premium }: { premium?: boolean } = {}) {
         })}
       </div>
 
-      {christmasActive ? (
+      {activeHoliday ? (
         <button
           type="button"
           role="switch"
-          aria-checked={christmasEnabled}
-          onClick={toggleChristmas}
+          aria-checked={holidayEnabled}
+          onClick={toggleHoliday}
           className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-ink-50/90 px-3 py-2 text-xs font-medium text-ink-800 ring-1 ring-inset ring-ink-200/80 transition-colors hover:bg-ink-100/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           <span className="flex items-center gap-1.5">
-            <SnowflakeIcon className="size-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
-            Enfeites de Natal
+            {activeHoliday === "newyear" ? (
+              <SparkleIcon className="size-3.5 shrink-0 text-amber-500" />
+            ) : (
+              <SnowflakeIcon className="size-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
+            )}
+            {HOLIDAY_LABELS[activeHoliday]}
           </span>
           <span
             aria-hidden
             className={cn(
               "relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors",
-              christmasEnabled ? "bg-brand-600" : "bg-ink-300",
+              holidayEnabled ? "bg-brand-600" : "bg-ink-300",
             )}
           >
             <span
               className={cn(
                 "inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform",
-                christmasEnabled ? "translate-x-4" : "translate-x-0.5",
+                holidayEnabled ? "translate-x-4" : "translate-x-0.5",
               )}
             />
           </span>
@@ -561,6 +570,19 @@ function SnowflakeIcon({ className }: { className?: string }) {
     >
       <path d="M8 2v12M2.8 5l10.4 6M13.2 5 2.8 11" />
       <path d="m6.5 3.2 1.5 1.3 1.5-1.3M6.5 12.8 8 11.5l1.5 1.3" />
+    </svg>
+  );
+}
+
+function SparkleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={className}
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M8 1.5 9.5 6l4.5 1.5L9.5 9 8 13.5 6.5 9 2 7.5 6.5 6 8 1.5Z" />
     </svg>
   );
 }
