@@ -49,3 +49,6 @@ __pycache__/
 *.mp3
 *.wav
 *.srt
+
+# pdf.js copiado de node_modules por apps/web/scripts/copy-pdfjs.mjs
+apps/web/public/pdfjs/

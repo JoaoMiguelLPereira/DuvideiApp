@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { DOCUMENT_TYPES, documentTypeLabels } from "@respondeaki/core";
 
+import { loadPdfjs } from "@/components/pdf-viewer/pdf";
 import { SubjectSelect, type SubjectChoice } from "@/components/subject-select";
 import { Alert } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/form";
 /** Renderiza a 1ª página do PDF em um webp pequeno (melhor esforço). */
 async function generateThumbnail(file: File): Promise<Blob | null> {
   try {
-    const [pdfjs, workerModule] = await Promise.all([
-      import("pdfjs-dist"),
-      import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
-    ]);
-
-    pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
+    const pdfjs = await loadPdfjs();
 
     const data = await file.arrayBuffer();
     const pdf = await pdfjs.getDocument({ data }).promise;

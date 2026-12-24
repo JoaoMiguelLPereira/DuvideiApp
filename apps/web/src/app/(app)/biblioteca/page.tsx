@@ -24,6 +24,7 @@ type SearchParams = Promise<{
   q?: string | string[];
   type?: string | string[];
   cursor?: string | string[];
+  materia?: string | string[];
 }>;
 
 function parseType(value: string | string[] | undefined) {
@@ -45,16 +46,23 @@ export default async function BibliotecaPage({
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
   const type = parseType(params.type);
   const cursor = typeof params.cursor === "string" ? params.cursor : undefined;
+  // vindo do "Ver todos" de uma prateleira da Estante
+  const materia =
+    typeof params.materia === "string" ? params.materia.slice(0, 40) : "";
 
   const page = await listDocuments(
     user.id,
-    { q: q || undefined, type },
+    { q: q || undefined, type, subjectId: materia || undefined },
     cursor,
   );
+  const materiaName = materia
+    ? (page.documents[0]?.subject.name ?? "Matéria selecionada")
+    : null;
 
   function filterHref(nextType?: DocumentTypeValue) {
     const search = new URLSearchParams();
     if (q) search.set("q", q);
+    if (materia) search.set("materia", materia);
     if (nextType) search.set("type", nextType);
     const query = search.toString();
     return query ? `/biblioteca?${query}` : "/biblioteca";
@@ -65,6 +73,7 @@ export default async function BibliotecaPage({
         const search = new URLSearchParams();
         if (q) search.set("q", q);
         if (type) search.set("type", type);
+        if (materia) search.set("materia", materia);
         search.set("cursor", page.nextCursor);
         return `/biblioteca?${search.toString()}`;
       })()
@@ -118,6 +127,9 @@ export default async function BibliotecaPage({
               aria-label="Buscar documentos"
             />
             {type ? <input type="hidden" name="type" value={type} /> : null}
+            {materia ? (
+              <input type="hidden" name="materia" value={materia} />
+            ) : null}
             <button
               type="submit"
               className={buttonClass("secondary", "md", "w-full sm:w-auto")}
@@ -125,6 +137,26 @@ export default async function BibliotecaPage({
               Buscar
             </button>
           </form>
+
+          {materiaName ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
+              <span>
+                Matéria: <strong className="text-ink-900">{materiaName}</strong>
+              </span>
+              <Link
+                href={(() => {
+                  const search = new URLSearchParams();
+                  if (q) search.set("q", q);
+                  if (type) search.set("type", type);
+                  const query = search.toString();
+                  return query ? `/biblioteca?${query}` : "/biblioteca";
+                })()}
+                className="text-xs font-medium text-link-700 hover:underline"
+              >
+                Remover filtro
+              </Link>
+            </div>
+          ) : null}
 
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
             <Link
@@ -163,7 +195,7 @@ export default async function BibliotecaPage({
               Nenhum material encontrado
             </p>
             <p className="mx-auto mt-2 max-w-md text-sm text-ink-500">
-              {q || type
+              {q || type || materia
                 ? "Tente outra busca ou remova os filtros. Se você tem esse material, envie o primeiro PDF."
                 : "A biblioteca ainda está vazia. Seja a primeira pessoa a compartilhar uma prova ou resumo."}
             </p>
