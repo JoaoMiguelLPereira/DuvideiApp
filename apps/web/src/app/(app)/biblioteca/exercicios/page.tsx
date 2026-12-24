@@ -31,11 +31,11 @@ export default async function ExerciciosPage() {
     <>
       <div>
         <Link
-          href="/biblioteca"
+          href="/aulas"
           prefetch={false}
           className="text-sm font-medium text-link-700 hover:underline"
         >
-          ← Biblioteca
+          ← Aulas
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">
           Cálculo 1 resolvido

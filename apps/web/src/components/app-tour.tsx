@@ -57,7 +57,7 @@ const STEPS: Step[] = [
   },
   {
     href: "/aulas",
-    target: "flashcards",
+    target: "nav-/estudar",
     title: "Flashcards",
     text: "Também no menu Estudar. Revise com repetição espaçada: o site mostra cada cartão na hora certa para você não esquecer.",
   },
