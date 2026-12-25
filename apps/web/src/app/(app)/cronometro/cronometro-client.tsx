@@ -21,6 +21,7 @@ import {
 import { SessionNote } from "@/components/session-note";
 import { StudyGoalPicker } from "@/components/study-goal-picker";
 import { useTauntGuard } from "@/components/study-taunts";
+import { TimerSnowman } from "@/components/timer-snowman";
 import { SubjectSelect } from "@/components/subject-select";
 import {
   PHASE_LABEL,
@@ -181,36 +182,41 @@ export function CronometroClient({
       </header>
 
       <main className="relative flex flex-1 flex-col items-center justify-center gap-5 px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <LapRing
-          elapsed={elapsed}
-          running={Boolean(session)}
-          paused={paused}
-          hidden={hidden}
-          goalSeconds={goalSeconds}
-          className="max-w-full shrink-0"
+        <div
+          className="relative max-w-full shrink-0"
           style={{ width: ringWidth, minWidth: "12rem" }}
         >
-          <span
-            role="timer"
-            aria-label={
-              session
-                ? `${formatClock(elapsed)} de estudo`
-                : `Tempo alvo ${clock}`
-            }
-            className={
-              "font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight transition-opacity " +
-              (paused ? "opacity-60" : "")
-            }
+          <LapRing
+            elapsed={elapsed}
+            running={Boolean(session)}
+            paused={paused}
+            hidden={hidden}
+            goalSeconds={goalSeconds}
+            className="w-full"
           >
-            {clock}
-          </span>
-          <span className="mt-[3cqw] max-w-full truncate text-[clamp(0.8rem,4.2cqw,1.25rem)] font-medium text-ink-600">
-            {label}
-          </span>
-          <span className="mt-[1cqw] max-w-full text-[clamp(0.7rem,3.2cqw,0.95rem)] text-ink-400">
-            {detail}
-          </span>
-        </LapRing>
+            <span
+              role="timer"
+              aria-label={
+                session
+                  ? `${formatClock(elapsed)} de estudo`
+                  : `Tempo alvo ${clock}`
+              }
+              className={
+                "font-mono text-[17cqw] font-semibold leading-none tabular-nums tracking-tight transition-opacity " +
+                (paused ? "opacity-60" : "")
+              }
+            >
+              {clock}
+            </span>
+            <span className="mt-[3cqw] max-w-full truncate text-[clamp(0.8rem,4.2cqw,1.25rem)] font-medium text-ink-600">
+              {label}
+            </span>
+            <span className="mt-[1cqw] max-w-full text-[clamp(0.7rem,3.2cqw,0.95rem)] text-ink-400">
+              {detail}
+            </span>
+          </LapRing>
+          <TimerSnowman />
+        </div>
 
         <LapDots laps={lap} />
 
