@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { formatDuration } from "@respondeaki/core";
 
 import { buttonClass } from "@/components/ui/button";
+import { EdgeSnowman } from "@/components/timer-snowman";
 import { Card } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/brand";
 import { getCurrentUser, isModerator } from "@/lib/session";
@@ -122,7 +123,8 @@ export default async function FeedPage({
           ← Voltar ao começo
         </Link>
       ) : (
-        <Card>
+        <Card className="relative">
+          <EdgeSnowman />
           {/* recolhido, para as publicações aparecerem logo; quem vem do
               "Publicar" de uma sessão já encontra aberto */}
           <details

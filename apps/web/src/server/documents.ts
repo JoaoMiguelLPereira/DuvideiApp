@@ -474,6 +474,48 @@ export async function listSavedDocuments(
   return rows.map(toPublicDocument);
 }
 
+/** Materiais enviados pela própria pessoa (inclusive os em análise). */
+export async function listMyDocuments(
+  authorId: string,
+): Promise<DocumentWithRelations[]> {
+  const rows = await prisma.document.findMany({
+    where: { authorId, deletedAt: null },
+    include: documentInclude,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+  return rows.map(toPublicDocument);
+}
+
+/**
+ * Exclusão pelo próprio autor: apaga o registro (curtidas, salvos e denúncias
+ * vão junto pelo cascade) e os arquivos. Apagar de vez, e não marcar
+ * `deletedAt`, deixa a pessoa reenviar o mesmo PDF depois; `deletedAt` fica
+ * para remoções da moderação, que bloqueiam o reenvio. Um documento já
+ * removido pela moderação não aparece para o autor e não pode ser excluído.
+ */
+export async function deleteOwnDocument(userId: string, documentId: string) {
+  const document = await prisma.document.findFirst({
+    where: { id: documentId, authorId: userId, deletedAt: null },
+    select: { id: true, fileKey: true, thumbnailKey: true },
+  });
+  if (!document) throw new DocumentError("Material não encontrado.", 404);
+
+  await prisma.$transaction([
+    prisma.document.delete({ where: { id: document.id } }),
+    // devolve os pontos do envio: enviar e apagar em loop não rende reputação
+    prisma.user.updateMany({
+      where: { id: userId, reputation: { gte: 5 } },
+      data: { reputation: { decrement: 5 } },
+    }),
+  ]);
+
+  // a chave do PDF é única por matéria + conteúdo: nenhum outro registro a usa
+  const keys = document.thumbnailKey
+    ? [document.fileKey, document.thumbnailKey]
+    : [document.fileKey];
+  await Promise.all(keys.map((key) => deleteObject(key)));
+}
+
 export async function reportDocument(
   reporterId: string,
   input: CreateReportInput,

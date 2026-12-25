@@ -4,10 +4,12 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type FormEvent,
+  type KeyboardEvent,
 } from "react";
 
 import { MAX_FEED_COMMENT } from "@respondeaki/core";
@@ -15,7 +17,7 @@ import { MAX_FEED_COMMENT } from "@respondeaki/core";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { FieldError, Input } from "@/components/ui/form";
+import { FieldError } from "@/components/ui/form";
 import type { FeedCommentItem } from "@/lib/social";
 import { formatDateTime } from "@/lib/utils";
 import { hapticLight } from "@/lib/haptics";
@@ -56,7 +58,17 @@ export function PostActions({
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // a caixa cresce com o texto até umas dez linhas; daí em diante rola
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // scrollHeight não conta a borda: sem somá-la, aparece barra de rolagem à toa
+    const border = el.offsetHeight - el.clientHeight;
+    el.style.height = `${Math.min(el.scrollHeight + border, 240)}px`;
+  }, [text, open]);
 
   // respostas ficam embaixo do comentário do topo; se o do topo não veio
   // (bloqueado ou fora da lista), a resposta aparece solta
@@ -143,6 +155,18 @@ export function PostActions({
   useEffect(() => {
     if (open) void load();
   }, [open, load]);
+
+  // Enter quebra a linha (comentário longo é o caso comum); Ctrl/⌘+Enter envia
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (
+      event.key === "Enter" &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -298,22 +322,43 @@ export function PostActions({
             </p>
           ) : null}
 
-          <form onSubmit={(event) => void send(event)} className="flex gap-2">
-            <Input
-              ref={inputRef}
-              value={text}
-              maxLength={MAX_FEED_COMMENT}
-              placeholder={
-                replyTo ? `Responder ${replyTo.name.split(" ")[0]}` : "Escreva um comentário"
-              }
-              aria-label={
-                replyTo ? `Responder ${replyTo.name}` : "Escreva um comentário"
-              }
-              onChange={(event) => setText(event.target.value)}
-            />
-            <Button type="submit" disabled={sending || !text.trim()}>
-              {sending ? "Enviando..." : "Enviar"}
-            </Button>
+          <form onSubmit={(event) => void send(event)} className="space-y-1.5">
+            <div className="flex items-end gap-2">
+              <textarea
+                ref={inputRef}
+                rows={2}
+                value={text}
+                maxLength={MAX_FEED_COMMENT}
+                placeholder={
+                  replyTo ? `Responder ${replyTo.name.split(" ")[0]}` : "Escreva um comentário"
+                }
+                aria-label={
+                  replyTo ? `Responder ${replyTo.name}` : "Escreva um comentário"
+                }
+                aria-describedby={`comment-hint-${postId}`}
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={onKeyDown}
+                className="min-h-16 flex-1 resize-none rounded-xl border border-ink-200 bg-surface px-3 py-2 text-base leading-relaxed text-ink-900 shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 sm:text-sm"
+              />
+              <Button type="submit" disabled={sending || !text.trim()} className="shrink-0">
+                {sending ? "Enviando..." : "Enviar"}
+              </Button>
+            </div>
+            <p
+              id={`comment-hint-${postId}`}
+              className="flex justify-between gap-3 text-[11px] text-ink-400"
+            >
+              <span className="max-sm:hidden">
+                Enter quebra a linha · Ctrl+Enter (⌘+Enter no Mac) envia
+              </span>
+              <span
+                className={
+                  text.length > MAX_FEED_COMMENT * 0.9 ? "ml-auto text-danger-600" : "ml-auto"
+                }
+              >
+                {text.length}/{MAX_FEED_COMMENT}
+              </span>
+            </p>
           </form>
           <FieldError>{error}</FieldError>
         </div>

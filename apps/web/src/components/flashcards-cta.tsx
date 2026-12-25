@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,8 @@ function CardsIcon({ className }: { className?: string }) {
 
 /**
  * Chamada de destaque para os flashcards, que moram dentro das aulas:
- * no topo de /aulas, na página do curso e no fim de cada aula.
+ * na página do curso e no fim de cada aula. `icon` troca o ícone para usar o
+ * mesmo destaque em outras chamadas (ex.: Cálculo 1 resolvido em /aulas).
  */
 export function FlashcardsCta({
   href,
@@ -33,6 +35,7 @@ export function FlashcardsCta({
   due = 0,
   action = "Revisar agora",
   compact = false,
+  icon,
   className,
 }: {
   href: string;
@@ -42,6 +45,7 @@ export function FlashcardsCta({
   due?: number;
   action?: string;
   compact?: boolean;
+  icon?: ReactNode;
   className?: string;
 }) {
   return (
@@ -64,7 +68,7 @@ export function FlashcardsCta({
           compact ? "size-11" : "size-14",
         )}
       >
-        <CardsIcon className={compact ? "size-6" : "size-7"} />
+        {icon ?? <CardsIcon className={compact ? "size-6" : "size-7"} />}
       </span>
       <span className="relative z-10 min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">

@@ -13,12 +13,11 @@ import {
   findArea,
   findInstitution,
 } from "@/content/aulas";
-import { deckCoursesOf, deckOf } from "@/content/flashcards";
+import { calculo1, calculo1Total } from "@/content/calculo-1";
 import { coursePath } from "@/lib/content-paths";
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import { getDueCounts } from "@/server/flashcards";
 import { getUserProfileData } from "@/server/users";
 
 export const metadata: Metadata = { title: "Aulas" };
@@ -62,19 +61,6 @@ export default async function AulasPage({
   const institution = hasMine && params.versao !== "geral" ? mine : undefined;
   const courses = coursesOf(area.slug, institution?.slug ?? null);
   const query = (versao: string) => `/aulas?area=${area.slug}&versao=${versao}`;
-
-  // cartões para hoje, nos baralhos da faculdade do perfil (ou nos gerais)
-  const deckInstitution =
-    mine && deckCoursesOf(mine.slug).length > 0 ? mine.slug : null;
-  const decks = deckCoursesOf(deckInstitution);
-  const due = [
-    ...(
-      await getDueCounts(
-        user.id,
-        decks.map((course) => ({ slug: course.slug, cards: deckOf(course) })),
-      )
-    ).values(),
-  ].reduce((sum, item) => sum + item.due, 0);
 
   return (
     <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10">
@@ -158,19 +144,22 @@ export default async function AulasPage({
           ) : null}
         </div>
 
-        <div data-tour="flashcards" className="mt-5">
-          <FlashcardsCta
-            href="/flashcards"
-            title="Flashcards"
-            text={
-              due > 0
-                ? "Seus cartões de hoje estão esperando. Revise antes que a matéria esfrie."
-                : "Fórmulas e exemplos das aulas em cartões, com revisão na hora certa."
-            }
-            due={due}
-            action={due > 0 ? "Revisar agora" : "Abrir flashcards"}
-          />
-        </div>
+        {/* as questões resolvidas são só de Cálculo 1 */}
+        {area.slug === "calculo" ? (
+          <div className="mt-5">
+            <FlashcardsCta
+              href="/biblioteca/exercicios"
+              title="Cálculo 1 resolvido"
+              text={`${calculo1Total} questões em ${calculo1.length} temas, com resolução passo a passo.`}
+              action="Resolver questões"
+              icon={
+                <span aria-hidden className="font-serif text-3xl leading-none">
+                  ∫
+                </span>
+              }
+            />
+          </div>
+        ) : null}
 
         {!hasMine && profile?.institution && courses.length > 0 ? (
           <p className="mt-3 rounded-xl bg-ink-100 px-4 py-2 text-xs text-ink-600">

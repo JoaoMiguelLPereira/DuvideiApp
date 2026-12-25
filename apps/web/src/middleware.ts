@@ -150,7 +150,6 @@ export function middleware(request: NextRequest) {
     pathname === "/avaliar" ||
     pathname === "/tutorial" ||
     pathname === "/enviar" ||
-    pathname === "/enviar-prova" ||
     pathname === "/perfil" ||
     pathname.startsWith("/perfil/") ||
     pathname === "/premium" ||
