@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   // cor da barra do navegador e da barra de status do app instalado
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f2" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f8ff" },
     { media: "(prefers-color-scheme: dark)", color: "#111216" },
   ],
 };
