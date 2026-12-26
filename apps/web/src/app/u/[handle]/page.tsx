@@ -72,7 +72,6 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
 
   const {
     user,
-    summary,
     heatmap,
     topSubjects,
     recentDays,
@@ -105,12 +104,6 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
       label: follow.followers === 1 ? "seguidor" : "seguidores",
     },
     { list: "seguindo", value: follow.following, label: "seguindo" },
-  ];
-
-  const stats = [
-    { label: "Total estudado", value: formatHours(summary.totalSeconds) },
-    { label: "Esta semana", value: formatHours(summary.weekSeconds) },
-    { label: "Sessões públicas", value: String(publicSessionsCount) },
   ];
 
   return (
@@ -292,17 +285,6 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           ) : null}
         </Card>
 
-        <div className="mt-6">
-          <StreakFlame
-            streak={streak.streak}
-            bestStreak={streak.bestStreak}
-            litToday={streak.litToday}
-            week={streak.week}
-            isOwn={isOwn}
-            firstName={user.name.split(" ")[0] || user.name}
-          />
-        </div>
-
         {moderation ? <ModerationPanel panel={moderation} /> : null}
 
         <ProfileHighlights
@@ -311,19 +293,26 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           firstName={user.name.split(" ")[0]}
         />
 
-        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
-          {stats.map((stat) => (
-            <Card key={stat.label}>
-              <CardContent>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
-                  {stat.label}
-                </p>
-                <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
-                  {stat.value}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="mt-6 grid gap-3 sm:gap-4 md:grid-cols-3">
+          <StreakFlame
+            streak={streak.streak}
+            bestStreak={streak.bestStreak}
+            litToday={streak.litToday}
+            week={streak.week}
+            isOwn={isOwn}
+            firstName={user.name.split(" ")[0] || user.name}
+            className="md:col-span-2"
+          />
+          <Card className="flex flex-col justify-center">
+            <CardContent>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
+                Sessões públicas
+              </p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
+                {publicSessionsCount}
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         <Card className="mt-6">

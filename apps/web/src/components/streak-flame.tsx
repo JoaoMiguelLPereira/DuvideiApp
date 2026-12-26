@@ -35,6 +35,7 @@ export function StreakFlame({
   week,
   isOwn,
   firstName,
+  className,
 }: {
   streak: number;
   bestStreak: number;
@@ -43,6 +44,7 @@ export function StreakFlame({
   week: { date: string; lit: boolean }[];
   isOwn: boolean;
   firstName: string;
+  className?: string;
 }) {
   let message: string;
   if (isOwn) {
@@ -69,6 +71,7 @@ export function StreakFlame({
         litToday
           ? "bg-gradient-to-br from-orange-500 via-orange-500 to-amber-400 text-white shadow-lg shadow-orange-500/25"
           : "border border-ink-200 bg-ink-100 text-ink-600",
+        className,
       )}
     >
       <div className="flex items-center gap-3">

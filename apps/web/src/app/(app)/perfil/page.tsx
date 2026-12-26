@@ -80,14 +80,8 @@ export default async function MeuPerfilPage({
   if (!profile) notFound();
 
   const { user, documents } = profile;
-  const { summary, heatmap, topSubjects, recentDays } = stats;
+  const { heatmap, topSubjects, recentDays } = stats;
   const firstName = user.name.split(" ")[0] || user.name;
-
-  const numbers = [
-    { label: "Hoje", value: formatHours(summary.todaySeconds) },
-    { label: "Esta semana", value: formatHours(summary.weekSeconds) },
-    { label: "Publicações", value: String(posts.total) },
-  ];
 
   const filters = [
     { href: "/perfil", label: "Tudo", count: posts.total, active: !kind },
@@ -199,30 +193,28 @@ export default async function MeuPerfilPage({
         </CardContent>
       </Card>
 
-      <StreakFlame
-        streak={streak.streak}
-        bestStreak={streak.bestStreak}
-        litToday={streak.litToday}
-        week={streak.week}
-        isOwn
-        firstName={firstName}
-      />
-
       <ProfileHighlights items={highlights} isOwn firstName={firstName} />
 
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        {numbers.map((stat) => (
-          <Card key={stat.label}>
-            <CardContent>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
-                {stat.label}
-              </p>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
-                {stat.value}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
+        <StreakFlame
+          streak={streak.streak}
+          bestStreak={streak.bestStreak}
+          litToday={streak.litToday}
+          week={streak.week}
+          isOwn
+          firstName={firstName}
+          className="md:col-span-2"
+        />
+        <Card className="flex flex-col justify-center">
+          <CardContent>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400 sm:text-xs">
+              Publicações
+            </p>
+            <p className="mt-1.5 text-xl font-semibold tabular-nums text-ink-900 sm:mt-2 sm:text-2xl">
+              {posts.total}
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>

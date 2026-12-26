@@ -2007,6 +2007,8 @@ html[data-native] [data-web-only] {
 
 .fokar-snow-face {
   animation: fokar-snow-face-in 0.35s ease-out;
+}
+
 /* Fogo da sequência de estudo */
 @keyframes fokar-flame {
   0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 6px rgb(255 200 80 / 0.7)); }
