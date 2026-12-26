@@ -2007,6 +2007,22 @@ html[data-native] [data-web-only] {
 
 .fokar-snow-face {
   animation: fokar-snow-face-in 0.35s ease-out;
+/* Fogo da sequência de estudo */
+@keyframes fokar-flame {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 6px rgb(255 200 80 / 0.7)); }
+  25% { transform: scale(1.06, 1.1) rotate(2deg); }
+  50% { transform: scale(0.97, 1.03) rotate(-1deg); filter: drop-shadow(0 0 12px rgb(255 220 120 / 0.9)); }
+  75% { transform: scale(1.04, 0.98) rotate(1.5deg); }
+}
+.fokar-flame {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: fokar-flame 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fokar-flame {
+    animation: none;
+  }
 }
 
 

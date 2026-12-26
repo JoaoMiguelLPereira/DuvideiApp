@@ -34,6 +34,7 @@ import { listSubjectsForSelect } from "@/server/documents";
 import { listEnrollments } from "@/server/enrollments";
 import { isPremium } from "@/server/premium";
 import { getGoals, getStudyOverview } from "@/server/study";
+import { getStudyStreak } from "@/server/streak";
 
 import { DeleteSessionButton } from "./delete-session-button";
 
@@ -45,7 +46,7 @@ export default async function PainelPage() {
 
   const today = dayKey(new Date());
   const term = termOf(today);
-  const [overview, subjects, goals, agenda, enrolled, slots, attendance, activities] =
+  const [overview, subjects, goals, agenda, enrolled, slots, attendance, activities, streak] =
     await Promise.all([
       getStudyOverview(user.id),
       listSubjectsForSelect(user.id),
@@ -55,6 +56,7 @@ export default async function PainelPage() {
       listClassSlots(user.id, term),
       listAttendance(user.id, term),
       listScheduleActivities(user.id, term),
+      getStudyStreak(user.id),
     ]);
 
 
@@ -89,8 +91,10 @@ export default async function PainelPage() {
     },
     {
       label: "Sequência",
-      value: `${overview.summary.streak} ${overview.summary.streak === 1 ? "dia" : "dias"}`,
-      hint: "dias seguidos estudando",
+      value: `${streak.litToday ? "🔥 " : ""}${streak.streak} ${streak.streak === 1 ? "dia" : "dias"}`,
+      hint: streak.litToday
+        ? "fogo aceso hoje"
+        : "poste 10 min no feed ou faça flashcards para acender",
     },
     {
       label: "Total (90 dias)",

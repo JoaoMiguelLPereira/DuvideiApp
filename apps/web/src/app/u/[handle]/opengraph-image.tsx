@@ -3,6 +3,8 @@ import { ImageResponse } from "next/og";
 import { formatHours } from "@respondeaki/core";
 
 import { APP_NAME, LOGO_DOT, LOGO_DOT_COLOR, LOGO_PATH, WORDMARK } from "@/lib/brand";
+import { findUserIdByHandle } from "@/server/reports";
+import { getStudyStreak } from "@/server/streak";
 import { getPublicProfile } from "@/server/study";
 
 export const size = { width: 1200, height: 630 };
@@ -36,6 +38,8 @@ export default async function Image({ params }: Params) {
   }
 
   const { user, summary } = profile;
+  const userId = await findUserIdByHandle(user.handle);
+  const streak = userId ? (await getStudyStreak(userId)).streak : 0;
 
   const statStyle = {
     display: "flex",
@@ -103,7 +107,7 @@ export default async function Image({ params }: Params) {
         <div style={statStyle}>
           <span style={{ fontSize: 24, color: "#8b93a7" }}>Sequência</span>
           <span style={{ fontSize: 44, fontWeight: 700, color: "#ffffff", marginTop: 4 }}>
-            {summary.streak} {summary.streak === 1 ? "dia" : "dias"}
+            {streak} {streak === 1 ? "dia" : "dias"}
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

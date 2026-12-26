@@ -227,6 +227,7 @@ model User {
   lessonVideos     LessonVideo[]
   highlights       ProfileHighlight[]
   flashcards       FlashcardProgress[]
+  flashcardDays    FlashcardDay[]
   studyBlocks      StudyBlock[]
   groupsOwned      StudyGroup[]             @relation("StudyGroupOwner")
   groupMembers     StudyGroupMember[]
@@ -597,6 +598,19 @@ model FeedComment {
 
 /// Revisão de um flashcard. Os cartões ficam no código (tirados das aulas),
 /// então o cartão é guardado pelo curso e por um id feito do texto.
+/// Dia (YYYY-MM-DD, no fuso da pessoa) em que ela estudou flashcards. O
+/// FlashcardProgress guarda só a última revisão de cada carta, então este
+/// registro é o que lembra os dias passados para o fogo da sequência.
+model FlashcardDay {
+  userId    String
+  day       String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+}
+
 model FlashcardProgress {
   userId       String
   courseSlug   String

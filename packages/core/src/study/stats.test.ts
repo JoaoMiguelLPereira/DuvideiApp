@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   buildHeatmapWeeks,
+  computeBestStreak,
   computeStreak,
   dayKey,
   elapsedSeconds,
@@ -161,6 +162,7 @@ describe("summarizeStudy", () => {
       todaySeconds: 0,
       weekSeconds: 0,
       streak: 0,
+      bestStreak: 0,
       sessionsCount: 0,
     });
     expect(summary.days).toHaveLength(7);
@@ -239,3 +241,26 @@ describe("formatHours", () => {
     expect(formatHours(12 * 3600)).toBe("12 h");
   });
 });
+
+describe("computeBestStreak", () => {
+  it("acha a maior sequência, mesmo que já tenha acabado", () => {
+    expect(
+      computeBestStreak([
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-10",
+        "2026-12-11",
+      ]),
+    ).toBe(3);
+  });
+
+  it("atravessa a virada do mês", () => {
+    expect(computeBestStreak(["2026-11-30", "2026-12-01"])).toBe(2);
+  });
+
+  it("é zero sem estudo", () => {
+    expect(computeBestStreak([])).toBe(0);
+  });
+});
+
