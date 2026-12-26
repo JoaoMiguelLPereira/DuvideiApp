@@ -3,7 +3,7 @@ import { prisma } from "@respondeaki/db";
 import type { FeedCommentItem } from "@/lib/social";
 import { getAvatarUrls } from "@/server/avatars";
 import { getBlockedUserIds, isBlockedBetween } from "@/server/blocks";
-import { FeedError } from "@/server/feed";
+import { canSeeFeedPost, FeedError } from "@/server/feed";
 import {
   notifyComment,
   notifyLike,
@@ -50,6 +50,52 @@ export async function unlikePost(
 }
 
 type Viewer = { id: string; moderator: boolean };
+
+export type FeedLiker = {
+  id: string;
+  name: string;
+  handle: string;
+  avatarUrl: string | null;
+  isMe: boolean;
+};
+
+const MAX_LIKERS = 300;
+
+/**
+ * Quem curtiu a publicação, de quem curtiu por último para o primeiro. Quem
+ * tem bloqueio com quem está vendo não aparece (nem conta no total mostrado).
+ */
+export async function listLikers(
+  postId: string,
+  viewer: Viewer,
+): Promise<{ likers: FeedLiker[]; total: number }> {
+  if (!(await canSeeFeedPost(postId, viewer))) {
+    throw new FeedError("Publicação não encontrada.", 404);
+  }
+  const blockedIds = await getBlockedUserIds(viewer.id);
+  const where = {
+    postId,
+    ...(blockedIds.length > 0 ? { userId: { notIn: blockedIds } } : {}),
+  };
+  const [rows, total] = await Promise.all([
+    prisma.feedLike.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: MAX_LIKERS,
+      select: { user: { select: { id: true, name: true, handle: true } } },
+    }),
+    prisma.feedLike.count({ where }),
+  ]);
+  const avatars = await getAvatarUrls(rows.map((row) => row.user.id));
+  return {
+    likers: rows.map(({ user }) => ({
+      ...user,
+      avatarUrl: avatars.get(user.id) ?? null,
+      isMe: user.id === viewer.id,
+    })),
+    total,
+  };
+}
 
 /** Os comentários mais recentes, do mais antigo para o mais novo. */
 export async function listComments(

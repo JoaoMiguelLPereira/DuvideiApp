@@ -268,11 +268,13 @@ model LessonProgress {
   @@id([userId, courseSlug, lessonSlug])
 }
 
-/// Vídeo do YouTube de uma aula, posto por um admin pelo site. Tem prioridade
-/// sobre o campo `video` do código da aula.
+/// Vídeo do YouTube de uma aula (ou de uma parte dela), posto por um admin
+/// pelo site. O da aula inteira tem prioridade sobre o campo `video` do código.
 model LessonVideo {
   courseSlug  String
   lessonSlug  String
+  /// parte da aula (id da seção) com vídeo próprio; "" = a aula inteira
+  sectionId   String   @default("")
   /// ID de 11 caracteres do vídeo
   youtubeId   String
   /// liberado para quem não é premium
@@ -283,7 +285,7 @@ model LessonVideo {
 
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
-  @@id([courseSlug, lessonSlug])
+  @@id([courseSlug, lessonSlug, sectionId])
 }
 
 /// Código de 6 dígitos que confirma o e-mail. Um por usuário; só o hash fica salvo.
