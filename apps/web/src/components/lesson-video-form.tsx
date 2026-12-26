@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/form";
 
 /**
- * Cola, troca ou tira o vídeo do YouTube de uma aula (só admins). Serve ao
- * painel admin e à própria página da aula. Para trocar de aula, mude a `key`.
+ * Cola, troca ou tira o vídeo do YouTube de uma aula, ou de uma parte dela
+ * (só admins). Serve ao painel admin e à própria página da aula. Para trocar
+ * de aula ou de parte, mude a `key`.
  */
 export function LessonVideoForm({
   courseSlug,
   lessonSlug,
+  sectionId = "",
   initialUrl = "",
   initialFree = false,
   removable,
@@ -22,6 +24,8 @@ export function LessonVideoForm({
 }: {
   courseSlug: string;
   lessonSlug: string;
+  /** parte da aula (id da seção); vazio = a aula inteira */
+  sectionId?: string;
   initialUrl?: string;
   initialFree?: boolean;
   /** a aula tem vídeo posto pelo site, que dá para tirar */
@@ -49,7 +53,9 @@ export function LessonVideoForm({
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          method === "PUT" ? { courseSlug, lessonSlug, url, free } : { courseSlug, lessonSlug },
+          method === "PUT"
+            ? { courseSlug, lessonSlug, sectionId, url, free }
+            : { courseSlug, lessonSlug, sectionId },
         ),
       }).catch(() => null);
       const data = (await response?.json().catch(() => null)) as { error?: string } | null;
@@ -108,7 +114,9 @@ export function LessonVideoForm({
             size="sm"
             disabled={pending}
             onClick={() => {
-              if (confirm("Tirar o vídeo desta aula?")) send("DELETE");
+              if (confirm(sectionId ? "Tirar o vídeo desta parte?" : "Tirar o vídeo desta aula?")) {
+                send("DELETE");
+              }
             }}
           >
             Remover

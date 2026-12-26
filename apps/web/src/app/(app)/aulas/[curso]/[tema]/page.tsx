@@ -33,7 +33,7 @@ import {
 import { checkMaterialRateLimit } from "@/lib/material-guard";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { isLessonDone } from "@/server/lesson-progress";
-import { resolveLessonVideo } from "@/server/lesson-videos";
+import { resolveLessonVideo, resolveSectionVideos } from "@/server/lesson-videos";
 import { isPremium } from "@/server/premium";
 import { loadQuestionsPanel } from "@/server/questions";
 import { tutorEnabled } from "@/server/tutor";
@@ -83,13 +83,18 @@ export default async function AulaPage({ params }: { params: Params }) {
   const previous = course.lessons[index - 1];
   const next = course.lessons[index + 1];
   const more = lesson.moreTopics.flatMap((slug) => findTopic(slug) ?? []);
-  const [done, video, questions] = await Promise.all([
+  const [done, video, sectionVideos, questions] = await Promise.all([
     isLessonDone(user.id, course.slug, lesson.slug),
     resolveLessonVideo(course.slug, lesson),
+    resolveSectionVideos(course.slug, lesson),
     loadQuestionsPanel(user, { kind: "aula", curso, tema }),
   ]);
   const admin = isAdmin(user);
-  const canWatch = video ? video.free || (await isPremium(user.id)) : false;
+  const needsPremium =
+    (video && !video.free) ||
+    [...sectionVideos.values()].some((item) => !item.free);
+  const premium = needsPremium ? await isPremium(user.id) : false;
+  const canWatch = video ? video.free || premium : false;
   const lessonCards = lessonCardsOf(lesson);
 
   return (
@@ -210,6 +215,38 @@ export default async function AulaPage({ params }: { params: Params }) {
               <h2 className="text-lg font-semibold text-ink-900">
                 {position + 1}. {section.title}
               </h2>
+              <SectionVideo
+                video={sectionVideos.get(section.id) ?? null}
+                premium={premium}
+                title={`${lesson.title} · ${position + 1}. ${section.title}`}
+              />
+              {admin ? (
+                <details className="rounded-2xl border border-dashed border-ink-300 px-4 py-3 text-sm open:pb-4">
+                  <summary className="cursor-pointer font-medium text-ink-700">
+                    {sectionVideos.has(section.id)
+                      ? "Trocar o vídeo desta parte"
+                      : "Adicionar vídeo só desta parte"}
+                    <span className="ml-2 text-xs font-normal text-ink-400">
+                      só admins veem isto
+                    </span>
+                  </summary>
+                  <div className="mt-3">
+                    <LessonVideoForm
+                      key={`${section.id}/${sectionVideos.get(section.id)?.youtubeId ?? ""}`}
+                      courseSlug={course.slug}
+                      lessonSlug={lesson.slug}
+                      sectionId={section.id}
+                      initialUrl={
+                        sectionVideos.has(section.id)
+                          ? youtubeWatchUrl(sectionVideos.get(section.id)!.youtubeId)
+                          : ""
+                      }
+                      initialFree={sectionVideos.get(section.id)?.free ?? false}
+                      removable={sectionVideos.has(section.id)}
+                    />
+                  </div>
+                </details>
+              ) : null}
               {section.blocks.map((block, blockIndex) => (
                 <LessonBlock
                   key={blockIndex}
@@ -379,6 +416,39 @@ export default async function AulaPage({ params }: { params: Params }) {
           </Link>
         ) : null}
       </nav>
+    </div>
+  );
+}
+
+/** Vídeo de uma parte da aula, no começo dela (ou o aviso do premium). */
+function SectionVideo({
+  video,
+  premium,
+  title,
+}: {
+  video: { youtubeId: string; free: boolean } | null;
+  premium: boolean;
+  title: string;
+}) {
+  if (!video) return null;
+  if (!video.free && !premium) {
+    return (
+      <PremiumLock title="Vídeo desta parte no premium">
+        Esta parte tem vídeo. Assine o premium para assistir.
+      </PremiumLock>
+    );
+  }
+  return (
+    <div className="aspect-video overflow-hidden rounded-2xl bg-black ring-1 ring-ink-200/70">
+      <iframe
+        src={youtubeEmbedUrl(video.youtubeId)}
+        title={`Aula gravada: ${title}`}
+        className="size-full"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
     </div>
   );
 }

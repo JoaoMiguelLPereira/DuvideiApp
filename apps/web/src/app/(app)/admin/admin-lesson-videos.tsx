@@ -15,6 +15,8 @@ export type AdminVideoRow = {
   courseSlug: string;
   courseTitle: string;
   lessonSlug: string;
+  /** "" = a aula inteira */
+  sectionId: string;
   lessonTitle: string;
   youtubeId: string;
   free: boolean;
@@ -36,13 +38,19 @@ export function AdminLessonVideos({
   const [courseSlug, setCourseSlug] = useState(courses[0]?.slug ?? "");
   const course = courses.find((item) => item.slug === courseSlug);
   const [lessonSlug, setLessonSlug] = useState(course?.lessons[0]?.slug ?? "");
+  const [sectionId, setSectionId] = useState("");
+  const lesson = course?.lessons.find((item) => item.slug === lessonSlug);
   const current = videos.find(
-    (video) => video.courseSlug === courseSlug && video.lessonSlug === lessonSlug,
+    (video) =>
+      video.courseSlug === courseSlug &&
+      video.lessonSlug === lessonSlug &&
+      video.sectionId === sectionId,
   );
 
   function pick(row: AdminVideoRow) {
     setCourseSlug(row.courseSlug);
     setLessonSlug(row.lessonSlug);
+    setSectionId(row.sectionId);
   }
 
   return (
@@ -58,6 +66,7 @@ export function AdminLessonVideos({
                 const next = courses.find((item) => item.slug === event.target.value);
                 setCourseSlug(event.target.value);
                 setLessonSlug(next?.lessons[0]?.slug ?? "");
+                setSectionId("");
               }}
             >
               {courses.map((item) => (
@@ -72,11 +81,15 @@ export function AdminLessonVideos({
             <Select
               id="video-aula"
               value={lessonSlug}
-              onChange={(event) => setLessonSlug(event.target.value)}
+              onChange={(event) => {
+                setLessonSlug(event.target.value);
+                setSectionId("");
+              }}
             >
               {course?.lessons.map((lesson, position) => {
                 const has = videos.some(
-                  (video) => video.courseSlug === courseSlug && video.lessonSlug === lesson.slug,
+                  (video) =>
+                    video.courseSlug === courseSlug && video.lessonSlug === lesson.slug,
                 );
                 return (
                   <option key={lesson.slug} value={lesson.slug}>
@@ -87,15 +100,45 @@ export function AdminLessonVideos({
               })}
             </Select>
           </div>
+          {lesson && lesson.sections.length > 0 ? (
+            <div>
+              <Label htmlFor="video-parte">Parte da aula</Label>
+              <Select
+                id="video-parte"
+                value={sectionId}
+                onChange={(event) => setSectionId(event.target.value)}
+              >
+                <option value="">Aula inteira (vídeo no topo)</option>
+                {lesson.sections.map((section, position) => {
+                  const has = videos.some(
+                    (video) =>
+                      video.courseSlug === courseSlug &&
+                      video.lessonSlug === lessonSlug &&
+                      video.sectionId === section.id,
+                  );
+                  return (
+                    <option key={section.id} value={section.id}>
+                      Parte {position + 1}. {section.title}
+                      {has ? " 🎬" : ""}
+                    </option>
+                  );
+                })}
+              </Select>
+              <p className="mt-1 text-xs text-ink-500">
+                Cada parte pode ter o seu vídeo; ele aparece no começo daquela parte.
+              </p>
+            </div>
+          ) : null}
           {courseSlug && lessonSlug ? (
             <LessonVideoForm
-              key={`${courseSlug}/${lessonSlug}/${current?.source ?? "none"}`}
+              key={`${courseSlug}/${lessonSlug}/${sectionId}/${current?.source ?? "none"}`}
               courseSlug={courseSlug}
               lessonSlug={lessonSlug}
+              sectionId={sectionId}
               initialUrl={current?.source === "db" ? youtubeWatchUrl(current.youtubeId) : ""}
               initialFree={current?.source === "db" ? current.free : false}
               removable={current?.source === "db"}
-              codeVideo={current?.codeVideo}
+              codeVideo={sectionId ? false : current?.codeVideo}
             />
           ) : null}
         </CardContent>
@@ -114,7 +157,7 @@ export function AdminLessonVideos({
             <ul className="mt-2 divide-y divide-ink-100">
               {videos.map((video) => (
                 <li
-                  key={`${video.courseSlug}/${video.lessonSlug}`}
+                  key={`${video.courseSlug}/${video.lessonSlug}/${video.sectionId}`}
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"
                 >
                   <div className="min-w-0 flex-1">
