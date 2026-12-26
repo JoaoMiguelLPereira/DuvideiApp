@@ -31,6 +31,8 @@ import { ShareLinkButton } from "@/components/share-link-button";
 import { hasBlocked } from "@/server/blocks";
 import { findUserIdByHandle } from "@/server/reports";
 import { getModerationPanel } from "@/server/sanctions";
+import { StreakAvatarBadge, StreakFlame } from "@/components/streak-flame";
+import { getStudyStreak } from "@/server/streak";
 
 type Params = Promise<{ handle: string }>;
 
@@ -81,11 +83,15 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   // o @ da sessão é relido do banco a cada pedido (lib/auth.ts), então vale
   // como identidade aqui
   const isOwn = viewer?.handle === user.handle;
-  const [highlights, moderation, reportTargetId] = await Promise.all([
+  const [highlights, moderation, profileUserId] = await Promise.all([
     listHighlights(user.handle),
     getModerationPanel(viewer, user.handle),
-    viewer && !isOwn ? findUserIdByHandle(user.handle) : null,
+    findUserIdByHandle(user.handle),
   ]);
+  const reportTargetId = viewer && !isOwn ? profileUserId : null;
+  const streak = profileUserId
+    ? await getStudyStreak(profileUserId)
+    : { streak: 0, bestStreak: 0, litToday: false, week: [] };
   const blocked =
     viewer && reportTargetId ? await hasBlocked(viewer.id, reportTargetId) : false;
   const affinity = viewer
@@ -103,10 +109,6 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
 
   const stats = [
     { label: "Total estudado", value: formatHours(summary.totalSeconds) },
-    {
-      label: "Sequência",
-      value: `${summary.streak} ${summary.streak === 1 ? "dia" : "dias"}`,
-    },
     { label: "Esta semana", value: formatHours(summary.weekSeconds) },
     { label: "Sessões públicas", value: String(publicSessionsCount) },
   ];
@@ -118,11 +120,14 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <Card>
           <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-            <Avatar
-              src={user.image}
-              name={user.name}
-              className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
-            />
+            <div className="relative shrink-0 self-start">
+              <Avatar
+                src={user.image}
+                name={user.name}
+                className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
+              />
+              <StreakAvatarBadge streak={streak.streak} litToday={streak.litToday} />
+            </div>
 
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3">
@@ -287,6 +292,17 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           ) : null}
         </Card>
 
+        <div className="mt-6">
+          <StreakFlame
+            streak={streak.streak}
+            bestStreak={streak.bestStreak}
+            litToday={streak.litToday}
+            week={streak.week}
+            isOwn={isOwn}
+            firstName={user.name.split(" ")[0] || user.name}
+          />
+        </div>
+
         {moderation ? <ModerationPanel panel={moderation} /> : null}
 
         <ProfileHighlights
@@ -295,7 +311,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
           firstName={user.name.split(" ")[0]}
         />
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
           {stats.map((stat) => (
             <Card key={stat.label}>
               <CardContent>

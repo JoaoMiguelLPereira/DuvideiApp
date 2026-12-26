@@ -7,6 +7,7 @@ import {
 import { prisma } from "@respondeaki/db";
 
 import { findDeck, type Flashcard } from "@/content/flashcards";
+import { markFlashcardDay } from "@/server/streak";
 import {
   FREE_FLASHCARDS_PER_DAY,
   isPremium,
@@ -193,5 +194,6 @@ export async function reviewFlashcard(
     create: { ...key, ...data },
     update: data,
   });
+  await markFlashcardDay(userId, data.reviewedAt);
   return { dueAt, state };
 }

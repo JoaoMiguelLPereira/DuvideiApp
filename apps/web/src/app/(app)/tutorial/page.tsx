@@ -36,7 +36,7 @@ const SECTIONS: { title: string; href: string; action: string; steps: string[] }
     action: "Abrir Painel",
     steps: [
       "No Painel, escolha a matéria e aperte play. Pode pausar e retomar; o modo Pomodoro alterna estudo e pausa.",
-      "Ao terminar, a sessão entra nas suas estatísticas (hoje, semana, sequência de dias) e pode ser publicada no feed.",
+      "Ao terminar, a sessão entra nas suas estatísticas (hoje, semana) e pode ser publicada no feed. Postar uma sessão de 10 min ou mais (ou fazer flashcards) acende o 🔥 do dia e mantém sua sequência.",
       "Defina uma meta semanal em \"Seu ritmo\" para ver quanto falta.",
     ],
   },

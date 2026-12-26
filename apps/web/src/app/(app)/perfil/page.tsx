@@ -32,6 +32,8 @@ import { listUserPosts } from "@/server/feed";
 import { getFollowState } from "@/server/follows";
 import { listHighlights } from "@/server/highlights";
 import { getOwnProfileStats, getPublicProfile } from "@/server/study";
+import { StreakAvatarBadge, StreakFlame } from "@/components/streak-flame";
+import { getStudyStreak } from "@/server/streak";
 
 import { FeedCard } from "../feed/feed-card";
 
@@ -67,12 +69,13 @@ export default async function MeuPerfilPage({
   const tipo = (await searchParams).tipo;
   const kind = FEED_POST_KINDS.find((value) => KIND_SLUG[value] === tipo);
 
-  const [profile, stats, follow, highlights, posts] = await Promise.all([
+  const [profile, stats, follow, highlights, posts, streak] = await Promise.all([
     getPublicProfile(viewer.handle),
     getOwnProfileStats(viewer.id),
     getFollowState(viewer.handle, viewer.id),
     listHighlights(viewer.handle),
     listUserPosts({ authorId: viewer.id, viewerId: viewer.id, kind }),
+    getStudyStreak(viewer.id),
   ]);
   if (!profile) notFound();
 
@@ -83,10 +86,6 @@ export default async function MeuPerfilPage({
   const numbers = [
     { label: "Hoje", value: formatHours(summary.todaySeconds) },
     { label: "Esta semana", value: formatHours(summary.weekSeconds) },
-    {
-      label: "Sequência",
-      value: `${summary.streak} ${summary.streak === 1 ? "dia" : "dias"}`,
-    },
     { label: "Publicações", value: String(posts.total) },
   ];
 
@@ -106,11 +105,14 @@ export default async function MeuPerfilPage({
     <div className="mx-auto max-w-5xl space-y-6">
       <Card>
         <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-          <Avatar
-            src={user.image}
-            name={user.name}
-            className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
-          />
+          <div className="relative shrink-0 self-start">
+            <Avatar
+              src={user.image}
+              name={user.name}
+              className="size-16 rounded-2xl text-xl sm:size-20 sm:text-2xl"
+            />
+            <StreakAvatarBadge streak={streak.streak} litToday={streak.litToday} />
+          </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -197,9 +199,18 @@ export default async function MeuPerfilPage({
         </CardContent>
       </Card>
 
+      <StreakFlame
+        streak={streak.streak}
+        bestStreak={streak.bestStreak}
+        litToday={streak.litToday}
+        week={streak.week}
+        isOwn
+        firstName={firstName}
+      />
+
       <ProfileHighlights items={highlights} isOwn firstName={firstName} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {numbers.map((stat) => (
           <Card key={stat.label}>
             <CardContent>

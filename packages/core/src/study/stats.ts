@@ -11,6 +11,8 @@ export type StudySummary = {
   todaySeconds: number;
   weekSeconds: number;
   streak: number;
+  /** maior sequência de dias seguidos já feita */
+  bestStreak: number;
   sessionsCount: number;
   /** últimos N dias (padrão 7), do mais antigo para hoje */
   days: Array<{ date: string; seconds: number }>;
@@ -48,6 +50,24 @@ export function computeStreak(days: Iterable<string>, today: string): number {
   }
 
   return streak;
+}
+
+/** Maior sequência de dias seguidos (YYYY-MM-DD) já feita. */
+export function computeBestStreak(days: Iterable<string>): number {
+  const studied = new Set(days);
+  let best = 0;
+  for (const day of studied) {
+    // só começa a contar no primeiro dia de cada sequência
+    if (studied.has(addDays(day, -1))) continue;
+    let length = 1;
+    let cursor = addDays(day, 1);
+    while (studied.has(cursor)) {
+      length += 1;
+      cursor = addDays(cursor, 1);
+    }
+    if (length > best) best = length;
+  }
+  return best;
 }
 
 function secondsOf(session: StudySessionLike): number {
@@ -94,6 +114,7 @@ export function summarizeStudy(
     todaySeconds: byDay.get(today) ?? 0,
     weekSeconds,
     streak: computeStreak(byDay.keys(), today),
+    bestStreak: computeBestStreak(byDay.keys()),
     sessionsCount: sessions.length,
     days,
   };

@@ -29,7 +29,7 @@ const STEPS: Step[] = [
     href: "/painel",
     target: "timer",
     title: "Cronômetro de estudo",
-    text: "Escolha a matéria e dê play. Todo tempo estudado vira estatística, sequência de dias e aparece no seu perfil. Dá para usar o modo Pomodoro também.",
+    text: "Escolha a matéria e dê play. Todo tempo estudado vira estatística e aparece no seu perfil. Poste no feed uma sessão de 10 min ou mais (ou faça flashcards) para acender o 🔥 do dia. Dá para usar o modo Pomodoro também.",
   },
   {
     href: "/painel",
