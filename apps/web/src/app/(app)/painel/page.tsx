@@ -35,6 +35,7 @@ import { listEnrollments } from "@/server/enrollments";
 import { isPremium } from "@/server/premium";
 import { getGoals, getStudyOverview } from "@/server/study";
 import { getStudyStreak } from "@/server/streak";
+import { Foca, FocaEmpty, type FocaMood } from "@/components/foca";
 
 import { DeleteSessionButton } from "./delete-session-button";
 
@@ -103,16 +104,48 @@ export default async function PainelPage() {
     },
   ];
 
+  // o recado da foca muda com o fogo do dia (e fica brava à noite)
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: streak.timeZone,
+    }).format(new Date()),
+  );
+  const recado: { mood: FocaMood; text: string } = streak.litToday
+    ? {
+        mood: "feliz",
+        text:
+          streak.streak > 1
+            ? `Fogo aceso hoje: ${streak.streak} dias seguidos! Amanhã tem mais.`
+            : "Fogo aceso hoje! Volte amanhã para somar mais um dia.",
+      }
+    : streak.streak > 0 && hour >= 20
+      ? {
+          mood: "bravo",
+          text: `Vai deixar o fogo de ${streak.streak} ${streak.streak === 1 ? "dia" : "dias"} apagar?! Ainda dá tempo: 10 min e posta no feed.`,
+        }
+      : streak.streak > 0
+        ? {
+            mood: "pensando",
+            text: `Falta acender o fogo de hoje para manter os ${streak.streak} ${streak.streak === 1 ? "dia" : "dias"}. 10 min no cronômetro e posta no feed.`,
+          }
+        : {
+            mood: "feliz",
+            text: "Bora acender o primeiro fogo? 10 min no cronômetro e posta no feed.",
+          };
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
-            Olá, {user.name.split(" ")[0]} 👋
-          </h1>
-          <p className="mt-1 text-sm text-ink-500">
-            Bora somar mais uma sessão de estudo hoje?
-          </p>
+        <div className="flex items-end gap-3">
+          <Foca mood={recado.mood} size={76} className="-mb-1 drop-shadow-sm" />
+          <div className="relative rounded-2xl rounded-bl-sm border-2 border-ink-200 bg-surface px-4 py-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink-900">
+              Olá, {user.name.split(" ")[0]}!
+            </h1>
+            <p className="mt-0.5 text-sm text-ink-600">{recado.text}</p>
+          </div>
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
           <Link
@@ -157,10 +190,10 @@ export default async function PainelPage() {
           </CardHeader>
           <CardContent className="pt-2">
             {overview.recent.length === 0 ? (
-              <p className="py-6 text-sm text-ink-500">
+              <FocaEmpty mood="pensando">
                 Nenhuma sessão ainda. Inicie o cronômetro ao lado — a primeira é
                 a mais difícil.
-              </p>
+              </FocaEmpty>
             ) : (
               <ul className="divide-y divide-ink-100">
                 {overview.recent.map((session) => (

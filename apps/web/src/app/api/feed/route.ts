@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { createFeedPostSchema, MAX_FEED_PHOTO_BYTES } from "@respondeaki/core";
+import { prisma } from "@respondeaki/db";
 
 import { rateLimit } from "@/lib/rate-limit";
 import { requireVerifiedUser } from "@/lib/session";
 import { createFeedPost, FeedError } from "@/server/feed";
+import { getStudyStreak, STREAK_MIN_SECONDS } from "@/server/streak";
 import { publishBlockMessage } from "@/server/publish-guard";
 
 /** multipart/form-data: sessionId?, text?, photo?, photoWidth?, photoHeight? */
@@ -74,7 +76,19 @@ export async function POST(request: Request) {
 
   try {
     const post = await createFeedPost(user.id, parsed.data, photo);
-    return NextResponse.json(post, { status: 201 });
+    // sessão de 10 min ou mais postada: o fogo do dia acendeu
+    let fire: { streak: number } | null = null;
+    if (parsed.data.sessionId) {
+      const session = await prisma.studySession.findUnique({
+        where: { id: parsed.data.sessionId },
+        select: { durationSeconds: true },
+      });
+      if ((session?.durationSeconds ?? 0) >= STREAK_MIN_SECONDS) {
+        const streak = await getStudyStreak(user.id);
+        if (streak.litToday) fire = { streak: streak.streak };
+      }
+    }
+    return NextResponse.json({ ...post, fire }, { status: 201 });
   } catch (error) {
     if (error instanceof FeedError) {
       return NextResponse.json(

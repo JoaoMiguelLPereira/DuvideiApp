@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+
+import { celebrate } from "@/components/foca-celebration";
 import {
   useEffect,
   useRef,
@@ -101,7 +103,11 @@ export function FeedComposer({
         } | null;
         throw new Error(data?.error ?? "Não foi possível publicar.");
       }
-      const created = (await response.json().catch(() => null)) as { hidden?: boolean } | null;
+      const created = (await response.json().catch(() => null)) as {
+        hidden?: boolean;
+        fire?: { streak: number } | null;
+      } | null;
+      if (created?.fire) celebrate({ kind: "fire", streak: created.fire.streak });
       setNotice(
         created?.hidden
           ? "Publicado! Sua foto passa por uma revisão rápida antes de aparecer para todo mundo."

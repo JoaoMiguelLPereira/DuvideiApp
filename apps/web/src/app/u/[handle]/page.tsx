@@ -90,7 +90,7 @@ export default async function PublicProfilePage({ params }: { params: Params }) 
   const reportTargetId = viewer && !isOwn ? profileUserId : null;
   const streak = profileUserId
     ? await getStudyStreak(profileUserId)
-    : { streak: 0, bestStreak: 0, litToday: false, week: [] };
+    : { streak: 0, bestStreak: 0, litToday: false, week: [], timeZone: "America/Sao_Paulo" };
   const blocked =
     viewer && reportTargetId ? await hasBlocked(viewer.id, reportTargetId) : false;
   const affinity = viewer

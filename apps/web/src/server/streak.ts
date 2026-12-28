@@ -20,6 +20,8 @@ export type StudyStreak = {
   litToday: boolean;
   /** últimos 7 dias, do mais antigo para hoje */
   week: { date: string; lit: boolean }[];
+  /** fuso da pessoa (para saber se já é noite, por exemplo) */
+  timeZone: string;
 };
 
 async function timeZoneOf(userId: string): Promise<string> {
@@ -75,6 +77,7 @@ export const getStudyStreak = cache(async function getStudyStreak(
     streak: computeStreak(days, today),
     bestStreak: computeBestStreak(days),
     litToday: days.has(today),
+    timeZone,
     week: Array.from({ length: 7 }, (_, index) => {
       const date = addDays(today, index - 6);
       return { date, lit: days.has(date) };

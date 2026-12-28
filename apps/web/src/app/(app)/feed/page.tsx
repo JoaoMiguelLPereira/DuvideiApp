@@ -17,6 +17,7 @@ import { FeedComposer } from "./feed-composer";
 import { FriendsRanking } from "./friends-ranking";
 import { PeopleSearch } from "./people-search";
 import { PlusIcon } from "@/components/ui/icons";
+import { FocaEmpty } from "@/components/foca";
 
 export const metadata: Metadata = { title: "Feed" };
 
@@ -163,13 +164,13 @@ export default async function FeedPage({
       )}
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-ink-500">
+        <FocaEmpty mood={cursor ? "dormindo" : "pensando"} className="py-10">
           {cursor
             ? "Não há publicações mais antigas."
             : onlyFollowing
             ? "Nada por aqui ainda. Siga alguém em Pessoas."
             : "Ninguém publicou ainda. Que tal ser a primeira pessoa?"}
-        </p>
+        </FocaEmpty>
       ) : (
         items.map((item) => (
           <FeedCard

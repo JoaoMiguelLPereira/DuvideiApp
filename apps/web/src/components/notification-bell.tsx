@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import type { NotificationItem } from "@/lib/social";
 import { cn, formatDateTime } from "@/lib/utils";
+import { FocaEmpty } from "@/components/foca";
 
 /** Entre uma checagem e outra, para não manter o banco acordado à toa. */
 const MIN_CHECK_MS = 20_000;
@@ -152,9 +153,9 @@ export function NotificationBell() {
                 Carregando...
               </p>
             ) : items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-ink-500">
+              <FocaEmpty mood="dormindo" size={64} className="px-4">
                 Nada por aqui ainda.
-              </p>
+              </FocaEmpty>
             ) : (
               <ul className="divide-y divide-ink-100">
                 {items.map((item) => (

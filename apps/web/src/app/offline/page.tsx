@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { APP_NAME } from "@/lib/brand";
 
 import { RetryButton } from "./retry-button";
+import { Foca } from "@/components/foca";
 
 export const metadata: Metadata = {
   title: "Sem conexão",
@@ -15,6 +16,7 @@ export const dynamic = "force-static";
 export default function OfflinePage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+      <Foca mood="dormindo" size={140} />
       <h1 className="text-2xl font-semibold">Você está sem internet</h1>
       <p className="max-w-sm text-ink-500">
         O {APP_NAME} precisa de conexão para carregar esta página. Assim que a
