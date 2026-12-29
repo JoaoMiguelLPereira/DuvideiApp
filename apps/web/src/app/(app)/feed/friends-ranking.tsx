@@ -12,6 +12,7 @@ import {
   type RankingEntry,
   type RankingPeriod,
 } from "@/server/friends";
+import { Foca } from "@/components/foca";
 
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
@@ -67,9 +68,7 @@ export async function FriendsRanking({
       {friendCount === 0 ? (
         <Card>
           <CardContent className="space-y-3 py-8 text-center">
-            <p className="text-3xl" aria-hidden>
-              🏆
-            </p>
+            <Foca mood="comemorando" size={104} className="mx-auto" />
             <p className="text-base font-semibold text-ink-900">
               Chame seus amigos para competir
             </p>

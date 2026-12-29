@@ -7,6 +7,7 @@ import { POMODORO, elapsedSeconds } from "@respondeaki/core";
 
 import { hapticLight, hapticMedium, hapticSuccess } from "@/lib/haptics";
 import { announceTimerChange } from "@/lib/timer-channel";
+import { celebrate } from "@/components/foca-celebration";
 
 export type ActiveSession = {
   id: string;
@@ -306,7 +307,13 @@ export function useStudySession(active: ActiveSession | null) {
     } catch {
       // ignora
     }
-    return requestAction("finish");
+    const finished = { sessionId: session.id, seconds };
+    const ok = await requestAction("finish");
+    // a foca comemora a sessão (a sessão provisória ainda não tem id)
+    if (ok && finished.sessionId !== PENDING_ID) {
+      celebrate({ kind: "session", ...finished });
+    }
+    return ok;
   }
 
   useEffect(() => {

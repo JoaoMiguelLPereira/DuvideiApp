@@ -9,6 +9,7 @@ import { listSubjectsForSelect } from "@/server/documents";
 import { listMyGroups } from "@/server/groups";
 
 import { CreateGroupForm, JoinGroupForm } from "./group-forms";
+import { FocaEmpty } from "@/components/foca";
 
 export const metadata: Metadata = { title: "Grupos de estudo" };
 
@@ -32,9 +33,9 @@ export default async function GruposPage() {
         {groups.length === 0 ? (
           <Card>
             <CardContent>
-              <p className="text-sm text-ink-600">
+              <FocaEmpty mood="triste" className="py-2 text-ink-600">
                 Você ainda não está em nenhum grupo. Crie um abaixo ou entre com o link que um amigo mandou.
-              </p>
+              </FocaEmpty>
             </CardContent>
           </Card>
         ) : (

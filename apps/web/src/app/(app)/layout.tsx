@@ -6,6 +6,7 @@ import { AGENDA_WARNING_DAYS, dayKey } from "@respondeaki/core";
 
 import { AccountMenu } from "@/components/account-menu";
 import { OfflineOwner } from "@/components/offline-owner";
+import { FocaCelebration } from "@/components/foca-celebration";
 import { ActiveTimer } from "@/components/active-timer";
 import { AppTour } from "@/components/app-tour";
 import { AuthSync } from "@/components/auth-sync";
@@ -118,6 +119,7 @@ export default async function AppLayout({
     // no celular, espaço para a barra de abas fixa embaixo
     <div className="flex min-h-dvh flex-col bg-ink-50 max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
       <OfflineOwner userId={user.id} />
+      <FocaCelebration />
       <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-6">

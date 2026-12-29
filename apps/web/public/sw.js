@@ -14,10 +14,11 @@
  *
  * Ao mudar algo aqui, troque VERSION para descartar os caches antigos.
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `fokar-static-${VERSION}`;
 const OFFLINE_CACHE = `fokar-offline-${VERSION}`;
 const OFFLINE_URL = "/offline";
+const OFFLINE_FOCA = "/foca/dormindo.webp";
 // o mesmo nome de src/lib/offline-pages.ts
 const PAGES_CACHE = "fokar-pages";
 const MAX_PAGES = 400;
@@ -27,6 +28,10 @@ self.addEventListener("install", (event) => {
     caches
       .open(OFFLINE_CACHE)
       .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" })))
+      // a foca dormindo da página "sem internet"
+      .then(() => caches.open(STATIC_CACHE))
+      .then((cache) => cache.add(new Request(OFFLINE_FOCA, { cache: "reload" })))
+      .catch(() => undefined)
       .then(() => self.skipWaiting()),
   );
 });
@@ -101,7 +106,8 @@ async function navigate(request, url) {
 const HASHED_NAME = /[0-9a-f]{8,}[^/]*$/i;
 
 function isStaticAsset(url) {
-  if (url.pathname.startsWith("/icons/")) return true;
+  // ícones e a foca: nomes fixos, trocados só junto com a VERSION
+  if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/foca/")) return true;
   return url.pathname.startsWith("/_next/static/") && HASHED_NAME.test(url.pathname);
 }
 

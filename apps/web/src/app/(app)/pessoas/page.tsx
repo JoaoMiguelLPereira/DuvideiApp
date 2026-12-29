@@ -15,6 +15,7 @@ import {
   searchPeople,
   type FollowList,
 } from "@/server/people";
+import { FocaEmpty } from "@/components/foca";
 
 export const metadata: Metadata = { title: "Pessoas" };
 
@@ -111,9 +112,9 @@ export default async function PessoasPage({
       </nav>
 
       {people.length === 0 ? (
-        <p className="py-6 text-center text-sm text-ink-500">
+        <FocaEmpty mood={query ? "pensando" : "triste"}>
           {query ? `Ninguém encontrado para “${query}”.` : list.empty}
-        </p>
+        </FocaEmpty>
       ) : (
         <Card>
           <CardContent className="py-2">

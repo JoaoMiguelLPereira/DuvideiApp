@@ -8,6 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { formatShortTime, MESSAGES_CHANGED } from "@/lib/messages";
 import type { ConversationItem } from "@/lib/social";
 import { cn, safeDecode } from "@/lib/utils";
+import { Foca } from "@/components/foca";
 
 /** A conversa aberta avisa na hora (MESSAGES_CHANGED); isto cobre as outras. */
 const REFRESH_MS = 30_000;
@@ -87,8 +88,9 @@ export function ConversationList() {
             </p>
           )
         ) : items.length === 0 ? (
-          <div className="px-6 py-10 text-center text-sm text-ink-500">
-            <p>Nenhuma conversa ainda.</p>
+          <div className="flex flex-col items-center px-6 py-10 text-center text-sm text-ink-500">
+            <Foca mood="dormindo" size={88} />
+            <p className="mt-2">Nenhuma conversa ainda.</p>
             <p className="mt-1">
               Abra o perfil de alguém e toque em <strong>Mensagem</strong>, ou{" "}
               <Link href="/pessoas" className="font-medium text-link-700 hover:underline">

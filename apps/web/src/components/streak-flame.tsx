@@ -1,3 +1,4 @@
+import { Foca } from "@/components/foca";
 import { cn } from "@/lib/utils";
 
 const WEEKDAY = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -164,6 +165,11 @@ export function StreakFlame({
           </p>
         ) : null}
       </div>
+      <Foca
+        mood={litToday ? "feliz" : streak > 0 ? "triste" : "dormindo"}
+        size={96}
+        className="-my-2 hidden self-center drop-shadow-md sm:ml-auto sm:block"
+      />
     </section>
   );
 }
