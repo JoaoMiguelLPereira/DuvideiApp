@@ -24,6 +24,8 @@ import { hapticLight } from "@/lib/haptics";
 import { ReportButton } from "@/components/report-button";
 import { ShareLinkButton } from "@/components/share-link-button";
 
+import { LikersButton } from "./likers-button";
+
 type Props = {
   postId: string;
   initialLiked: boolean;
@@ -229,7 +231,7 @@ export function PostActions({
 
   return (
     <div className="border-t border-ink-100 px-5 py-3">
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <Button
           size="sm"
           variant="ghost"
@@ -240,8 +242,9 @@ export function PostActions({
           onClick={() => void toggleLike()}
         >
           <HeartIcon filled={liked} />
-          {likes > 0 ? likes : "Curtir"}
+          {likes > 0 ? null : "Curtir"}
         </Button>
+        {likes > 0 ? <LikersButton postId={postId} count={likes} /> : null}
         <Button
           size="sm"
           variant="ghost"

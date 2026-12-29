@@ -169,12 +169,15 @@ export default async function AdminPage({
             courseSlug: video.courseSlug,
             courseTitle: video.courseTitle,
             lessonSlug: video.lessonSlug,
+            sectionId: video.sectionId,
             lessonTitle: video.lessonTitle,
             youtubeId: video.youtubeId,
             free: video.free,
             source: video.source,
             codeVideo: video.codeVideo,
-            href: lessonPath(user.id, video.courseSlug, video.lessonSlug),
+            href:
+              lessonPath(user.id, video.courseSlug, video.lessonSlug) +
+              (video.sectionId ? `#${video.sectionId}` : ""),
           }))}
         />
       </section>

@@ -57,6 +57,8 @@ const slug = z.string().trim().min(1).max(120);
 export const lessonVideoKeySchema = z.object({
   courseSlug: slug,
   lessonSlug: slug,
+  /** parte da aula (id da seção) com vídeo próprio; vazio = a aula inteira */
+  sectionId: z.string().trim().max(120).default(""),
 });
 
 export const lessonVideoSchema = lessonVideoKeySchema.extend({

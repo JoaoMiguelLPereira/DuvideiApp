@@ -18,6 +18,6 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   return apiRoute(request, { scope: "admin-lesson-videos", schema: lessonVideoKeySchema, limit }, async (user, body) => {
     if (!isAdmin(user)) throw new HttpError("Sem permissão.", 403);
-    await removeLessonVideo(body.courseSlug, body.lessonSlug);
+    await removeLessonVideo(body.courseSlug, body.lessonSlug, body.sectionId);
   });
 }
